@@ -1,9 +1,62 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { VitePWA } from "vite-plugin-pwa";
 import { nitro } from "nitro/vite";
+
+function authProxyPlugin(): Plugin {
+  return {
+    name: "auth-proxy",
+    configureServer(server) {
+      server.middlewares.use("/api/auth", async (req, res, next) => {
+        const convexSiteUrl = process.env.VITE_CONVEX_SITE_URL;
+        if (!convexSiteUrl) return next();
+
+        const url = new URL(req.url || "/", "http://localhost");
+        const targetUrl = `${convexSiteUrl}/api/auth${url.pathname}${url.search}`;
+
+        const headers = new Headers();
+        for (const [key, val] of Object.entries(req.headers)) {
+          if (val) headers.set(key, Array.isArray(val) ? val.join(", ") : val);
+        }
+        headers.set("host", new URL(convexSiteUrl).host);
+        headers.set("accept-encoding", "application/json");
+
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk as Buffer);
+        const body = chunks.length ? Buffer.concat(chunks) : undefined;
+
+        try {
+          const upstream = await fetch(targetUrl, {
+            method: req.method || "GET",
+            headers,
+            redirect: "manual",
+            body,
+            // @ts-expect-error duplex needed for streaming
+            duplex: "half",
+          });
+
+          res.statusCode = upstream.status;
+          res.statusMessage = upstream.statusText;
+
+          for (const [key, value] of upstream.headers.entries()) {
+            if (key.toLowerCase() === "set-cookie") continue;
+            res.setHeader(key, value);
+          }
+          for (const cookie of upstream.headers.getSetCookie()) {
+            res.appendHeader("set-cookie", cookie);
+          }
+
+          const resBody = await upstream.arrayBuffer();
+          res.end(Buffer.from(resBody));
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+  };
+}
 
 export default defineConfig({
   server: { port: 3000 },
@@ -11,6 +64,7 @@ export default defineConfig({
     noExternal: ["@convex-dev/better-auth"],
   },
   plugins: [
+    authProxyPlugin(),
     tsconfigPaths(),
     tanstackStart(),
     nitro(),

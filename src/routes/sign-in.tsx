@@ -231,11 +231,25 @@ function SignInPage() {
               background: colors.background,
               color: colors.text,
               fontSize: 16,
-              marginBottom: 24,
+              marginBottom: 8,
               outline: "none",
               boxSizing: "border-box",
             }}
           />
+
+          <div style={{ textAlign: "right", marginBottom: 16 }}>
+            <Link
+              to="/forgot-password"
+              style={{
+                fontSize: 13,
+                color: colors.accent,
+                textDecoration: "none",
+                fontWeight: 500,
+              }}
+            >
+              Forgot password?
+            </Link>
+          </div>
 
           <button
             type="submit"
