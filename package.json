@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@convex-dev/better-auth": "0.10.10",
+    "@tanstack/react-form": "^1.28.3",
     "@tanstack/react-router": "^1.120.8",
     "@tanstack/react-start": "^1.120.8",
     "better-auth": "1.4.9",

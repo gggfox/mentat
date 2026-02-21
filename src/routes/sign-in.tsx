@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { GoogleOAuthButton } from "@/components/GoogleOAuthButton";
+import { AuthForm } from "@/components/AuthForm";
 
 export const Route = createFileRoute("/sign-in")({
   component: SignInPage,
@@ -10,8 +11,6 @@ export const Route = createFileRoute("/sign-in")({
 function SignInPage() {
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -21,13 +20,15 @@ function SignInPage() {
     }
   }, [isPending, session, navigate]);
 
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignIn = async (values: {
+    email: string;
+    password: string;
+  }) => {
     setError("");
     setLoading(true);
 
     await authClient.signIn.email(
-      { email, password },
+      { email: values.email, password: values.password },
       {
         onSuccess: () => {
           navigate({ to: "/" });
@@ -54,45 +55,7 @@ function SignInPage() {
           <span>or</span>
         </div>
 
-        <form onSubmit={handleSignIn}>
-          <label htmlFor="signin-email" className="auth-label">
-            Email
-          </label>
-          <input
-            id="signin-email"
-            type="email"
-            className="input"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={{ marginBottom: 16 }}
-          />
-
-          <label htmlFor="signin-password" className="auth-label">
-            Password
-          </label>
-          <input
-            id="signin-password"
-            type="password"
-            className="input"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={{ marginBottom: 8 }}
-          />
-
-          <div style={{ textAlign: "right", marginBottom: 16 }}>
-            <Link to="/forgot-password" className="auth-footer">
-              <span style={{ fontSize: 13, fontWeight: 500 }}>
-                Forgot password?
-              </span>
-            </Link>
-          </div>
-
-          <button type="submit" disabled={loading} className="auth-submit">
-            {loading ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
+        <AuthForm mode="sign-in" onSubmit={handleSignIn} loading={loading} />
 
         <p className="auth-footer">
           Don't have an account?{" "}
