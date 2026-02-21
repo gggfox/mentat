@@ -1,1 +1,4 @@
 [     607ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ http://localhost:3001/favicon.ico:0
+[ 2201425ms] [ERROR] Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep) @ http://localhost:3001/node_modules/.vite/deps/convex_react.js?v=26108f3b:0
+[ 2201494ms] Failed to fetch dynamically imported module: http://localhost:3001/@id/virtual:tanstack-start-client-entry
+[ 2201432ms] [ERROR] Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep) @ http://localhost:3001/node_modules/.vite/deps/@convex-dev_better-auth_react.js?v=ed8a6d87:0
