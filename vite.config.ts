@@ -75,7 +75,7 @@ export default defineConfig({
         name: "Mentat",
         short_name: "Mentat",
         theme_color: "#2a9d8f",
-        background_color: "#f5f5f5",
+        background_color: "#000000",
         display: "standalone",
         start_url: "/",
         icons: [
