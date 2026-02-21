@@ -188,27 +188,8 @@ function ResetPasswordPage() {
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: "100vh",
-        padding: 24,
-        background: colors.background,
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 400,
-          background: colors.card,
-          borderRadius: 16,
-          padding: 32,
-          boxShadow: `0 2px 12px ${colors.shadow}14`,
-        }}
-      >
+    <div className="auth-page">
+      <div className="auth-card">
         <h1
           style={{
             fontSize: 28,
