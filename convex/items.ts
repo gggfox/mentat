@@ -1,17 +1,26 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireUser } from "./lib";
 
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("items").collect();
+    const userId = await requireUser(ctx);
+    return await ctx.db
+      .query("items")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
   },
 });
 
 export const search = query({
   args: { query: v.string() },
   handler: async (ctx, { query }) => {
-    const all = await ctx.db.query("items").collect();
+    const userId = await requireUser(ctx);
+    const all = await ctx.db
+      .query("items")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
     const lower = query.toLowerCase();
     return all.filter(
       (item) =>
@@ -31,7 +40,11 @@ export const create = mutation({
     localId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    return await ctx.db.insert("items", args);
+    const userId = await requireUser(ctx);
+    return await ctx.db.insert("items", {
+      ...args,
+      userId,
+    });
   },
 });
 
@@ -45,6 +58,9 @@ export const update = mutation({
     unit: v.optional(v.string()),
   },
   handler: async (ctx, { id, ...fields }) => {
+    const userId = await requireUser(ctx);
+    const item = await ctx.db.get(id);
+    if (item?.userId !== userId) throw new Error("Item not found");
     const updates: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) updates[key] = value;
@@ -58,6 +74,9 @@ export const update = mutation({
 export const remove = mutation({
   args: { id: v.id("items") },
   handler: async (ctx, { id }) => {
+    const userId = await requireUser(ctx);
+    const item = await ctx.db.get(id);
+    if (item?.userId !== userId) throw new Error("Item not found");
     await ctx.db.delete(id);
   },
 });

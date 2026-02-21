@@ -9,7 +9,10 @@ export default defineSchema({
     pricingType: v.union(v.literal("unit"), v.literal("weight")),
     unit: v.string(),
     localId: v.optional(v.string()),
-  }).index("by_localId", ["localId"]),
+    userId: v.optional(v.string()),
+  })
+    .index("by_localId", ["localId"])
+    .index("by_userId", ["userId"]),
 
   trips: defineTable({
     name: v.string(),
@@ -20,7 +23,10 @@ export default defineSchema({
       v.literal("completed")
     ),
     localId: v.optional(v.string()),
-  }).index("by_localId", ["localId"]),
+    userId: v.optional(v.string()),
+  })
+    .index("by_localId", ["localId"])
+    .index("by_userId", ["userId"]),
 
   tripItems: defineTable({
     tripId: v.id("trips"),
@@ -29,14 +35,19 @@ export default defineSchema({
     price: v.optional(v.number()),
     checked: v.boolean(),
     localId: v.optional(v.string()),
+    userId: v.optional(v.string()),
   })
     .index("by_tripId", ["tripId"])
     .index("by_itemId", ["itemId"])
-    .index("by_localId", ["localId"]),
+    .index("by_localId", ["localId"])
+    .index("by_userId", ["userId"]),
 
   weightEntries: defineTable({
     weight: v.number(),
     recordedAt: v.number(),
     localId: v.optional(v.string()),
-  }).index("by_localId", ["localId"]),
+    userId: v.optional(v.string()),
+  })
+    .index("by_localId", ["localId"])
+    .index("by_userId", ["userId"]),
 });

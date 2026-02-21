@@ -1,17 +1,25 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireUser } from "./lib";
 
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("trips").collect();
+    const userId = await requireUser(ctx);
+    return await ctx.db
+      .query("trips")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
   },
 });
 
 export const get = query({
   args: { id: v.id("trips") },
   handler: async (ctx, { id }) => {
-    return await ctx.db.get(id);
+    const userId = await requireUser(ctx);
+    const trip = await ctx.db.get(id);
+    if (trip?.userId !== userId) return null;
+    return trip;
   },
 });
 
@@ -27,7 +35,11 @@ export const create = mutation({
     localId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    return await ctx.db.insert("trips", args);
+    const userId = await requireUser(ctx);
+    return await ctx.db.insert("trips", {
+      ...args,
+      userId,
+    });
   },
 });
 
@@ -41,6 +53,9 @@ export const updateStatus = mutation({
     ),
   },
   handler: async (ctx, { id, status }) => {
+    const userId = await requireUser(ctx);
+    const trip = await ctx.db.get(id);
+    if (trip?.userId !== userId) throw new Error("Trip not found");
     await ctx.db.patch(id, { status });
   },
 });
@@ -58,6 +73,9 @@ export const update = mutation({
     ),
   },
   handler: async (ctx, { id, ...fields }) => {
+    const userId = await requireUser(ctx);
+    const trip = await ctx.db.get(id);
+    if (trip?.userId !== userId) throw new Error("Trip not found");
     const updates: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) updates[key] = value;
@@ -71,7 +89,9 @@ export const update = mutation({
 export const remove = mutation({
   args: { id: v.id("trips") },
   handler: async (ctx, { id }) => {
-    // Delete all trip items first
+    const userId = await requireUser(ctx);
+    const trip = await ctx.db.get(id);
+    if (trip?.userId !== userId) throw new Error("Trip not found");
     const tripItems = await ctx.db
       .query("tripItems")
       .withIndex("by_tripId", (q) => q.eq("tripId", id))

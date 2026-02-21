@@ -1,0 +1,253 @@
+/* ------------------------------------------------------------------ */
+/* Theme CSS Variables                                                 */
+/* ------------------------------------------------------------------ */
+:root,
+[data-theme="light"] {
+  --color-background: #f5f5f5;
+  --color-card: #ffffff;
+  --color-text: #333333;
+  --color-text-secondary: #888888;
+  --color-text-tertiary: #666666;
+  --color-accent: #2a9d8f;
+  --color-border: #eeeeee;
+  --color-disabled: #cccccc;
+  --color-shadow: #000000;
+  --color-tab-inactive: #999999;
+  --color-icon-on-accent: #ffffff;
+}
+
+[data-theme="dark"] {
+  --color-background: #121212;
+  --color-card: #1e1e1e;
+  --color-text: #e0e0e0;
+  --color-text-secondary: #aaaaaa;
+  --color-text-tertiary: #999999;
+  --color-accent: #2a9d8f;
+  --color-border: #333333;
+  --color-disabled: #555555;
+  --color-shadow: #000000;
+  --color-tab-inactive: #666666;
+  --color-icon-on-accent: #ffffff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reset & Base                                                        */
+/* ------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  background: var(--color-background);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100%;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Utility classes                                                     */
+/* ------------------------------------------------------------------ */
+.card {
+  background: var(--color-card);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.gap-4 { gap: 4px; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.gap-10 { gap: 10px; }
+.gap-12 { gap: 12px; }
+
+.text-center {
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Scrollable area                                                     */
+/* ------------------------------------------------------------------ */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ------------------------------------------------------------------ */
+/* Screen layout – full-height flex column                             */
+/* ------------------------------------------------------------------ */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-background);
+}
+
+/* ------------------------------------------------------------------ */
+/* Tab bar                                                             */
+/* ------------------------------------------------------------------ */
+.tab-bar {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--color-card);
+  border-top: 1px solid var(--color-border);
+  padding: 6px 0 env(safe-area-inset-bottom, 6px);
+  height: 64px;
+}
+
+.tab-bar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-tab-inactive);
+  padding: 4px 12px;
+}
+
+.tab-bar a.active {
+  color: var(--color-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Bottom bar (trip detail)                                            */
+/* ------------------------------------------------------------------ */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--color-card);
+  border-top: 1px solid var(--color-border);
+  padding: 14px 20px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+/* ------------------------------------------------------------------ */
+/* Modal overlay                                                       */
+/* ------------------------------------------------------------------ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  z-index: 100;
+}
+
+.modal-backdrop.center {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-backdrop.bottom {
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.modal-content {
+  background: var(--color-card);
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-content.center {
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.modal-content.bottom {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  min-height: 400px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Form inputs                                                         */
+/* ------------------------------------------------------------------ */
+.input {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 16px;
+  color: var(--color-text);
+  width: 100%;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+}
+
+.input::placeholder {
+  color: var(--color-disabled);
+}
+
+/* ------------------------------------------------------------------ */
+/* FAB                                                                 */
+/* ------------------------------------------------------------------ */
+.fab {
+  position: fixed;
+  bottom: 100px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+  z-index: 50;
+}
+
+/* ------------------------------------------------------------------ */
+/* Spinner                                                             */
+/* ------------------------------------------------------------------ */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

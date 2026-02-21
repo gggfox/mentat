@@ -1,9 +1,14 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { requireUser } from "./lib";
 
 export const getAll = query({
   handler: async (ctx) => {
-    const allTripItems = await ctx.db.query("tripItems").collect();
+    const userId = await requireUser(ctx);
+    const allTripItems = await ctx.db
+      .query("tripItems")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .collect();
     const enriched = await Promise.all(
       allTripItems.map(async (ti) => {
         const trip = await ctx.db.get(ti.tripId);
@@ -22,12 +27,15 @@ export const getAll = query({
 export const getByTrip = query({
   args: { tripId: v.id("trips") },
   handler: async (ctx, { tripId }) => {
+    const userId = await requireUser(ctx);
+    const trip = await ctx.db.get(tripId);
+    if (trip?.userId !== userId) return [];
+
     const tripItems = await ctx.db
       .query("tripItems")
       .withIndex("by_tripId", (q) => q.eq("tripId", tripId))
       .collect();
 
-    // Enrich with item data
     const enriched = await Promise.all(
       tripItems.map(async (ti) => {
         const item = await ctx.db.get(ti.itemId);
@@ -48,9 +56,11 @@ export const add = mutation({
     localId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const userId = await requireUser(ctx);
     return await ctx.db.insert("tripItems", {
       ...args,
       checked: false,
+      userId,
     });
   },
 });
@@ -61,6 +71,9 @@ export const updatePrice = mutation({
     price: v.number(),
   },
   handler: async (ctx, { id, price }) => {
+    const userId = await requireUser(ctx);
+    const ti = await ctx.db.get(id);
+    if (ti?.userId !== userId) throw new Error("Trip item not found");
     await ctx.db.patch(id, { price });
   },
 });
@@ -71,6 +84,9 @@ export const updateQuantity = mutation({
     quantity: v.number(),
   },
   handler: async (ctx, { id, quantity }) => {
+    const userId = await requireUser(ctx);
+    const ti = await ctx.db.get(id);
+    if (ti?.userId !== userId) throw new Error("Trip item not found");
     await ctx.db.patch(id, { quantity });
   },
 });
@@ -78,8 +94,9 @@ export const updateQuantity = mutation({
 export const toggleChecked = mutation({
   args: { id: v.id("tripItems") },
   handler: async (ctx, { id }) => {
+    const userId = await requireUser(ctx);
     const item = await ctx.db.get(id);
-    if (!item) throw new Error("Trip item not found");
+    if (item?.userId !== userId) throw new Error("Trip item not found");
     await ctx.db.patch(id, { checked: !item.checked });
   },
 });
@@ -87,6 +104,9 @@ export const toggleChecked = mutation({
 export const remove = mutation({
   args: { id: v.id("tripItems") },
   handler: async (ctx, { id }) => {
+    const userId = await requireUser(ctx);
+    const ti = await ctx.db.get(id);
+    if (ti?.userId !== userId) throw new Error("Trip item not found");
     await ctx.db.delete(id);
   },
 });
@@ -94,15 +114,17 @@ export const remove = mutation({
 export const priceHistory = query({
   args: { itemId: v.id("items") },
   handler: async (ctx, { itemId }) => {
+    const userId = await requireUser(ctx);
+    const item = await ctx.db.get(itemId);
+    if (item?.userId !== userId) return [];
+
     const entries = await ctx.db
       .query("tripItems")
       .withIndex("by_itemId", (q) => q.eq("itemId", itemId))
       .collect();
 
-    // Only include entries that have a price set
     const withPrice = entries.filter((e) => e.price !== undefined);
 
-    // Enrich with trip data for dates
     const enriched = await Promise.all(
       withPrice.map(async (entry) => {
         const trip = await ctx.db.get(entry.tripId);
@@ -122,6 +144,10 @@ export const priceHistory = query({
 export const lastPrice = query({
   args: { itemId: v.id("items") },
   handler: async (ctx, { itemId }) => {
+    const userId = await requireUser(ctx);
+    const item = await ctx.db.get(itemId);
+    if (item?.userId !== userId) return null;
+
     const entries = await ctx.db
       .query("tripItems")
       .withIndex("by_itemId", (q) => q.eq("itemId", itemId))

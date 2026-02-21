@@ -1,0 +1,169 @@
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
+import { useQuery, useMutation } from "convex/react";
+import { api } from "../../convex/_generated/api";
+import type { Id } from "../../convex/_generated/dataModel";
+import { generateId } from "@/utils/generateId";
+import { authClient } from "@/lib/auth-client";
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+export interface WeightEntry {
+  _id?: Id<"weightEntries">;
+  localId: string;
+  weight: number;
+  recordedAt: number;
+}
+
+// ---------------------------------------------------------------------------
+// Storage key
+// ---------------------------------------------------------------------------
+
+const STORAGE_KEY = "weight-entries";
+
+// ---------------------------------------------------------------------------
+// Context value
+// ---------------------------------------------------------------------------
+
+interface WeightContextValue {
+  entries: WeightEntry[];
+  addEntry: (weight: number) => WeightEntry;
+  removeEntry: (localId: string) => void;
+  isLoaded: boolean;
+}
+
+const WeightContext = createContext<WeightContextValue | undefined>(undefined);
+
+// ---------------------------------------------------------------------------
+// Persist helpers
+// ---------------------------------------------------------------------------
+
+function loadFromStorage(): WeightEntry[] {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveToStorage(data: WeightEntry[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.error("Failed to save weight data", e);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Provider
+// ---------------------------------------------------------------------------
+
+export function WeightProvider({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const [entries, setEntries] = useState<WeightEntry[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  const entriesRef = useRef(entries);
+  entriesRef.current = entries;
+
+  const { data: session } = authClient.useSession();
+  const convexEntries = useQuery(api.weightEntries.getAll, session ? undefined : "skip");
+  const convexCreate = useMutation(api.weightEntries.create);
+  const convexRemove = useMutation(api.weightEntries.remove);
+
+  useEffect(() => {
+    setEntries(loadFromStorage());
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded || !convexEntries) return;
+    setEntries((prev) => {
+      const convexIds = new Set(convexEntries.map((ce) => ce._id));
+      const merged: WeightEntry[] = prev.filter(
+        (e) => !e._id || convexIds.has(e._id)
+      );
+      for (const ce of convexEntries) {
+        const idx = merged.findIndex(
+          (e) => e.localId === ce.localId || e._id === ce._id
+        );
+        const mapped: WeightEntry = {
+          _id: ce._id,
+          localId: ce.localId ?? ce._id,
+          weight: ce.weight,
+          recordedAt: ce.recordedAt,
+        };
+        if (idx >= 0) {
+          merged[idx] = mapped;
+        } else {
+          merged.push(mapped);
+        }
+      }
+      saveToStorage(merged);
+      return merged;
+    });
+  }, [convexEntries, isLoaded]);
+
+  const addEntry = useCallback(
+    (weight: number): WeightEntry => {
+      const newEntry: WeightEntry = {
+        localId: generateId(),
+        weight,
+        recordedAt: Date.now(),
+      };
+      const next = [...entriesRef.current, newEntry];
+      setEntries(next);
+      saveToStorage(next);
+      convexCreate({
+        weight: newEntry.weight,
+        recordedAt: newEntry.recordedAt,
+        localId: newEntry.localId,
+      }).catch(console.error);
+      return newEntry;
+    },
+    [convexCreate]
+  );
+
+  const removeEntry = useCallback(
+    (localId: string) => {
+      const entry = entriesRef.current.find((e) => e.localId === localId);
+      const next = entriesRef.current.filter((e) => e.localId !== localId);
+      setEntries(next);
+      saveToStorage(next);
+      if (entry?._id) {
+        convexRemove({ id: entry._id }).catch(console.error);
+      }
+    },
+    [convexRemove]
+  );
+
+  if (!isLoaded) return null;
+
+  return (
+    <WeightContext.Provider value={{ entries, addEntry, removeEntry, isLoaded }}>
+      {children}
+    </WeightContext.Provider>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Hook
+// ---------------------------------------------------------------------------
+
+export function useWeight(): WeightContextValue {
+  const ctx = useContext(WeightContext);
+  if (!ctx) {
+    throw new Error("useWeight must be used within a WeightProvider");
+  }
+  return ctx;
+}
