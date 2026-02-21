@@ -1,14 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { useTheme } from "@/context/ThemeContext";
 
 export const Route = createFileRoute("/forgot-password")({
   component: ForgotPasswordPage,
 });
 
 function ForgotPasswordPage() {
-  const { colors } = useTheme();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,135 +34,44 @@ function ForgotPasswordPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1
-          style={{
-            fontSize: 28,
-            fontWeight: 700,
-            color: colors.text,
-            textAlign: "center",
-            marginBottom: 8,
-          }}
-        >
-          Reset password
-        </h1>
-        <p
-          style={{
-            fontSize: 15,
-            color: colors.textSecondary,
-            textAlign: "center",
-            marginBottom: 28,
-          }}
-        >
+        <h1 className="auth-title">Reset password</h1>
+        <p className="auth-subtitle">
           {sent
             ? "Check your email for a reset link"
             : "Enter your email to receive a reset link"}
         </p>
 
-        {error && (
-          <div
-            style={{
-              background: "#ff4d4f18",
-              border: "1px solid #ff4d4f44",
-              borderRadius: 8,
-              padding: "10px 14px",
-              marginBottom: 16,
-              color: "#ff4d4f",
-              fontSize: 14,
-            }}
-          >
-            {error}
-          </div>
-        )}
+        {error && <div className="auth-error">{error}</div>}
 
         {sent ? (
-          <div
-            style={{
-              background: `${colors.accent}18`,
-              border: `1px solid ${colors.accent}44`,
-              borderRadius: 8,
-              padding: "10px 14px",
-              marginBottom: 16,
-              color: colors.accent,
-              fontSize: 14,
-              textAlign: "center",
-            }}
-          >
+          <div className="auth-success">
             If an account exists with that email, you'll receive a password
             reset link shortly.
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
-            <label
-              htmlFor="forgot-email"
-              style={{
-                display: "block",
-                fontSize: 13,
-                fontWeight: 600,
-                color: colors.textSecondary,
-                marginBottom: 6,
-              }}
-            >
+            <label htmlFor="forgot-email" className="auth-label">
               Email
             </label>
             <input
               id="forgot-email"
               type="email"
+              className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={{
-                width: "100%",
-                padding: "12px 14px",
-                borderRadius: 10,
-                border: `1px solid ${colors.border}`,
-                background: colors.background,
-                color: colors.text,
-                fontSize: 16,
-                marginBottom: 24,
-                outline: "none",
-                boxSizing: "border-box",
-              }}
+              style={{ marginBottom: 24 }}
             />
 
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                width: "100%",
-                padding: "14px 0",
-                borderRadius: 10,
-                border: "none",
-                background: loading ? colors.disabled : colors.accent,
-                color: colors.iconOnAccent,
-                fontSize: 16,
-                fontWeight: 600,
-                cursor: loading ? "not-allowed" : "pointer",
-              }}
-            >
+            <button type="submit" disabled={loading} className="auth-submit">
               {loading ? "Sending..." : "Send reset link"}
             </button>
           </form>
         )}
 
-        <p
-          style={{
-            textAlign: "center",
-            marginTop: 20,
-            fontSize: 14,
-            color: colors.textSecondary,
-          }}
-        >
+        <p className="auth-footer">
           Back to{" "}
-          <Link
-            to="/sign-in"
-            style={{
-              color: colors.accent,
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            Sign in
-          </Link>
+          <Link to="/sign-in">Sign in</Link>
         </p>
       </div>
     </div>
