@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { useGroceryStore } from "@/stores/groceryStore";
+import type { GroceryItem, Trip, TripItem } from "@/stores/groceryStore";
 import { authClient } from "@/lib/auth-client";
 
 export function useGrocerySync() {
@@ -66,4 +67,83 @@ export function useGrocerySync() {
     if (!isHydrated || !convexTripItems) return;
     useGroceryStore.getState()._mergeTripItems(convexTripItems);
   }, [convexTripItems, isHydrated]);
+
+  const pushUnsynced = useCallback(() => {
+    const state = useGroceryStore.getState();
+    const { _convex, _syncingIds, _markSyncing, _unmarkSyncing } = state;
+
+    const unsyncedItems = state.items.filter(
+      (i: GroceryItem) => !i._id && !_syncingIds.has(i.localId)
+    );
+    for (const item of unsyncedItems) {
+      _markSyncing(item.localId);
+      _convex
+        .createItem?.({
+          name: item.name,
+          emoji: item.emoji,
+          category: item.category,
+          pricingType: item.pricingType,
+          unit: item.unit,
+          localId: item.localId,
+        })
+        ?.catch((err: unknown) => {
+          console.error("Failed to push item", item.localId, err);
+          _unmarkSyncing(item.localId);
+        });
+    }
+
+    const unsyncedTrips = state.trips.filter(
+      (t: Trip) => !t._id && !_syncingIds.has(t.localId)
+    );
+    for (const trip of unsyncedTrips) {
+      _markSyncing(trip.localId);
+      _convex
+        .createTrip?.({
+          name: trip.name,
+          createdAt: trip.createdAt,
+          status: trip.status,
+          localId: trip.localId,
+        })
+        ?.catch((err: unknown) => {
+          console.error("Failed to push trip", trip.localId, err);
+          _unmarkSyncing(trip.localId);
+        });
+    }
+
+    const unsyncedTripItems = state.tripItems.filter(
+      (ti: TripItem) => !ti._id && !_syncingIds.has(ti.localId)
+    );
+    for (const ti of unsyncedTripItems) {
+      const trip = state.trips.find((t: Trip) => t.localId === ti.tripId);
+      const item = state.items.find(
+        (i: GroceryItem) => i.localId === ti.itemId
+      );
+      if (!trip?._id || !item?._id) continue;
+      _markSyncing(ti.localId);
+      _convex
+        .addTripItem?.({
+          tripId: trip._id,
+          itemId: item._id,
+          quantity: ti.quantity,
+          price: ti.price,
+          localId: ti.localId,
+        })
+        ?.catch((err: unknown) => {
+          console.error("Failed to push tripItem", ti.localId, err);
+          _unmarkSyncing(ti.localId);
+        });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated || !session) return;
+    pushUnsynced();
+  }, [
+    convexItems,
+    convexTrips,
+    convexTripItems,
+    isHydrated,
+    session,
+    pushUnsynced,
+  ]);
 }

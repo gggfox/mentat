@@ -57,6 +57,13 @@ export const add = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
+    if (args.localId) {
+      const existing = await ctx.db
+        .query("tripItems")
+        .withIndex("by_localId", (q) => q.eq("localId", args.localId))
+        .first();
+      if (existing && existing.userId === userId) return existing._id;
+    }
     return await ctx.db.insert("tripItems", {
       ...args,
       checked: false,

@@ -84,6 +84,10 @@ interface GroceryState {
   _convex: ConvexMutations;
   _setConvexMutations: (mutations: ConvexMutations) => void;
 
+  _syncingIds: Set<string>;
+  _markSyncing: (localId: string) => void;
+  _unmarkSyncing: (localId: string) => void;
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _mergeItems: (convexItems: any[]) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -131,6 +135,18 @@ export const useGroceryStore = create<GroceryState>()(
 
       _convex: NULL_CONVEX,
       _setConvexMutations: (mutations) => set({ _convex: mutations }),
+
+      _syncingIds: new Set<string>(),
+      _markSyncing: (localId) => {
+        const next = new Set(get()._syncingIds);
+        next.add(localId);
+        set({ _syncingIds: next });
+      },
+      _unmarkSyncing: (localId) => {
+        const next = new Set(get()._syncingIds);
+        next.delete(localId);
+        set({ _syncingIds: next });
+      },
 
       _mergeItems: (convexItems) => {
         set((s) => {
