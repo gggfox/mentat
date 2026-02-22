@@ -26,8 +26,8 @@ function TripDetailScreen() {
     tripItems,
     showAddModal,
     setShowAddModal,
-    editingItem,
-    setEditingItem,
+    editingContext,
+    setEditingContext,
     editingPriceId,
     editingPriceValue,
     setEditingPriceId,
@@ -133,7 +133,13 @@ function TripDetailScreen() {
                 onToggleChecked={toggleTripItemChecked}
                 onQuantityChange={handleQuantityChange}
                 onRemove={handleRemoveItem}
-                onEditItem={(item) => setEditingItem(item)}
+                onEditItem={(item) =>
+                  setEditingContext({
+                    item,
+                    tripItemLocalId: ti.localId,
+                    quantity: ti.quantity,
+                  })
+                }
               />
             ))
           )}
@@ -156,8 +162,8 @@ function TripDetailScreen() {
         />
 
         <EditItemModal
-          item={editingItem}
-          onDismiss={() => setEditingItem(null)}
+          editing={editingContext}
+          onDismiss={() => setEditingContext(null)}
           onSave={handleEditSave}
         />
       </div>

@@ -36,6 +36,7 @@ const STORAGE_KEY = "weight-entries";
 interface WeightContextValue {
   entries: WeightEntry[];
   addEntry: (weight: number) => WeightEntry;
+  updateEntry: (localId: string, weight: number) => void;
   removeEntry: (localId: string) => void;
   isLoaded: boolean;
 }
@@ -79,6 +80,7 @@ export function WeightProvider({
   const { data: session } = authClient.useSession();
   const convexEntries = useQuery(api.weightEntries.getAll, session ? undefined : "skip");
   const convexCreate = useMutation(api.weightEntries.create);
+  const convexUpdate = useMutation(api.weightEntries.update);
   const convexRemove = useMutation(api.weightEntries.remove);
 
   useEffect(() => {
@@ -134,6 +136,21 @@ export function WeightProvider({
     [convexCreate]
   );
 
+  const updateEntry = useCallback(
+    (localId: string, weight: number) => {
+      const next = entriesRef.current.map((e) =>
+        e.localId === localId ? { ...e, weight } : e
+      );
+      setEntries(next);
+      saveToStorage(next);
+      const entry = entriesRef.current.find((e) => e.localId === localId);
+      if (entry?._id) {
+        convexUpdate({ id: entry._id, weight }).catch(console.error);
+      }
+    },
+    [convexUpdate]
+  );
+
   const removeEntry = useCallback(
     (localId: string) => {
       const entry = entriesRef.current.find((e) => e.localId === localId);
@@ -150,7 +167,7 @@ export function WeightProvider({
   if (!isLoaded) return null;
 
   return (
-    <WeightContext.Provider value={{ entries, addEntry, removeEntry, isLoaded }}>
+    <WeightContext.Provider value={{ entries, addEntry, updateEntry, removeEntry, isLoaded }}>
       {children}
     </WeightContext.Provider>
   );

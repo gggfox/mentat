@@ -6,6 +6,7 @@ import {
   type GroceryItem,
   type PricingType,
 } from "@/stores/groceryStore";
+import type { EditingContext } from "@/components/trip/EditItemModal";
 
 export function useTripDetail(tripId: string) {
   const {
@@ -42,7 +43,9 @@ export function useTripDetail(tripId: string) {
   const tripItems = getTripItems(tripId);
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [editingItem, setEditingItem] = useState<GroceryItem | null>(null);
+  const [editingContext, setEditingContext] = useState<EditingContext | null>(
+    null
+  );
 
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [editingPriceValue, setEditingPriceValue] = useState("");
@@ -108,11 +111,27 @@ export function useTripDetail(tripId: string) {
   };
 
   const handleEditSave = (
-    localId: string,
-    updates: { name: string; emoji?: string }
+    itemLocalId: string,
+    updates: {
+      name: string;
+      emoji?: string;
+      quantity: number;
+      pricingType?: PricingType;
+      unit?: string;
+    },
+    tripItemLocalId: string
   ) => {
-    updateItem(localId, updates);
-    setEditingItem(null);
+    updateItem(itemLocalId, {
+      name: updates.name,
+      emoji: updates.emoji,
+      pricingType: updates.pricingType,
+      unit: updates.unit,
+    });
+    updateTripItemQuantity(
+      tripItemLocalId,
+      Math.round(updates.quantity * 10) / 10
+    );
+    setEditingContext(null);
   };
 
   return {
@@ -120,8 +139,8 @@ export function useTripDetail(tripId: string) {
     tripItems,
     showAddModal,
     setShowAddModal,
-    editingItem,
-    setEditingItem,
+    editingContext,
+    setEditingContext,
     editingPriceId,
     editingPriceValue,
     setEditingPriceId,

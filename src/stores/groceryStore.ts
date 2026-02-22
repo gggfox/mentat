@@ -98,7 +98,12 @@ interface GroceryState {
   createItem: (input: Omit<GroceryItem, "localId">) => GroceryItem;
   updateItem: (
     localId: string,
-    fields: { name?: string; emoji?: string }
+    fields: {
+      name?: string;
+      emoji?: string;
+      pricingType?: PricingType;
+      unit?: string;
+    }
   ) => void;
   searchItems: (query: string) => GroceryItem[];
 

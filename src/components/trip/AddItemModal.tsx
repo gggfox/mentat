@@ -313,7 +313,7 @@ export function AddItemModal({
               value={newItemPricingType}
               onChange={(pt) => {
                 setNewItemPricingType(pt);
-                setNewItemUnit(pt === "unit" ? "each" : "lb");
+                setNewItemUnit(pt === "unit" ? "each" : "kg");
               }}
             />
           </FormField>

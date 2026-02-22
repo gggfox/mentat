@@ -28,6 +28,19 @@ export const create = mutation({
   },
 });
 
+export const update = mutation({
+  args: {
+    id: v.id("weightEntries"),
+    weight: v.number(),
+  },
+  handler: async (ctx, { id, weight }) => {
+    const userId = await requireUser(ctx);
+    const entry = await ctx.db.get(id);
+    if (entry?.userId !== userId) throw new Error("Weight entry not found");
+    await ctx.db.patch(id, { weight });
+  },
+});
+
 export const remove = mutation({
   args: { id: v.id("weightEntries") },
   handler: async (ctx, { id }) => {

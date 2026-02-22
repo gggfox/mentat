@@ -1,18 +1,30 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
-import type { GroceryItem } from "@/stores/groceryStore";
+import type { GroceryItem, PricingType } from "@/stores/groceryStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { FormField, ThemedTextInput } from "@/components/FormField";
+import { QuantityControl } from "@/components/QuantityControl";
+
+export interface EditingContext {
+  item: GroceryItem;
+  tripItemLocalId: string;
+  quantity: number;
+}
 
 interface EditItemModalProps {
-  item: GroceryItem | null;
+  editing: EditingContext | null;
   onDismiss: () => void;
-  onSave: (localId: string, updates: { name: string; emoji?: string }) => void;
+  onSave: (
+    itemLocalId: string,
+    updates: { name: string; emoji?: string; quantity: number; pricingType: PricingType; unit: string },
+    tripItemLocalId: string
+  ) => void;
 }
 
 export function EditItemModal({
-  item,
+  editing,
   onDismiss,
   onSave,
 }: Readonly<EditItemModalProps>) {
@@ -20,24 +32,37 @@ export function EditItemModal({
 
   const [editName, setEditName] = useState("");
   const [editEmoji, setEditEmoji] = useState("");
+  const [editQuantity, setEditQuantity] = useState(1);
+  const [editPricingType, setEditPricingType] = useState<PricingType>("unit");
+  const [editUnit, setEditUnit] = useState("each");
 
   useEffect(() => {
-    if (item) {
-      setEditName(item.name);
-      setEditEmoji(item.emoji ?? "");
+    if (editing) {
+      setEditName(editing.item.name);
+      setEditEmoji(editing.item.emoji ?? "");
+      setEditQuantity(editing.quantity);
+      setEditPricingType(editing.item.pricingType);
+      setEditUnit(editing.item.unit);
     }
-  }, [item]);
+  }, [editing]);
 
   const handleSave = () => {
-    if (!item) return;
+    if (!editing) return;
     const name = editName.trim();
     if (!name) return;
-    onSave(item.localId, { name, emoji: editEmoji || undefined });
+    onSave(
+      editing.item.localId,
+      { name, emoji: editEmoji || undefined, quantity: editQuantity, pricingType: editPricingType, unit: editUnit },
+      editing.tripItemLocalId
+    );
   };
+
+  const isWeight = editPricingType === "weight";
+  const step = isWeight ? 0.1 : 1;
 
   return (
     <BottomSheetModal
-      visible={item !== null}
+      visible={editing !== null}
       onDismiss={onDismiss}
       position="center"
     >
@@ -66,13 +91,57 @@ export function EditItemModal({
         />
       </FormField>
 
-      <FormField label="Emoji" style={{ marginBottom: 24 }}>
+      <FormField label="Emoji" style={{ marginBottom: 16 }}>
         <ThemedTextInput
           value={editEmoji}
           onChange={(e) => setEditEmoji(e.target.value)}
           placeholder="🛒"
           style={{ fontSize: 20 }}
         />
+      </FormField>
+
+      <FormField label="Pricing Type" style={{ marginBottom: 16 }}>
+        <SegmentedControl<PricingType>
+          options={[
+            { value: "unit", label: "Per Unit" },
+            { value: "weight", label: "By Weight" },
+          ]}
+          value={editPricingType}
+          onChange={(pt) => {
+            setEditPricingType(pt);
+            setEditUnit(pt === "unit" ? "each" : "kg");
+          }}
+        />
+      </FormField>
+
+      <FormField label="Unit" style={{ marginBottom: 16 }}>
+        <ThemedTextInput
+          value={editUnit}
+          onChange={(e) => setEditUnit(e.target.value)}
+          placeholder="each, lb, kg..."
+        />
+      </FormField>
+
+      <FormField
+        label={isWeight ? `Weight (${editUnit})` : `Quantity (${editUnit})`}
+        style={{ marginBottom: 24 }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "8px 0",
+          }}
+        >
+          <QuantityControl
+            value={editQuantity}
+            onChange={(v) => setEditQuantity(Math.round(v * 10) / 10)}
+            step={step}
+            min={isWeight ? 0.1 : 1}
+            formatValue={(v) => (isWeight ? v.toFixed(1) : String(v))}
+          />
+        </div>
       </FormField>
 
       <div style={{ display: "flex", gap: 12 }}>

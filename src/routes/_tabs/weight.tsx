@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { PlusCircle, Dumbbell, Scale, Trash2 } from "lucide-react";
+import { PlusCircle, Dumbbell, Scale, Trash2, Check, X } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -19,8 +19,18 @@ export const Route = createFileRoute("/_tabs/weight")({
 
 function WeightScreen() {
   const { colors } = useTheme();
-  const { entries, addEntry, removeEntry } = useWeight();
+  const { entries, addEntry, updateEntry, removeEntry } = useWeight();
   const [weightInput, setWeightInput] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState("");
+  const editInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editingId && editInputRef.current) {
+      editInputRef.current.focus();
+      editInputRef.current.select();
+    }
+  }, [editingId]);
 
   const sortedAsc = [...entries].sort((a, b) => a.recordedAt - b.recordedAt);
   const sortedDesc = [...entries].sort((a, b) => b.recordedAt - a.recordedAt);
@@ -40,6 +50,28 @@ function WeightScreen() {
     if (window.confirm(`Remove ${weight} lbs entry?`)) {
       removeEntry(localId);
     }
+  };
+
+  const startEditing = (localId: string, currentWeight: number) => {
+    setEditingId(localId);
+    setEditValue(currentWeight.toString());
+  };
+
+  const confirmEdit = () => {
+    if (!editingId) return;
+    const value = Number.parseFloat(editValue);
+    if (Number.isNaN(value) || value <= 0) {
+      cancelEdit();
+      return;
+    }
+    updateEntry(editingId, value);
+    setEditingId(null);
+    setEditValue("");
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditValue("");
   };
 
   const formatDate = (timestamp: number) => {
@@ -290,63 +322,124 @@ function WeightScreen() {
             >
               History
             </span>
-            {sortedDesc.map((entry) => (
-              <div
-                key={entry.localId}
-                className="card"
-                style={{
-                  padding: 16,
-                  marginBottom: 10,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <div
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 20,
-                      background: colors.accent + "18",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Dumbbell size={20} color={colors.accent} />
+            {sortedDesc.map((entry) => {
+              const isEditing = editingId === entry.localId;
+              return (
+                <div
+                  key={entry.localId}
+                  className="card"
+                  style={{
+                    padding: 16,
+                    marginBottom: 10,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 20,
+                        background: colors.accent + "18",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Dumbbell size={20} color={colors.accent} />
+                    </div>
+                    <div>
+                      {isEditing ? (
+                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <input
+                            ref={editInputRef}
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") confirmEdit();
+                              if (e.key === "Escape") cancelEdit();
+                            }}
+                            onBlur={confirmEdit}
+                            inputMode="decimal"
+                            style={{
+                              width: 80,
+                              fontSize: 18,
+                              fontWeight: 700,
+                              color: colors.text,
+                              background: colors.background,
+                              border: `1.5px solid ${colors.accent}`,
+                              borderRadius: 8,
+                              padding: "4px 8px",
+                              outline: "none",
+                            }}
+                          />
+                          <span style={{ fontSize: 14, color: colors.textSecondary }}>
+                            lbs
+                          </span>
+                        </div>
+                      ) : (
+                        <span
+                          onClick={() => startEditing(entry.localId, entry.weight)}
+                          style={{
+                            fontSize: 18,
+                            fontWeight: 700,
+                            color: colors.text,
+                            cursor: "pointer",
+                            borderBottom: `1px dashed ${colors.border}`,
+                            paddingBottom: 1,
+                          }}
+                        >
+                          {entry.weight.toFixed(1)} lbs
+                        </span>
+                      )}
+                      <p
+                        style={{
+                          fontSize: 13,
+                          color: colors.textSecondary,
+                          marginTop: 2,
+                        }}
+                      >
+                        {formatDateTime(entry.recordedAt)}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <span
-                      style={{
-                        fontSize: 18,
-                        fontWeight: 700,
-                        color: colors.text,
-                      }}
-                    >
-                      {entry.weight.toFixed(1)} lbs
-                    </span>
-                    <p
-                      style={{
-                        fontSize: 13,
-                        color: colors.textSecondary,
-                        marginTop: 2,
-                      }}
-                    >
-                      {formatDateTime(entry.recordedAt)}
-                    </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                    {isEditing ? (
+                      <>
+                        <button
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={confirmEdit}
+                          style={{ display: "flex", padding: 4 }}
+                          aria-label="Confirm edit"
+                        >
+                          <Check size={18} color="#22c55e" />
+                        </button>
+                        <button
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={cancelEdit}
+                          style={{ display: "flex", padding: 4 }}
+                          aria-label="Cancel edit"
+                        >
+                          <X size={18} color={colors.textTertiary} />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          handleDeleteEntry(entry.localId, entry.weight)
+                        }
+                        style={{ display: "flex", padding: 4 }}
+                        aria-label="Delete entry"
+                      >
+                        <Trash2 size={18} color={colors.textTertiary} />
+                      </button>
+                    )}
                   </div>
                 </div>
-                <button
-                  onClick={() =>
-                    handleDeleteEntry(entry.localId, entry.weight)
-                  }
-                  style={{ display: "flex", padding: 4 }}
-                >
-                  <Trash2 size={18} color={colors.textTertiary} />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
