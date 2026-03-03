@@ -1,7 +1,6 @@
-import { CheckCircle2, Circle, XCircle } from "lucide-react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import type { TripStatus, GroceryItem, TripItem } from "@/stores/groceryStore";
-import { QuantityControl } from "@/components/QuantityControl";
 
 interface TripItemCardProps {
   tripItem: TripItem & { item?: GroceryItem };
@@ -13,8 +12,6 @@ interface TripItemCardProps {
   onEditPriceChange: (value: string) => void;
   onPriceSave: (localId: string) => void;
   onToggleChecked: (localId: string) => void;
-  onQuantityChange: (localId: string, newQuantity: number) => void;
-  onRemove: (localId: string, name: string) => void;
   onEditItem: (item: GroceryItem) => void;
 }
 
@@ -28,8 +25,6 @@ export function TripItemCard({
   onEditPriceChange,
   onPriceSave,
   onToggleChecked,
-  onQuantityChange,
-  onRemove,
   onEditItem,
 }: Readonly<TripItemCardProps>) {
   const { colors } = useTheme();
@@ -43,6 +38,7 @@ export function TripItemCard({
 
   return (
     <div
+      className="trip-item-card"
       onClick={() => {
         if (ti.item) onEditItem(ti.item);
       }}
@@ -64,21 +60,19 @@ export function TripItemCard({
         cursor: "pointer",
       }}
     >
-      {tripStatus !== "planning" && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleChecked(ti.localId);
-          }}
-          style={{ marginRight: 10, display: "flex" }}
-        >
-          {ti.checked ? (
-            <CheckCircle2 size={24} color="#22c55e" />
-          ) : (
-            <Circle size={24} color={colors.disabled} />
-          )}
-        </button>
-      )}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleChecked(ti.localId);
+        }}
+        style={{ marginRight: 10, display: "flex" }}
+      >
+        {ti.checked ? (
+          <CheckCircle2 size={24} color="#22c55e" />
+        ) : (
+          <Circle size={24} color={colors.disabled} />
+        )}
+      </button>
 
       {itemEmoji && (
         <span style={{ fontSize: 28, marginRight: 10 }}>{itemEmoji}</span>
@@ -106,22 +100,7 @@ export function TripItemCard({
         </p>
       </div>
 
-      {tripStatus === "planning" && (
-        <div
-          style={{ marginRight: 8 }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <QuantityControl
-            value={ti.quantity}
-            onChange={(newQty) => onQuantityChange(ti.localId, newQty)}
-            step={isWeightBased ? 0.5 : 1}
-            min={0.1}
-            formatValue={(v) => (isWeightBased ? v.toFixed(1) : String(v))}
-          />
-        </div>
-      )}
-
-      {tripStatus === "shopping" && (
+      {tripStatus !== "completed" && (
         <div onClick={(e) => e.stopPropagation()}>
           <PriceCell
             tripItemId={ti.localId}
@@ -166,17 +145,6 @@ export function TripItemCard({
         </div>
       )}
 
-      {tripStatus === "planning" && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove(ti.localId, itemName);
-          }}
-          style={{ marginLeft: 4, display: "flex" }}
-        >
-          <XCircle size={22} color={colors.disabled} />
-        </button>
-      )}
     </div>
   );
 }

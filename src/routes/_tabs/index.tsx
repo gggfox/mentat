@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Plus, ShoppingBasket, Pencil, ShoppingCart, CheckCircle2 } from "lucide-react";
+import { Plus, ShoppingBasket, Pencil, CheckCircle2 } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useTheme } from "@/context/ThemeContext";
 import { useGroceryStore } from "@/stores/groceryStore";
 import { STATUS_CONFIG } from "@/constants/TripStatus";
-import { ScreenHeader } from "@/components/ScreenHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { FormField, ThemedTextInput } from "@/components/FormField";
@@ -16,7 +15,6 @@ export const Route = createFileRoute("/_tabs/")({
 
 const STATUS_ICONS: Record<string, React.FC<{ size: number; color: string }>> = {
   pencil: Pencil,
-  cart: ShoppingCart,
   "check-circle": CheckCircle2,
 };
 
@@ -63,8 +61,6 @@ function TripsScreen() {
 
   return (
     <div className="screen">
-      <ScreenHeader title="Grocery Trips" subtitle="Plan your shopping lists" />
-
       <div className="scroll-area" style={{ padding: 16, paddingBottom: 100 }}>
         {sortedTrips.length === 0 ? (
           <EmptyState
@@ -74,9 +70,10 @@ function TripsScreen() {
             iconSize={80}
           />
         ) : (
-          sortedTrips.map((trip) => {
+          <div className="trips-grid">
+          {sortedTrips.map((trip) => {
             const items = getTripItems(trip.localId);
-            const status = STATUS_CONFIG[trip.status];
+            const status = STATUS_CONFIG[trip.status] ?? STATUS_CONFIG.planning;
             const StatusIcon = STATUS_ICONS[status.icon];
             const total = items.reduce((sum, ti) => {
               if (ti.price !== undefined) {
@@ -174,7 +171,8 @@ function TripsScreen() {
                 </div>
               </div>
             );
-          })
+          })}
+          </div>
         )}
       </div>
 

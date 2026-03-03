@@ -13,6 +13,8 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { WeightProvider } from "@/context/WeightContext";
 import { useGrocerySync } from "@/hooks/useGrocerySync";
 import { useGroceryStore } from "@/stores/groceryStore";
+import { useHabitSync } from "@/hooks/useHabitSync";
+import { useHabitStore } from "@/stores/habitStore";
 import globalCss from "@/styles/global.css?url";
 
 function GrocerySync() {
@@ -20,6 +22,14 @@ function GrocerySync() {
     useGroceryStore.persist.rehydrate();
   }, []);
   useGrocerySync();
+  return null;
+}
+
+function HabitSync() {
+  useEffect(() => {
+    useHabitStore.persist.rehydrate();
+  }, []);
+  useHabitSync();
   return null;
 }
 
@@ -33,7 +43,7 @@ export const Route = createRootRoute({
           "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
       },
       { title: "Mentat" },
-      { name: "theme-color", content: "#2a9d8f" },
+      { name: "theme-color", content: "#4169E1" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
@@ -57,6 +67,7 @@ function RootComponent() {
       <ConvexBetterAuthProvider client={convex} authClient={authClient}>
         <ThemeProvider>
           <GrocerySync />
+          <HabitSync />
           <WeightProvider>
             <Outlet />
           </WeightProvider>

@@ -27,11 +27,7 @@ export const create = mutation({
   args: {
     name: v.string(),
     createdAt: v.number(),
-    status: v.union(
-      v.literal("planning"),
-      v.literal("shopping"),
-      v.literal("completed")
-    ),
+    status: v.union(v.literal("planning"), v.literal("completed")),
     localId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -53,11 +49,7 @@ export const create = mutation({
 export const updateStatus = mutation({
   args: {
     id: v.id("trips"),
-    status: v.union(
-      v.literal("planning"),
-      v.literal("shopping"),
-      v.literal("completed")
-    ),
+    status: v.union(v.literal("planning"), v.literal("completed")),
   },
   handler: async (ctx, { id, status }) => {
     const userId = await requireUser(ctx);
@@ -71,13 +63,7 @@ export const update = mutation({
   args: {
     id: v.id("trips"),
     name: v.optional(v.string()),
-    status: v.optional(
-      v.union(
-        v.literal("planning"),
-        v.literal("shopping"),
-        v.literal("completed")
-      )
-    ),
+    status: v.optional(v.union(v.literal("planning"), v.literal("completed"))),
   },
   handler: async (ctx, { id, ...fields }) => {
     const userId = await requireUser(ctx);

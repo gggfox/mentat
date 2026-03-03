@@ -9,6 +9,8 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as habitEntries from "../habitEntries.js";
+import type * as habits from "../habits.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
@@ -24,6 +26,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  habitEntries: typeof habitEntries;
+  habits: typeof habits;
   http: typeof http;
   items: typeof items;
   lib: typeof lib;

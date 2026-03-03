@@ -100,7 +100,7 @@ export function AddItemModal({
     <BottomSheetModal
       visible={visible}
       onDismiss={handleDismiss}
-      position="bottom"
+      position="center"
     >
       {/* Header */}
       <div

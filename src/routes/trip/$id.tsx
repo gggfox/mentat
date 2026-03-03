@@ -1,16 +1,24 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ShoppingBag } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ShoppingBag } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { useTripDetail } from "@/hooks/useTripDetail";
 import { AuthGuard } from "@/components/AuthGuard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { EmptyState } from "@/components/EmptyState";
-import { StatusStepper } from "@/components/trip/StatusStepper";
 import { TripItemCard } from "@/components/trip/TripItemCard";
 import { TripBottomBar } from "@/components/trip/TripBottomBar";
 import { AddItemModal } from "@/components/trip/AddItemModal";
 import { EditItemModal } from "@/components/trip/EditItemModal";
+
+type SortOption = "name-asc" | "name-desc" | "price-asc" | "price-desc";
+
+const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+  { value: "name-asc", label: "A–Z" },
+  { value: "name-desc", label: "Z–A" },
+  { value: "price-asc", label: "$ Low" },
+  { value: "price-desc", label: "$ High" },
+];
 
 export const Route = createFileRoute("/trip/$id")({
   component: TripDetailScreen,
@@ -39,8 +47,6 @@ function TripDetailScreen() {
     handleAddExistingItem,
     handleCreateAndAddItem,
     handlePriceSave,
-    handleRemoveItem,
-    handleQuantityChange,
     handleEditSave,
     toggleTripItemChecked,
   } = useTripDetail(id);
@@ -49,6 +55,24 @@ function TripDetailScreen() {
     () => new Set(tripItems.map((ti) => ti.itemId)),
     [tripItems]
   );
+
+  const [sortOption, setSortOption] = useState<SortOption | null>(null);
+
+  const sortedItems = useMemo(() => {
+    if (!sortOption) return tripItems;
+    return [...tripItems].sort((a, b) => {
+      switch (sortOption) {
+        case "name-asc":
+          return (a.item?.name ?? "").localeCompare(b.item?.name ?? "");
+        case "name-desc":
+          return (b.item?.name ?? "").localeCompare(a.item?.name ?? "");
+        case "price-asc":
+          return (a.price ?? Infinity) - (b.price ?? Infinity);
+        case "price-desc":
+          return (b.price ?? -Infinity) - (a.price ?? -Infinity);
+      }
+    });
+  }, [tripItems, sortOption]);
 
   if (!trip) {
     return (
@@ -96,10 +120,41 @@ function TripDetailScreen() {
             </button>
           }
         >
-          <StatusStepper
-            currentStatus={trip.status}
-            onStatusChange={handleStatusChange}
-          />
+          <button
+            onClick={() =>
+              handleStatusChange(
+                trip.status === "completed" ? "planning" : "completed"
+              )
+            }
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "8px 16px",
+              borderRadius: 10,
+              background:
+                trip.status === "completed" ? "#22c55e20" : "transparent",
+              border: `1px solid ${trip.status === "completed" ? "#22c55e" : colors.border}`,
+              gap: 6,
+            }}
+          >
+            <CheckCircle2
+              size={16}
+              color={
+                trip.status === "completed" ? "#22c55e" : colors.disabled
+              }
+            />
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color:
+                  trip.status === "completed" ? "#22c55e" : colors.disabled,
+              }}
+            >
+              Completed
+            </span>
+          </button>
         </ScreenHeader>
 
         <div
@@ -114,34 +169,56 @@ function TripDetailScreen() {
               iconSize={64}
             />
           ) : (
-            tripItems.map((ti) => (
-              <TripItemCard
-                key={ti.localId}
-                tripItem={ti}
-                tripStatus={trip.status}
-                lastPrice={ti.item ? getLastPrice(ti.item.localId) : undefined}
-                editingPriceId={editingPriceId}
-                editingPriceValue={editingPriceValue}
-                onEditPriceStart={(localId, currentPrice) => {
-                  setEditingPriceId(localId);
-                  setEditingPriceValue(
-                    currentPrice !== undefined ? currentPrice.toString() : ""
-                  );
-                }}
-                onEditPriceChange={setEditingPriceValue}
-                onPriceSave={handlePriceSave}
-                onToggleChecked={toggleTripItemChecked}
-                onQuantityChange={handleQuantityChange}
-                onRemove={handleRemoveItem}
-                onEditItem={(item) =>
-                  setEditingContext({
-                    item,
-                    tripItemLocalId: ti.localId,
-                    quantity: ti.quantity,
-                  })
-                }
-              />
-            ))
+            <>
+              <div className="sort-bar">
+                {SORT_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    className={`sort-pill${sortOption === opt.value ? " active" : ""}`}
+                    onClick={() =>
+                      setSortOption(
+                        sortOption === opt.value ? null : opt.value
+                      )
+                    }
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="trip-items-grid">
+                {sortedItems.map((ti) => (
+                  <TripItemCard
+                    key={ti.localId}
+                    tripItem={ti}
+                    tripStatus={trip.status}
+                    lastPrice={
+                      ti.item ? getLastPrice(ti.item.localId) : undefined
+                    }
+                    editingPriceId={editingPriceId}
+                    editingPriceValue={editingPriceValue}
+                    onEditPriceStart={(localId, currentPrice) => {
+                      setEditingPriceId(localId);
+                      setEditingPriceValue(
+                        currentPrice !== undefined
+                          ? currentPrice.toString()
+                          : ""
+                      );
+                    }}
+                    onEditPriceChange={setEditingPriceValue}
+                    onPriceSave={handlePriceSave}
+                    onToggleChecked={toggleTripItemChecked}
+                    onEditItem={(item) =>
+                      setEditingContext({
+                        item,
+                        tripItemLocalId: ti.localId,
+                        quantity: ti.quantity,
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
 

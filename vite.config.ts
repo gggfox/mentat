@@ -74,7 +74,7 @@ export default defineConfig({
       manifest: {
         name: "Mentat",
         short_name: "Mentat",
-        theme_color: "#2a9d8f",
+        theme_color: "#4169E1",
         background_color: "#000000",
         display: "standalone",
         start_url: "/",

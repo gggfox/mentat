@@ -17,11 +17,7 @@ export default defineSchema({
   trips: defineTable({
     name: v.string(),
     createdAt: v.number(),
-    status: v.union(
-      v.literal("planning"),
-      v.literal("shopping"),
-      v.literal("completed")
-    ),
+    status: v.union(v.literal("planning"), v.literal("completed")),
     localId: v.optional(v.string()),
     userId: v.optional(v.string()),
   })
@@ -48,6 +44,33 @@ export default defineSchema({
     localId: v.optional(v.string()),
     userId: v.optional(v.string()),
   })
+    .index("by_localId", ["localId"])
+    .index("by_userId", ["userId"]),
+
+  habits: defineTable({
+    name: v.string(),
+    color: v.string(),
+    type: v.union(v.literal("daily"), v.literal("progress")),
+    totalSteps: v.optional(v.number()),
+    targetDate: v.optional(v.string()),
+    archived: v.boolean(),
+    createdAt: v.number(),
+    localId: v.optional(v.string()),
+    userId: v.optional(v.string()),
+  })
+    .index("by_localId", ["localId"])
+    .index("by_userId", ["userId"]),
+
+  habitEntries: defineTable({
+    habitId: v.string(),
+    date: v.string(),
+    completed: v.boolean(),
+    value: v.optional(v.number()),
+    localId: v.optional(v.string()),
+    userId: v.optional(v.string()),
+  })
+    .index("by_habitId", ["habitId"])
+    .index("by_date", ["date"])
     .index("by_localId", ["localId"])
     .index("by_userId", ["userId"]),
 });

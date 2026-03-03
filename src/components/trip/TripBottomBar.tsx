@@ -31,8 +31,7 @@ export function TripBottomBar({
         <div>
           <p style={{ fontSize: 13, color: colors.textSecondary }}>
             {itemCount} {itemCount === 1 ? "item" : "items"}
-            {tripStatus !== "planning" &&
-              ` · ${checkedCount}/${itemCount} checked`}
+            {` · ${checkedCount}/${itemCount} checked`}
           </p>
           <p
             style={{

@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, Link, useMatches } from "@tanstack/react-router";
-import { List, Scale, User } from "lucide-react";
+import { List, CalendarCheck, Scale, User } from "lucide-react";
 import { AuthGuard } from "@/components/AuthGuard";
 
 export const Route = createFileRoute("/_tabs")({
@@ -8,6 +8,7 @@ export const Route = createFileRoute("/_tabs")({
 
 const TABS = [
   { to: "/", label: "Trips", icon: List },
+  { to: "/habits", label: "Habits", icon: CalendarCheck },
   { to: "/weight", label: "Weight", icon: Scale },
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
@@ -18,7 +19,7 @@ function TabsLayout() {
 
   return (
     <AuthGuard>
-      <div className="screen">
+      <div className="screen tabs-layout">
         <div style={{ flex: 1, overflow: "auto" }}>
           <Outlet />
         </div>

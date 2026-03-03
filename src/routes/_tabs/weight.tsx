@@ -103,22 +103,6 @@ function WeightScreen() {
 
   return (
     <div className="screen">
-      {/* Header */}
-      <header
-        style={{
-          padding: "16px 20px",
-          background: colors.card,
-          borderBottom: `1px solid ${colors.border}`,
-        }}
-      >
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: colors.text, margin: 0 }}>
-          Weight Tracker
-        </h1>
-        <p style={{ fontSize: 15, color: colors.textSecondary, marginTop: 4 }}>
-          Log and track your weight over time
-        </p>
-      </header>
-
       <div className="scroll-area" style={{ padding: 16, paddingBottom: 100 }}>
         {/* Input Card */}
         <div className="card" style={{ padding: 16, marginBottom: 16 }}>

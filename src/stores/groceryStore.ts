@@ -8,7 +8,7 @@ import { generateId } from "@/utils/generateId";
 // ---------------------------------------------------------------------------
 
 export type PricingType = "unit" | "weight";
-export type TripStatus = "planning" | "shopping" | "completed";
+export type TripStatus = "planning" | "completed";
 
 export interface GroceryItem {
   _id?: Id<"items">;
@@ -127,6 +127,51 @@ interface GroceryState {
 }
 
 // ---------------------------------------------------------------------------
+// Merge bailout helper – avoids unnecessary set() when data is unchanged
+// ---------------------------------------------------------------------------
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function arraysMatch<T extends Record<string, any>>(
+  prev: T[],
+  next: T[],
+  keys: (keyof T)[]
+): boolean {
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    for (const k of keys) {
+      if (prev[i][k] !== next[i][k]) return false;
+    }
+  }
+  return true;
+}
+
+const ITEM_KEYS: (keyof GroceryItem)[] = [
+  "_id",
+  "localId",
+  "name",
+  "emoji",
+  "category",
+  "pricingType",
+  "unit",
+];
+const TRIP_KEYS: (keyof Trip)[] = [
+  "_id",
+  "localId",
+  "name",
+  "createdAt",
+  "status",
+];
+const TRIP_ITEM_KEYS: (keyof TripItem)[] = [
+  "_id",
+  "localId",
+  "tripId",
+  "itemId",
+  "quantity",
+  "price",
+  "checked",
+];
+
+// ---------------------------------------------------------------------------
 // Store
 // ---------------------------------------------------------------------------
 
@@ -180,6 +225,7 @@ export const useGroceryStore = create<GroceryState>()(
               merged.push(mapped);
             }
           }
+          if (arraysMatch(s.items, merged, ITEM_KEYS)) return s;
           return { items: merged };
         });
       },
@@ -209,6 +255,7 @@ export const useGroceryStore = create<GroceryState>()(
               merged.push(mapped);
             }
           }
+          if (arraysMatch(s.trips, merged, TRIP_KEYS)) return s;
           return { trips: merged };
         });
       },
@@ -244,6 +291,7 @@ export const useGroceryStore = create<GroceryState>()(
               merged.push(mapped);
             }
           }
+          if (arraysMatch(s.tripItems, merged, TRIP_ITEM_KEYS)) return s;
           return { tripItems: merged };
         });
       },

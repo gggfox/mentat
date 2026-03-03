@@ -4,6 +4,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useMemo,
   useRef,
 } from "react";
 import { useQuery, useMutation } from "convex/react";
@@ -65,6 +66,22 @@ function saveToStorage(data: WeightEntry[]) {
 }
 
 // ---------------------------------------------------------------------------
+// Merge bailout helper
+// ---------------------------------------------------------------------------
+
+const WEIGHT_KEYS: (keyof WeightEntry)[] = ["_id", "localId", "weight", "recordedAt"];
+
+function entriesMatch(prev: WeightEntry[], next: WeightEntry[]): boolean {
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    for (const k of WEIGHT_KEYS) {
+      if (prev[i][k] !== next[i][k]) return false;
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
 // Provider
 // ---------------------------------------------------------------------------
 
@@ -111,6 +128,7 @@ export function WeightProvider({
           merged.push(mapped);
         }
       }
+      if (entriesMatch(prev, merged)) return prev;
       saveToStorage(merged);
       return merged;
     });
@@ -164,10 +182,15 @@ export function WeightProvider({
     [convexRemove]
   );
 
+  const value = useMemo(
+    () => ({ entries, addEntry, updateEntry, removeEntry, isLoaded }),
+    [entries, addEntry, updateEntry, removeEntry, isLoaded]
+  );
+
   if (!isLoaded) return null;
 
   return (
-    <WeightContext.Provider value={{ entries, addEntry, updateEntry, removeEntry, isLoaded }}>
+    <WeightContext.Provider value={value}>
       {children}
     </WeightContext.Provider>
   );
