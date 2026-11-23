@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { IconButton, Input } from "@/components/ui";
 import { useHabitStore } from "@/stores/habitStore";
 import { getWeekDates, todayStr } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
@@ -41,23 +42,23 @@ export function WeekView({
   return (
     <div>
       <div className="week-header-nav">
-        <button
+        <IconButton
+          icon={ChevronLeft}
+          label="Previous week"
+          size={20}
+          tone="strong"
           onClick={onPrev}
-          style={{ padding: 8, borderRadius: 8 }}
-          aria-label="Previous week"
-        >
-          <ChevronLeft size={20} color={colors.text} />
-        </button>
+        />
         <span style={{ fontSize: 16, fontWeight: 700, color: colors.text }}>
           {rangeLabel}
         </span>
-        <button
+        <IconButton
+          icon={ChevronRight}
+          label="Next week"
+          size={20}
+          tone="strong"
           onClick={onNext}
-          style={{ padding: 8, borderRadius: 8 }}
-          aria-label="Next week"
-        >
-          <ChevronRight size={20} color={colors.text} />
-        </button>
+        />
       </div>
 
       <div className="week-cards">
@@ -94,15 +95,10 @@ export function WeekView({
               </div>
 
               {habit.type === "progress" && (
-                <input
+                <Input
                   type="number"
-                  className="input"
-                  style={{
-                    width: "100%",
-                    textAlign: "center",
-                    padding: "6px 8px",
-                    fontSize: 14,
-                  }}
+                  aria-label="Steps"
+                  style={{ textAlign: "center", padding: "6px 8px", fontSize: 14 }}
                   placeholder="Step"
                   value={entry?.value ?? ""}
                   onClick={(e) => e.stopPropagation()}

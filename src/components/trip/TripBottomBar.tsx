@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import type { TripStatus } from "@/stores/groceryStore";
+import { Button } from "@/components/ui";
 
 interface TripBottomBarProps {
   itemCount: number;
@@ -46,28 +47,9 @@ export function TripBottomBar({
         </div>
 
         {tripStatus !== "completed" && (
-          <button
-            onClick={onAddPress}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: colors.accent,
-              padding: "12px 20px",
-              borderRadius: 12,
-              gap: 6,
-            }}
-          >
-            <Plus size={20} color={colors.iconOnAccent} />
-            <span
-              style={{
-                fontSize: 15,
-                fontWeight: 700,
-                color: colors.iconOnAccent,
-              }}
-            >
-              Add Item
-            </span>
-          </button>
+          <Button icon={Plus} size="lg" onClick={onAddPress}>
+            Add Item
+          </Button>
         )}
       </div>
     </div>

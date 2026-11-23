@@ -9,7 +9,8 @@ import {
 } from "@/stores/groceryStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import { FormField, ThemedTextInput } from "@/components/FormField";
+import { FormField } from "@/components/FormField";
+import { Button, IconButton, Input } from "@/components/ui";
 
 interface AddItemModalProps {
   visible: boolean;
@@ -115,38 +116,20 @@ export function AddItemModal({
         <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>
           Add Item
         </span>
-        <button onClick={handleDismiss} style={{ display: "flex" }}>
-          <X size={24} color={colors.textSecondary} />
-        </button>
+        <IconButton icon={X} label="Close" size={24} onClick={handleDismiss} />
       </div>
 
       {!showNewItemForm ? (
         <div style={{ flex: 1, overflow: "auto", padding: 16 }}>
           {/* Search */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: colors.background,
-              borderRadius: 10,
-              padding: "0 12px",
-              border: `1px solid ${colors.border}`,
-              marginBottom: 16,
-            }}
-          >
-            <Search size={18} color={colors.disabled} />
-            <input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search items..."
-              className="input"
-              style={{
-                border: "none",
-                background: "transparent",
-                flex: 1,
-              }}
-            />
-          </div>
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search items..."
+            aria-label="Search items"
+            leading={<Search size={18} />}
+            fieldStyle={{ marginBottom: 16 }}
+          />
 
           {/* Create new */}
           <button
@@ -254,29 +237,17 @@ export function AddItemModal({
         </div>
       ) : (
         <div style={{ flex: 1, overflow: "auto", padding: 20 }}>
-          <button
+          <Button
+            variant="link"
+            icon={ArrowLeft}
             onClick={() => setShowNewItemForm(false)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              marginBottom: 20,
-              gap: 4,
-            }}
+            style={{ marginBottom: 20 }}
           >
-            <ArrowLeft size={18} color={colors.accent} />
-            <span
-              style={{
-                fontSize: 15,
-                color: colors.accent,
-                fontWeight: 600,
-              }}
-            >
-              Back to Search
-            </span>
-          </button>
+            Back to Search
+          </Button>
 
           <FormField label="Name" required style={{ marginBottom: 16 }}>
-            <ThemedTextInput
+            <Input
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
               placeholder="e.g. Organic Avocado"
@@ -288,7 +259,7 @@ export function AddItemModal({
             style={{ display: "flex", gap: 12, marginBottom: 16 }}
           >
             <FormField label="Emoji" style={{ width: 80 }}>
-              <ThemedTextInput
+              <Input
                 value={newItemEmoji}
                 onChange={(e) => setNewItemEmoji(e.target.value)}
                 placeholder="🛒"
@@ -296,7 +267,7 @@ export function AddItemModal({
               />
             </FormField>
             <FormField label="Category" style={{ flex: 1 }}>
-              <ThemedTextInput
+              <Input
                 value={newItemCategory}
                 onChange={(e) => setNewItemCategory(e.target.value)}
                 placeholder="e.g. Produce"
@@ -322,14 +293,14 @@ export function AddItemModal({
             style={{ display: "flex", gap: 12, marginBottom: 24 }}
           >
             <FormField label="Unit" style={{ flex: 1 }}>
-              <ThemedTextInput
+              <Input
                 value={newItemUnit}
                 onChange={(e) => setNewItemUnit(e.target.value)}
                 placeholder="each, lb, kg..."
               />
             </FormField>
             <FormField label="Quantity" style={{ flex: 1 }}>
-              <ThemedTextInput
+              <Input
                 value={newItemQuantity}
                 onChange={(e) => setNewItemQuantity(e.target.value)}
                 inputMode="decimal"
@@ -337,23 +308,14 @@ export function AddItemModal({
             </FormField>
           </div>
 
-          <button
+          <Button
+            size="lg"
+            fullWidth
             onClick={handleCreateAndAdd}
-            style={{
-              width: "100%",
-              background: newItemName.trim()
-                ? colors.accent
-                : colors.disabled,
-              padding: "14px 0",
-              borderRadius: 12,
-              fontSize: 16,
-              fontWeight: 700,
-              color: colors.iconOnAccent,
-              textAlign: "center",
-            }}
+            disabled={!newItemName.trim()}
           >
             Add to Trip
-          </button>
+          </Button>
         </div>
       )}
     </BottomSheetModal>

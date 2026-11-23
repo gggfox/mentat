@@ -11,8 +11,8 @@ type IconButtonProps = Omit<
   /** The accessible name. A screen reader says it, because the button has no text. */
   label: string;
   size?: number;
-  /** danger: red on hover, for Delete. accent: the accent color. */
-  tone?: "default" | "danger" | "accent";
+  /** strong: the text color. danger: red on hover, for Delete. accent: the accent color. */
+  tone?: "default" | "strong" | "danger" | "accent";
 };
 
 /** A button that shows only an icon. */

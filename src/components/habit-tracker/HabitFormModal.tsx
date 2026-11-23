@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
-import { FormField, ThemedTextInput } from "@/components/FormField";
+import { FormField } from "@/components/FormField";
+import { Button, Input } from "@/components/ui";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { useHabitStore } from "@/stores/habitStore";
 import type { Habit, HabitType } from "@/types/habit";
@@ -101,7 +102,7 @@ export function HabitFormModal({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <FormField label="Name" required>
-          <ThemedTextInput
+          <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Read 30 minutes"
@@ -119,7 +120,7 @@ export function HabitFormModal({
 
         {type === "progress" && (
           <FormField label="Total Steps">
-            <ThemedTextInput
+            <Input
               type="number"
               value={totalSteps}
               onChange={(e) => setTotalSteps(e.target.value)}
@@ -131,7 +132,7 @@ export function HabitFormModal({
 
         {type === "progress" && (
           <FormField label="Target Date (optional)">
-            <ThemedTextInput
+            <Input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
@@ -154,36 +155,12 @@ export function HabitFormModal({
         </FormField>
 
         <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-          <button
-            onClick={onDismiss}
-            style={{
-              flex: 1,
-              padding: "12px 0",
-              borderRadius: 10,
-              background: colors.background,
-              color: colors.text,
-              fontWeight: 600,
-              fontSize: 15,
-              border: `1px solid ${colors.border}`,
-            }}
-          >
+          <Button variant="secondary" fullWidth onClick={onDismiss}>
             Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={!name.trim()}
-            style={{
-              flex: 1,
-              padding: "12px 0",
-              borderRadius: 10,
-              background: name.trim() ? colors.accent : colors.disabled,
-              color: colors.iconOnAccent,
-              fontWeight: 600,
-              fontSize: 15,
-            }}
-          >
+          </Button>
+          <Button fullWidth onClick={handleSubmit} disabled={!name.trim()}>
             {editHabit ? "Save" : "Create"}
-          </button>
+          </Button>
         </div>
       </div>
     </BottomSheetModal>

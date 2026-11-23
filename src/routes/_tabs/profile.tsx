@@ -8,6 +8,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { useGroceryStore } from "@/stores/groceryStore";
 import { Role, useRole } from "@/hooks/useRole";
+import { Button } from "@/components/ui";
 
 export const Route = createFileRoute("/_tabs/profile")({
   component: ProfileScreen,
@@ -107,26 +108,14 @@ function ProfileScreen() {
               Admin
             </span>
           )}
-          <button
+          <Button
+            variant="secondary"
+            icon={LogOut}
             onClick={handleSignOut}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              marginTop: 20,
-              padding: "10px 24px",
-              borderRadius: 10,
-              border: `1px solid ${colors.border}`,
-              background: colors.card,
-              color: "#ff4d4f",
-              fontSize: 15,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
+            style={{ marginTop: 20, background: colors.card, color: "#ff4d4f" }}
           >
-            <LogOut size={18} />
             Sign out
-          </button>
+          </Button>
         </>
       )}
 

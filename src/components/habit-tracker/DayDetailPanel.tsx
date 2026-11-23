@@ -3,6 +3,7 @@ import { Check, X } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { useHabitStore } from "@/stores/habitStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
+import { IconButton, Input } from "@/components/ui";
 import { formatDate } from "@/utils/habitUtils";
 
 interface DayDetailPanelProps {
@@ -50,13 +51,7 @@ export function DayDetailPanel({
         >
           {formatDate(date)}
         </h2>
-        <button
-          onClick={onDismiss}
-          style={{ padding: 4, borderRadius: 6 }}
-          aria-label="Close"
-        >
-          <X size={20} color={colors.textSecondary} />
-        </button>
+        <IconButton icon={X} label="Close" size={20} onClick={onDismiss} />
       </div>
 
       {habits.length === 0 && (
@@ -117,15 +112,11 @@ export function DayDetailPanel({
               </div>
 
               {habit.type === "progress" && (
-                <input
+                <Input
                   type="number"
-                  className="input"
-                  style={{
-                    width: 70,
-                    textAlign: "center",
-                    padding: "6px 8px",
-                    fontSize: 14,
-                  }}
+                  aria-label={`${habit.name} value`}
+                  fieldStyle={{ width: 70 }}
+                  style={{ textAlign: "center", padding: "6px 8px", fontSize: 14 }}
                   placeholder="#"
                   value={entry?.value ?? ""}
                   onChange={(e) => {

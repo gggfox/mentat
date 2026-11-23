@@ -25,6 +25,12 @@
   outline-offset: 2px;
 }
 
+.ui-button.size-xs {
+  padding: 5px 11px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
 .ui-button.size-sm {
   padding: 7px 14px;
   font-size: 14px;
@@ -49,10 +55,25 @@
   color: var(--color-icon-on-accent);
 }
 
+.ui-button.variant-primary:disabled {
+  background: var(--color-disabled);
+  opacity: 1;
+}
+
 .ui-button.variant-secondary {
   background: var(--color-background);
   color: var(--color-text);
   border: 1px solid var(--color-border);
+}
+
+.ui-button.variant-outline {
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+.ui-button.variant-outline:not(:disabled):hover {
+  color: var(--color-text);
 }
 
 .ui-button.variant-ghost {
@@ -90,6 +111,10 @@
 .ui-icon-button:not(:disabled):hover {
   color: var(--color-text);
   background: rgba(127, 127, 127, 0.1);
+}
+
+.ui-icon-button.tone-strong {
+  color: var(--color-text);
 }
 
 .ui-icon-button.tone-danger:not(:disabled):hover {

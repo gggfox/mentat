@@ -4,6 +4,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useHabitStore } from "@/stores/habitStore";
 import { getHabitStats } from "@/utils/habitUtils";
 import type { Habit } from "@/types/habit";
+import { Button, IconButton } from "@/components/ui";
 
 interface HabitListPanelProps {
   selectedHabitId: string | null;
@@ -47,36 +48,12 @@ export function HabitListPanel({
           {showArchived ? "Archived" : "Habits"}
         </h3>
         <div style={{ display: "flex", gap: 6 }}>
-          <button
-            onClick={onToggleArchived}
-            style={{
-              padding: "4px 10px",
-              borderRadius: 8,
-              fontSize: 12,
-              fontWeight: 600,
-              color: colors.textSecondary,
-              border: `1px solid ${colors.border}`,
-            }}
-          >
+          <Button variant="outline" size="xs" onClick={onToggleArchived}>
             {showArchived ? "Active" : "Archived"}
-          </button>
-          <button
-            onClick={onAdd}
-            style={{
-              padding: "4px 10px",
-              borderRadius: 8,
-              fontSize: 12,
-              fontWeight: 600,
-              color: colors.iconOnAccent,
-              background: colors.accent,
-              display: "flex",
-              alignItems: "center",
-              gap: 4,
-            }}
-          >
-            <Plus size={14} />
+          </Button>
+          <Button size="xs" icon={Plus} onClick={onAdd}>
             Add
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -165,34 +142,33 @@ export function HabitListPanel({
                   style={{ display: "flex", gap: 2 }}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
+                  <IconButton
+                    icon={Pencil}
+                    label="Edit habit"
+                    size={14}
                     onClick={() => onEdit(habit)}
-                    style={{ padding: 6, borderRadius: 6 }}
-                    aria-label="Edit habit"
-                  >
-                    <Pencil size={14} color={colors.textSecondary} />
-                  </button>
-                  <button
+                  />
+                  <IconButton
+                    icon={Archive}
+                    label="Archive habit"
+                    size={14}
                     onClick={() => archiveHabit(habit.localId)}
-                    style={{ padding: 6, borderRadius: 6 }}
-                    aria-label="Archive habit"
-                  >
-                    <Archive size={14} color={colors.textSecondary} />
-                  </button>
+                  />
                 </div>
               )}
 
               {showArchived && (
-                <button
+                <IconButton
+                  icon={Trash2}
+                  label="Delete habit"
+                  size={14}
+                  tone="danger"
+                  style={{ color: "#EF4444" }}
                   onClick={(e) => {
                     e.stopPropagation();
                     removeHabit(habit.localId);
                   }}
-                  style={{ padding: 6, borderRadius: 6 }}
-                  aria-label="Delete habit"
-                >
-                  <Trash2 size={14} color="#EF4444" />
-                </button>
+                />
               )}
             </div>
           );

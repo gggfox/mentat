@@ -1,5 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
+import { Button, Input } from "@/components/ui";
 
 type AuthFormMode = "sign-in" | "sign-up";
 
@@ -61,15 +62,14 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
               <label htmlFor="auth-name" className="auth-label">
                 Name
               </label>
-              <input
+              <Input
                 id="auth-name"
                 type="text"
-                className="input"
                 value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
                 required
-                style={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
+                fieldStyle={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
               />
               {field.state.meta.errors.length > 0 && (
                 <p className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
@@ -96,15 +96,14 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
             <label htmlFor="auth-email" className="auth-label">
               Email
             </label>
-            <input
+            <Input
               id="auth-email"
               type="email"
-              className="input"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
               required
-              style={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
+              fieldStyle={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
             />
             {field.state.meta.errors.length > 0 && (
               <p className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
@@ -131,16 +130,15 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
             <label htmlFor="auth-password" className="auth-label">
               Password
             </label>
-            <input
+            <Input
               id="auth-password"
               type="password"
-              className="input"
               value={field.state.value}
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
               required
               minLength={mode === "sign-up" ? 8 : undefined}
-              style={{
+              fieldStyle={{
                 marginBottom: field.state.meta.errors.length
                   ? 4
                   : passwordBottomMargin,
@@ -167,13 +165,9 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
 
       <form.Subscribe selector={(state) => state.canSubmit}>
         {(canSubmit) => (
-          <button
-            type="submit"
-            disabled={loading || !canSubmit}
-            className="auth-submit"
-          >
+          <Button type="submit" size="lg" fullWidth disabled={loading || !canSubmit}>
             {loading ? labels[mode].submitting : labels[mode].submit}
-          </button>
+          </Button>
         )}
       </form.Subscribe>
     </form>
