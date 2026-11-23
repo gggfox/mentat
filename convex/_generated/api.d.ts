@@ -9,11 +9,16 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as documents from "../documents.js";
+import type * as documentsExtract from "../documentsExtract.js";
 import type * as habitEntries from "../habitEntries.js";
 import type * as habits from "../habits.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
+import type * as library_cleanUrl from "../library/cleanUrl.js";
+import type * as library_document from "../library/document.js";
+import type * as library_extractArticle from "../library/extractArticle.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
 import type * as userRoles from "../userRoles.js";
@@ -27,11 +32,16 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  documents: typeof documents;
+  documentsExtract: typeof documentsExtract;
   habitEntries: typeof habitEntries;
   habits: typeof habits;
   http: typeof http;
   items: typeof items;
   lib: typeof lib;
+  "library/cleanUrl": typeof library_cleanUrl;
+  "library/document": typeof library_document;
+  "library/extractArticle": typeof library_extractArticle;
   tripItems: typeof tripItems;
   trips: typeof trips;
   userRoles: typeof userRoles;
