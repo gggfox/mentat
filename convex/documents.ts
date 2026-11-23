@@ -6,6 +6,7 @@ import {
   mutation,
   query,
 } from "./_generated/server";
+import { deleteSectionsAndChunks } from "./chunks";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
 import {
@@ -97,7 +98,7 @@ export const retry = mutation({
   },
 });
 
-/** Deletes a Document and its text file. */
+/** Deletes a Document, its text file, its Sections, and its Chunks. */
 export const remove = mutation({
   args: { id: v.id("documents") },
   handler: async (ctx, { id }) => {
@@ -107,6 +108,7 @@ export const remove = mutation({
       throw new Error(ErrorMessage.DocumentNotFound);
     }
     if (document.textFileId) await ctx.storage.delete(document.textFileId);
+    await deleteSectionsAndChunks(ctx, id);
     await ctx.db.delete(id);
   },
 });
@@ -122,7 +124,8 @@ export const getForExtraction = internalQuery({
 });
 
 /**
- * Records the result of a good extraction.
+ * Records the result of a good extraction and starts the indexing in the background.
+ * The Document stays pending until the indexing finishes.
  * If the user deleted the Document during the extraction, it deletes the new text file.
  */
 export const finishExtraction = internalMutation({
@@ -138,16 +141,14 @@ export const finishExtraction = internalMutation({
       return;
     }
     if (document.textFileId) await ctx.storage.delete(document.textFileId);
-    await ctx.db.patch(documentId, {
-      title,
-      textFileId,
-      status: DocumentStatus.Ready,
-      error: undefined,
+    await ctx.db.patch(documentId, { title, textFileId, error: undefined });
+    await ctx.scheduler.runAfter(0, internal.documentsIndex.index, {
+      documentId,
     });
   },
 });
 
-/** Records the cause of a failed extraction. */
+/** Records the cause of a failed extraction or a failed indexing. */
 export const failExtraction = internalMutation({
   args: {
     documentId: v.id("documents"),

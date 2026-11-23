@@ -9,15 +9,19 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as chunks from "../chunks.js";
 import type * as documents from "../documents.js";
 import type * as documentsExtract from "../documentsExtract.js";
+import type * as documentsIndex from "../documentsIndex.js";
 import type * as habitEntries from "../habitEntries.js";
 import type * as habits from "../habits.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
+import type * as library_chunker from "../library/chunker.js";
 import type * as library_cleanUrl from "../library/cleanUrl.js";
 import type * as library_document from "../library/document.js";
+import type * as library_embed from "../library/embed.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
 import type * as mcp from "../mcp.js";
 import type * as tripItems from "../tripItems.js";
@@ -33,15 +37,19 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  chunks: typeof chunks;
   documents: typeof documents;
   documentsExtract: typeof documentsExtract;
+  documentsIndex: typeof documentsIndex;
   habitEntries: typeof habitEntries;
   habits: typeof habits;
   http: typeof http;
   items: typeof items;
   lib: typeof lib;
+  "library/chunker": typeof library_chunker;
   "library/cleanUrl": typeof library_cleanUrl;
   "library/document": typeof library_document;
+  "library/embed": typeof library_embed;
   "library/extractArticle": typeof library_extractArticle;
   mcp: typeof mcp;
   tripItems: typeof tripItems;

@@ -158,7 +158,7 @@ async function saveDocument(
 }
 
 describe("extraction results", () => {
-  it("marks a Document ready with its title and text file", async () => {
+  it("records the title and text file, and schedules the indexing", async () => {
     const { t, admin } = await setup();
     const documentId = await saveDocument(admin);
     const textFileId = await t.run((ctx) =>
@@ -173,10 +173,14 @@ describe("extraction results", () => {
 
     const document = await t.run((ctx) => ctx.db.get(documentId));
     expect(document).toMatchObject({
-      status: DocumentStatus.Ready,
+      status: DocumentStatus.Pending,
       title: "A title",
       textFileId,
     });
+    const jobs = await t.run((ctx) =>
+      ctx.db.system.query("_scheduled_functions").collect()
+    );
+    expect(jobs.map((job) => job.name)).toContain("documentsIndex:index");
   });
 
   it("deletes the new text file when the Document was deleted", async () => {

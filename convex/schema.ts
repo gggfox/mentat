@@ -28,6 +28,35 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"]),
 
+  /** A named part of a Document. See GLOSSARY.md. */
+  sections: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    /** The heading text. Text before the first heading has an empty heading. */
+    heading: v.string(),
+    order: v.number(),
+  }).index("by_documentId", ["documentId"]),
+
+  /** One part of the text of a Section, with its vector. A search returns Chunks. */
+  chunks: defineTable({
+    /** The owner of the Chunk. The vector index filters by it. */
+    userId: v.string(),
+    documentId: v.id("documents"),
+    sectionId: v.id("sections"),
+    text: v.string(),
+    /** The order of the Chunk in its Section, from 0. */
+    order: v.number(),
+    embedding: v.array(v.float64()),
+    /** The embedding model that made the vector. */
+    model: v.string(),
+  })
+    .index("by_documentId", ["documentId"])
+    .vectorIndex("by_embedding", {
+      vectorField: "embedding",
+      dimensions: 1536,
+      filterFields: ["userId"],
+    }),
+
   items: defineTable({
     name: v.string(),
     emoji: v.optional(v.string()),
