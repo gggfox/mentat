@@ -1,3 +1,7 @@
+## Git workflow
+
+A pull request is the only path into `main`. Commit on a branch, push the branch, and open the pull request with `gh pr create`.
+
 ## Agent skills
 
 ### Issue tracker
