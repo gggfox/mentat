@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { Button, Input } from "@/components/ui";
 
 export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
@@ -79,34 +80,32 @@ function ResetPasswordPage() {
         <label htmlFor="new-password" className="auth-label">
           New password
         </label>
-        <input
+        <Input
           id="new-password"
           type="password"
-          className="input"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           required
           minLength={8}
-          style={{ marginBottom: 16 }}
+          fieldStyle={{ marginBottom: 16 }}
         />
 
         <label htmlFor="confirm-password" className="auth-label">
           Confirm password
         </label>
-        <input
+        <Input
           id="confirm-password"
           type="password"
-          className="input"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           required
           minLength={8}
-          style={{ marginBottom: 24 }}
+          fieldStyle={{ marginBottom: 24 }}
         />
 
-        <button type="submit" disabled={loading} className="auth-submit">
+        <Button type="submit" size="lg" fullWidth disabled={loading}>
           {loading ? "Resetting..." : "Reset password"}
-        </button>
+        </Button>
       </form>
     );
   };

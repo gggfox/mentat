@@ -10,6 +10,7 @@ import { TripItemCard } from "@/components/trip/TripItemCard";
 import { TripBottomBar } from "@/components/trip/TripBottomBar";
 import { AddItemModal } from "@/components/trip/AddItemModal";
 import { EditItemModal } from "@/components/trip/EditItemModal";
+import { Button, IconButton } from "@/components/ui";
 
 type SortOption = "name-asc" | "name-desc" | "price-asc" | "price-desc";
 
@@ -90,17 +91,13 @@ function TripDetailScreen() {
           <p style={{ fontSize: 18, color: colors.textSecondary }}>
             Trip not found
           </p>
-          <button
+          <Button
+            variant="link"
             onClick={() => navigate({ to: "/" })}
-            style={{
-              marginTop: 16,
-              fontSize: 16,
-              color: colors.accent,
-              fontWeight: 600,
-            }}
+            style={{ marginTop: 16 }}
           >
             Go Back
-          </button>
+          </Button>
         </div>
       </AuthGuard>
     );
@@ -112,12 +109,13 @@ function TripDetailScreen() {
         <ScreenHeader
           title={trip.name}
           left={
-            <button
+            <IconButton
+              icon={ArrowLeft}
+              label="Back to trips"
+              size={24}
+              tone="strong"
               onClick={() => navigate({ to: "/" })}
-              style={{ display: "flex", padding: 4 }}
-            >
-              <ArrowLeft size={24} color={colors.text} />
-            </button>
+            />
           }
         >
           <button

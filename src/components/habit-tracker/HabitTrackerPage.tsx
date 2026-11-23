@@ -5,6 +5,7 @@ import { useHabitStore } from "@/stores/habitStore";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { EmptyState } from "@/components/EmptyState";
+import { Button } from "@/components/ui";
 import { YearView } from "./YearView";
 import { MonthView } from "./MonthView";
 import { WeekView } from "./WeekView";
@@ -118,37 +119,17 @@ export function HabitTrackerPage() {
           </div>
           {viewMode === "year" && (
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <button
-                onClick={() => setYear((y) => y - 1)}
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 8,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: colors.textSecondary,
-                  border: `1px solid ${colors.border}`,
-                }}
-              >
+              <Button variant="secondary" size="xs" onClick={() => setYear((y) => y - 1)}>
                 {year - 1}
-              </button>
+              </Button>
               <span
                 style={{ fontSize: 15, fontWeight: 700, color: colors.text }}
               >
                 {year}
               </span>
-              <button
-                onClick={() => setYear((y) => y + 1)}
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 8,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: colors.textSecondary,
-                  border: `1px solid ${colors.border}`,
-                }}
-              >
+              <Button variant="secondary" size="xs" onClick={() => setYear((y) => y + 1)}>
                 {year + 1}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -164,23 +145,9 @@ export function HabitTrackerPage() {
                 subtitle="Create your first habit to start tracking"
               />
               <div style={{ textAlign: "center", marginTop: 20 }}>
-                <button
-                  onClick={handleAdd}
-                  style={{
-                    padding: "12px 24px",
-                    borderRadius: 12,
-                    background: colors.accent,
-                    color: colors.iconOnAccent,
-                    fontWeight: 600,
-                    fontSize: 15,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 8,
-                  }}
-                >
-                  <Plus size={18} />
+                <Button size="lg" icon={Plus} onClick={handleAdd}>
                   New Habit
-                </button>
+                </Button>
               </div>
             </div>
           ) : !selectedHabit ? (

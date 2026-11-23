@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { IconButton } from "@/components/ui";
 import { useHabitStore } from "@/stores/habitStore";
 import {
   generateMonthGrid,
@@ -44,23 +45,23 @@ export function MonthView({
   return (
     <div>
       <div className="month-header-nav">
-        <button
+        <IconButton
+          icon={ChevronLeft}
+          label="Previous month"
+          size={20}
+          tone="strong"
           onClick={onPrev}
-          style={{ padding: 8, borderRadius: 8 }}
-          aria-label="Previous month"
-        >
-          <ChevronLeft size={20} color={colors.text} />
-        </button>
+        />
         <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>
           {formatMonthYear(year, month)}
         </span>
-        <button
+        <IconButton
+          icon={ChevronRight}
+          label="Next month"
+          size={20}
+          tone="strong"
           onClick={onNext}
-          style={{ padding: 8, borderRadius: 8 }}
-          aria-label="Next month"
-        >
-          <ChevronRight size={20} color={colors.text} />
-        </button>
+        />
       </div>
 
       <div className="month-grid">

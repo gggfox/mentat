@@ -7,7 +7,8 @@ import { useGroceryStore } from "@/stores/groceryStore";
 import { STATUS_CONFIG } from "@/constants/TripStatus";
 import { EmptyState } from "@/components/EmptyState";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
-import { FormField, ThemedTextInput } from "@/components/FormField";
+import { FormField } from "@/components/FormField";
+import { Button, Input } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 
 export const Route = createFileRoute("/_tabs/")({
@@ -200,7 +201,7 @@ function TripsScreen() {
           New Grocery Trip
         </span>
         <FormField label="Trip Name" required>
-          <ThemedTextInput
+          <Input
             value={newTripName}
             onChange={(e) => setNewTripName(e.target.value)}
             placeholder="e.g. Weekly Groceries, Costco Run"
@@ -218,36 +219,18 @@ function TripsScreen() {
             gap: 12,
           }}
         >
-          <button
+          <Button
+            variant="ghost"
             onClick={() => {
               setShowModal(false);
               setNewTripName("");
             }}
-            style={{
-              padding: "10px 20px",
-              borderRadius: 8,
-              fontSize: 16,
-              fontWeight: 600,
-              color: colors.textSecondary,
-            }}
           >
             Cancel
-          </button>
-          <button
-            onClick={handleCreateTrip}
-            style={{
-              background: newTripName.trim()
-                ? colors.accent
-                : colors.disabled,
-              padding: "10px 24px",
-              borderRadius: 8,
-              fontSize: 16,
-              fontWeight: 600,
-              color: colors.iconOnAccent,
-            }}
-          >
+          </Button>
+          <Button onClick={handleCreateTrip} disabled={!newTripName.trim()}>
             Create
-          </button>
+          </Button>
         </div>
       </BottomSheetModal>
     </div>

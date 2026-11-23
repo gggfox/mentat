@@ -13,6 +13,7 @@ import {
 import { useTheme } from "@/context/ThemeContext";
 import { useWeight } from "@/context/WeightContext";
 import { isImeComposing } from "@/utils/isImeComposing";
+import { Button, IconButton, Input } from "@/components/ui";
 
 export const Route = createFileRoute("/_tabs/weight")({
   component: WeightScreen,
@@ -119,41 +120,25 @@ function WeightScreen() {
             Log Weight
           </span>
           <div style={{ display: "flex", gap: 10 }}>
-            <input
+            <Input
               value={weightInput}
               onChange={(e) => setWeightInput(e.target.value)}
               placeholder="e.g. 165.5"
+              aria-label="Weight in lbs"
               inputMode="decimal"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !isImeComposing(e)) handleLogWeight();
               }}
-              style={{
-                flex: 1,
-                background: colors.background,
-                borderRadius: 10,
-                padding: 14,
-                fontSize: 18,
-                fontWeight: 600,
-                color: colors.text,
-                border: `1px solid ${colors.border}`,
-                outline: "none",
-              }}
+              fieldStyle={{ flex: 1 }}
+              style={{ padding: 14, fontSize: 18, fontWeight: 600 }}
             />
-            <button
+            <Button
               onClick={handleLogWeight}
-              style={{
-                background: weightInput.trim()
-                  ? colors.accent
-                  : colors.disabled,
-                borderRadius: 10,
-                padding: "0 20px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
+              disabled={!weightInput.trim()}
+              aria-label="Log weight"
             >
-              <PlusCircle size={24} color={colors.iconOnAccent} />
-            </button>
+              <PlusCircle size={24} aria-hidden />
+            </Button>
           </div>
           <p
             style={{
@@ -393,33 +378,29 @@ function WeightScreen() {
                   <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                     {isEditing ? (
                       <>
-                        <button
+                        <IconButton
+                          icon={Check}
+                          label="Confirm edit"
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={confirmEdit}
-                          style={{ display: "flex", padding: 4 }}
-                          aria-label="Confirm edit"
-                        >
-                          <Check size={18} color="#22c55e" />
-                        </button>
-                        <button
+                          style={{ color: "#22c55e" }}
+                        />
+                        <IconButton
+                          icon={X}
+                          label="Cancel edit"
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={cancelEdit}
-                          style={{ display: "flex", padding: 4 }}
-                          aria-label="Cancel edit"
-                        >
-                          <X size={18} color={colors.textTertiary} />
-                        </button>
+                        />
                       </>
                     ) : (
-                      <button
+                      <IconButton
+                        icon={Trash2}
+                        label="Delete entry"
+                        tone="danger"
                         onClick={() =>
                           handleDeleteEntry(entry.localId, entry.weight)
                         }
-                        style={{ display: "flex", padding: 4 }}
-                        aria-label="Delete entry"
-                      >
-                        <Trash2 size={18} color={colors.textTertiary} />
-                      </button>
+                      />
                     )}
                   </div>
                 </div>

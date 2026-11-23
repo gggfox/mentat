@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { Button, Input } from "@/components/ui";
 
 export const Route = createFileRoute("/forgot-password")({
   component: ForgotPasswordPage,
@@ -53,19 +54,18 @@ function ForgotPasswordPage() {
             <label htmlFor="forgot-email" className="auth-label">
               Email
             </label>
-            <input
+            <Input
               id="forgot-email"
               type="email"
-              className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={{ marginBottom: 24 }}
+              fieldStyle={{ marginBottom: 24 }}
             />
 
-            <button type="submit" disabled={loading} className="auth-submit">
+            <Button type="submit" size="lg" fullWidth disabled={loading}>
               {loading ? "Sending..." : "Send reset link"}
-            </button>
+            </Button>
           </form>
         )}
 

@@ -1,5 +1,6 @@
 import { Minus, Plus } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { IconButton } from "@/components/ui";
 
 interface QuantityControlProps {
   value: number;
@@ -23,22 +24,21 @@ export function QuantityControl({
   const btnStyle: React.CSSProperties = {
     width: 28,
     height: 28,
+    padding: 0,
     borderRadius: 14,
     background: colors.background,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
     border: `1px solid ${colors.border}`,
   };
 
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-      <button
+      <IconButton
+        icon={Minus}
+        label="Decrease"
+        size={16}
         onClick={() => onChange(Math.max(min, value - step))}
         style={btnStyle}
-      >
-        <Minus size={16} color={colors.textSecondary} />
-      </button>
+      />
 
       <span
         style={{
@@ -52,9 +52,13 @@ export function QuantityControl({
         {displayValue}
       </span>
 
-      <button onClick={() => onChange(value + step)} style={btnStyle}>
-        <Plus size={16} color={colors.textSecondary} />
-      </button>
+      <IconButton
+        icon={Plus}
+        label="Increase"
+        size={16}
+        onClick={() => onChange(value + step)}
+        style={btnStyle}
+      />
     </div>
   );
 }

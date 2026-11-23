@@ -4,8 +4,9 @@ import { useTheme } from "@/context/ThemeContext";
 import type { GroceryItem, PricingType } from "@/stores/groceryStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import { FormField, ThemedTextInput } from "@/components/FormField";
+import { FormField } from "@/components/FormField";
 import { QuantityControl } from "@/components/QuantityControl";
+import { Button, IconButton, Input } from "@/components/ui";
 
 export interface EditingContext {
   item: GroceryItem;
@@ -77,13 +78,11 @@ export function EditItemModal({
         <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>
           Edit Item
         </span>
-        <button onClick={onDismiss} style={{ display: "flex" }}>
-          <X size={24} color={colors.textSecondary} />
-        </button>
+        <IconButton icon={X} label="Close" size={24} onClick={onDismiss} />
       </div>
 
       <FormField label="Name" required style={{ marginBottom: 16 }}>
-        <ThemedTextInput
+        <Input
           value={editName}
           onChange={(e) => setEditName(e.target.value)}
           placeholder="Item name"
@@ -92,7 +91,7 @@ export function EditItemModal({
       </FormField>
 
       <FormField label="Emoji" style={{ marginBottom: 16 }}>
-        <ThemedTextInput
+        <Input
           value={editEmoji}
           onChange={(e) => setEditEmoji(e.target.value)}
           placeholder="🛒"
@@ -115,7 +114,7 @@ export function EditItemModal({
       </FormField>
 
       <FormField label="Unit" style={{ marginBottom: 16 }}>
-        <ThemedTextInput
+        <Input
           value={editUnit}
           onChange={(e) => setEditUnit(e.target.value)}
           placeholder="each, lb, kg..."
@@ -145,36 +144,17 @@ export function EditItemModal({
       </FormField>
 
       <div style={{ display: "flex", gap: 12 }}>
-        <button
-          onClick={onDismiss}
-          style={{
-            flex: 1,
-            padding: "14px 0",
-            borderRadius: 12,
-            textAlign: "center",
-            border: `1px solid ${colors.border}`,
-            fontSize: 16,
-            fontWeight: 600,
-            color: colors.textSecondary,
-          }}
-        >
+        <Button variant="secondary" size="lg" fullWidth onClick={onDismiss}>
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
+          size="lg"
+          fullWidth
           onClick={handleSave}
-          style={{
-            flex: 1,
-            padding: "14px 0",
-            borderRadius: 12,
-            textAlign: "center",
-            background: editName.trim() ? colors.accent : colors.disabled,
-            fontSize: 16,
-            fontWeight: 700,
-            color: colors.iconOnAccent,
-          }}
+          disabled={!editName.trim()}
         >
           Save
-        </button>
+        </Button>
       </div>
     </BottomSheetModal>
   );

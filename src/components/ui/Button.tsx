@@ -4,7 +4,7 @@ import { cx } from "./cx";
 import "./ui.css";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "link" | "danger";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   /** primary: the main action. secondary: a cancel or other action. ghost and link: text only. */
@@ -17,7 +17,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   fullWidth?: boolean;
 };
 
-const ICON_SIZE: Record<ButtonSize, number> = { sm: 14, md: 16, lg: 18 };
+const ICON_SIZE: Record<ButtonSize, number> = { xs: 14, sm: 14, md: 16, lg: 18 };
 
 /** A button with text. For a button with only an icon, use IconButton. */
 export function Button({

@@ -40,18 +40,3 @@ export function FormField({
     </div>
   );
 }
-
-// ---------------------------------------------------------------------------
-// ThemedTextInput
-// ---------------------------------------------------------------------------
-
-type ThemedTextInputProps = Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "style"
-> & {
-  style?: React.CSSProperties;
-};
-
-export function ThemedTextInput({ style, ...rest }: ThemedTextInputProps) {
-  return <input className="input" style={style} {...rest} />;
-}

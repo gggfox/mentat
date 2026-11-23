@@ -65,23 +65,6 @@
   margin-bottom: 6px;
 }
 
-.auth-submit {
-  width: 100%;
-  padding: 14px 0;
-  border-radius: 10px;
-  border: none;
-  background: var(--color-accent);
-  color: var(--color-icon-on-accent);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.auth-submit:disabled {
-  background: var(--color-disabled);
-  cursor: not-allowed;
-}
-
 .auth-footer {
   text-align: center;
   margin-top: 20px;
