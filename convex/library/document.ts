@@ -10,9 +10,9 @@ export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 export const documentKindValidator = v.literal(DocumentKind.WebPage);
 
 /**
- * The state of the text extraction of a Document.
- * pending: the background action did not finish yet.
- * ready: the text is in file storage.
+ * The state of the background work on a Document: text extraction, then indexing.
+ * pending: the background work did not finish yet.
+ * ready: the text is in file storage, and the Chunks have vectors.
  * failed: the extraction stopped. The `error` field holds the cause.
  */
 export const DocumentStatus = {
