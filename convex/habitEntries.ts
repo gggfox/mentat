@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireUser } from "./lib";
+import { ErrorMessage, requireUser } from "./lib";
 
 export const getAll = query({
   args: {},
@@ -45,7 +45,7 @@ export const remove = mutation({
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     const entry = await ctx.db.get(id);
-    if (entry?.userId !== userId) throw new Error("Entry not found");
+    if (entry?.userId !== userId) throw new Error(ErrorMessage.HabitEntryNotFound);
     await ctx.db.delete(id);
   },
 });

@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireUser } from "./lib";
+import { ErrorMessage, requireUser } from "./lib";
 
 export const getAll = query({
   handler: async (ctx) => {
@@ -80,7 +80,7 @@ export const updatePrice = mutation({
   handler: async (ctx, { id, price }) => {
     const userId = await requireUser(ctx);
     const ti = await ctx.db.get(id);
-    if (ti?.userId !== userId) throw new Error("Trip item not found");
+    if (ti?.userId !== userId) throw new Error(ErrorMessage.TripItemNotFound);
     await ctx.db.patch(id, { price });
   },
 });
@@ -93,7 +93,7 @@ export const updateQuantity = mutation({
   handler: async (ctx, { id, quantity }) => {
     const userId = await requireUser(ctx);
     const ti = await ctx.db.get(id);
-    if (ti?.userId !== userId) throw new Error("Trip item not found");
+    if (ti?.userId !== userId) throw new Error(ErrorMessage.TripItemNotFound);
     await ctx.db.patch(id, { quantity });
   },
 });
@@ -103,7 +103,7 @@ export const toggleChecked = mutation({
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     const item = await ctx.db.get(id);
-    if (item?.userId !== userId) throw new Error("Trip item not found");
+    if (item?.userId !== userId) throw new Error(ErrorMessage.TripItemNotFound);
     await ctx.db.patch(id, { checked: !item.checked });
   },
 });
@@ -113,7 +113,7 @@ export const remove = mutation({
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     const ti = await ctx.db.get(id);
-    if (ti?.userId !== userId) throw new Error("Trip item not found");
+    if (ti?.userId !== userId) throw new Error(ErrorMessage.TripItemNotFound);
     await ctx.db.delete(id);
   },
 });

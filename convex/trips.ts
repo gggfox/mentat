@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireUser } from "./lib";
+import { ErrorMessage, requireUser } from "./lib";
 
 export const getAll = query({
   args: {},
@@ -54,7 +54,7 @@ export const updateStatus = mutation({
   handler: async (ctx, { id, status }) => {
     const userId = await requireUser(ctx);
     const trip = await ctx.db.get(id);
-    if (trip?.userId !== userId) throw new Error("Trip not found");
+    if (trip?.userId !== userId) throw new Error(ErrorMessage.TripNotFound);
     await ctx.db.patch(id, { status });
   },
 });
@@ -68,7 +68,7 @@ export const update = mutation({
   handler: async (ctx, { id, ...fields }) => {
     const userId = await requireUser(ctx);
     const trip = await ctx.db.get(id);
-    if (trip?.userId !== userId) throw new Error("Trip not found");
+    if (trip?.userId !== userId) throw new Error(ErrorMessage.TripNotFound);
     const updates: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) updates[key] = value;
@@ -84,7 +84,7 @@ export const remove = mutation({
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     const trip = await ctx.db.get(id);
-    if (trip?.userId !== userId) throw new Error("Trip not found");
+    if (trip?.userId !== userId) throw new Error(ErrorMessage.TripNotFound);
     const tripItems = await ctx.db
       .query("tripItems")
       .withIndex("by_tripId", (q) => q.eq("tripId", id))

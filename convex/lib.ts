@@ -17,6 +17,12 @@ export const ErrorMessage = {
   NotAuthenticated: "Not authenticated",
   NotAuthorized: "Not authorized",
   UserNotFound: "No user has this email",
+  ItemNotFound: "Item not found",
+  TripNotFound: "Trip not found",
+  TripItemNotFound: "Trip item not found",
+  HabitNotFound: "Habit not found",
+  HabitEntryNotFound: "Entry not found",
+  WeightEntryNotFound: "Weight entry not found",
 } as const;
 
 export type ErrorMessage = (typeof ErrorMessage)[keyof typeof ErrorMessage];

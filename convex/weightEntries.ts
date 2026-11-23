@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireUser } from "./lib";
+import { ErrorMessage, requireUser } from "./lib";
 
 export const getAll = query({
   args: {},
@@ -36,7 +36,7 @@ export const update = mutation({
   handler: async (ctx, { id, weight }) => {
     const userId = await requireUser(ctx);
     const entry = await ctx.db.get(id);
-    if (entry?.userId !== userId) throw new Error("Weight entry not found");
+    if (entry?.userId !== userId) throw new Error(ErrorMessage.WeightEntryNotFound);
     await ctx.db.patch(id, { weight });
   },
 });
@@ -46,7 +46,7 @@ export const remove = mutation({
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     const entry = await ctx.db.get(id);
-    if (entry?.userId !== userId) throw new Error("Weight entry not found");
+    if (entry?.userId !== userId) throw new Error(ErrorMessage.WeightEntryNotFound);
     await ctx.db.delete(id);
   },
 });
