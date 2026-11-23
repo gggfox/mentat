@@ -16,6 +16,7 @@ import type * as items from "../items.js";
 import type * as lib from "../lib.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
+import type * as userRoles from "../userRoles.js";
 import type * as weightEntries from "../weightEntries.js";
 
 import type {
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   lib: typeof lib;
   tripItems: typeof tripItems;
   trips: typeof trips;
+  userRoles: typeof userRoles;
   weightEntries: typeof weightEntries;
 }>;
 

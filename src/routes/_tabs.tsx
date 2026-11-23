@@ -1,21 +1,44 @@
-import { createFileRoute, Outlet, Link, useMatches } from "@tanstack/react-router";
-import { List, CalendarCheck, Scale, User } from "lucide-react";
+import {
+  createFileRoute,
+  Outlet,
+  Link,
+  useMatches,
+  type LinkProps,
+} from "@tanstack/react-router";
+import {
+  List,
+  CalendarCheck,
+  Scale,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import { AuthGuard } from "@/components/AuthGuard";
+import { useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_tabs")({
   component: TabsLayout,
 });
 
-const TABS = [
+type Tab = {
+  to: NonNullable<LinkProps["to"]>;
+  label: string;
+  icon: LucideIcon;
+  /** Only an admin sees this tab. */
+  adminOnly?: boolean;
+};
+
+const TABS: readonly Tab[] = [
   { to: "/", label: "Trips", icon: List },
   { to: "/habits", label: "Habits", icon: CalendarCheck },
   { to: "/weight", label: "Weight", icon: Scale },
   { to: "/profile", label: "Profile", icon: User },
-] as const;
+];
 
 function TabsLayout() {
   const matches = useMatches();
   const currentPath = matches[matches.length - 1]?.pathname ?? "/";
+  const isAdmin = useRole() === "admin";
+  const visibleTabs = TABS.filter((tab) => !tab.adminOnly || isAdmin);
 
   return (
     <AuthGuard>
@@ -24,7 +47,7 @@ function TabsLayout() {
           <Outlet />
         </div>
         <nav className="tab-bar">
-          {TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const isActive =
               tab.to === "/"
                 ? currentPath === "/"

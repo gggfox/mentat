@@ -7,6 +7,7 @@ import {
 } from "@/components/SegmentedControl";
 import { authClient } from "@/lib/auth-client";
 import { useGroceryStore } from "@/stores/groceryStore";
+import { useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_tabs/profile")({
   component: ProfileScreen,
@@ -22,6 +23,7 @@ function ProfileScreen() {
   const { colors, mode, setMode } = useTheme();
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
+  const role = useRole();
 
   const handleSignOut = async () => {
     await authClient.signOut({
@@ -90,6 +92,21 @@ function ProfileScreen() {
           >
             {session.user.email}
           </p>
+          {role === "admin" && (
+            <span
+              style={{
+                marginTop: 8,
+                padding: "2px 10px",
+                borderRadius: 10,
+                border: `1px solid ${colors.accent}`,
+                color: colors.accent,
+                fontSize: 12,
+                fontWeight: 600,
+              }}
+            >
+              Admin
+            </span>
+          )}
           <button
             onClick={handleSignOut}
             style={{
