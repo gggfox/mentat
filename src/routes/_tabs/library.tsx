@@ -4,10 +4,12 @@ import { useMutation, useQuery } from "convex/react";
 import {
   AlertTriangle,
   BookOpen,
-  ExternalLink,
+  Link2,
   Loader2,
+  Plus,
   RotateCw,
   Trash2,
+  X,
 } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -17,9 +19,9 @@ import {
 } from "../../../convex/library/document";
 import { EmptyState } from "@/components/EmptyState";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { useTheme } from "@/context/ThemeContext";
 import { Role, useRole } from "@/hooks/useRole";
 import { isImeComposing } from "@/utils/isImeComposing";
+import "@/styles/library.css";
 
 export const Route = createFileRoute("/_tabs/library")({
   component: LibraryScreen,
@@ -43,48 +45,22 @@ function LibraryScreen() {
 }
 
 function Library() {
-  const { colors } = useTheme();
   const documents = useQuery(api.documents.list);
-  const save = useMutation(api.documents.save);
-  const retry = useMutation(api.documents.retry);
   const remove = useMutation(api.documents.remove);
+  const retry = useMutation(api.documents.retry);
 
-  const [url, setUrl] = useState("");
-  const [note, setNote] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [duplicateId, setDuplicateId] = useState<DocumentId | null>(null);
   const [highlightId, setHighlightId] = useState<DocumentId | null>(null);
-  const itemRefs = useRef(new Map<DocumentId, HTMLDivElement>());
+  const rowRefs = useRef(new Map<DocumentId, HTMLDivElement>());
 
   useEffect(() => {
     if (!highlightId) return;
-    itemRefs.current
+    rowRefs.current
       .get(highlightId)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    const timer = setTimeout(() => setHighlightId(null), 2000);
+    const timer = setTimeout(() => setHighlightId(null), 2500);
     return () => clearTimeout(timer);
   }, [highlightId]);
-
-  const handleSave = async () => {
-    if (!url.trim() || saving) return;
-    setSaving(true);
-    setError(null);
-    setDuplicateId(null);
-    try {
-      const result = await save({ url, note: note || undefined });
-      if (result.duplicate) {
-        setDuplicateId(result.documentId);
-      } else {
-        setUrl("");
-        setNote("");
-      }
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const handleRetry = async (id: DocumentId) => {
     try {
@@ -106,213 +82,241 @@ function Library() {
 
   return (
     <div className="screen">
-      <ScreenHeader title="Library" subtitle="Save web pages to search later" />
-      <div className="scroll-area" style={{ padding: 16, paddingBottom: 100 }}>
-        <div className="card" style={{ padding: 16, marginBottom: 16 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <input
-              className="input"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !isImeComposing(e)) handleSave();
-              }}
-              placeholder="Paste a link"
-              inputMode="url"
-              aria-label="Link"
-            />
-            <textarea
-              className="input"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Note (optional)"
-              aria-label="Note"
-              maxLength={MAX_NOTE_LENGTH}
-              rows={2}
-              style={{ resize: "vertical", fontFamily: "inherit" }}
-            />
-            <button
-              onClick={handleSave}
-              disabled={!url.trim() || saving}
-              style={{
-                background: url.trim() ? colors.accent : colors.disabled,
-                color: colors.iconOnAccent,
-                borderRadius: 10,
-                padding: "12px 16px",
-                fontWeight: 700,
-              }}
-            >
-              {saving ? "Saving…" : "Save"}
-            </button>
-          </div>
+      <ScreenHeader title="Library" />
+      <div className="scroll-area">
+        <div className="library-column">
+          <Composer
+            duplicateId={duplicateId}
+            onDuplicate={setDuplicateId}
+            onOpenDuplicate={(id) => setHighlightId(id)}
+          />
 
-          {error && (
-            <p role="alert" style={{ color: "#ef4444", marginTop: 10, fontSize: 14 }}>
-              {error}
-            </p>
+          {documents && documents.length > 0 && (
+            <>
+              <div className="library-list-header">
+                <span>Documents</span>
+                <span>{documents.length}</span>
+              </div>
+              <div className="library-list">
+                {documents.map((document) => {
+                  const title = document.title ?? document.url;
+                  return (
+                    <div
+                      key={document._id}
+                      ref={(element) => {
+                        if (element) rowRefs.current.set(document._id, element);
+                        else rowRefs.current.delete(document._id);
+                      }}
+                      className={`library-row${highlightId === document._id ? " highlight" : ""}`}
+                    >
+                      <div className="library-row-icon" aria-hidden>
+                        {siteName(document.url).charAt(0)}
+                      </div>
+                      <div className="library-row-body">
+                        <a
+                          className="library-row-title"
+                          href={document.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          title={title}
+                        >
+                          {title}
+                        </a>
+                        <div className="library-row-meta">
+                          <StatusBadge status={document.status} />
+                          <span>{siteName(document.url)}</span>
+                          <span aria-hidden>·</span>
+                          <span>{formatDate(document._creationTime)}</span>
+                        </div>
+                        {document.note && (
+                          <p className="library-row-note">{document.note}</p>
+                        )}
+                        {document.status === DocumentStatus.Failed && (
+                          <div className="library-row-error">
+                            <span style={{ flex: 1 }}>
+                              {document.error ?? "The extraction failed."}
+                            </span>
+                            <button onClick={() => handleRetry(document._id)}>
+                              <RotateCw size={13} /> Retry
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        className="library-row-delete"
+                        onClick={() => handleDelete(document._id, title)}
+                        aria-label={`Delete ${title}`}
+                      >
+                        <Trash2 size={17} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
-          {duplicateId && (
-            <div
-              role="status"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                marginTop: 10,
-                padding: 10,
-                borderRadius: 8,
-                background: "#f59e0b22",
-                fontSize: 14,
-              }}
-            >
-              <AlertTriangle size={18} color="#f59e0b" />
-              <span style={{ flex: 1 }}>This link is already in the Library.</span>
-              <button
-                onClick={() => setHighlightId(duplicateId)}
-                style={{ color: colors.accent, fontWeight: 700 }}
-              >
-                Open
-              </button>
+
+          {documents?.length === 0 && (
+            <div className="library-empty">
+              <BookOpen size={44} strokeWidth={1.5} style={{ margin: "0 auto" }} />
+              <p>Your Library is empty</p>
+              <p>Paste a link to an article. The app keeps its text for search.</p>
             </div>
           )}
         </div>
-
-        {documents?.length === 0 && (
-          <EmptyState
-            icon={BookOpen}
-            title="No Documents yet"
-            subtitle="Paste a link above to save your first web page."
-          />
-        )}
-
-        {documents?.map((document) => {
-          const title = document.title ?? document.url;
-          return (
-            <div
-              key={document._id}
-              ref={(element) => {
-                if (element) itemRefs.current.set(document._id, element);
-                else itemRefs.current.delete(document._id);
-              }}
-              className="card"
-              style={{
-                padding: 14,
-                marginBottom: 10,
-                outline:
-                  highlightId === document._id
-                    ? `2px solid ${colors.accent}`
-                    : "none",
-                transition: "outline-color 0.3s",
-              }}
-            >
-              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <a
-                    href={document.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                      fontWeight: 700,
-                      color: colors.text,
-                      overflowWrap: "anywhere",
-                    }}
-                  >
-                    {title}
-                    <ExternalLink size={14} color={colors.textTertiary} style={{ flexShrink: 0 }} />
-                  </a>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      marginTop: 6,
-                      fontSize: 13,
-                      color: colors.textSecondary,
-                    }}
-                  >
-                    <StatusBadge status={document.status} />
-                    <span>{formatDate(document._creationTime)}</span>
-                  </div>
-                  {document.note && (
-                    <p style={{ marginTop: 8, fontSize: 14, color: colors.textTertiary }}>
-                      {document.note}
-                    </p>
-                  )}
-                  {document.status === DocumentStatus.Failed && (
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}>
-                      <p style={{ flex: 1, fontSize: 13, color: "#ef4444" }}>
-                        {document.error ?? "The extraction failed."}
-                      </p>
-                      <button
-                        onClick={() => handleRetry(document._id)}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 4,
-                          color: colors.accent,
-                          fontWeight: 700,
-                          fontSize: 14,
-                        }}
-                      >
-                        <RotateCw size={14} /> Retry
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <button
-                  onClick={() => handleDelete(document._id, title)}
-                  style={{ display: "flex", padding: 4 }}
-                  aria-label="Delete Document"
-                >
-                  <Trash2 size={18} color={colors.textTertiary} />
-                </button>
-              </div>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
 }
 
-const STATUS_STYLE: Record<DocumentStatus, { label: string; color: string }> = {
-  [DocumentStatus.Pending]: { label: "Extracting", color: "#f59e0b" },
-  [DocumentStatus.Ready]: { label: "Ready", color: "#22c55e" },
-  [DocumentStatus.Failed]: { label: "Failed", color: "#ef4444" },
-};
+function Composer({
+  duplicateId,
+  onDuplicate,
+  onOpenDuplicate,
+}: Readonly<{
+  duplicateId: DocumentId | null;
+  onDuplicate: (id: DocumentId | null) => void;
+  onOpenDuplicate: (id: DocumentId) => void;
+}>) {
+  const save = useMutation(api.documents.save);
+  const [url, setUrl] = useState("");
+  const [note, setNote] = useState("");
+  const [showNote, setShowNote] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
 
-function StatusBadge({ status }: Readonly<{ status: DocumentStatus }>) {
-  const { label, color } = STATUS_STYLE[status];
+  useEffect(() => {
+    if (showNote) noteRef.current?.focus();
+  }, [showNote]);
+
+  const handleSave = async () => {
+    if (!url.trim() || saving) return;
+    setSaving(true);
+    setError(null);
+    onDuplicate(null);
+    try {
+      const result = await save({ url, note: note || undefined });
+      if (result.duplicate) {
+        onDuplicate(result.documentId);
+      } else {
+        setUrl("");
+        setNote("");
+        setShowNote(false);
+      }
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const closeNote = () => {
+    setNote("");
+    setShowNote(false);
+  };
+
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 4,
-        padding: "2px 8px",
-        borderRadius: 999,
-        background: color + "22",
-        color,
-        fontWeight: 600,
-        fontSize: 12,
-      }}
-    >
-      {status === DocumentStatus.Pending && (
-        <Loader2 size={12} style={{ animation: "spin 1s linear infinite" }} />
+    <div>
+      <div className="library-composer">
+        <div className="library-composer-row">
+          <Link2 size={18} className="library-composer-icon" />
+          <input
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setError(null);
+              onDuplicate(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !isImeComposing(e)) handleSave();
+            }}
+            placeholder="Paste a link to save"
+            inputMode="url"
+            aria-label="Link"
+          />
+          <button
+            className="library-save-button"
+            onClick={handleSave}
+            disabled={!url.trim() || saving}
+          >
+            {saving ? <Loader2 size={16} className="spin" /> : "Save"}
+          </button>
+        </div>
+        {showNote && (
+          <textarea
+            ref={noteRef}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleSave();
+              if (e.key === "Escape") closeNote();
+            }}
+            placeholder="Why do you save this? (optional)"
+            aria-label="Note"
+            maxLength={MAX_NOTE_LENGTH}
+            rows={2}
+          />
+        )}
+      </div>
+      <div className="library-composer-footer">
+        {showNote ? (
+          <button className="library-text-button" onClick={closeNote}>
+            <X size={13} /> Remove note
+          </button>
+        ) : (
+          <button className="library-text-button" onClick={() => setShowNote(true)}>
+            <Plus size={13} /> Add a note
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <div className="library-message error" role="alert">
+          <AlertTriangle size={16} />
+          <span>{error}</span>
+        </div>
       )}
-      {label}
-    </span>
+      {duplicateId && (
+        <div className="library-message warning" role="status">
+          <AlertTriangle size={16} />
+          <span>This link is already in your Library.</span>
+          <button onClick={() => onOpenDuplicate(duplicateId)}>Show it</button>
+        </div>
+      )}
+    </div>
   );
 }
 
+function StatusBadge({ status }: Readonly<{ status: DocumentStatus }>) {
+  // A ready Document is the normal case, so it shows no badge.
+  if (status === DocumentStatus.Ready) return null;
+  if (status === DocumentStatus.Pending) {
+    return (
+      <span className="library-status pending">
+        <Loader2 size={11} className="spin" /> Extracting
+      </span>
+    );
+  }
+  return <span className="library-status failed">Failed</span>;
+}
+
+/** The host name of a link, without "www.". */
+function siteName(link: string): string {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return link;
+  }
+}
+
 function formatDate(timestamp: number): string {
-  return new Date(timestamp).toLocaleDateString("en-US", {
+  const date = new Date(timestamp);
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
-    year: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
   });
 }
 
