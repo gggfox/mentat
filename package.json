@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@convex-dev/better-auth": "0.10.10",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@mozilla/readability": "^0.6.0",
     "@tanstack/react-form": "^1.28.3",
     "@tanstack/react-router": "1.170.42",
@@ -25,6 +26,7 @@
     "react-dom": "^19.1.0",
     "recharts": "^2.15.3",
     "resend": "^6.9.2",
+    "zod": "^4.6.7",
     "zustand": "^5.0.11"
   },
   "devDependencies": {

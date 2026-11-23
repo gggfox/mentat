@@ -19,6 +19,7 @@ import type * as lib from "../lib.js";
 import type * as library_cleanUrl from "../library/cleanUrl.js";
 import type * as library_document from "../library/document.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
+import type * as mcp from "../mcp.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
 import type * as userRoles from "../userRoles.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   "library/cleanUrl": typeof library_cleanUrl;
   "library/document": typeof library_document;
   "library/extractArticle": typeof library_extractArticle;
+  mcp: typeof mcp;
   tripItems: typeof tripItems;
   trips: typeof trips;
   userRoles: typeof userRoles;
