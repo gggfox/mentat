@@ -3,11 +3,20 @@ import { Loader2, type LucideIcon } from "lucide-react";
 import { cx } from "./cx";
 import "./ui.css";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "link" | "danger";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "link"
+  | "danger";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** primary: the main action. secondary: a cancel or other action. ghost and link: text only. */
+  /**
+   * primary: the main action. secondary: a cancel or other action.
+   * outline: a border and gray text, with no fill. ghost and link: text only.
+   */
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** An icon in front of the text. */

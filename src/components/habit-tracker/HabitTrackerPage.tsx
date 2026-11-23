@@ -119,7 +119,7 @@ export function HabitTrackerPage() {
           </div>
           {viewMode === "year" && (
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Button variant="secondary" size="xs" onClick={() => setYear((y) => y - 1)}>
+              <Button variant="outline" size="xs" onClick={() => setYear((y) => y - 1)}>
                 {year - 1}
               </Button>
               <span
@@ -127,7 +127,7 @@ export function HabitTrackerPage() {
               >
                 {year}
               </span>
-              <Button variant="secondary" size="xs" onClick={() => setYear((y) => y + 1)}>
+              <Button variant="outline" size="xs" onClick={() => setYear((y) => y + 1)}>
                 {year + 1}
               </Button>
             </div>

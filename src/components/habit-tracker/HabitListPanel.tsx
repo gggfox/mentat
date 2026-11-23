@@ -48,7 +48,7 @@ export function HabitListPanel({
           {showArchived ? "Archived" : "Habits"}
         </h3>
         <div style={{ display: "flex", gap: 6 }}>
-          <Button variant="secondary" size="xs" onClick={onToggleArchived}>
+          <Button variant="outline" size="xs" onClick={onToggleArchived}>
             {showArchived ? "Active" : "Archived"}
           </Button>
           <Button size="xs" icon={Plus} onClick={onAdd}>

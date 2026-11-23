@@ -144,7 +144,7 @@ export function EditItemModal({
       </FormField>
 
       <div style={{ display: "flex", gap: 12 }}>
-        <Button variant="secondary" size="lg" fullWidth onClick={onDismiss}>
+        <Button variant="outline" size="lg" fullWidth onClick={onDismiss}>
           Cancel
         </Button>
         <Button
