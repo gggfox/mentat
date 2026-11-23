@@ -14,6 +14,7 @@ import type * as habits from "../habits.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
+import type * as mcp from "../mcp.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
 import type * as userRoles from "../userRoles.js";
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   items: typeof items;
   lib: typeof lib;
+  mcp: typeof mcp;
   tripItems: typeof tripItems;
   trips: typeof trips;
   userRoles: typeof userRoles;
