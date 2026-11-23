@@ -8,6 +8,7 @@ import { STATUS_CONFIG } from "@/constants/TripStatus";
 import { EmptyState } from "@/components/EmptyState";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { FormField, ThemedTextInput } from "@/components/FormField";
+import { isImeComposing } from "@/utils/isImeComposing";
 
 export const Route = createFileRoute("/_tabs/")({
   component: TripsScreen,
@@ -205,7 +206,7 @@ function TripsScreen() {
             placeholder="e.g. Weekly Groceries, Costco Run"
             autoFocus
             onKeyDown={(e) => {
-              if (e.key === "Enter") handleCreateTrip();
+              if (e.key === "Enter" && !isImeComposing(e)) handleCreateTrip();
             }}
           />
         </FormField>

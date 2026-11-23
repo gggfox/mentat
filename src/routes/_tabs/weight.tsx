@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { useTheme } from "@/context/ThemeContext";
 import { useWeight } from "@/context/WeightContext";
+import { isImeComposing } from "@/utils/isImeComposing";
 
 export const Route = createFileRoute("/_tabs/weight")({
   component: WeightScreen,
@@ -124,7 +125,7 @@ function WeightScreen() {
               placeholder="e.g. 165.5"
               inputMode="decimal"
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleLogWeight();
+                if (e.key === "Enter" && !isImeComposing(e)) handleLogWeight();
               }}
               style={{
                 flex: 1,
@@ -342,7 +343,7 @@ function WeightScreen() {
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter") confirmEdit();
+                              if (e.key === "Enter" && !isImeComposing(e)) confirmEdit();
                               if (e.key === "Escape") cancelEdit();
                             }}
                             onBlur={confirmEdit}
