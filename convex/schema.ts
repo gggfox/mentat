@@ -50,6 +50,7 @@ export default defineSchema({
   habits: defineTable({
     name: v.string(),
     color: v.string(),
+    emoji: v.optional(v.string()),
     type: v.union(v.literal("daily"), v.literal("progress")),
     totalSteps: v.optional(v.number()),
     targetDate: v.optional(v.string()),
