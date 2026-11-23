@@ -1,12 +1,32 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { roleValidator } from "./lib";
+import { documentKindValidator, documentStatusValidator } from "./library/document";
 
 export default defineSchema({
   userRoles: defineTable({
     userId: v.string(),
     role: roleValidator,
   }).index("by_userId", ["userId"]),
+
+  /** One thing that a user saved to the Library. See GLOSSARY.md. */
+  documents: defineTable({
+    userId: v.string(),
+    /** The link as the user pasted it. */
+    url: v.string(),
+    /** The link without tracking parameters. The duplicate check uses it. */
+    cleanUrl: v.string(),
+    title: v.optional(v.string()),
+    note: v.optional(v.string()),
+    kind: documentKindValidator,
+    status: documentStatusValidator,
+    /** The cause of the failure, when the status is "failed". */
+    error: v.optional(v.string()),
+    /** The full text, in Convex file storage. It can be larger than one Convex document. */
+    textFileId: v.optional(v.id("_storage")),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"]),
 
   items: defineTable({
     name: v.string(),

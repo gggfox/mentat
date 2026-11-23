@@ -1,0 +1,276 @@
+// @vitest-environment edge-runtime
+/// <reference types="vite/client" />
+import { convexTest } from "convex-test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { api, internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { ErrorMessage, Role } from "./lib";
+import { DocumentStatus } from "./library/document";
+import schema from "./schema";
+
+const modules = import.meta.glob("./**/*.ts");
+
+const ADMIN = "admin-user";
+const OTHER_ADMIN = "other-admin-user";
+const MEMBER = "member-user";
+
+async function setup() {
+  const t = convexTest(schema, modules);
+  await t.run(async (ctx) => {
+    await ctx.db.insert("userRoles", { userId: ADMIN, role: Role.Admin });
+    await ctx.db.insert("userRoles", { userId: OTHER_ADMIN, role: Role.Admin });
+  });
+  return {
+    t,
+    admin: t.withIdentity({ subject: ADMIN }),
+    otherAdmin: t.withIdentity({ subject: OTHER_ADMIN }),
+    member: t.withIdentity({ subject: MEMBER }),
+  };
+}
+
+// Fake timers stop the scheduled extraction action, so no test reads the network.
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("documents.save", () => {
+  it("saves a pending Document with the clean link and the note", async () => {
+    const { t, admin } = await setup();
+
+    const result = await admin.mutation(api.documents.save, {
+      url: "https://example.com/post?utm_source=x",
+      note: "  read later  ",
+    });
+
+    expect(result.duplicate).toBe(false);
+    const document = await t.run((ctx) => ctx.db.get(result.documentId));
+    expect(document).toMatchObject({
+      userId: ADMIN,
+      url: "https://example.com/post?utm_source=x",
+      cleanUrl: "https://example.com/post",
+      note: "read later",
+      kind: "webPage",
+      status: DocumentStatus.Pending,
+    });
+  });
+
+  it("schedules the extraction", async () => {
+    const { t, admin } = await setup();
+
+    await admin.mutation(api.documents.save, { url: "https://example.com/a" });
+
+    const jobs = await t.run((ctx) =>
+      ctx.db.system.query("_scheduled_functions").collect()
+    );
+    expect(jobs.map((job) => job.name)).toEqual(["documentsExtract:extract"]);
+  });
+
+  it("makes no new Document for a duplicate link", async () => {
+    const { t, admin } = await setup();
+    const first = await admin.mutation(api.documents.save, {
+      url: "https://example.com/a",
+    });
+
+    const second = await admin.mutation(api.documents.save, {
+      url: "https://example.com/a/?utm_campaign=news#comments",
+    });
+
+    expect(second).toEqual({ documentId: first.documentId, duplicate: true });
+    const count = await t.run(
+      async (ctx) => (await ctx.db.query("documents").collect()).length
+    );
+    expect(count).toBe(1);
+  });
+
+  it("lets two users save the same link", async () => {
+    const { admin, otherAdmin } = await setup();
+    await admin.mutation(api.documents.save, { url: "https://example.com/a" });
+
+    const result = await otherAdmin.mutation(api.documents.save, {
+      url: "https://example.com/a",
+    });
+
+    expect(result.duplicate).toBe(false);
+  });
+
+  it("refuses a text that is not a web link", async () => {
+    const { admin } = await setup();
+
+    await expect(
+      admin.mutation(api.documents.save, { url: "ftp://example.com" })
+    ).rejects.toThrow(ErrorMessage.InvalidLink);
+  });
+
+  it("refuses a member", async () => {
+    const { member } = await setup();
+
+    await expect(
+      member.mutation(api.documents.save, { url: "https://example.com/a" })
+    ).rejects.toThrow(ErrorMessage.NotAuthorized);
+  });
+
+  it("refuses a user who is not signed in", async () => {
+    const { t } = await setup();
+
+    await expect(
+      t.mutation(api.documents.save, { url: "https://example.com/a" })
+    ).rejects.toThrow(ErrorMessage.NotAuthenticated);
+  });
+});
+
+describe("documents.list", () => {
+  it("shows only the Documents of the current user, the newest first", async () => {
+    const { admin, otherAdmin } = await setup();
+    await admin.mutation(api.documents.save, { url: "https://example.com/1" });
+    vi.advanceTimersByTime(1);
+    await admin.mutation(api.documents.save, { url: "https://example.com/2" });
+    await otherAdmin.mutation(api.documents.save, {
+      url: "https://example.com/other",
+    });
+
+    const documents = await admin.query(api.documents.list, {});
+
+    expect(documents.map((document) => document.url)).toEqual([
+      "https://example.com/2",
+      "https://example.com/1",
+    ]);
+  });
+
+  it("refuses a member", async () => {
+    const { member } = await setup();
+
+    await expect(member.query(api.documents.list, {})).rejects.toThrow(
+      ErrorMessage.NotAuthorized
+    );
+  });
+});
+
+async function saveDocument(
+  admin: Awaited<ReturnType<typeof setup>>["admin"]
+): Promise<Id<"documents">> {
+  const { documentId } = await admin.mutation(api.documents.save, {
+    url: "https://example.com/a",
+  });
+  return documentId;
+}
+
+describe("extraction results", () => {
+  it("marks a Document ready with its title and text file", async () => {
+    const { t, admin } = await setup();
+    const documentId = await saveDocument(admin);
+    const textFileId = await t.run((ctx) =>
+      ctx.storage.store(new Blob(["The text"]))
+    );
+
+    await t.mutation(internal.documents.finishExtraction, {
+      documentId,
+      title: "A title",
+      textFileId,
+    });
+
+    const document = await t.run((ctx) => ctx.db.get(documentId));
+    expect(document).toMatchObject({
+      status: DocumentStatus.Ready,
+      title: "A title",
+      textFileId,
+    });
+  });
+
+  it("deletes the new text file when the Document was deleted", async () => {
+    const { t, admin } = await setup();
+    const documentId = await saveDocument(admin);
+    await admin.mutation(api.documents.remove, { id: documentId });
+    const textFileId = await t.run((ctx) =>
+      ctx.storage.store(new Blob(["The text"]))
+    );
+
+    await t.mutation(internal.documents.finishExtraction, {
+      documentId,
+      title: "A title",
+      textFileId,
+    });
+
+    const file = await t.run((ctx) => ctx.storage.get(textFileId));
+    expect(file).toBeNull();
+  });
+
+  it("records the cause of a failure", async () => {
+    const { t, admin } = await setup();
+    const documentId = await saveDocument(admin);
+
+    await t.mutation(internal.documents.failExtraction, {
+      documentId,
+      error: "The site sent HTTP status 404.",
+    });
+
+    const [document] = await admin.query(api.documents.list, {});
+    expect(document).toMatchObject({
+      status: DocumentStatus.Failed,
+      error: "The site sent HTTP status 404.",
+    });
+  });
+});
+
+describe("documents.retry", () => {
+  it("sets a failed Document back to pending and schedules the extraction", async () => {
+    const { t, admin } = await setup();
+    const documentId = await saveDocument(admin);
+    await t.mutation(internal.documents.failExtraction, {
+      documentId,
+      error: "Timeout",
+    });
+
+    await admin.mutation(api.documents.retry, { id: documentId });
+
+    const document = await t.run((ctx) => ctx.db.get(documentId));
+    expect(document?.status).toBe(DocumentStatus.Pending);
+    expect(document?.error).toBeUndefined();
+    const jobs = await t.run((ctx) =>
+      ctx.db.system.query("_scheduled_functions").collect()
+    );
+    expect(jobs).toHaveLength(2);
+  });
+
+  it("refuses a Document that did not fail", async () => {
+    const { admin } = await setup();
+    const documentId = await saveDocument(admin);
+
+    await expect(
+      admin.mutation(api.documents.retry, { id: documentId })
+    ).rejects.toThrow(ErrorMessage.DocumentNotFailed);
+  });
+});
+
+describe("documents.remove", () => {
+  it("deletes the Document and its text file", async () => {
+    const { t, admin } = await setup();
+    const documentId = await saveDocument(admin);
+    const textFileId = await t.run((ctx) =>
+      ctx.storage.store(new Blob(["The text"]))
+    );
+    await t.mutation(internal.documents.finishExtraction, {
+      documentId,
+      title: "A title",
+      textFileId,
+    });
+
+    await admin.mutation(api.documents.remove, { id: documentId });
+
+    const document = await t.run((ctx) => ctx.db.get(documentId));
+    const file = await t.run((ctx) => ctx.storage.get(textFileId));
+    expect(document).toBeNull();
+    expect(file).toBeNull();
+  });
+
+  it("refuses the Document of another user", async () => {
+    const { admin, otherAdmin } = await setup();
+    const documentId = await saveDocument(admin);
+
+    await expect(
+      otherAdmin.mutation(api.documents.remove, { id: documentId })
+    ).rejects.toThrow(ErrorMessage.DocumentNotFound);
+  });
+});

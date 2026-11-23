@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery } from "convex/react";
+import { BookOpen } from "lucide-react";
+import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { EmptyState } from "@/components/EmptyState";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { Composer } from "@/components/library/Composer";
+import { DocumentRow } from "@/components/library/DocumentRow";
+import { errorMessage } from "@/components/library/format";
+import { Role, useRole } from "@/hooks/useRole";
+import "@/components/library/library.css";
+
+export const Route = createFileRoute("/_tabs/library")({
+  component: LibraryScreen,
+});
+
+type DocumentId = Id<"documents">;
+
+function LibraryScreen() {
+  const role = useRole();
+  if (role === undefined) return null;
+  if (role !== Role.Admin) {
+    return (
+      <EmptyState
+        icon={BookOpen}
+        title="No access"
+        subtitle="Only an admin can use the Library."
+      />
+    );
+  }
+  return <Library />;
+}
+
+function Library() {
+  const documents = useQuery(api.documents.list);
+  const remove = useMutation(api.documents.remove);
+  const retry = useMutation(api.documents.retry);
+
+  const [duplicateId, setDuplicateId] = useState<DocumentId | null>(null);
+  const [highlightId, setHighlightId] = useState<DocumentId | null>(null);
+  const rowRefs = useRef(new Map<DocumentId, HTMLDivElement>());
+
+  useEffect(() => {
+    if (!highlightId) return;
+    rowRefs.current
+      .get(highlightId)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timer = setTimeout(() => setHighlightId(null), 2500);
+    return () => clearTimeout(timer);
+  }, [highlightId]);
+
+  const handleRetry = async (id: DocumentId) => {
+    try {
+      await retry({ id });
+    } catch (e) {
+      alert(errorMessage(e));
+    }
+  };
+
+  const handleDelete = async (id: DocumentId, title: string) => {
+    if (!window.confirm(`Delete "${title}" from the Library?`)) return;
+    try {
+      await remove({ id });
+      if (duplicateId === id) setDuplicateId(null);
+    } catch (e) {
+      alert(errorMessage(e));
+    }
+  };
+
+  return (
+    <div className="screen">
+      <ScreenHeader title="Library" />
+      <div className="scroll-area">
+        <div className="library-column">
+          <Composer
+            duplicateId={duplicateId}
+            onDuplicate={setDuplicateId}
+            onShowDuplicate={setHighlightId}
+          />
+
+          {documents && documents.length > 0 && (
+            <>
+              <div className="library-list-header">
+                <span>Documents</span>
+                <span>{documents.length}</span>
+              </div>
+              <div className="library-list">
+                {documents.map((document) => (
+                  <DocumentRow
+                    key={document._id}
+                    ref={(element) => {
+                      if (element) rowRefs.current.set(document._id, element);
+                      else rowRefs.current.delete(document._id);
+                    }}
+                    document={document}
+                    highlighted={highlightId === document._id}
+                    onRetry={() => handleRetry(document._id)}
+                    onDelete={() =>
+                      handleDelete(document._id, document.title ?? document.url)
+                    }
+                  />
+                ))}
+              </div>
+            </>
+          )}
+
+          {documents?.length === 0 && <EmptyLibrary />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EmptyLibrary() {
+  return (
+    <div className="library-empty">
+      <BookOpen size={44} strokeWidth={1.5} style={{ margin: "0 auto" }} />
+      <p>Your Library is empty</p>
+      <p>Paste a link to an article. The app keeps its text for search.</p>
+    </div>
+  );
+}

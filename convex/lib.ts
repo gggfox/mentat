@@ -23,6 +23,9 @@ export const ErrorMessage = {
   HabitNotFound: "Habit not found",
   HabitEntryNotFound: "Entry not found",
   WeightEntryNotFound: "Weight entry not found",
+  DocumentNotFound: "Document not found",
+  InvalidLink: "Enter a web link that starts with http or https",
+  DocumentNotFailed: "Only a failed Document can try again",
 } as const;
 
 export type ErrorMessage = (typeof ErrorMessage)[keyof typeof ErrorMessage];

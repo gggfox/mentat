@@ -6,6 +6,7 @@ import {
   type LinkProps,
 } from "@tanstack/react-router";
 import {
+  BookOpen,
   List,
   CalendarCheck,
   Scale,
@@ -31,6 +32,7 @@ const TABS: readonly Tab[] = [
   { to: "/", label: "Trips", icon: List },
   { to: "/habits", label: "Habits", icon: CalendarCheck },
   { to: "/weight", label: "Weight", icon: Scale },
+  { to: "/library", label: "Library", icon: BookOpen, adminOnly: true },
   { to: "/profile", label: "Profile", icon: User },
 ];
 
@@ -43,10 +45,10 @@ function TabsLayout() {
   return (
     <AuthGuard>
       <div className="screen tabs-layout">
-        <div style={{ flex: 1, overflow: "auto" }}>
+        <div className="tabs-content">
           <Outlet />
         </div>
-        <nav className="tab-bar">
+        <nav className="tab-bar" aria-label="Main">
           {visibleTabs.map((tab) => {
             const isActive =
               tab.to === "/"
@@ -58,9 +60,10 @@ function TabsLayout() {
                 key={tab.to}
                 to={tab.to}
                 className={isActive ? "active" : ""}
+                aria-label={tab.label}
+                title={tab.label}
               >
-                <Icon size={22} />
-                <span>{tab.label}</span>
+                <Icon size={22} aria-hidden />
               </Link>
             );
           })}

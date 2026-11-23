@@ -1,0 +1,215 @@
+/* ------------------------------------------------------------------ */
+/* Library page                                                        */
+/* ------------------------------------------------------------------ */
+
+/* One centered column, so that the page stays readable on a wide screen. */
+.library-column {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 100px;
+}
+
+/* Composer: the link box, the note, and the "Add a note" button. */
+.library-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-composer .ui-field {
+  background: var(--color-card);
+  border-radius: 14px;
+}
+
+.library-composer-footer {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+
+/* Messages under the composer. */
+.library-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.library-message.warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+}
+
+.library-message.error {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.library-message-action {
+  margin-left: auto;
+}
+
+/* Document list. */
+.library-list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 28px 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.library-list {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.library-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-top: 1px solid var(--color-border);
+  transition: background 0.15s, box-shadow 0.3s;
+}
+
+.library-row:first-child {
+  border-top: none;
+}
+
+.library-row:hover {
+  background: rgba(127, 127, 127, 0.06);
+}
+
+.library-row.highlight {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  background: rgba(65, 105, 225, 0.1);
+}
+
+.library-row-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--color-accent);
+  background: rgba(65, 105, 225, 0.14);
+  text-transform: uppercase;
+}
+
+.library-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.library-row-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--color-text);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-row-title:hover {
+  text-decoration: underline;
+}
+
+.library-row-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.library-row-note {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-tertiary);
+  border-left: 2px solid var(--color-border);
+  padding-left: 8px;
+}
+
+.library-row-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #ef4444;
+}
+
+/* The Delete button shows when the pointer is on the row. */
+.library-row-delete {
+  opacity: 0;
+}
+
+.library-row:hover .library-row-delete,
+.library-row-delete:focus-visible {
+  opacity: 1;
+}
+
+/* A touch screen has no hover, so the Delete button stays visible. */
+@media (hover: none) {
+  .library-row-delete {
+    opacity: 1;
+  }
+}
+
+.library-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.library-status.pending {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+}
+
+.library-status.failed {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.library-empty {
+  text-align: center;
+  padding: 56px 16px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+
+.library-empty p:first-of-type {
+  margin-top: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.library-empty p + p {
+  margin-top: 6px;
+}
+
