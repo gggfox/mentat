@@ -1,6 +1,6 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
-import { requireUser } from "./lib";
+import { ErrorMessage, requireUser } from "./lib";
 
 export const getAll = query({
   args: {},
@@ -50,7 +50,7 @@ export const update = mutation({
   handler: async (ctx, { id, ...fields }) => {
     const userId = await requireUser(ctx);
     const habit = await ctx.db.get(id);
-    if (habit?.userId !== userId) throw new Error("Habit not found");
+    if (habit?.userId !== userId) throw new Error(ErrorMessage.HabitNotFound);
     const updates: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) updates[key] = value;
@@ -66,7 +66,7 @@ export const remove = mutation({
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     const habit = await ctx.db.get(id);
-    if (habit?.userId !== userId) throw new Error("Habit not found");
+    if (habit?.userId !== userId) throw new Error(ErrorMessage.HabitNotFound);
     const entries = await ctx.db
       .query("habitEntries")
       .withIndex("by_habitId", (q) => q.eq("habitId", habit.localId ?? id))

@@ -1,9 +1,58 @@
+import { v } from "convex/values";
 import type { QueryCtx, MutationCtx } from "./_generated/server";
+
+export const Role = {
+  Admin: "admin",
+  Member: "member",
+} as const;
+
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const roleValidator = v.union(
+  v.literal(Role.Admin),
+  v.literal(Role.Member)
+);
+
+export const ErrorMessage = {
+  NotAuthenticated: "Not authenticated",
+  NotAuthorized: "Not authorized",
+  UserNotFound: "No user has this email",
+  ItemNotFound: "Item not found",
+  TripNotFound: "Trip not found",
+  TripItemNotFound: "Trip item not found",
+  HabitNotFound: "Habit not found",
+  HabitEntryNotFound: "Entry not found",
+  WeightEntryNotFound: "Weight entry not found",
+} as const;
+
+export type ErrorMessage = (typeof ErrorMessage)[keyof typeof ErrorMessage];
 
 export async function requireUser(
   ctx: QueryCtx | MutationCtx
 ): Promise<string> {
   const identity = await ctx.auth.getUserIdentity();
-  if (!identity) throw new Error("Not authenticated");
+  if (!identity) throw new Error(ErrorMessage.NotAuthenticated);
   return identity.subject;
+}
+
+/** Gets the Role of a user. A user with no Role is a member. */
+export async function getRole(
+  ctx: QueryCtx | MutationCtx,
+  userId: string
+): Promise<Role> {
+  const userRole = await ctx.db
+    .query("userRoles")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .unique();
+  return userRole?.role ?? Role.Member;
+}
+
+/** Refuses a user who is not an admin. Use it for the features that cost money. */
+export async function requireAdmin(
+  ctx: QueryCtx | MutationCtx
+): Promise<string> {
+  const userId = await requireUser(ctx);
+  const role = await getRole(ctx, userId);
+  if (role !== Role.Admin) throw new Error(ErrorMessage.NotAuthorized);
+  return userId;
 }

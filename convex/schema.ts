@@ -1,7 +1,13 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { roleValidator } from "./lib";
 
 export default defineSchema({
+  userRoles: defineTable({
+    userId: v.string(),
+    role: roleValidator,
+  }).index("by_userId", ["userId"]),
+
   items: defineTable({
     name: v.string(),
     emoji: v.optional(v.string()),
