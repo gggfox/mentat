@@ -27,4 +27,6 @@ export const Colors = {
   },
 } as const;
 
-export type ThemeColors = (typeof Colors)["light"];
+// The keys come from the light theme. The values are plain strings,
+// because `as const` gives each theme different literal types.
+export type ThemeColors = Record<keyof (typeof Colors)["light"], string>;

@@ -1,5 +1,6 @@
 import { CheckCircle2, Circle } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { isImeComposing } from "@/utils/isImeComposing";
 import type { TripStatus, GroceryItem, TripItem } from "@/stores/groceryStore";
 
 interface TripItemCardProps {
@@ -190,7 +191,7 @@ function PriceCell({
           onChange={(e) => onEditChange(e.target.value)}
           onBlur={() => onSave(tripItemId)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") onSave(tripItemId);
+            if (e.key === "Enter" && !isImeComposing(e)) onSave(tripItemId);
           }}
           inputMode="decimal"
           autoFocus
