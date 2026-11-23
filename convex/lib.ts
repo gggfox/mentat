@@ -1,15 +1,31 @@
-import { v, type Infer } from "convex/values";
+import { v } from "convex/values";
 import type { QueryCtx, MutationCtx } from "./_generated/server";
 
-export const roleValidator = v.union(v.literal("admin"), v.literal("member"));
+export const Role = {
+  Admin: "admin",
+  Member: "member",
+} as const;
 
-export type Role = Infer<typeof roleValidator>;
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const roleValidator = v.union(
+  v.literal(Role.Admin),
+  v.literal(Role.Member)
+);
+
+export const ErrorMessage = {
+  NotAuthenticated: "Not authenticated",
+  NotAuthorized: "Not authorized",
+  UserNotFound: "No user has this email",
+} as const;
+
+export type ErrorMessage = (typeof ErrorMessage)[keyof typeof ErrorMessage];
 
 export async function requireUser(
   ctx: QueryCtx | MutationCtx
 ): Promise<string> {
   const identity = await ctx.auth.getUserIdentity();
-  if (!identity) throw new Error("Not authenticated");
+  if (!identity) throw new Error(ErrorMessage.NotAuthenticated);
   return identity.subject;
 }
 
@@ -22,7 +38,7 @@ export async function getRole(
     .query("userRoles")
     .withIndex("by_userId", (q) => q.eq("userId", userId))
     .unique();
-  return userRole?.role ?? "member";
+  return userRole?.role ?? Role.Member;
 }
 
 /** Refuses a user who is not an admin. Use it for the features that cost money. */
@@ -31,6 +47,6 @@ export async function requireAdmin(
 ): Promise<string> {
   const userId = await requireUser(ctx);
   const role = await getRole(ctx, userId);
-  if (role !== "admin") throw new Error("Not authorized");
+  if (role !== Role.Admin) throw new Error(ErrorMessage.NotAuthorized);
   return userId;
 }

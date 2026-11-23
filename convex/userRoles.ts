@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { components } from "./_generated/api";
 import { internalMutation, query } from "./_generated/server";
-import { getRole, roleValidator } from "./lib";
+import { ErrorMessage, getRole, roleValidator } from "./lib";
 
 /**
  * Gets the Role of the current user.
@@ -31,7 +31,7 @@ export const setRole = internalMutation({
       model: "user",
       where: [{ field: "email", value: email.trim().toLowerCase() }],
     });
-    if (!user) throw new Error(`No user has the email ${email}`);
+    if (!user) throw new Error(`${ErrorMessage.UserNotFound}: ${email}`);
     const userId: string = user._id;
 
     const userRole = await ctx.db

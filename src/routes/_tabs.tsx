@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AuthGuard } from "@/components/AuthGuard";
-import { useRole } from "@/hooks/useRole";
+import { Role, useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_tabs")({
   component: TabsLayout,
@@ -37,7 +37,7 @@ const TABS: readonly Tab[] = [
 function TabsLayout() {
   const matches = useMatches();
   const currentPath = matches[matches.length - 1]?.pathname ?? "/";
-  const isAdmin = useRole() === "admin";
+  const isAdmin = useRole() === Role.Admin;
   const visibleTabs = TABS.filter((tab) => !tab.adminOnly || isAdmin);
 
   return (

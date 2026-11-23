@@ -1,7 +1,9 @@
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import type { Role } from "../../convex/lib";
+import { Role } from "../../convex/lib";
 import { authClient } from "@/lib/auth-client";
+
+export { Role };
 
 /**
  * Gets the Role of the current user.

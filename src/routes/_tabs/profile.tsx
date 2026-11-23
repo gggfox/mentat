@@ -7,7 +7,7 @@ import {
 } from "@/components/SegmentedControl";
 import { authClient } from "@/lib/auth-client";
 import { useGroceryStore } from "@/stores/groceryStore";
-import { useRole } from "@/hooks/useRole";
+import { Role, useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_tabs/profile")({
   component: ProfileScreen,
@@ -92,7 +92,7 @@ function ProfileScreen() {
           >
             {session.user.email}
           </p>
-          {role === "admin" && (
+          {role === Role.Admin && (
             <span
               style={{
                 marginTop: 8,
