@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { chunkDocument, embeddingInput } from "./library/chunker";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { UsageKind } from "./library/usage";
 
 /** The count of Chunks in one insert mutation. It keeps each mutation small. */
 const INSERT_BATCH_SIZE = EMBEDDING_CONFIG.batchSize;
@@ -18,6 +19,7 @@ export const index = internalAction({
       documentId,
     });
     if (!document) return;
+    const started = Date.now();
 
     try {
       const blob = await ctx.storage.get(document.textFileId);
@@ -29,7 +31,7 @@ export const index = internalAction({
         section.chunks.map((text, order) => ({ sectionIndex, text, order }))
       );
       // Embed before any write, so a failed call leaves no partial Chunks.
-      const vectors = await embedTexts(
+      const { vectors, usage } = await embedTexts(
         chunks.map((chunk) =>
           embeddingInput(
             document.title,
@@ -59,6 +61,19 @@ export const index = internalAction({
         });
       }
       await ctx.runMutation(internal.chunks.finishIndexing, { documentId });
+      await ctx.runMutation(internal.usage.record, {
+        userId: document.userId,
+        kind: UsageKind.Indexing,
+        documentId,
+        model: EMBEDDING_CONFIG.model,
+        tokens: usage.tokens,
+        costUsd: usage.costUsd,
+        costIsEstimate: usage.costIsEstimate,
+        requests: usage.requests,
+        embedMs: usage.durationMs,
+        totalMs: Date.now() - started,
+        chunkCount: chunks.length,
+      });
     } catch (error) {
       await ctx.runMutation(internal.documents.failExtraction, {
         documentId,

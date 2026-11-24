@@ -23,9 +23,11 @@ import type * as library_cleanUrl from "../library/cleanUrl.js";
 import type * as library_document from "../library/document.js";
 import type * as library_embed from "../library/embed.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
+import type * as library_usage from "../library/usage.js";
 import type * as mcp from "../mcp.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
+import type * as usage from "../usage.js";
 import type * as userRoles from "../userRoles.js";
 import type * as weightEntries from "../weightEntries.js";
 
@@ -51,9 +53,11 @@ declare const fullApi: ApiFromModules<{
   "library/document": typeof library_document;
   "library/embed": typeof library_embed;
   "library/extractArticle": typeof library_extractArticle;
+  "library/usage": typeof library_usage;
   mcp: typeof mcp;
   tripItems: typeof tripItems;
   trips: typeof trips;
+  usage: typeof usage;
   userRoles: typeof userRoles;
   weightEntries: typeof weightEntries;
 }>;

@@ -36,6 +36,10 @@ _Avoid_: Chapter, part, page range
 One part of the text of a Section. A search of the Library returns Chunks.
 _Avoid_: Segment, passage, fragment
 
+**Usage event**:
+A record of one indexing run or one search. It holds the embedding token count, the cost, and the time.
+_Avoid_: Log, metric, trace
+
 **Tag**:
 A topic label on a Document, for example "distributed systems". A Document has one to five Tags, in order of relevance.
 _Avoid_: Category, label, topic

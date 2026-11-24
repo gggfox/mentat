@@ -213,3 +213,237 @@
   margin-top: 6px;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Usage panel: embedding cost and time of indexing runs and searches  */
+/* ------------------------------------------------------------------ */
+
+.library-usage {
+  margin-top: 28px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.library-usage > summary {
+  /* Removes the default triangle. */
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5ch;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.library-usage > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The chevron is next to the label. It points down when the panel is open. */
+.library-usage > summary::before {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline: 2px 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+}
+
+.library-usage[open] > summary::before {
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .library-usage > summary::before {
+    transition: rotate 0.2s;
+  }
+}
+
+.library-usage > summary:hover {
+  background: rgba(127, 127, 127, 0.06);
+}
+
+.library-usage-total {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-text);
+}
+
+.library-usage-body {
+  padding: 4px 14px 14px;
+}
+
+.library-usage-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.library-usage-tile {
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.library-usage-tile-title {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.library-usage-tile-value {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.library-usage-tile dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.library-usage-tile dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.library-usage-empty {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* The table scrolls inside its wrapper and changes to cards when it is narrow. */
+.library-usage-table-wrapper {
+  margin-top: 14px;
+  overflow: auto;
+  max-block-size: min(420px, 70vh);
+  container-type: inline-size;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.library-usage-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.library-usage-table caption {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.library-usage-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--color-card);
+}
+
+.library-usage-table th,
+.library-usage-table td {
+  padding: 7px 10px;
+  border-top: 1px solid var(--color-border);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-usage-table thead th {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.library-usage-table th:first-child {
+  text-align: left;
+}
+
+.library-usage-table tbody th {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.library-usage-kind {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.library-usage-kind.indexing {
+  background: rgba(65, 105, 225, 0.14);
+  color: var(--color-accent);
+}
+
+.library-usage-kind.search {
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+@container (width < 520px) {
+  .library-usage-table,
+  .library-usage-table tbody,
+  .library-usage-table tr,
+  .library-usage-table th,
+  .library-usage-table td {
+    display: block;
+  }
+
+  .library-usage-table thead {
+    display: none;
+  }
+
+  .library-usage-table caption {
+    display: block;
+  }
+
+  .library-usage-table tbody th {
+    max-width: none;
+  }
+
+  .library-usage-table td {
+    display: flex;
+    justify-content: space-between;
+    border-top: none;
+    padding-block: 2px;
+  }
+
+  .library-usage-table tr {
+    padding-bottom: 6px;
+  }
+
+  .library-usage-table td:nth-of-type(1)::before { content: "When"; }
+  .library-usage-table td:nth-of-type(2)::before { content: "Tokens"; }
+  .library-usage-table td:nth-of-type(3)::before { content: "Cost"; }
+  .library-usage-table td:nth-of-type(4)::before { content: "Time"; }
+  .library-usage-table td:nth-of-type(5)::before { content: "Chunks"; }
+
+  .library-usage-table td::before {
+    color: var(--color-text-secondary);
+  }
+}

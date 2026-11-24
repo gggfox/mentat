@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { roleValidator } from "./lib";
 import { documentKindValidator, documentStatusValidator } from "./library/document";
+import { usageKindValidator } from "./library/usage";
 
 export default defineSchema({
   userRoles: defineTable({
@@ -56,6 +57,31 @@ export default defineSchema({
       dimensions: 1536,
       filterFields: ["userId"],
     }),
+
+  /** One indexing run or one search, with its embedding cost and its time. See GLOSSARY.md. */
+  usageEvents: defineTable({
+    userId: v.string(),
+    kind: usageKindValidator,
+    /** The Document of an indexing run. */
+    documentId: v.optional(v.id("documents")),
+    /** The question of a search, cut to a short length. */
+    question: v.optional(v.string()),
+    model: v.string(),
+    tokens: v.number(),
+    costUsd: v.number(),
+    /** True when OpenRouter sent no cost, so the app calculated it from the price. */
+    costIsEstimate: v.boolean(),
+    /** The count of embedding requests. */
+    requests: v.number(),
+    /** The time of the embedding calls only. */
+    embedMs: v.number(),
+    /** The time of the full indexing run or the full search. */
+    totalMs: v.number(),
+    /** Chunks made by an indexing run, or Chunks returned by a search. */
+    chunkCount: v.number(),
+    /** The score of the nearest Chunk of a search. */
+    topScore: v.optional(v.number()),
+  }).index("by_userId", ["userId"]),
 
   items: defineTable({
     name: v.string(),
