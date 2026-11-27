@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Composer } from "@/components/library/Composer";
 import { DocumentRow } from "@/components/library/DocumentRow";
+import { UsagePanel } from "@/components/library/UsagePanel";
 import { errorMessage } from "@/components/library/format";
 import { Role, useRole } from "@/hooks/useRole";
 import "@/components/library/library.css";
@@ -107,6 +108,8 @@ function Library() {
           )}
 
           {documents?.length === 0 && <EmptyLibrary />}
+
+          <UsagePanel />
         </div>
       </div>
     </div>

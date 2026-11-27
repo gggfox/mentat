@@ -10,6 +10,7 @@ import {
 import { requireAdmin } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
 
 const DEFAULT_SEARCH_LIMIT = 8;
 const MAX_SEARCH_LIMIT = 50;
@@ -36,6 +37,7 @@ export const search = action({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args): Promise<SearchResult[]> => {
+    const started = Date.now();
     const userId = await ctx.runQuery(internal.chunks.requireAdminUserId, {});
     const question = args.question.trim().slice(0, MAX_QUESTION_LENGTH);
     if (!question) return [];
@@ -44,16 +46,34 @@ export const search = action({
       MAX_SEARCH_LIMIT
     );
 
-    const [vector] = await embedTexts([question]);
+    const {
+      vectors: [vector],
+      usage,
+    } = await embedTexts([question]);
     const matches = await ctx.vectorSearch("chunks", "by_embedding", {
       vector,
       limit,
       filter: (q) => q.eq("userId", userId),
     });
-    return await ctx.runQuery(internal.chunks.getSearchResults, {
+    const results = await ctx.runQuery(internal.chunks.getSearchResults, {
       userId,
       matches: matches.map((match) => ({ id: match._id, score: match._score })),
     });
+    await ctx.runMutation(internal.usage.record, {
+      userId,
+      kind: UsageKind.Search,
+      question: question.slice(0, MAX_STORED_QUESTION_LENGTH),
+      model: EMBEDDING_CONFIG.model,
+      tokens: usage.tokens,
+      costUsd: usage.costUsd,
+      costIsEstimate: usage.costIsEstimate,
+      requests: usage.requests,
+      embedMs: usage.durationMs,
+      totalMs: Date.now() - started,
+      chunkCount: results.length,
+      topScore: results[0]?.score,
+    });
+    return results;
   },
 });
 
@@ -121,6 +141,7 @@ export const getForIndexing = internalQuery({
       return null;
     }
     return {
+      userId: document.userId,
       title: document.title ?? document.url,
       textFileId: document.textFileId,
     };

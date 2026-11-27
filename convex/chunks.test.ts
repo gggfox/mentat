@@ -6,7 +6,7 @@ import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { ErrorMessage, Role } from "./lib";
 import { DocumentStatus } from "./library/document";
-import { EMBEDDING_CONFIG } from "./library/embed";
+import { EMBEDDING_CONFIG, estimateCostUsd } from "./library/embed";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -30,12 +30,14 @@ function fakeVector(text: string): number[] {
 type EmbeddingRequest = { model: string; input: string[] };
 let requests: EmbeddingRequest[] = [];
 let failNext = false;
+let sendCost: number | false = false;
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv("OPENROUTER_API_KEY", "test-key");
   requests = [];
   failNext = false;
+  sendCost = false;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init: RequestInit) => {
@@ -52,6 +54,11 @@ beforeEach(() => {
             index,
             embedding: fakeVector(text),
           })),
+          // One fake token for each word.
+          usage: {
+            prompt_tokens: body.input.join(" ").split(/\s+/).length,
+            ...(sendCost === false ? {} : { cost: sendCost }),
+          },
         })
       );
     })
@@ -254,5 +261,123 @@ describe("chunks.search", () => {
     await expect(
       member.action(api.chunks.search, { question: "cats" })
     ).rejects.toThrow(ErrorMessage.NotAuthorized);
+  });
+});
+
+describe("usage", () => {
+  it("records the tokens, the estimated cost, and the time of an indexing run", async () => {
+    const { t } = await setup();
+    const documentId = await extractedDocument(t, ADMIN, PETS_TEXT);
+
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    const [event] = await t.run((ctx) => ctx.db.query("usageEvents").collect());
+    // "Pets Cats All about cats. Pets Dogs All about dogs." has 10 words.
+    expect(event).toMatchObject({
+      userId: ADMIN,
+      kind: "indexing",
+      documentId,
+      model: EMBEDDING_CONFIG.model,
+      tokens: 10,
+      costUsd: estimateCostUsd(10),
+      costIsEstimate: true,
+      requests: 1,
+      chunkCount: 2,
+    });
+    expect(event.totalMs).toBeGreaterThanOrEqual(event.embedMs);
+  });
+
+  it("uses the cost that OpenRouter sends", async () => {
+    const { t } = await setup();
+    const documentId = await extractedDocument(t, ADMIN, PETS_TEXT);
+    sendCost = 0.5;
+
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    const [event] = await t.run((ctx) => ctx.db.query("usageEvents").collect());
+    expect(event).toMatchObject({ costUsd: 0.5, costIsEstimate: false });
+  });
+
+  it("calculates the cost when OpenRouter sends a cost of 0", async () => {
+    const { t } = await setup();
+    const documentId = await extractedDocument(t, ADMIN, PETS_TEXT);
+    sendCost = 0;
+
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    const [event] = await t.run((ctx) => ctx.db.query("usageEvents").collect());
+    expect(event).toMatchObject({ costUsd: estimateCostUsd(10), costIsEstimate: true });
+  });
+
+  it("records no event when the indexing fails", async () => {
+    const { t } = await setup();
+    const documentId = await extractedDocument(t, ADMIN, PETS_TEXT);
+    failNext = true;
+
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    const events = await t.run((ctx) => ctx.db.query("usageEvents").collect());
+    expect(events).toHaveLength(0);
+  });
+
+  it("records a search with its question, result count, and top score", async () => {
+    const { t, admin } = await setup();
+    const documentId = await extractedDocument(t, ADMIN, PETS_TEXT);
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    await admin.action(api.chunks.search, { question: "about dogs", limit: 1 });
+
+    const events = await t.run((ctx) => ctx.db.query("usageEvents").collect());
+    expect(events.at(-1)).toMatchObject({
+      kind: "search",
+      question: "about dogs",
+      tokens: 2,
+      chunkCount: 1,
+    });
+    expect(events.at(-1)?.topScore).toBeCloseTo(1);
+  });
+
+  it("sums each kind and lists the newest events first", async () => {
+    const { t, admin, otherAdmin } = await setup();
+    const documentId = await extractedDocument(t, ADMIN, PETS_TEXT);
+    await t.action(internal.documentsIndex.index, { documentId });
+    await admin.action(api.chunks.search, { question: "cats" });
+    await admin.action(api.chunks.search, { question: "about dogs" });
+    await otherAdmin.action(api.chunks.search, { question: "other user" });
+
+    const summary = await admin.query(api.usage.summary, {});
+
+    expect(summary.indexing).toMatchObject({ count: 1, tokens: 10 });
+    expect(summary.search).toMatchObject({
+      count: 2,
+      tokens: 3,
+      costUsd: estimateCostUsd(1) + estimateCostUsd(2),
+      costIsEstimate: true,
+    });
+    expect(summary.recent.map((event) => event.label)).toEqual([
+      "about dogs",
+      "cats",
+      "Pets",
+    ]);
+  });
+
+  it("keeps the cost of a deleted Document", async () => {
+    const { t, admin } = await setup();
+    const documentId = await extractedDocument(t, ADMIN, PETS_TEXT);
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    await admin.mutation(api.documents.remove, { id: documentId });
+
+    const summary = await admin.query(api.usage.summary, {});
+    expect(summary.indexing.count).toBe(1);
+    expect(summary.recent[0].label).toBe("Deleted Document");
+  });
+
+  it("refuses a member", async () => {
+    const { member } = await setup();
+
+    await expect(member.query(api.usage.summary, {})).rejects.toThrow(
+      ErrorMessage.NotAuthorized
+    );
   });
 });
