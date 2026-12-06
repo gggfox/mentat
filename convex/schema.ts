@@ -3,6 +3,12 @@ import { v } from "convex/values";
 import { roleValidator } from "./lib";
 import { documentKindValidator, documentStatusValidator } from "./library/document";
 import { usageKindValidator } from "./library/usage";
+import { cardDirectionValidator, factTypeValidator } from "./review/fact";
+import {
+  gradeValidator,
+  scheduleStateValidator,
+  scheduleValidator,
+} from "./review/schedule";
 
 export default defineSchema({
   userRoles: defineTable({
@@ -82,6 +88,46 @@ export default defineSchema({
     /** The score of the nearest Chunk of a search. */
     topScore: v.optional(v.number()),
   }).index("by_userId", ["userId"]),
+
+  /** One thing that the user wants to remember. It makes one or more Cards. See GLOSSARY.md. */
+  facts: defineTable({
+    userId: v.string(),
+    type: factTypeValidator,
+    /** Markdown. */
+    front: v.string(),
+    /** Markdown. */
+    back: v.string(),
+    tags: v.array(v.string()),
+    documentId: v.optional(v.id("documents")),
+    quote: v.optional(v.string()),
+  }).index("by_userId", ["userId"]),
+
+  /** One direction of a Fact, with its own FSRS schedule. See GLOSSARY.md. */
+  cards: defineTable({
+    userId: v.string(),
+    factId: v.id("facts"),
+    direction: cardDirectionValidator,
+    paused: v.boolean(),
+    schedule: scheduleValidator,
+  })
+    .index("by_factId", ["factId"])
+    .index("by_userId_and_paused_and_state_and_dueAt", [
+      "userId",
+      "paused",
+      "schedule.state",
+      "schedule.dueAt",
+    ]),
+
+  /** One grading of one Card. See GLOSSARY.md. */
+  reviews: defineTable({
+    userId: v.string(),
+    cardId: v.id("cards"),
+    grade: gradeValidator,
+    reviewedAt: v.number(),
+    stateBefore: scheduleStateValidator,
+  })
+    .index("by_cardId", ["cardId"])
+    .index("by_userId_and_reviewedAt", ["userId", "reviewedAt"]),
 
   items: defineTable({
     name: v.string(),

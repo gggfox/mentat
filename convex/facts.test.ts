@@ -1,0 +1,317 @@
+// @vitest-environment edge-runtime
+/// <reference types="vite/client" />
+import { convexTest } from "convex-test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { api } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { ErrorMessage } from "./lib";
+import { DocumentStatus } from "./library/document";
+import { FactError, FactType, MAX_FIELD_LENGTH } from "./review/fact";
+import { ScheduleState } from "./review/schedule";
+import schema from "./schema";
+
+const modules = import.meta.glob("./**/*.ts");
+
+const USER = "user";
+const OTHER_USER = "other-user";
+const NOW = Date.UTC(2026, 11, 6, 12);
+
+const basicFact: {
+  type: FactType;
+  front: string;
+  back: string;
+  tags: string[];
+} = {
+  type: FactType.Basic,
+  front: "What is FSRS?",
+  back: "A spaced repetition scheduler",
+  tags: ["learning"],
+};
+
+function setup() {
+  const t = convexTest(schema, modules);
+  return {
+    t,
+    user: t.withIdentity({ subject: USER }),
+    otherUser: t.withIdentity({ subject: OTHER_USER }),
+  };
+}
+
+type TestConvex = ReturnType<typeof setup>["t"];
+
+function getCards(t: TestConvex, factId: Id<"facts">) {
+  return t.run((ctx) =>
+    ctx.db
+      .query("cards")
+      .withIndex("by_factId", (q) => q.eq("factId", factId))
+      .collect()
+  );
+}
+
+function getReviews(t: TestConvex, cardId: Id<"cards">) {
+  return t.run((ctx) =>
+    ctx.db
+      .query("reviews")
+      .withIndex("by_cardId", (q) => q.eq("cardId", cardId))
+      .collect()
+  );
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("facts.create", () => {
+  it("makes one new Card that is Due now for a Basic Fact", async () => {
+    const { t, user } = setup();
+
+    const factId = await user.mutation(api.facts.create, basicFact);
+
+    const cards = await getCards(t, factId);
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({
+      userId: USER,
+      direction: "frontToBack",
+      paused: false,
+      schedule: { state: ScheduleState.New, dueAt: NOW, reps: 0 },
+    });
+  });
+
+  it("makes two Cards for a Basic and reverse Fact", async () => {
+    const { t, user } = setup();
+
+    const factId = await user.mutation(api.facts.create, {
+      ...basicFact,
+      type: FactType.BasicReverse,
+    });
+
+    const cards = await getCards(t, factId);
+    expect(cards.map((card) => card.direction).sort()).toEqual([
+      "backToFront",
+      "frontToBack",
+    ]);
+  });
+
+  it("trims the fields and removes duplicate Tags", async () => {
+    const { t, user } = setup();
+
+    const factId = await user.mutation(api.facts.create, {
+      ...basicFact,
+      front: "  front  ",
+      tags: [" a ", "a", "b", "  "],
+    });
+
+    const fact = await t.run((ctx) => ctx.db.get(factId));
+    expect(fact).toMatchObject({ front: "front", tags: ["a", "b"] });
+  });
+
+  it("accepts a field with exactly the maximum length", async () => {
+    const { user } = setup();
+
+    await expect(
+      user.mutation(api.facts.create, {
+        ...basicFact,
+        back: "x".repeat(MAX_FIELD_LENGTH),
+      })
+    ).resolves.toBeDefined();
+  });
+
+  it.each([
+    ["an empty Front", { front: "   " }, FactError.EmptyFront],
+    ["an empty Back", { back: "" }, FactError.EmptyBack],
+    ["a long Front", { front: "x".repeat(MAX_FIELD_LENGTH + 1) }, FactError.FieldTooLong],
+    ["a long Back", { back: "x".repeat(MAX_FIELD_LENGTH + 1) }, FactError.FieldTooLong],
+    ["no Tags", { tags: [] }, FactError.TooFewTags],
+    ["only empty Tags", { tags: [" "] }, FactError.TooFewTags],
+    ["six Tags", { tags: ["1", "2", "3", "4", "5", "6"] }, FactError.TooManyTags],
+    ["a long Tag", { tags: ["x".repeat(51)] }, FactError.TagTooLong],
+    ["a Quote without a Document", { quote: "text" }, FactError.QuoteWithoutDocument],
+  ])("refuses %s", async (_name, change, error) => {
+    const { t, user } = setup();
+
+    await expect(
+      user.mutation(api.facts.create, { ...basicFact, ...change })
+    ).rejects.toThrow(error);
+
+    expect(await t.run((ctx) => ctx.db.query("facts").collect())).toEqual([]);
+  });
+
+  it("stores a Quote from a Document of the user", async () => {
+    const { t, user } = setup();
+    const documentId = await t.run((ctx) =>
+      ctx.db.insert("documents", {
+        userId: USER,
+        url: "https://example.com",
+        cleanUrl: "https://example.com",
+        kind: "webPage",
+        status: DocumentStatus.Ready,
+      })
+    );
+
+    const factId = await user.mutation(api.facts.create, {
+      ...basicFact,
+      documentId,
+      quote: "a quote",
+    });
+
+    const fact = await t.run((ctx) => ctx.db.get(factId));
+    expect(fact).toMatchObject({ documentId, quote: "a quote" });
+  });
+
+  it("refuses a long Quote", async () => {
+    const { t, user } = setup();
+    const documentId = await t.run((ctx) =>
+      ctx.db.insert("documents", {
+        userId: USER,
+        url: "https://example.com",
+        cleanUrl: "https://example.com",
+        kind: "webPage",
+        status: DocumentStatus.Ready,
+      })
+    );
+
+    await expect(
+      user.mutation(api.facts.create, {
+        ...basicFact,
+        documentId,
+        quote: "x".repeat(MAX_FIELD_LENGTH + 1),
+      })
+    ).rejects.toThrow(FactError.FieldTooLong);
+  });
+
+  it("refuses a Document of another user", async () => {
+    const { t, user } = setup();
+    const documentId = await t.run((ctx) =>
+      ctx.db.insert("documents", {
+        userId: OTHER_USER,
+        url: "https://example.com",
+        cleanUrl: "https://example.com",
+        kind: "webPage",
+        status: DocumentStatus.Ready,
+      })
+    );
+
+    await expect(
+      user.mutation(api.facts.create, { ...basicFact, documentId })
+    ).rejects.toThrow(ErrorMessage.DocumentNotFound);
+  });
+
+  it("refuses a user who is not signed in", async () => {
+    const { t } = setup();
+
+    await expect(t.mutation(api.facts.create, basicFact)).rejects.toThrow(
+      ErrorMessage.NotAuthenticated
+    );
+  });
+});
+
+describe("facts.update", () => {
+  it("changes the fields and keeps the schedule of the Card", async () => {
+    const { t, user } = setup();
+    const factId = await user.mutation(api.facts.create, basicFact);
+    const [card] = await getCards(t, factId);
+    await user.mutation(api.cards.grade, { id: card._id, grade: "good" });
+    const [graded] = await getCards(t, factId);
+
+    await user.mutation(api.facts.update, {
+      id: factId,
+      ...basicFact,
+      front: "A new front",
+    });
+
+    const fact = await t.run((ctx) => ctx.db.get(factId));
+    expect(fact?.front).toBe("A new front");
+    expect(await getCards(t, factId)).toEqual([graded]);
+  });
+
+  it("adds the reverse Card when the type changes to Basic and reverse", async () => {
+    const { t, user } = setup();
+    const factId = await user.mutation(api.facts.create, basicFact);
+    const [card] = await getCards(t, factId);
+    await user.mutation(api.cards.grade, { id: card._id, grade: "good" });
+    const [graded] = await getCards(t, factId);
+
+    await user.mutation(api.facts.update, {
+      id: factId,
+      ...basicFact,
+      type: FactType.BasicReverse,
+    });
+
+    const cards = await getCards(t, factId);
+    expect(cards).toHaveLength(2);
+    expect(cards).toContainEqual(graded);
+    expect(cards.find((c) => c.direction === "backToFront")?.schedule).toMatchObject({
+      state: ScheduleState.New,
+    });
+  });
+
+  it("deletes the reverse Card and its Reviews when the type changes to Basic", async () => {
+    const { t, user } = setup();
+    const factId = await user.mutation(api.facts.create, {
+      ...basicFact,
+      type: FactType.BasicReverse,
+    });
+    const cards = await getCards(t, factId);
+    const reverse = cards.find((c) => c.direction === "backToFront")!;
+    const forward = cards.find((c) => c.direction === "frontToBack")!;
+    await user.mutation(api.cards.grade, { id: reverse._id, grade: "good" });
+
+    await user.mutation(api.facts.update, { id: factId, ...basicFact });
+
+    expect(await getCards(t, factId)).toEqual([forward]);
+    expect(await getReviews(t, reverse._id)).toEqual([]);
+  });
+
+  it("refuses a Fact of another user", async () => {
+    const { user, otherUser } = setup();
+    const factId = await user.mutation(api.facts.create, basicFact);
+
+    await expect(
+      otherUser.mutation(api.facts.update, { id: factId, ...basicFact })
+    ).rejects.toThrow(ErrorMessage.FactNotFound);
+  });
+
+  it("refuses a change that breaks a limit", async () => {
+    const { user } = setup();
+    const factId = await user.mutation(api.facts.create, basicFact);
+
+    await expect(
+      user.mutation(api.facts.update, { id: factId, ...basicFact, tags: [] })
+    ).rejects.toThrow(FactError.TooFewTags);
+  });
+});
+
+describe("facts.remove", () => {
+  it("deletes the Fact, its Cards, and their Reviews", async () => {
+    const { t, user } = setup();
+    const factId = await user.mutation(api.facts.create, {
+      ...basicFact,
+      type: FactType.BasicReverse,
+    });
+    for (const card of await getCards(t, factId)) {
+      await user.mutation(api.cards.grade, { id: card._id, grade: "again" });
+    }
+
+    await user.mutation(api.facts.remove, { id: factId });
+
+    const rows = await t.run(async (ctx) => ({
+      facts: await ctx.db.query("facts").collect(),
+      cards: await ctx.db.query("cards").collect(),
+      reviews: await ctx.db.query("reviews").collect(),
+    }));
+    expect(rows).toEqual({ facts: [], cards: [], reviews: [] });
+  });
+
+  it("refuses a Fact of another user", async () => {
+    const { user, otherUser } = setup();
+    const factId = await user.mutation(api.facts.create, basicFact);
+
+    await expect(
+      otherUser.mutation(api.facts.remove, { id: factId })
+    ).rejects.toThrow(ErrorMessage.FactNotFound);
+  });
+});
