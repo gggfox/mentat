@@ -25,7 +25,7 @@ The collection of all Documents that one user saved.
 _Avoid_: Knowledge base, RAG database, store
 
 **Document**:
-One thing that the user saved to the Library. A Document is a link or a file, together with the text taken from it.
+One thing in the Library. A Document is a link or a file with the text taken from it, or a text that the user writes in Mentat.
 _Avoid_: Source, item, entry, post
 
 **Section**:
@@ -41,9 +41,47 @@ A record of one indexing run or one search. It holds the embedding token count, 
 _Avoid_: Log, metric, trace
 
 **Tag**:
-A topic label on a Document, for example "distributed systems". A Document has one to five Tags, in order of relevance.
+A topic label on a Document or a Fact, for example "distributed systems". A Document has one to five Tags, in order of relevance.
 _Avoid_: Category, label, topic
 
 **Tag merge**:
 The act of joining two Tags into one, to remove a duplicate.
 _Avoid_: Tag rename, tag dedupe
+
+### Review
+
+**Fact**:
+One thing that the user wants to remember, with a Front and a Back. A Fact makes one or more Cards.
+_Avoid_: Note, flashcard, item
+
+**Fact type**:
+The kind of a Fact, which sets the Cards that it makes. The Fact types are Basic (one Card), Basic and reverse (two Cards), and Multiple choice (one Card).
+_Avoid_: Note type, template, model
+
+**Card**:
+One direction of a Fact that the user reviews, for example Front to Back. Each Card has its own schedule.
+_Avoid_: Flashcard, question
+
+**Paused Card**:
+A Card that the user took out of the review queue. It keeps its schedule and can go back into the queue.
+_Avoid_: Suspended, archived, hidden
+
+**Fact proposal**:
+A Fact that an LLM proposes from a Document. It enters the review queue only after the user accepts it.
+_Avoid_: Draft, suggestion, generated card
+
+**Flag**:
+A mark that the user puts on a Fact proposal that is wrong, for example a hallucination.
+_Avoid_: Report, reject, downvote
+
+**Review**:
+One grading of one Card by the user. The grade sets the next time that the Card is Due.
+_Avoid_: Study session, answer, attempt
+
+**Due**:
+The state of a Card when its scheduled time has come. The review queue holds all Due Cards.
+_Avoid_: Pending, scheduled, overdue
+
+**Quote**:
+A short piece of the text of a Document, stored on a Fact to show the source of the Fact.
+_Avoid_: Excerpt, snippet, citation
