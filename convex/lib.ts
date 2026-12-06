@@ -26,6 +26,10 @@ export const ErrorMessage = {
   DocumentNotFound: "Document not found",
   InvalidLink: "Enter a web link that starts with http or https",
   DocumentNotFailed: "Only a failed Document can try again",
+  FactNotFound: "Fact not found",
+  CardNotFound: "Card not found",
+  CardPaused: "Unpause the Card before you grade it",
+  InvalidDayStart: "The start of the day must be in the last 25 hours",
 } as const;
 
 export type ErrorMessage = (typeof ErrorMessage)[keyof typeof ErrorMessage];

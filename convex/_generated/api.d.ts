@@ -9,10 +9,12 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as cards from "../cards.js";
 import type * as chunks from "../chunks.js";
 import type * as documents from "../documents.js";
 import type * as documentsExtract from "../documentsExtract.js";
 import type * as documentsIndex from "../documentsIndex.js";
+import type * as facts from "../facts.js";
 import type * as habitEntries from "../habitEntries.js";
 import type * as habits from "../habits.js";
 import type * as http from "../http.js";
@@ -25,6 +27,8 @@ import type * as library_embed from "../library/embed.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
 import type * as library_usage from "../library/usage.js";
 import type * as mcp from "../mcp.js";
+import type * as review_fact from "../review/fact.js";
+import type * as review_schedule from "../review/schedule.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
 import type * as usage from "../usage.js";
@@ -39,10 +43,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  cards: typeof cards;
   chunks: typeof chunks;
   documents: typeof documents;
   documentsExtract: typeof documentsExtract;
   documentsIndex: typeof documentsIndex;
+  facts: typeof facts;
   habitEntries: typeof habitEntries;
   habits: typeof habits;
   http: typeof http;
@@ -55,6 +61,8 @@ declare const fullApi: ApiFromModules<{
   "library/extractArticle": typeof library_extractArticle;
   "library/usage": typeof library_usage;
   mcp: typeof mcp;
+  "review/fact": typeof review_fact;
+  "review/schedule": typeof review_schedule;
   tripItems: typeof tripItems;
   trips: typeof trips;
   usage: typeof usage;

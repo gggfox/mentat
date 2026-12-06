@@ -1,0 +1,192 @@
+import { v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
+import {
+  mutation,
+  query,
+  type MutationCtx,
+  type QueryCtx,
+} from "./_generated/server";
+import { ErrorMessage, requireUser } from "./lib";
+import { CardDirection } from "./review/fact";
+import {
+  gradeSchedule,
+  gradeValidator,
+  resetSchedule,
+  ScheduleState,
+} from "./review/schedule";
+
+export const NEW_CARDS_PER_DAY = 20;
+export const DUE_CARDS_PER_DAY = 100;
+const MAX_DAY_LENGTH_MS = 25 * 60 * 60 * 1000;
+
+type State = (typeof ScheduleState)[keyof typeof ScheduleState];
+
+async function getOwnCard(
+  ctx: QueryCtx | MutationCtx,
+  userId: string,
+  id: Id<"cards">
+): Promise<Doc<"cards">> {
+  const card = await ctx.db.get(id);
+  if (card?.userId !== userId) throw new Error(ErrorMessage.CardNotFound);
+  return card;
+}
+
+/** Grades a Card, saves the Review, and sets the next time that the Card is Due. */
+export const grade = mutation({
+  args: { id: v.id("cards"), grade: gradeValidator },
+  handler: async (ctx, { id, grade }) => {
+    const userId = await requireUser(ctx);
+    const card = await getOwnCard(ctx, userId, id);
+    if (card.paused) throw new Error(ErrorMessage.CardPaused);
+
+    const now = Date.now();
+    const schedule = await gradeSchedule(card.schedule, id, grade, now);
+    await ctx.db.patch(id, { schedule });
+    await ctx.db.insert("reviews", {
+      userId,
+      cardId: id,
+      grade,
+      reviewedAt: now,
+      stateBefore: card.schedule.state,
+    });
+    return { dueAt: schedule.dueAt };
+  },
+});
+
+/** Takes a Card out of the review queue. It keeps its schedule. */
+export const pause = mutation({
+  args: { id: v.id("cards") },
+  handler: async (ctx, { id }) => {
+    const userId = await requireUser(ctx);
+    await getOwnCard(ctx, userId, id);
+    await ctx.db.patch(id, { paused: true });
+  },
+});
+
+/** Puts a Paused Card back into the review queue. */
+export const unpause = mutation({
+  args: { id: v.id("cards") },
+  handler: async (ctx, { id }) => {
+    const userId = await requireUser(ctx);
+    await getOwnCard(ctx, userId, id);
+    await ctx.db.patch(id, { paused: false });
+  },
+});
+
+/** Makes a Card new again. Its Reviews stay. */
+export const reset = mutation({
+  args: { id: v.id("cards") },
+  handler: async (ctx, { id }) => {
+    const userId = await requireUser(ctx);
+    const card = await getOwnCard(ctx, userId, id);
+    const schedule = await resetSchedule(card.schedule, id, Date.now());
+    await ctx.db.patch(id, { schedule });
+  },
+});
+
+function queueCards(
+  ctx: QueryCtx,
+  userId: string,
+  state: State,
+  now: number,
+  limit: number
+) {
+  if (limit <= 0) return Promise.resolve([]);
+  return ctx.db
+    .query("cards")
+    .withIndex("by_userId_and_paused_and_state_and_dueAt", (q) =>
+      q
+        .eq("userId", userId)
+        .eq("paused", false)
+        .eq("schedule.state", state)
+        .lte("schedule.dueAt", now)
+    )
+    .take(limit);
+}
+
+/**
+ * The review queue of today: new Cards and Due Cards, with their Facts. Paused Cards are not in it.
+ * A day has at most NEW_CARDS_PER_DAY new Cards and DUE_CARDS_PER_DAY other Cards.
+ * A Card that the user graded today stays in the queue while it is Due, and counts once.
+ * `dayStart` is the start of the day of the user, in milliseconds.
+ */
+export const due = query({
+  args: { dayStart: v.number() },
+  handler: async (ctx, { dayStart }) => {
+    const userId = await requireUser(ctx);
+    const now = Date.now();
+    if (dayStart > now || now - dayStart > MAX_DAY_LENGTH_MS) {
+      throw new Error(ErrorMessage.InvalidDayStart);
+    }
+
+    const reviewsToday = await ctx.db
+      .query("reviews")
+      .withIndex("by_userId_and_reviewedAt", (q) =>
+        q.eq("userId", userId).gte("reviewedAt", dayStart)
+      )
+      .collect();
+    const startedNew = new Set<Id<"cards">>();
+    for (const review of reviewsToday) {
+      if (review.stateBefore === ScheduleState.New) startedNew.add(review.cardId);
+    }
+    const startedDue = new Set<Id<"cards">>();
+    for (const review of reviewsToday) {
+      if (!startedNew.has(review.cardId)) startedDue.add(review.cardId);
+    }
+
+    const newCards = await queueCards(
+      ctx,
+      userId,
+      ScheduleState.New,
+      now,
+      NEW_CARDS_PER_DAY - startedNew.size
+    );
+
+    const candidateLimit = DUE_CARDS_PER_DAY + NEW_CARDS_PER_DAY;
+    const candidates = (
+      await Promise.all(
+        [ScheduleState.Learning, ScheduleState.Review, ScheduleState.Relearning].map(
+          (state) => queueCards(ctx, userId, state, now, candidateLimit)
+        )
+      )
+    )
+      .flat()
+      .sort((a, b) => a.schedule.dueAt - b.schedule.dueAt);
+    let dueRemaining = DUE_CARDS_PER_DAY - startedDue.size;
+    const dueCards = candidates.filter((card) => {
+      if (startedNew.has(card._id) || startedDue.has(card._id)) return true;
+      if (dueRemaining <= 0) return false;
+      dueRemaining--;
+      return true;
+    });
+
+    const facts = new Map<Id<"facts">, Doc<"facts">>();
+    for (const card of [...newCards, ...dueCards]) {
+      if (facts.has(card.factId)) continue;
+      const fact = await ctx.db.get(card.factId);
+      if (fact) facts.set(card.factId, fact);
+    }
+    const toQueueCards = (cards: Doc<"cards">[]) =>
+      cards.flatMap((card) => {
+        const fact = facts.get(card.factId);
+        if (!fact) return [];
+        const reverse = card.direction === CardDirection.BackToFront;
+        return [
+          {
+            cardId: card._id,
+            factId: card.factId,
+            direction: card.direction,
+            prompt: reverse ? fact.back : fact.front,
+            answer: reverse ? fact.front : fact.back,
+            tags: fact.tags,
+            state: card.schedule.state,
+            dueAt: card.schedule.dueAt,
+          },
+        ];
+      });
+    return {
+      newCards: toQueueCards(newCards),
+      dueCards: toQueueCards(dueCards),
+    };
+  },
+});
