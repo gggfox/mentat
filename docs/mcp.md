@@ -16,10 +16,14 @@ flowchart LR
 
 | Tool | Result | Limit |
 |---|---|---|
-| `search(query, limit?)` | Chunks with Document title, Section heading, link, and score | `limit` is 1 to 50, default 8 |
+| `search(query, tags?, limit?)` | Chunks with Document title, Section heading, link, and score | `limit` is 1 to 50, default 8. `tags` has 5 names at most |
+| `list_tags()` | The Tags of the user, in alphabetical order | 500 Tags at most |
 | `save(link, note?)` | The new Document ID, or the old one with `duplicate: true` | `note` is 2000 characters at most |
 | `get_document(id)` | The full text of a short Document, or its list of Sections | Full text up to 40 kB, 500 Sections at most |
 | `get_section(id)` | The text of one Section | 40,000 characters at most, with a `truncated` flag |
+
+The `tags` argument of `search` keeps only Chunks of Documents that have all the given Tags. The match ignores case. A name that is not a Tag of the user gives no result.
+The filter runs after the vector search. With `tags`, the vector search reads the 256 nearest Chunks, then the filter keeps the Chunks that match, then `limit` applies.
 
 Each tool reads and writes only the data of the user of the token.
 A `search` costs money, so it records a Usage event, the same as a search in the app.
