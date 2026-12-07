@@ -77,6 +77,7 @@ export const summary = query({
       indexing: totals(events.filter((e) => e.kind === UsageKind.Indexing)),
       search: totals(events.filter((e) => e.kind === UsageKind.Search)),
       tagging: totals(events.filter((e) => e.kind === UsageKind.Tagging)),
+      vision: totals(events.filter((e) => e.kind === UsageKind.Vision)),
       recent,
     };
   },

@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { extractArticle } from "./library/extractArticle";
+import { isImageContentType } from "./library/picture";
 
 const FETCH_TIMEOUT_MS = 20_000;
 /** A larger page is not an article. The limit also protects the action memory. */
@@ -39,6 +40,10 @@ export const extract = internalAction({
         textFileId,
       });
     } catch (error) {
+      if (error instanceof PictureLinkError) {
+        await ctx.runMutation(internal.pictures.switchToPicture, { documentId });
+        return;
+      }
       await ctx.runMutation(internal.documents.failExtraction, {
         documentId,
         error: errorText(error),
@@ -46,6 +51,8 @@ export const extract = internalAction({
     }
   },
 });
+
+class PictureLinkError extends Error {}
 
 async function fetchPage(url: string): Promise<string> {
   let response: Response;
@@ -74,6 +81,7 @@ async function fetchPage(url: string): Promise<string> {
   }
 
   const contentType = response.headers.get("content-type") ?? "";
+  if (isImageContentType(contentType)) throw new PictureLinkError();
   if (!HTML_CONTENT_TYPES.some((type) => contentType.includes(type))) {
     throw new Error(
       `The link is not a web page. Its content type is "${contentType || "unknown"}".`

@@ -12,6 +12,7 @@ import {
 import { requireAdmin } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { pictureUrl } from "./pictures";
 import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
 
@@ -130,7 +131,7 @@ export const getSearchResults = internalQuery({
         chunkId: chunk._id,
         documentId: document._id,
         documentTitle: document.title ?? document.url,
-        url: document.url,
+        url: await pictureUrl(ctx, document),
         sectionHeading: section.heading,
         text: chunk.text,
         score: match.score,

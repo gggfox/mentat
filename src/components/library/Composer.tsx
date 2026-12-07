@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation } from "convex/react";
-import { AlertTriangle, Link2, Plus, X } from "lucide-react";
+import { AlertTriangle, ImagePlus, Link2, Plus, X } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_NOTE_LENGTH } from "../../../convex/library/document";
+import { ALLOWED_IMAGE_TYPES, PICTURE_CONFIG } from "../../../convex/library/picture";
 import { Button, Input, TextArea } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { errorMessage } from "./format";
@@ -23,6 +24,9 @@ export function Composer({
   onShowDuplicate,
 }: Readonly<ComposerProps>) {
   const save = useMutation(api.documents.save);
+  const generateUploadUrl = useMutation(api.pictures.generateUploadUrl);
+  const savePicture = useMutation(api.pictures.save);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState("");
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
@@ -46,6 +50,33 @@ export function Composer({
       setError(errorMessage(e));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file || saving) return;
+    setSaving(true);
+    setError(null);
+    onDuplicate(null);
+    try {
+      if (file.size > PICTURE_CONFIG.maxImageBytes) {
+        throw new Error("The picture is larger than 5 MB");
+      }
+      const response = await fetch(await generateUploadUrl(), {
+        method: "POST",
+        headers: { "Content-Type": file.type },
+        body: file,
+      });
+      if (!response.ok) throw new Error("The upload failed");
+      const { storageId } = (await response.json()) as { storageId: Id<"_storage"> };
+      const saved = await savePicture({ storageId, fileName: file.name, note: note || undefined });
+      if (saved.error) throw new Error(saved.error);
+      closeNote();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSaving(false);
+      if (fileInput.current) fileInput.current.value = "";
     }
   };
 
@@ -99,6 +130,23 @@ export function Composer({
       )}
 
       <div className="library-composer-footer">
+        <input
+          ref={fileInput}
+          type="file"
+          hidden
+          accept={ALLOWED_IMAGE_TYPES.join(",")}
+          aria-label="Picture file"
+          onChange={(e) => handleFile(e.target.files?.[0])}
+        />
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={ImagePlus}
+          disabled={saving}
+          onClick={() => fileInput.current?.click()}
+        >
+          Upload a picture
+        </Button>
         {showNote ? (
           <Button variant="ghost" size="sm" icon={X} onClick={closeNote}>
             Remove note

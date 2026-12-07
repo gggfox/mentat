@@ -10,6 +10,7 @@ const KIND_LABEL: Record<UsageKind, string> = {
   [UsageKind.Indexing]: "Index",
   [UsageKind.Search]: "Search",
   [UsageKind.Tagging]: "Tags",
+  [UsageKind.Vision]: "Picture",
 };
 type Totals = Summary["indexing"];
 
@@ -22,7 +23,7 @@ export function UsagePanel() {
   const captionId = useId();
   if (!summary) return null;
 
-  const all = [summary.indexing, summary.search, summary.tagging];
+  const all = [summary.indexing, summary.search, summary.tagging, summary.vision];
   const totalCost = all.reduce((sum, totals) => sum + totals.costUsd, 0);
   const estimate = all.some((totals) => totals.costIsEstimate);
 
@@ -40,6 +41,7 @@ export function UsagePanel() {
           <TotalsTile title="Indexing" unit="runs" totals={summary.indexing} />
           <TotalsTile title="Search" unit="searches" totals={summary.search} />
           <TotalsTile title="Tags" unit="selections" totals={summary.tagging} />
+          <TotalsTile title="Pictures" unit="descriptions" totals={summary.vision} />
         </div>
 
         {summary.recent.length === 0 ? (
