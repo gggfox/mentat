@@ -25,6 +25,7 @@ export const ErrorMessage = {
   WeightEntryNotFound: "Weight entry not found",
   DocumentNotFound: "Document not found",
   InvalidLink: "Enter a web link that starts with http or https",
+  NoteRequired: "Add a note. This platform blocks the app, so the note is the text",
   DocumentNotFailed: "Only a failed Document can try again",
   DocumentHasNoText: "The Document has no text yet",
   FactNotFound: "Fact not found",

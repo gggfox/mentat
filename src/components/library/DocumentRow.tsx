@@ -6,6 +6,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { DocumentStatus } from "../../../convex/library/document";
+import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { errorMessage, formatDate, siteName } from "./format";
@@ -64,7 +65,7 @@ export function DocumentRow({
         </a>
         <div className="library-row-meta">
           <StatusBadge status={document.status} />
-          <span>{site}</span>
+          <span>{document.platform ? BLOCKED_PLATFORM_LABEL[document.platform] : site}</span>
           <span aria-hidden>·</span>
           <span>{formatDate(document._creationTime)}</span>
         </div>
