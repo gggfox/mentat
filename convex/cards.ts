@@ -165,7 +165,7 @@ export const due = query({
     }
     const tagNames = new Map<Id<"facts">, string[]>();
     for (const fact of facts.values()) {
-      tagNames.set(fact._id, await getFactTagNames(ctx, fact));
+      tagNames.set(fact._id, await getFactTagNames(ctx, fact._id));
     }
     const toQueueCards = (cards: Doc<"cards">[]) =>
       cards.flatMap((card) => {

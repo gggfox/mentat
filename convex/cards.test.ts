@@ -69,7 +69,8 @@ const reviewSchedule: Schedule = {
 
 async function insertDueCards({ t }: Test, count: number) {
   return t.run(async (ctx) => {
-    const factId = await ctx.db.insert("facts", { userId: USER, ...basicFact });
+    const { tags: _tags, ...fields } = basicFact;
+    const factId = await ctx.db.insert("facts", { userId: USER, ...fields });
     const ids: Id<"cards">[] = [];
     for (let i = 0; i < count; i++) {
       ids.push(
@@ -213,7 +214,7 @@ describe("cards.reset", () => {
 });
 
 describe("cards.due", () => {
-  it("shows the Fact Tags in order, and the old Tag strings of a Fact that has no Tag links", async () => {
+  it("shows the Fact Tags in order, and no Tags for a Fact that has no Tag links", async () => {
     const test = setup();
     await createCard(test, { ...basicFact, tags: ["second", "first"] });
     await insertDueCards(test, 1);
@@ -223,7 +224,7 @@ describe("cards.due", () => {
     });
 
     expect(newCards.map((card) => card.tags)).toEqual([["second", "first"]]);
-    expect(dueCards.map((card) => card.tags)).toEqual([["tag"]]);
+    expect(dueCards.map((card) => card.tags)).toEqual([[]]);
   });
 
   it("returns the prompt and the answer for each direction", async () => {
