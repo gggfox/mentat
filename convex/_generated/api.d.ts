@@ -35,6 +35,8 @@ import type * as mcp from "../mcp.js";
 import type * as mcpTool from "../mcpTool.js";
 import type * as review_fact from "../review/fact.js";
 import type * as review_schedule from "../review/schedule.js";
+import type * as review_streak from "../review/streak.js";
+import type * as reviews from "../reviews.js";
 import type * as tags from "../tags.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
@@ -76,6 +78,8 @@ declare const fullApi: ApiFromModules<{
   mcpTool: typeof mcpTool;
   "review/fact": typeof review_fact;
   "review/schedule": typeof review_schedule;
+  "review/streak": typeof review_streak;
+  reviews: typeof reviews;
   tags: typeof tags;
   tripItems: typeof tripItems;
   trips: typeof trips;
