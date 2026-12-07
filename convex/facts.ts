@@ -76,7 +76,7 @@ async function getCards(ctx: MutationCtx, factId: Id<"facts">) {
     .collect();
 }
 
-async function createFact(
+export async function createFact(
   ctx: MutationCtx,
   userId: string,
   input: FactFieldsInput<Id<"documents">>

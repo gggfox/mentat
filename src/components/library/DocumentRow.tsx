@@ -1,7 +1,7 @@
 import type React from "react";
 import { useState } from "react";
 import { useMutation } from "convex/react";
-import { Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "lucide-react";
+import { GraduationCap, Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "lucide-react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -13,6 +13,7 @@ import {
 import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { FactProposals } from "./FactProposals";
 import { errorMessage, formatDate, siteName } from "./format";
 import { TagEditor } from "./TagEditor";
 
@@ -43,6 +44,7 @@ export function DocumentRow({
   const site = isPdf ? "PDF" : siteName(document.url);
   const suggestTags = useMutation(api.documents.suggestTags);
   const [editing, setEditing] = useState(false);
+  const [showProposals, setShowProposals] = useState(false);
 
   const handleSuggest = async () => {
     try {
@@ -118,8 +120,18 @@ export function DocumentRow({
                 onClick={handleSuggest}
               />
             )}
+            {document.status === DocumentStatus.Ready && (
+              <IconButton
+                icon={GraduationCap}
+                label={showProposals ? `Hide the Fact proposals of ${title}` : `Make Facts from ${title}`}
+                size={13}
+                tone="accent"
+                onClick={() => setShowProposals(!showProposals)}
+              />
+            )}
           </div>
         )}
+        {showProposals && <FactProposals documentId={document._id} />}
         {document.status === DocumentStatus.Failed && (
           <div className="library-row-error">
             <span style={{ flex: 1 }}>

@@ -4,7 +4,7 @@ import { ErrorMessage } from "./lib";
 
 export type Kind = "mutation" | "action" | "http";
 export type Outcome = "success" | "client_error" | "error";
-export type ModelGroup = "embedding" | "tagging";
+export type ModelGroup = "embedding" | "tagging" | "proposals";
 
 export type ModelUsage = {
   model: string;
@@ -34,6 +34,13 @@ export type Enrichment = {
   };
   search?: { limit: number; tag_filter_count: number; result_count: number; top_score: number };
   tag_merge?: { document_count: number; fact_count: number };
+  proposal_run?: {
+    id: string;
+    proposal_count: number;
+    quote_missing_count: number;
+    tag_source: "document" | "llm" | "none";
+    budget_spent_usd: number;
+  };
   http?: { method: string; route: string; status_code: number };
   mcp?: { rpc_method: string; tool: string };
   email?: { kind: "password_reset"; sent: boolean; provider_id: string; error_name: string };
@@ -59,12 +66,14 @@ export type WideEvent = Enrichment & {
   duration_ms: number;
   embedding?: ModelUsage;
   tagging?: ModelUsage;
+  proposals?: ModelUsage;
   error?: ErrorFields;
 };
 
 type Draft = Enrichment & {
   embedding?: ModelUsage;
   tagging?: ModelUsage;
+  proposals?: ModelUsage;
   error?: ErrorFields;
 };
 

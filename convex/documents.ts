@@ -10,6 +10,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { deleteSectionsAndChunks } from "./chunks";
+import { deleteDocumentProposals } from "./factProposals";
 import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
@@ -270,6 +271,7 @@ export const remove = mutation({
       await deletePdfFiles(ctx, document, true);
       await deleteSectionsAndChunks(ctx, id);
       await deleteDocumentTags(ctx, id);
+      await deleteDocumentProposals(ctx, id);
       await ctx.db.delete(id);
     }),
 });

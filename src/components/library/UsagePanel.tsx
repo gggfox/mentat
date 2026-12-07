@@ -10,11 +10,13 @@ const KIND_LABEL: Record<UsageKind, string> = {
   [UsageKind.Indexing]: "Index",
   [UsageKind.Search]: "Search",
   [UsageKind.Tagging]: "Tags",
+  [UsageKind.FactProposals]: "Facts",
+  [UsageKind.FactTagging]: "Fact Tags",
 };
 type Totals = Summary["indexing"];
 
 /**
- * Shows the model cost and the time of the indexing runs, the searches, and the Tag selections.
+ * Shows the model cost and the time of the indexing runs, the searches, the Tag selections, and the review LLM work.
  * It is closed by default, so that it does not push the Documents down.
  */
 export function UsagePanel() {
@@ -22,7 +24,7 @@ export function UsagePanel() {
   const captionId = useId();
   if (!summary) return null;
 
-  const all = [summary.indexing, summary.search, summary.tagging];
+  const all = [summary.indexing, summary.search, summary.tagging, summary.review];
   const totalCost = all.reduce((sum, totals) => sum + totals.costUsd, 0);
   const estimate = all.some((totals) => totals.costIsEstimate);
 
@@ -40,6 +42,7 @@ export function UsagePanel() {
           <TotalsTile title="Indexing" unit="runs" totals={summary.indexing} />
           <TotalsTile title="Search" unit="searches" totals={summary.search} />
           <TotalsTile title="Tags" unit="selections" totals={summary.tagging} />
+          <TotalsTile title="Review LLM" unit="calls" totals={summary.review} />
         </div>
 
         {summary.recent.length === 0 ? (
