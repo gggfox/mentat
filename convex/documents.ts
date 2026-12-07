@@ -10,6 +10,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { deleteSectionsAndChunks } from "./chunks";
+import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
 import { blockedPlatform } from "./library/linkKind";
@@ -49,6 +50,7 @@ export const list = query({
         platform: blockedPlatform(document.url),
         status: document.status,
         error: document.error,
+        progress: document.progress,
         tags: await getDocumentTags(ctx, document._id),
       }))
     );
@@ -231,6 +233,10 @@ export const retry = mutation({
     if (document.status !== DocumentStatus.Failed) {
       throw new Error(ErrorMessage.DocumentNotFailed);
     }
+    if (document.kind === DocumentKind.Pdf) {
+      await restartPdf(ctx, document);
+      return;
+    }
     await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
     await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
       documentId: id,
@@ -245,6 +251,7 @@ export const remove = mutation({
     const userId = await requireAdmin(ctx);
     const document = await getOwnDocument(ctx, userId, id);
     if (document.textFileId) await ctx.storage.delete(document.textFileId);
+    await deletePdfFiles(ctx, document, true);
     await deleteSectionsAndChunks(ctx, id);
     await deleteDocumentTags(ctx, id);
     await ctx.db.delete(id);

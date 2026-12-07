@@ -22,6 +22,6 @@ erDiagram
 
 ## Consequences
 
-- Facts use a `factTags` table of the same shape. The migration `migrations:moveFactTags` moves the old `tags` strings of the `facts` table to `factTags` rows. A Tag merge also changes the `factTags` rows.
+- Facts use a `factTags` table of the same shape. The migration `migrations:moveFactTags` moved the old `tags` strings of the `facts` table to `factTags` rows. Issue #70 removed the migration and the old field. A Tag merge also changes the `factTags` rows.
 - Each list of Documents reads up to five link rows and five Tags for each Document.
 - Two Tags of one user cannot have the same lowercase name.
