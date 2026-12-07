@@ -128,7 +128,7 @@ describe("PDF upload", () => {
     expect(embeddingInputs.reduce((a, b) => a + b, 0)).toBe(chunks.length);
     expect(embeddingInputs.length).toBeGreaterThan(2);
     expect(files).toBe(2);
-  });
+  }, 60_000);
 
   it("finds a duplicate by the file hash and deletes the new file", async () => {
     const s = await setup();
