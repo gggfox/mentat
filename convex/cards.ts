@@ -158,7 +158,7 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
   }
   const tagNames = new Map<Id<"facts">, string[]>();
   for (const fact of facts.values()) {
-    tagNames.set(fact._id, await getFactTagNames(ctx, fact));
+    tagNames.set(fact._id, await getFactTagNames(ctx, fact._id));
   }
   const toQueueCards = (cards: Doc<"cards">[]) =>
     cards.flatMap((card) => {
@@ -172,6 +172,14 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
           direction: card.direction,
           prompt: reverse ? fact.back : fact.front,
           answer: reverse ? fact.front : fact.back,
+          multipleChoice:
+            fact.choices && fact.answerIndex !== undefined
+              ? {
+                  choices: fact.choices,
+                  answerIndex: fact.answerIndex,
+                  explanation: fact.explanation,
+                }
+              : undefined,
           tags: tagNames.get(card.factId) ?? [],
           state: card.schedule.state,
           dueAt: card.schedule.dueAt,

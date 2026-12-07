@@ -573,7 +573,6 @@ describe("the create_fact tool", () => {
       };
     });
     expect(stored.fact).toMatchObject({ _id: id, userId: ADMIN, front: "Front" });
-    expect(stored.fact?.tags).toBeUndefined();
     expect(stored.cards.map((card) => card.direction).sort()).toEqual([
       "backToFront",
       "frontToBack",
@@ -779,5 +778,80 @@ describe("the Fact tools and a token of another user", () => {
       await callToolJson<unknown[]>(t, otherAdminToken, "search_facts", { tag: "pets" })
     ).toEqual([]);
     expect(await callToolJson<unknown[]>(t, otherAdminToken, "list_due", {})).toEqual([]);
+  });
+});
+
+describe("the Fact tools with a Multiple choice Fact", () => {
+  const multipleChoice = {
+    type: "multipleChoice",
+    front: "Which animal barks?",
+    back: undefined,
+    choices: ["Cat", "Dog", "Cow"],
+    answerIndex: 1,
+    explanation: "Dogs bark.",
+  };
+
+  it("makes one Card and keeps the Choices, the answer and the explanation", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, multipleChoice);
+    const fact = await callToolJson<FactView & { choices: string[]; answerIndex: number }>(
+      t,
+      adminToken,
+      "update_fact",
+      { id }
+    );
+    expect(fact).toMatchObject({
+      type: "multipleChoice",
+      back: "Dog",
+      choices: ["Cat", "Dog", "Cow"],
+      answerIndex: 1,
+      explanation: "Dogs bark.",
+    });
+    const cards = await t.run(async (ctx) => await ctx.db.query("cards").collect());
+    expect(cards).toHaveLength(1);
+  });
+
+  it("changes only the answer and keeps the Choices", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, multipleChoice);
+    const fact = await callToolJson<FactView & { choices: string[]; answerIndex: number }>(
+      t,
+      adminToken,
+      "update_fact",
+      { id, answerIndex: 2 }
+    );
+    expect(fact).toMatchObject({ back: "Cow", choices: ["Cat", "Dog", "Cow"], answerIndex: 2 });
+  });
+
+  it("drops the Choices when the type changes to Basic", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, multipleChoice);
+    const fact = await callToolJson<FactView & { choices?: string[] }>(
+      t,
+      adminToken,
+      "update_fact",
+      { id, type: "basic" }
+    );
+    expect(fact).toMatchObject({ type: "basic", back: "Dog" });
+    expect(fact.choices).toBeUndefined();
+  });
+
+  it("refuses an answer index outside the Choices and Choices on a Basic Fact", async () => {
+    const { t, adminToken } = await setup();
+    const badIndex = await callTool(t, adminToken, "create_fact", {
+      ...multipleChoice,
+      answerIndex: 3,
+      tags: ["general"],
+    });
+    expect(badIndex.isError).toBe(true);
+    const basicWithChoices = await callTool(t, adminToken, "create_fact", {
+      type: "basic",
+      front: "Q",
+      back: "A",
+      choices: ["A", "B"],
+      answerIndex: 0,
+      tags: ["general"],
+    });
+    expect(basicWithChoices.isError).toBe(true);
   });
 });

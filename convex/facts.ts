@@ -12,6 +12,7 @@ import {
   cardDirectionsFor,
   factFieldsValidator,
   factTypeValidator,
+  FactType,
   parseFactFields,
   type CardDirection,
   type FactFieldsInput,
@@ -146,7 +147,10 @@ export const createForUser = internalMutation({
     ...forUserFields,
     type: factTypeValidator,
     front: v.string(),
-    back: v.string(),
+    back: v.optional(v.string()),
+    choices: v.optional(v.array(v.string())),
+    answerIndex: v.optional(v.number()),
+    explanation: v.optional(v.string()),
     tags: v.array(v.string()),
     quote: v.optional(v.string()),
   },
@@ -162,6 +166,9 @@ export const updateForUser = internalMutation({
     type: v.optional(factTypeValidator),
     front: v.optional(v.string()),
     back: v.optional(v.string()),
+    choices: v.optional(v.array(v.string())),
+    answerIndex: v.optional(v.number()),
+    explanation: v.optional(v.string()),
     tags: v.optional(v.array(v.string())),
     quote: v.optional(v.string()),
   },
@@ -169,11 +176,16 @@ export const updateForUser = internalMutation({
     const factId = ctx.db.normalizeId("facts", id);
     if (!factId) throw new Error(ErrorMessage.FactNotFound);
     const fact = await getOwnFact(ctx, userId, factId);
+    const type = changes.type ?? fact.type;
+    const keepsChoices = type === FactType.MultipleChoice && fact.type === FactType.MultipleChoice;
     await updateFact(ctx, userId, factId, {
-      type: changes.type ?? fact.type,
+      type,
       front: changes.front ?? fact.front,
       back: changes.back ?? fact.back,
-      tags: changes.tags ?? (await getFactTagNames(ctx, fact)),
+      choices: changes.choices ?? (keepsChoices ? fact.choices : undefined),
+      answerIndex: changes.answerIndex ?? (keepsChoices ? fact.answerIndex : undefined),
+      explanation: changes.explanation ?? (keepsChoices ? fact.explanation : undefined),
+      tags: changes.tags ?? (await getFactTagNames(ctx, fact._id)),
       documentId: toDocumentId(ctx, documentId) ?? fact.documentId,
       quote: changes.quote ?? fact.quote,
     });
@@ -203,7 +215,10 @@ export async function toFactView(ctx: QueryCtx, fact: Doc<"facts">) {
     type: fact.type,
     front: fact.front,
     back: fact.back,
-    tags: await getFactTagNames(ctx, fact),
+    choices: fact.choices,
+    answerIndex: fact.answerIndex,
+    explanation: fact.explanation,
+    tags: await getFactTagNames(ctx, fact._id),
     documentId: fact.documentId,
     quote: fact.quote,
   };

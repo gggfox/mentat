@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Pause, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Markdown } from "./Markdown";
+import { MultipleChoiceBody } from "./MultipleChoiceBody";
 import {
   GRADE_BUTTONS,
+  isTypingTarget,
   reviewKeyAction,
   type QueueCard,
 } from "@/lib/review";
@@ -18,23 +20,13 @@ type CardViewProps = {
   onDeleteFact: () => void;
 };
 
-function isTypingTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-  );
-}
+type BodyProps = {
+  card: QueueCard;
+  busy: boolean;
+  onGrade: (grade: Grade) => void;
+};
 
-/** One Card. The Back shows after a tap or a key press. Render it with `key={cardId}`. */
-export function CardView({
-  card,
-  busy,
-  onGrade,
-  onPause,
-  onReset,
-  onDeleteFact,
-}: Readonly<CardViewProps>) {
+function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -53,7 +45,7 @@ export function CardView({
   }, [revealed, busy, onGrade]);
 
   return (
-    <div className="review-card">
+    <>
       <div className="review-side">
         <span className="review-side-label">Front</span>
         <Markdown source={card.prompt} />
@@ -83,6 +75,31 @@ export function CardView({
             </Button>
           ))}
         </div>
+      )}
+    </>
+  );
+}
+
+/** One Card. The Back shows after a tap or a key press. Render it with `key={cardId}`. */
+export function CardView({
+  card,
+  busy,
+  onGrade,
+  onPause,
+  onReset,
+  onDeleteFact,
+}: Readonly<CardViewProps>) {
+  return (
+    <div className="review-card">
+      {card.multipleChoice ? (
+        <MultipleChoiceBody
+          card={card}
+          multipleChoice={card.multipleChoice}
+          busy={busy}
+          onGrade={onGrade}
+        />
+      ) : (
+        <BasicBody card={card} busy={busy} onGrade={onGrade} />
       )}
       <div className="review-actions">
         <Button variant="ghost" size="sm" icon={Pause} onClick={onPause}>

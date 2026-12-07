@@ -21,8 +21,8 @@ flowchart LR
 | `save(link, note?)` | The new Document ID, or the old one with `duplicate: true` | `note` is 2000 characters at most |
 | `get_document(id)` | The full text of a short Document, or its list of Sections | Full text up to 40 kB, 500 Sections at most |
 | `get_section(id)` | The text of one Section | 40,000 characters at most, with a `truncated` flag |
-| `create_fact(type, front, back, tags, documentId?, quote?)` | The new Fact ID. The Fact makes its Cards at once | Same limits as the app: 10,000 characters for each field, 1 to 5 Tags. A `quote` needs a `documentId` |
-| `update_fact(id, type?, front?, back?, tags?, documentId?, quote?)` | The changed Fact | A field that you do not give stays as it is. `tags` replaces all Tags |
+| `create_fact(type, front, back?, choices?, answerIndex?, explanation?, tags, documentId?, quote?)` | The new Fact ID. The Fact makes its Cards at once | Same limits as the app: 10,000 characters for each field, 1 to 5 Tags. A `quote` needs a `documentId`. A `multipleChoice` Fact needs 2 to 6 `choices` and an `answerIndex`, and no `back`. Other types need `back` and refuse `choices` |
+| `update_fact(id, type?, front?, back?, choices?, answerIndex?, explanation?, tags?, documentId?, quote?)` | The changed Fact | A field that you do not give stays as it is. `tags` replaces all Tags. A change from `multipleChoice` to another type drops the Choices and keeps the correct Choice as the Back |
 | `search_facts(text?, tag?, limit?)` | Facts with their Tags | Give `text` or `tag`. `limit` is 1 to 50, default 20. The search reads 2000 Facts at most |
 | `list_due(limit?)` | Due Cards with their Facts, Due Cards first, then new Cards | `limit` is 1 to 100, default 20 |
 

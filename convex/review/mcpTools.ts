@@ -4,7 +4,7 @@ import { DEFAULT_SEARCH_FACTS, MAX_SEARCH_FACTS } from "../facts";
 import { MAX_DUE_CARDS } from "../cards";
 import { defineTool, type McpTool } from "../mcpTool";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "../library/tag";
-import { FactError, FactType, MAX_FIELD_LENGTH } from "./fact";
+import { FactError, FactType, MAX_CHOICES, MAX_FIELD_LENGTH, MIN_CHOICES } from "./fact";
 
 const SearchError = { NoCriteria: "Give text or a Tag" } as const;
 
@@ -19,15 +19,37 @@ const tagsField = z
   .min(1)
   .max(MAX_TAGS)
   .describe("Tag names, the most relevant Tag first.");
+const choicesField = z
+  .array(z.string().max(MAX_FIELD_LENGTH))
+  .min(MIN_CHOICES)
+  .max(MAX_CHOICES)
+  .describe("Multiple choice only: the Choices, in Markdown.");
+const answerIndexField = z
+  .number()
+  .int()
+  .min(0)
+  .max(MAX_CHOICES - 1)
+  .describe("Multiple choice only: the index of the correct Choice, from 0.");
+const explanationField = z
+  .string()
+  .max(MAX_FIELD_LENGTH)
+  .describe("Multiple choice only: Markdown that shows after the answer.");
 
 const createFact = defineTool({
   name: "create_fact",
   description:
-    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Quote needs a Document ID.",
+    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Quote needs a Document ID. A Multiple choice Fact needs choices and answerIndex, and no back.",
   inputSchema: {
     type: typeField,
-    front: z.string().max(MAX_FIELD_LENGTH).describe("The Front, in Markdown."),
-    back: z.string().max(MAX_FIELD_LENGTH).describe("The Back, in Markdown."),
+    front: z.string().max(MAX_FIELD_LENGTH).describe("The Front (the question for Multiple choice), in Markdown."),
+    back: z
+      .string()
+      .max(MAX_FIELD_LENGTH)
+      .optional()
+      .describe("The Back, in Markdown. Required for every type except Multiple choice."),
+    choices: choicesField.optional(),
+    answerIndex: answerIndexField.optional(),
+    explanation: explanationField.optional(),
     tags: tagsField,
     documentId: z.string().optional().describe("The ID of the Document that is the source of the Fact."),
     quote: z
@@ -50,6 +72,9 @@ const updateFact = defineTool({
     type: typeField.optional(),
     front: z.string().max(MAX_FIELD_LENGTH).optional(),
     back: z.string().max(MAX_FIELD_LENGTH).optional(),
+    choices: choicesField.optional(),
+    answerIndex: answerIndexField.optional(),
+    explanation: explanationField.optional(),
     tags: tagsField.optional().describe("Replaces all Tags of the Fact."),
     documentId: z.string().optional(),
     quote: z.string().max(MAX_FIELD_LENGTH).optional(),
