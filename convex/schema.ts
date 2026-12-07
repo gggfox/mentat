@@ -159,7 +159,6 @@ export default defineSchema({
     front: v.string(),
     /** Markdown. */
     back: v.string(),
-    tags: v.optional(v.array(v.string())),
     documentId: v.optional(v.id("documents")),
     quote: v.optional(v.string()),
     /** Multiple choice only. Markdown strings. */

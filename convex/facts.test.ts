@@ -120,7 +120,6 @@ describe("facts.create", () => {
 
     const fact = await t.run((ctx) => ctx.db.get(factId));
     expect(fact?.front).toBe("front");
-    expect(fact?.tags).toBeUndefined();
     expect(await getFactTagNames(t, factId)).toEqual(["b", "a"]);
   });
 
@@ -293,17 +292,14 @@ describe("facts.update", () => {
     expect(await getReviews(t, reverse._id)).toEqual([]);
   });
 
-  it("replaces the Tag links and removes the old Tag strings", async () => {
+  it("replaces the Tag links", async () => {
     const { t, user } = setup();
-    const factId = await t.run((ctx) =>
-      ctx.db.insert("facts", { userId: USER, ...basicFact, tags: ["old"] })
-    );
+    const factId = await user.mutation(api.facts.create, { ...basicFact, tags: ["old"] });
 
     await user.mutation(api.facts.update, { id: factId, ...basicFact, tags: ["b", "a"] });
     await user.mutation(api.facts.update, { id: factId, ...basicFact, tags: ["a", "c"] });
 
     expect(await getFactTagNames(t, factId)).toEqual(["a", "c"]);
-    expect((await t.run((ctx) => ctx.db.get(factId)))?.tags).toBeUndefined();
   });
 
   it("refuses a Fact of another user", async () => {
