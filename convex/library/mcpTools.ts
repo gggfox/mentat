@@ -4,6 +4,7 @@ import type { ActionCtx } from "../_generated/server";
 import { DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, searchLibrary } from "../chunks";
 import { ErrorMessage } from "../lib";
 import { defineTool, type McpTool } from "../mcpTool";
+import { MAX_TAG_LENGTH, MAX_TAGS } from "./tag";
 import { splitSections } from "./chunker";
 import { DocumentStatus, MAX_NOTE_LENGTH } from "./document";
 
@@ -18,6 +19,13 @@ const search = defineTool({
     "Searches the Library of the user. Returns the nearest Chunks, the nearest first, each with its Document title, Section heading, link, and score.",
   inputSchema: {
     query: z.string().min(1).describe("The question or the words to find."),
+    tags: z
+      .array(z.string().min(1).max(MAX_TAG_LENGTH))
+      .max(MAX_TAGS)
+      .optional()
+      .describe(
+        "Tag names. Returns only Chunks of Documents that have all these Tags. The filter runs after the vector search. Use list_tags to see the Tags."
+      ),
     limit: z
       .number()
       .int()
@@ -28,8 +36,17 @@ const search = defineTool({
         `The maximum count of Chunks. The default is ${DEFAULT_SEARCH_LIMIT}.`
       ),
   },
-  run: async ({ query, limit }, { ctx, userId }) =>
-    await searchLibrary(ctx, userId, query, limit),
+  run: async ({ query, tags, limit }, { ctx, userId }) =>
+    await searchLibrary(ctx, userId, query, limit, tags),
+});
+
+const listTags = defineTool({
+  name: "list_tags",
+  description:
+    "Lists the Tags of the user in alphabetical order. The Tags are the names that the tags argument of search accepts.",
+  inputSchema: {},
+  run: async (_args, { ctx, userId }) =>
+    await ctx.runQuery(internal.tags.listForUser, { userId }),
 });
 
 const save = defineTool({
@@ -105,4 +122,10 @@ async function readSectionText(
   return splitSections(await blob.text())[order]?.body ?? null;
 }
 
-export const libraryTools: McpTool[] = [search, save, getDocument, getSection];
+export const libraryTools: McpTool[] = [
+  search,
+  listTags,
+  save,
+  getDocument,
+  getSection,
+];

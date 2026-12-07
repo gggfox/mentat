@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireAdmin } from "./lib";
 import {
   MAX_MERGE_DOCUMENTS,
@@ -126,6 +126,12 @@ export const list = query({
     const userId = await requireAdmin(ctx);
     return await listUserTags(ctx, userId);
   },
+});
+
+/** Lists the Tags of one user, for the MCP server. */
+export const listForUser = internalQuery({
+  args: { userId: v.string() },
+  handler: async (ctx, { userId }) => await listUserTags(ctx, userId),
 });
 
 /**
