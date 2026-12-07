@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { Id } from "../../convex/_generated/dataModel";
+import { mutationFailed } from "@/lib/notice";
 import { generateId } from "@/utils/generateId";
 
 // ---------------------------------------------------------------------------
@@ -308,7 +309,7 @@ export const useGroceryStore = create<GroceryState>()(
             unit: newItem.unit,
             localId: newItem.localId,
           })
-          ?.catch(console.error);
+          ?.catch(mutationFailed("save the item"));
         return newItem;
       },
 
@@ -322,7 +323,7 @@ export const useGroceryStore = create<GroceryState>()(
         if (item?._id) {
           get()
             ._convex.updateItem?.({ id: item._id, ...fields })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("update the item"));
         }
       },
 
@@ -352,7 +353,7 @@ export const useGroceryStore = create<GroceryState>()(
             status: newTrip.status,
             localId: newTrip.localId,
           })
-          ?.catch(console.error);
+          ?.catch(mutationFailed("save the trip"));
         return newTrip;
       },
 
@@ -366,7 +367,7 @@ export const useGroceryStore = create<GroceryState>()(
         if (trip?._id) {
           get()
             ._convex.updateTripStatus?.({ id: trip._id, status })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("update the trip"));
         }
       },
 
@@ -377,7 +378,7 @@ export const useGroceryStore = create<GroceryState>()(
           tripItems: s.tripItems.filter((ti) => ti.tripId !== localId),
         }));
         if (trip?._id) {
-          get()._convex.deleteTrip?.({ id: trip._id })?.catch(console.error);
+          get()._convex.deleteTrip?.({ id: trip._id })?.catch(mutationFailed("delete the trip"));
         }
       },
 
@@ -416,7 +417,7 @@ export const useGroceryStore = create<GroceryState>()(
               quantity,
               localId: newTripItem.localId,
             })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("add the trip item"));
         }
         return newTripItem;
       },
@@ -431,7 +432,7 @@ export const useGroceryStore = create<GroceryState>()(
         if (ti?._id) {
           get()
             ._convex.updatePrice?.({ id: ti._id, price })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("save the price"));
         }
       },
 
@@ -445,7 +446,7 @@ export const useGroceryStore = create<GroceryState>()(
         if (ti?._id) {
           get()
             ._convex.updateQuantity?.({ id: ti._id, quantity })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("save the quantity"));
         }
       },
 
@@ -457,7 +458,7 @@ export const useGroceryStore = create<GroceryState>()(
         }));
         const ti = get().tripItems.find((t) => t.localId === localId);
         if (ti?._id) {
-          get()._convex.toggleChecked?.({ id: ti._id })?.catch(console.error);
+          get()._convex.toggleChecked?.({ id: ti._id })?.catch(mutationFailed("update the trip item"));
         }
       },
 
@@ -467,7 +468,7 @@ export const useGroceryStore = create<GroceryState>()(
           tripItems: s.tripItems.filter((t) => t.localId !== localId),
         }));
         if (ti?._id) {
-          get()._convex.removeTripItem?.({ id: ti._id })?.catch(console.error);
+          get()._convex.removeTripItem?.({ id: ti._id })?.catch(mutationFailed("remove the trip item"));
         }
       },
 

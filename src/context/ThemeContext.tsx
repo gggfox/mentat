@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
+import { safeSetItem } from "@/lib/safeStorage";
 import { Colors, type ThemeColors } from "@/constants/Colors";
 
 const STORAGE_KEY = "theme-mode";
@@ -31,7 +32,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      saved = null;
+    }
     if (saved === "light" || saved === "dark" || saved === "system") {
       setModeState(saved);
     }
@@ -47,7 +53,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setMode = useCallback((newMode: ThemeMode) => {
     setModeState(newMode);
-    localStorage.setItem(STORAGE_KEY, newMode);
+    safeSetItem(STORAGE_KEY, newMode);
   }, []);
 
   const isDark = mode === "system" ? systemDark : mode === "dark";

@@ -4,6 +4,7 @@ import {
   Outlet,
   createRootRoute,
   HeadContent,
+  type ErrorComponentProps,
   Scripts,
 } from "@tanstack/react-router";
 import { ConvexReactClient } from "convex/react";
@@ -15,6 +16,8 @@ import { useGrocerySync } from "@/hooks/useGrocerySync";
 import { useGroceryStore } from "@/stores/groceryStore";
 import { useHabitSync } from "@/hooks/useHabitSync";
 import { useHabitStore } from "@/stores/habitStore";
+import { ErrorNotice } from "@/components/ErrorNotice";
+import { RouteError } from "@/components/RouteError";
 import globalCss from "@/styles/global.css?url";
 
 function GrocerySync() {
@@ -54,6 +57,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: RootComponent,
+  errorComponent: RootError,
 });
 
 const convex = new ConvexReactClient(
@@ -71,8 +75,17 @@ function RootComponent() {
           <WeightProvider>
             <Outlet />
           </WeightProvider>
+          <ErrorNotice />
         </ThemeProvider>
       </ConvexBetterAuthProvider>
+    </RootDocument>
+  );
+}
+
+function RootError(props: Readonly<ErrorComponentProps>) {
+  return (
+    <RootDocument>
+      <RouteError {...props} />
     </RootDocument>
   );
 }

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { User, Sun, Moon, Monitor, LogOut } from "lucide-react";
+import { User, Sun, Moon, Monitor, LogOut, Loader2 } from "lucide-react";
 import { useTheme, type ThemeMode } from "@/context/ThemeContext";
 import {
   SegmentedControl,
@@ -72,9 +72,13 @@ function ProfileScreen() {
       </div>
 
       {isPending && (
-        <span style={{ fontSize: 22, fontWeight: 700, color: colors.text }}>
-          Loading...
-        </span>
+        <Loader2
+          size={28}
+          className="spin"
+          color={colors.accent}
+          role="status"
+          aria-label="Loading"
+        />
       )}
 
       {!isPending && session?.user && (
@@ -113,7 +117,7 @@ function ProfileScreen() {
             variant="secondary"
             icon={LogOut}
             onClick={handleSignOut}
-            style={{ marginTop: 20, background: colors.card, color: "#ff4d4f" }}
+            style={{ marginTop: 20, background: colors.card, color: colors.error }}
           >
             Sign out
           </Button>

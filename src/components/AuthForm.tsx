@@ -64,6 +64,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
               </label>
               <Input
                 id="auth-name"
+                aria-describedby={field.state.meta.errors.length > 0 ? "auth-name-error" : undefined}
                 type="text"
                 value={field.state.value}
                 onBlur={field.handleBlur}
@@ -72,7 +73,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
                 fieldStyle={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
               />
               {field.state.meta.errors.length > 0 && (
-                <p className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
+                <p id="auth-name-error" role="alert" className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
                   {field.state.meta.errors.join(", ")}
                 </p>
               )}
@@ -98,6 +99,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
             </label>
             <Input
               id="auth-email"
+              aria-describedby={field.state.meta.errors.length > 0 ? "auth-email-error" : undefined}
               type="email"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -106,7 +108,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
               fieldStyle={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
             />
             {field.state.meta.errors.length > 0 && (
-              <p className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
+              <p id="auth-email-error" role="alert" className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
                 {field.state.meta.errors.join(", ")}
               </p>
             )}
@@ -132,6 +134,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
             </label>
             <Input
               id="auth-password"
+              aria-describedby={field.state.meta.errors.length > 0 ? "auth-password-error" : undefined}
               type="password"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -145,7 +148,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
               }}
             />
             {field.state.meta.errors.length > 0 && (
-              <p className="auth-error" style={{ marginBottom: 4, fontSize: 13 }}>
+              <p id="auth-password-error" role="alert" className="auth-error" style={{ marginBottom: 4, fontSize: 13 }}>
                 {field.state.meta.errors.join(", ")}
               </p>
             )}

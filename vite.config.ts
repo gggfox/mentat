@@ -51,6 +51,7 @@ function authProxyPlugin(): Plugin {
           const resBody = await upstream.arrayBuffer();
           res.end(Buffer.from(resBody));
         } catch (err) {
+          console.error("auth-proxy failed", targetUrl, err);
           next(err);
         }
       });

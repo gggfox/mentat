@@ -179,7 +179,7 @@ function TripsScreen() {
       </div>
 
       {/* FAB */}
-      <button className="fab" onClick={() => setShowModal(true)}>
+      <button className="fab" aria-label="New trip" onClick={() => setShowModal(true)}>
         <Plus size={28} color={colors.iconOnAccent} />
       </button>
 

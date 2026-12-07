@@ -81,7 +81,7 @@ export function AccessTokens() {
         </Button>
       </form>
       {error && (
-        <p role="alert" style={{ ...muted, color: "#ff4d4f", marginTop: 8 }}>
+        <p role="alert" style={{ ...muted, color: "var(--color-error)", marginTop: 8 }}>
           {error}
         </p>
       )}

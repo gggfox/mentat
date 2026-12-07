@@ -11,6 +11,7 @@ export const Colors = {
     shadow: "#000000",
     tabBarInactive: "#999999",
     iconOnAccent: "#ffffff",
+    error: "#d92d20",
   },
   dark: {
     background: "#121212",
@@ -24,6 +25,7 @@ export const Colors = {
     shadow: "#000000",
     tabBarInactive: "#666666",
     iconOnAccent: "#ffffff",
+    error: "#ff6b6b",
   },
 } as const;
 
