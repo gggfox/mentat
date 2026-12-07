@@ -8,6 +8,7 @@ import { ErrorMessage, Role } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { TAG_MODEL_CONFIG } from "./library/selectTags";
 import { TagError } from "./library/tag";
+import { FactType } from "./review/fact";
 import { UsageKind } from "./library/usage";
 import schema from "./schema";
 
@@ -86,6 +87,18 @@ async function tagNames(
 ): Promise<string[]> {
   const documents = await admin.query(api.documents.list, {});
   return documents.find((d) => d._id === documentId)?.tags.map((tag) => tag.name) ?? [];
+}
+
+async function factTagNames(t: Test, factId: Id<"facts">): Promise<string[]> {
+  return await t.run(async (ctx) => {
+    const links = await ctx.db
+      .query("factTags")
+      .withIndex("by_factId_and_position", (q) => q.eq("factId", factId))
+      .collect();
+    const names: string[] = [];
+    for (const link of links) names.push((await ctx.db.get(link.tagId))!.name);
+    return names;
+  });
 }
 
 async function tagId(t: Test, name: string): Promise<Id<"tags">> {
@@ -219,6 +232,23 @@ describe("tags.merge", () => {
     });
 
     expect(await tagNames(admin, id)).toEqual(["ai", "ml"]);
+  });
+
+  it("changes the Fact Tags with the same better position rule", async () => {
+    const { t, admin } = await setup();
+    const fact = { type: FactType.Basic, front: "Front", back: "Back" };
+    const both = await admin.mutation(api.facts.create, { ...fact, tags: ["ai", "llm", "ml"] });
+    const old = await admin.mutation(api.facts.create, { ...fact, tags: ["llm", "ai"] });
+
+    await admin.mutation(api.tags.merge, {
+      from: await tagId(t, "llm"),
+      into: await tagId(t, "ml"),
+    });
+
+    expect(await factTagNames(t, both)).toEqual(["ai", "ml"]);
+    expect(await factTagNames(t, old)).toEqual(["ml", "ai"]);
+    const links = await t.run((ctx) => ctx.db.query("factTags").collect());
+    expect(links.map((link) => link.position).sort()).toEqual([0, 0, 1, 1]);
   });
 
   it("refuses the same Tag two times and the Tag of another user", async () => {

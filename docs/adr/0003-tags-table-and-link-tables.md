@@ -10,8 +10,8 @@ A Tag merge must find all Documents with a Tag. Convex cannot index the items of
 erDiagram
   TAGS ||--o{ DOCUMENT_TAGS : "by_tagId"
   DOCUMENTS ||--|{ DOCUMENT_TAGS : "by_documentId_and_position"
-  TAGS ||--o{ FACT_TAGS : "later"
-  FACTS ||--|{ FACT_TAGS : "later"
+  TAGS ||--o{ FACT_TAGS : "by_tagId"
+  FACTS ||--|{ FACT_TAGS : "by_factId_and_position"
 ```
 
 ## Considered options
@@ -22,6 +22,6 @@ erDiagram
 
 ## Consequences
 
-- A Fact Tag change needs a `factTags` table of the same shape and a migration from the `tags` strings of the `facts` table. Then a Tag merge also changes the `factTags` rows.
+- Facts use a `factTags` table of the same shape. The migration `migrations:moveFactTags` moves the old `tags` strings of the `facts` table to `factTags` rows. A Tag merge also changes the `factTags` rows.
 - Each list of Documents reads up to five link rows and five Tags for each Document.
 - Two Tags of one user cannot have the same lowercase name.
