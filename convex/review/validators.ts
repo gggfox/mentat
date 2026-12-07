@@ -17,7 +17,6 @@ export const gradeValidator = v.union(
   v.literal(Grade.Easy)
 );
 
-/** The FSRS states of a Card. The values match `State` in ts-fsrs. */
 export const ScheduleState = {
   New: 0,
   Learning: 1,
