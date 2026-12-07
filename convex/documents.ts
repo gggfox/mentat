@@ -13,6 +13,7 @@ import { deleteSectionsAndChunks } from "./chunks";
 import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
+import { blockedPlatform } from "./library/linkKind";
 import {
   DocumentKind,
   DocumentStatus,
@@ -46,6 +47,7 @@ export const list = query({
         title: document.title,
         note: document.note,
         kind: document.kind,
+        platform: blockedPlatform(document.url),
         status: document.status,
         error: document.error,
         progress: document.progress,
@@ -158,12 +160,14 @@ async function saveDocument(
   }
 
   const note = args.note?.trim().slice(0, MAX_NOTE_LENGTH) || undefined;
+  const blocked = blockedPlatform(clean) !== null;
+  if (blocked && !note) throw new Error(ErrorMessage.NoteRequired);
   const documentId = await ctx.db.insert("documents", {
     userId,
     url: args.url.trim(),
     cleanUrl: clean,
     note,
-    kind: DocumentKind.WebPage,
+    kind: blocked ? DocumentKind.BlockedLink : DocumentKind.WebPage,
     status: DocumentStatus.Pending,
   });
   await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
@@ -260,7 +264,11 @@ export const getForExtraction = internalQuery({
   handler: async (ctx, { documentId }) => {
     const document = await ctx.db.get(documentId);
     if (document?.status !== DocumentStatus.Pending) return null;
-    return { cleanUrl: document.cleanUrl };
+    return {
+      cleanUrl: document.cleanUrl,
+      kind: document.kind,
+      note: document.note,
+    };
   },
 });
 

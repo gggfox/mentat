@@ -10,6 +10,7 @@ import {
   DocumentStatus,
   ProgressStage,
 } from "../../../convex/library/document";
+import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { errorMessage, formatDate, siteName } from "./format";
@@ -75,7 +76,7 @@ export function DocumentRow({
         )}
         <div className="library-row-meta">
           <StatusBadge status={document.status} progress={document.progress} />
-          <span>{site}</span>
+          <span>{document.platform ? BLOCKED_PLATFORM_LABEL[document.platform] : site}</span>
           <span aria-hidden>·</span>
           <span>{formatDate(document._creationTime)}</span>
         </div>

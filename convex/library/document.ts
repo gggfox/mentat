@@ -1,7 +1,9 @@
 import { v } from "convex/values";
 
+/** The type of thing that a Document holds. */
 export const DocumentKind = {
   WebPage: "webPage",
+  BlockedLink: "blockedLink",
   Pdf: "pdf",
 } as const;
 
@@ -9,6 +11,7 @@ export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 
 export const documentKindValidator = v.union(
   v.literal(DocumentKind.WebPage),
+  v.literal(DocumentKind.BlockedLink),
   v.literal(DocumentKind.Pdf)
 );
 
