@@ -26,6 +26,17 @@ export const PdfErrorMessage = {
   Empty: "The file is empty.",
 } as const;
 
+export const UNUSED_UPLOAD_LIMITS = {
+  /** An upload URL expires after 1 hour, so a younger file can still get a Document. */
+  minAgeMs: 24 * 60 * 60 * 1000,
+  filesPerRun: 100,
+} as const;
+
+/** Only the PDF upload flow stores files of this type. */
+export function isPdfUpload(contentType: string | undefined): boolean {
+  return contentType?.split(";")[0].trim().toLowerCase() === "application/pdf";
+}
+
 export type RegisterResult =
   | { rejected: false; documentId: Id<"documents">; duplicate: boolean }
   | { rejected: true; reason: string };
@@ -91,6 +102,43 @@ export const register = mutation({
       documentId,
     });
     return { rejected: false, documentId, duplicate: false };
+  },
+});
+
+/**
+ * Deletes uploaded PDF files that no Document uses, when they are older than 24 hours.
+ * It checks at most 100 files in each run, in creation order, and keeps its place in `uploadSweeps`.
+ */
+export const deleteUnusedUploads = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const sweep = await ctx.db.query("uploadSweeps").first();
+    const checkedUntil = sweep?.checkedUntil ?? 0;
+    const cutoff = Date.now() - UNUSED_UPLOAD_LIMITS.minAgeMs;
+    const files = await ctx.db.system
+      .query("_storage")
+      .withIndex("by_creation_time", (q) =>
+        q.gt("_creationTime", checkedUntil).lt("_creationTime", cutoff)
+      )
+      .take(UNUSED_UPLOAD_LIMITS.filesPerRun);
+    let deleted = 0;
+    for (const file of files) {
+      if (!isPdfUpload(file.contentType)) continue;
+      const document = await ctx.db
+        .query("documents")
+        .withIndex("by_fileId", (q) => q.eq("fileId", file._id))
+        .first();
+      if (document) continue;
+      await ctx.storage.delete(file._id);
+      deleted++;
+    }
+    const last = files.at(-1);
+    if (last && sweep) {
+      await ctx.db.patch(sweep._id, { checkedUntil: last._creationTime });
+    } else if (last) {
+      await ctx.db.insert("uploadSweeps", { checkedUntil: last._creationTime });
+    }
+    return { checked: files.length, deleted };
   },
 });
 

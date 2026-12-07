@@ -67,7 +67,14 @@ export default defineSchema({
   })
     .index("by_userId", ["userId"])
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
-    .index("by_userId_and_fileHash", ["userId", "fileHash"]),
+    .index("by_userId_and_fileHash", ["userId", "fileHash"])
+    .index("by_fileId", ["fileId"]),
+
+  /** One row. The unused upload cleanup checked all files up to `checkedUntil`. */
+  uploadSweeps: defineTable({
+    /** The `_creationTime` of the last file in `_storage` that the cleanup checked. */
+    checkedUntil: v.number(),
+  }),
 
   /** The Tags of one user. See GLOSSARY.md. */
   tags: defineTable({
