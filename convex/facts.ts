@@ -1,16 +1,25 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, type MutationCtx } from "./_generated/server";
+import {
+  internalMutation,
+  internalQuery,
+  mutation,
+  type MutationCtx,
+  type QueryCtx,
+} from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import {
   cardDirectionsFor,
   factFieldsValidator,
+  factTypeValidator,
+  FactType,
   parseFactFields,
   type CardDirection,
   type FactFieldsInput,
 } from "./review/fact";
+import { tagKey } from "./library/tag";
 import { newSchedule } from "./review/schedule";
-import { deleteFactTags, setFactTagNames } from "./tags";
+import { deleteFactTags, getFactTagNames, setFactTagNames } from "./tags";
 
 async function parseFields(
   ctx: MutationCtx,
@@ -67,19 +76,47 @@ async function getCards(ctx: MutationCtx, factId: Id<"facts">) {
     .collect();
 }
 
+async function createFact(
+  ctx: MutationCtx,
+  userId: string,
+  input: FactFieldsInput<Id<"documents">>
+): Promise<Id<"facts">> {
+  const { tags, ...fields } = await parseFields(ctx, userId, input);
+  const factId = await ctx.db.insert("facts", { userId, ...fields });
+  await setFactTagNames(ctx, userId, factId, tags);
+  for (const direction of cardDirectionsFor(fields.type)) {
+    await insertCard(ctx, { _id: factId, userId }, direction);
+  }
+  return factId;
+}
+
+async function updateFact(
+  ctx: MutationCtx,
+  userId: string,
+  id: Id<"facts">,
+  input: FactFieldsInput<Id<"documents">>
+): Promise<void> {
+  const fact = await getOwnFact(ctx, userId, id);
+  const { tags, ...fields } = await parseFields(ctx, userId, input);
+  await ctx.db.replace(id, { userId, ...fields });
+  await setFactTagNames(ctx, userId, id, tags);
+
+  const directions = cardDirectionsFor(fields.type);
+  const cards = await getCards(ctx, id);
+  for (const card of cards) {
+    if (!directions.includes(card.direction)) await deleteCard(ctx, card._id);
+  }
+  for (const direction of directions) {
+    if (!cards.some((card) => card.direction === direction)) {
+      await insertCard(ctx, fact, direction);
+    }
+  }
+}
+
 /** Saves a Fact and makes its Cards. Each Card is new and Due at once. */
 export const create = mutation({
   args: factFieldsValidator,
-  handler: async (ctx, args) => {
-    const userId = await requireUser(ctx);
-    const { tags, ...fields } = await parseFields(ctx, userId, args);
-    const factId = await ctx.db.insert("facts", { userId, ...fields });
-    await setFactTagNames(ctx, userId, factId, tags);
-    for (const direction of cardDirectionsFor(fields.type)) {
-      await insertCard(ctx, { _id: factId, userId }, direction);
-    }
-    return factId;
-  },
+  handler: async (ctx, args) => await createFact(ctx, await requireUser(ctx), args),
 });
 
 /**
@@ -88,23 +125,71 @@ export const create = mutation({
  */
 export const update = mutation({
   args: { id: v.id("facts"), ...factFieldsValidator },
-  handler: async (ctx, { id, ...args }) => {
-    const userId = await requireUser(ctx);
-    const fact = await getOwnFact(ctx, userId, id);
-    const { tags, ...fields } = await parseFields(ctx, userId, args);
-    await ctx.db.replace(id, { userId, ...fields });
-    await setFactTagNames(ctx, userId, id, tags);
+  handler: async (ctx, { id, ...args }) =>
+    await updateFact(ctx, await requireUser(ctx), id, args),
+});
 
-    const directions = cardDirectionsFor(fields.type);
-    const cards = await getCards(ctx, id);
-    for (const card of cards) {
-      if (!directions.includes(card.direction)) await deleteCard(ctx, card._id);
-    }
-    for (const direction of directions) {
-      if (!cards.some((card) => card.direction === direction)) {
-        await insertCard(ctx, fact, direction);
-      }
-    }
+const forUserFields = {
+  userId: v.string(),
+  documentId: v.optional(v.string()),
+};
+
+function toDocumentId(ctx: MutationCtx, id: string | undefined): Id<"documents"> | undefined {
+  if (id === undefined) return undefined;
+  const documentId = ctx.db.normalizeId("documents", id);
+  if (!documentId) throw new Error(ErrorMessage.DocumentNotFound);
+  return documentId;
+}
+
+/** Saves a Fact for one user, for the MCP server. */
+export const createForUser = internalMutation({
+  args: {
+    ...forUserFields,
+    type: factTypeValidator,
+    front: v.string(),
+    back: v.optional(v.string()),
+    choices: v.optional(v.array(v.string())),
+    answerIndex: v.optional(v.number()),
+    explanation: v.optional(v.string()),
+    tags: v.array(v.string()),
+    quote: v.optional(v.string()),
+  },
+  handler: async (ctx, { userId, documentId, ...args }) =>
+    await createFact(ctx, userId, { ...args, documentId: toDocumentId(ctx, documentId) }),
+});
+
+/** Changes some fields of a Fact of one user, for the MCP server. A field that is not given stays as it is. */
+export const updateForUser = internalMutation({
+  args: {
+    ...forUserFields,
+    id: v.string(),
+    type: v.optional(factTypeValidator),
+    front: v.optional(v.string()),
+    back: v.optional(v.string()),
+    choices: v.optional(v.array(v.string())),
+    answerIndex: v.optional(v.number()),
+    explanation: v.optional(v.string()),
+    tags: v.optional(v.array(v.string())),
+    quote: v.optional(v.string()),
+  },
+  handler: async (ctx, { userId, id, documentId, ...changes }) => {
+    const factId = ctx.db.normalizeId("facts", id);
+    if (!factId) throw new Error(ErrorMessage.FactNotFound);
+    const fact = await getOwnFact(ctx, userId, factId);
+    const type = changes.type ?? fact.type;
+    const keepsChoices = type === FactType.MultipleChoice && fact.type === FactType.MultipleChoice;
+    await updateFact(ctx, userId, factId, {
+      type,
+      front: changes.front ?? fact.front,
+      back: changes.back ?? fact.back,
+      choices: changes.choices ?? (keepsChoices ? fact.choices : undefined),
+      answerIndex: changes.answerIndex ?? (keepsChoices ? fact.answerIndex : undefined),
+      explanation: changes.explanation ?? (keepsChoices ? fact.explanation : undefined),
+      tags: changes.tags ?? (await getFactTagNames(ctx, fact._id)),
+      documentId: toDocumentId(ctx, documentId) ?? fact.documentId,
+      quote: changes.quote ?? fact.quote,
+    });
+    return factId;
   },
 });
 
@@ -117,5 +202,88 @@ export const remove = mutation({
     for (const card of await getCards(ctx, id)) await deleteCard(ctx, card._id);
     await deleteFactTags(ctx, id);
     await ctx.db.delete(id);
+  },
+});
+
+export const MAX_SEARCH_FACTS = 50;
+export const DEFAULT_SEARCH_FACTS = 20;
+export const MAX_SCANNED_FACTS = 2000;
+
+export async function toFactView(ctx: QueryCtx, fact: Doc<"facts">) {
+  return {
+    id: fact._id,
+    type: fact.type,
+    front: fact.front,
+    back: fact.back,
+    choices: fact.choices,
+    answerIndex: fact.answerIndex,
+    explanation: fact.explanation,
+    tags: await getFactTagNames(ctx, fact._id),
+    documentId: fact.documentId,
+    quote: fact.quote,
+  };
+}
+
+async function candidateFacts(ctx: QueryCtx, userId: string, tag: string | undefined) {
+  if (tag === undefined) {
+    return await ctx.db
+      .query("facts")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .take(MAX_SCANNED_FACTS);
+  }
+  const tagDoc = await ctx.db
+    .query("tags")
+    .withIndex("by_userId_and_key", (q) => q.eq("userId", userId).eq("key", tagKey(tag)))
+    .unique();
+  if (!tagDoc) return [];
+  const links = await ctx.db
+    .query("factTags")
+    .withIndex("by_tagId", (q) => q.eq("tagId", tagDoc._id))
+    .take(MAX_SCANNED_FACTS);
+  const facts: Doc<"facts">[] = [];
+  for (const link of links) {
+    const fact = await ctx.db.get(link.factId);
+    if (fact?.userId === userId) facts.push(fact);
+  }
+  return facts;
+}
+
+/**
+ * Finds Facts of one user, for the MCP server. `text` matches the Front or the Back, ignoring case.
+ * `tag` keeps the Facts with that Tag. The search reads at most MAX_SCANNED_FACTS Facts.
+ */
+export const searchForUser = internalQuery({
+  args: {
+    userId: v.string(),
+    text: v.optional(v.string()),
+    tag: v.optional(v.string()),
+    limit: v.number(),
+  },
+  handler: async (ctx, { userId, text, tag, limit }) => {
+    const needle = text?.trim().toLowerCase();
+    const found: Doc<"facts">[] = [];
+    for (const fact of await candidateFacts(ctx, userId, tag?.trim())) {
+      if (
+        needle &&
+        !fact.front.toLowerCase().includes(needle) &&
+        !fact.back.toLowerCase().includes(needle)
+      ) {
+        continue;
+      }
+      found.push(fact);
+      if (found.length >= Math.min(limit, MAX_SEARCH_FACTS)) break;
+    }
+    return await Promise.all(found.map((fact) => toFactView(ctx, fact)));
+  },
+});
+
+/** Gets one Fact of one user, for the MCP server. */
+export const getForUser = internalQuery({
+  args: { userId: v.string(), id: v.string() },
+  handler: async (ctx, { userId, id }) => {
+    const factId = ctx.db.normalizeId("facts", id);
+    const fact = factId ? await ctx.db.get(factId) : null;
+    if (fact?.userId !== userId) throw new Error(ErrorMessage.FactNotFound);
+    return await toFactView(ctx, fact);
   },
 });

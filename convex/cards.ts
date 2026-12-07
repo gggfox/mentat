@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
+  internalQuery,
   mutation,
   query,
   type MutationCtx,
@@ -8,6 +9,7 @@ import {
 } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import { CardDirection } from "./review/fact";
+import { toFactView } from "./facts";
 import { getFactTagNames } from "./tags";
 import { gradeSchedule, resetSchedule } from "./review/schedule";
 import { gradeValidator, ScheduleState } from "./review/validators";
@@ -101,6 +103,95 @@ function queueCards(
     .take(limit);
 }
 
+async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
+  const now = Date.now();
+  if (dayStart > now || now - dayStart > MAX_DAY_LENGTH_MS) {
+    throw new Error(ErrorMessage.InvalidDayStart);
+  }
+
+  const reviewsToday = await ctx.db
+    .query("reviews")
+    .withIndex("by_userId_and_reviewedAt", (q) =>
+      q.eq("userId", userId).gte("reviewedAt", dayStart)
+    )
+    .collect();
+  const startedNew = new Set<Id<"cards">>();
+  for (const review of reviewsToday) {
+    if (review.stateBefore === ScheduleState.New) startedNew.add(review.cardId);
+  }
+  const startedDue = new Set<Id<"cards">>();
+  for (const review of reviewsToday) {
+    if (!startedNew.has(review.cardId)) startedDue.add(review.cardId);
+  }
+
+  const newCards = await queueCards(
+    ctx,
+    userId,
+    ScheduleState.New,
+    now,
+    NEW_CARDS_PER_DAY - startedNew.size
+  );
+
+  const candidateLimit = DUE_CARDS_PER_DAY + NEW_CARDS_PER_DAY;
+  const candidates = (
+    await Promise.all(
+      [ScheduleState.Learning, ScheduleState.Review, ScheduleState.Relearning].map(
+        (state) => queueCards(ctx, userId, state, now, candidateLimit)
+      )
+    )
+  )
+    .flat()
+    .sort((a, b) => a.schedule.dueAt - b.schedule.dueAt);
+  let dueRemaining = DUE_CARDS_PER_DAY - startedDue.size;
+  const dueCards = candidates.filter((card) => {
+    if (startedNew.has(card._id) || startedDue.has(card._id)) return true;
+    if (dueRemaining <= 0) return false;
+    dueRemaining--;
+    return true;
+  });
+
+  const facts = new Map<Id<"facts">, Doc<"facts">>();
+  for (const card of [...newCards, ...dueCards]) {
+    if (facts.has(card.factId)) continue;
+    const fact = await ctx.db.get(card.factId);
+    if (fact) facts.set(card.factId, fact);
+  }
+  const tagNames = new Map<Id<"facts">, string[]>();
+  for (const fact of facts.values()) {
+    tagNames.set(fact._id, await getFactTagNames(ctx, fact._id));
+  }
+  const toQueueCards = (cards: Doc<"cards">[]) =>
+    cards.flatMap((card) => {
+      const fact = facts.get(card.factId);
+      if (!fact) return [];
+      const reverse = card.direction === CardDirection.BackToFront;
+      return [
+        {
+          cardId: card._id,
+          factId: card.factId,
+          direction: card.direction,
+          prompt: reverse ? fact.back : fact.front,
+          answer: reverse ? fact.front : fact.back,
+          multipleChoice:
+            fact.choices && fact.answerIndex !== undefined
+              ? {
+                  choices: fact.choices,
+                  answerIndex: fact.answerIndex,
+                  explanation: fact.explanation,
+                }
+              : undefined,
+          tags: tagNames.get(card.factId) ?? [],
+          state: card.schedule.state,
+          dueAt: card.schedule.dueAt,
+        },
+      ];
+    });
+  return {
+    newCards: toQueueCards(newCards),
+    dueCards: toQueueCards(dueCards),
+  };
+}
+
 /**
  * The review queue of today: new Cards and Due Cards, with their Facts. Paused Cards are not in it.
  * A day has at most NEW_CARDS_PER_DAY new Cards and DUE_CARDS_PER_DAY other Cards.
@@ -109,93 +200,31 @@ function queueCards(
  */
 export const due = query({
   args: { dayStart: v.number() },
-  handler: async (ctx, { dayStart }) => {
-    const userId = await requireUser(ctx);
-    const now = Date.now();
-    if (dayStart > now || now - dayStart > MAX_DAY_LENGTH_MS) {
-      throw new Error(ErrorMessage.InvalidDayStart);
-    }
+  handler: async (ctx, { dayStart }) =>
+    await loadQueue(ctx, await requireUser(ctx), dayStart),
+});
 
-    const reviewsToday = await ctx.db
-      .query("reviews")
-      .withIndex("by_userId_and_reviewedAt", (q) =>
-        q.eq("userId", userId).gte("reviewedAt", dayStart)
-      )
-      .collect();
-    const startedNew = new Set<Id<"cards">>();
-    for (const review of reviewsToday) {
-      if (review.stateBefore === ScheduleState.New) startedNew.add(review.cardId);
-    }
-    const startedDue = new Set<Id<"cards">>();
-    for (const review of reviewsToday) {
-      if (!startedNew.has(review.cardId)) startedDue.add(review.cardId);
-    }
+export const MAX_DUE_CARDS = 100;
 
-    const newCards = await queueCards(
-      ctx,
-      userId,
-      ScheduleState.New,
-      now,
-      NEW_CARDS_PER_DAY - startedNew.size
+/** The Due Cards of one user with their Facts, for the MCP server. Due Cards come before new Cards. */
+export const listDueForUser = internalQuery({
+  args: { userId: v.string(), dayStart: v.number(), limit: v.number() },
+  handler: async (ctx, { userId, dayStart, limit }) => {
+    const { newCards, dueCards } = await loadQueue(ctx, userId, dayStart);
+    const cards = [...dueCards, ...newCards].slice(0, Math.min(limit, MAX_DUE_CARDS));
+    return await Promise.all(
+      cards.map(async (card) => {
+        const fact = await ctx.db.get(card.factId);
+        return {
+          cardId: card.cardId,
+          direction: card.direction,
+          state: card.state,
+          dueAt: card.dueAt,
+          prompt: card.prompt,
+          answer: card.answer,
+          fact: fact ? await toFactView(ctx, fact) : null,
+        };
+      })
     );
-
-    const candidateLimit = DUE_CARDS_PER_DAY + NEW_CARDS_PER_DAY;
-    const candidates = (
-      await Promise.all(
-        [ScheduleState.Learning, ScheduleState.Review, ScheduleState.Relearning].map(
-          (state) => queueCards(ctx, userId, state, now, candidateLimit)
-        )
-      )
-    )
-      .flat()
-      .sort((a, b) => a.schedule.dueAt - b.schedule.dueAt);
-    let dueRemaining = DUE_CARDS_PER_DAY - startedDue.size;
-    const dueCards = candidates.filter((card) => {
-      if (startedNew.has(card._id) || startedDue.has(card._id)) return true;
-      if (dueRemaining <= 0) return false;
-      dueRemaining--;
-      return true;
-    });
-
-    const facts = new Map<Id<"facts">, Doc<"facts">>();
-    for (const card of [...newCards, ...dueCards]) {
-      if (facts.has(card.factId)) continue;
-      const fact = await ctx.db.get(card.factId);
-      if (fact) facts.set(card.factId, fact);
-    }
-    const tagNames = new Map<Id<"facts">, string[]>();
-    for (const fact of facts.values()) {
-      tagNames.set(fact._id, await getFactTagNames(ctx, fact._id));
-    }
-    const toQueueCards = (cards: Doc<"cards">[]) =>
-      cards.flatMap((card) => {
-        const fact = facts.get(card.factId);
-        if (!fact) return [];
-        const reverse = card.direction === CardDirection.BackToFront;
-        return [
-          {
-            cardId: card._id,
-            factId: card.factId,
-            direction: card.direction,
-            prompt: reverse ? fact.back : fact.front,
-            answer: reverse ? fact.front : fact.back,
-            multipleChoice:
-              fact.choices && fact.answerIndex !== undefined
-                ? {
-                    choices: fact.choices,
-                    answerIndex: fact.answerIndex,
-                    explanation: fact.explanation,
-                  }
-                : undefined,
-            tags: tagNames.get(card.factId) ?? [],
-            state: card.schedule.state,
-            dueAt: card.schedule.dueAt,
-          },
-        ];
-      });
-    return {
-      newCards: toQueueCards(newCards),
-      dueCards: toQueueCards(dueCards),
-    };
   },
 });
