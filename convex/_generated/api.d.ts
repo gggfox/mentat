@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as accessTokens from "../accessTokens.js";
 import type * as auth from "../auth.js";
 import type * as cards from "../cards.js";
 import type * as chunks from "../chunks.js";
@@ -26,10 +27,12 @@ import type * as library_cleanUrl from "../library/cleanUrl.js";
 import type * as library_document from "../library/document.js";
 import type * as library_embed from "../library/embed.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
+import type * as library_mcpTools from "../library/mcpTools.js";
 import type * as library_selectTags from "../library/selectTags.js";
 import type * as library_tag from "../library/tag.js";
 import type * as library_usage from "../library/usage.js";
 import type * as mcp from "../mcp.js";
+import type * as mcpTool from "../mcpTool.js";
 import type * as review_fact from "../review/fact.js";
 import type * as review_schedule from "../review/schedule.js";
 import type * as tags from "../tags.js";
@@ -46,6 +49,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  accessTokens: typeof accessTokens;
   auth: typeof auth;
   cards: typeof cards;
   chunks: typeof chunks;
@@ -64,10 +68,12 @@ declare const fullApi: ApiFromModules<{
   "library/document": typeof library_document;
   "library/embed": typeof library_embed;
   "library/extractArticle": typeof library_extractArticle;
+  "library/mcpTools": typeof library_mcpTools;
   "library/selectTags": typeof library_selectTags;
   "library/tag": typeof library_tag;
   "library/usage": typeof library_usage;
   mcp: typeof mcp;
+  mcpTool: typeof mcpTool;
   "review/fact": typeof review_fact;
   "review/schedule": typeof review_schedule;
   tags: typeof tags;

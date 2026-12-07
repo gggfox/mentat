@@ -9,6 +9,7 @@ import { authClient } from "@/lib/auth-client";
 import { useGroceryStore } from "@/stores/groceryStore";
 import { Role, useRole } from "@/hooks/useRole";
 import { Button } from "@/components/ui";
+import { AccessTokens } from "@/components/AccessTokens";
 
 export const Route = createFileRoute("/_tabs/profile")({
   component: ProfileScreen,
@@ -174,6 +175,8 @@ function ProfileScreen() {
           onChange={setMode}
         />
       </div>
+
+      {role === Role.Admin && <AccessTokens />}
     </div>
   );
 }

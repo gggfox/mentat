@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import {
   internalMutation,
   internalQuery,
+  type MutationCtx,
   mutation,
   query,
   type QueryCtx,
@@ -14,6 +15,7 @@ import { cleanUrl } from "./library/cleanUrl";
 import {
   DocumentKind,
   DocumentStatus,
+  MAX_LISTED_SECTIONS,
   MAX_NOTE_LENGTH,
 } from "./library/document";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
@@ -121,34 +123,98 @@ export const save = mutation({
     url: v.string(),
     note: v.optional(v.string()),
   },
-  handler: async (ctx, args) => {
-    const userId = await requireAdmin(ctx);
-    const clean = cleanUrl(args.url);
-    if (!clean) throw new Error(ErrorMessage.InvalidLink);
+  handler: async (ctx, args) =>
+    await saveDocument(ctx, await requireAdmin(ctx), args),
+});
 
-    const existing = await ctx.db
-      .query("documents")
-      .withIndex("by_userId_and_cleanUrl", (q) =>
-        q.eq("userId", userId).eq("cleanUrl", clean)
-      )
-      .first();
-    if (existing) {
-      return { documentId: existing._id, duplicate: true };
-    }
+export const saveForUser = internalMutation({
+  args: {
+    userId: v.string(),
+    url: v.string(),
+    note: v.optional(v.string()),
+  },
+  handler: async (ctx, { userId, ...args }) =>
+    await saveDocument(ctx, userId, args),
+});
 
-    const note = args.note?.trim().slice(0, MAX_NOTE_LENGTH) || undefined;
-    const documentId = await ctx.db.insert("documents", {
-      userId,
-      url: args.url.trim(),
-      cleanUrl: clean,
-      note,
-      kind: DocumentKind.WebPage,
-      status: DocumentStatus.Pending,
-    });
-    await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
-      documentId,
-    });
-    return { documentId, duplicate: false };
+async function saveDocument(
+  ctx: MutationCtx,
+  userId: string,
+  args: { url: string; note?: string }
+): Promise<{ documentId: Id<"documents">; duplicate: boolean }> {
+  const clean = cleanUrl(args.url);
+  if (!clean) throw new Error(ErrorMessage.InvalidLink);
+
+  const existing = await ctx.db
+    .query("documents")
+    .withIndex("by_userId_and_cleanUrl", (q) =>
+      q.eq("userId", userId).eq("cleanUrl", clean)
+    )
+    .first();
+  if (existing) {
+    return { documentId: existing._id, duplicate: true };
+  }
+
+  const note = args.note?.trim().slice(0, MAX_NOTE_LENGTH) || undefined;
+  const documentId = await ctx.db.insert("documents", {
+    userId,
+    url: args.url.trim(),
+    cleanUrl: clean,
+    note,
+    kind: DocumentKind.WebPage,
+    status: DocumentStatus.Pending,
+  });
+  await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
+    documentId,
+  });
+  return { documentId, duplicate: false };
+}
+
+export const getForUser = internalQuery({
+  args: { userId: v.string(), id: v.string() },
+  handler: async (ctx, { userId, id }) => {
+    const documentId = ctx.db.normalizeId("documents", id);
+    const document = documentId ? await ctx.db.get(documentId) : null;
+    if (document?.userId !== userId) return null;
+    const sections = await ctx.db
+      .query("sections")
+      .withIndex("by_documentId", (q) => q.eq("documentId", document._id))
+      .take(MAX_LISTED_SECTIONS);
+    return {
+      id: document._id,
+      title: document.title ?? document.url,
+      url: document.url,
+      note: document.note,
+      status: document.status,
+      error: document.error,
+      textFileId: document.textFileId,
+      sections: sections
+        .sort((a, b) => a.order - b.order)
+        .map((section) => ({
+          id: section._id,
+          heading: section.heading,
+          order: section.order,
+        })),
+    };
+  },
+});
+
+export const getSectionForUser = internalQuery({
+  args: { userId: v.string(), id: v.string() },
+  handler: async (ctx, { userId, id }) => {
+    const sectionId = ctx.db.normalizeId("sections", id);
+    const section = sectionId ? await ctx.db.get(sectionId) : null;
+    if (section?.userId !== userId) return null;
+    const document = await ctx.db.get(section.documentId);
+    if (!document?.textFileId) return null;
+    return {
+      id: section._id,
+      heading: section.heading,
+      order: section.order,
+      documentId: document._id,
+      documentTitle: document.title ?? document.url,
+      textFileId: document.textFileId,
+    };
   },
 });
 
