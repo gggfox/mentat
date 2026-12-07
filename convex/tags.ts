@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireAdmin } from "./lib";
+import { enrich, withWideEvent } from "./wideEvent";
 import {
   MAX_MERGE_DOCUMENTS,
   MAX_TAGS,
@@ -195,36 +196,38 @@ export const listForUser = internalQuery({
  */
 export const merge = mutation({
   args: { from: v.id("tags"), into: v.id("tags") },
-  handler: async (ctx, { from, into }) => {
-    const userId = await requireAdmin(ctx);
-    if (from === into) throw new Error(TagError.MergeIntoSelf);
-    await getOwnTag(ctx, userId, from);
-    await getOwnTag(ctx, userId, into);
+  handler: async (ctx, { from, into }) =>
+    withWideEvent({ kind: "mutation", function: "tags:merge", auth: ctx.auth }, async () => {
+      const userId = await requireAdmin(ctx);
+      if (from === into) throw new Error(TagError.MergeIntoSelf);
+      await getOwnTag(ctx, userId, from);
+      await getOwnTag(ctx, userId, into);
 
-    const links = await ctx.db
-      .query("documentTags")
-      .withIndex("by_tagId", (q) => q.eq("tagId", from))
-      .take(MAX_MERGE_DOCUMENTS + 1);
-    if (links.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
-    const factLinks = await ctx.db
-      .query("factTags")
-      .withIndex("by_tagId", (q) => q.eq("tagId", from))
-      .take(MAX_MERGE_DOCUMENTS + 1);
-    if (factLinks.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
+      const links = await ctx.db
+        .query("documentTags")
+        .withIndex("by_tagId", (q) => q.eq("tagId", from))
+        .take(MAX_MERGE_DOCUMENTS + 1);
+      if (links.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
+      const factLinks = await ctx.db
+        .query("factTags")
+        .withIndex("by_tagId", (q) => q.eq("tagId", from))
+        .take(MAX_MERGE_DOCUMENTS + 1);
+      if (factLinks.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
+      enrich({ tag_merge: { document_count: links.length, fact_count: factLinks.length } });
 
-    for (const link of links) {
-      const tagIds = (await getDocumentTags(ctx, link.documentId)).map((tag) => tag._id);
-      await writeDocumentTags(
-        ctx,
-        userId,
-        link.documentId,
-        mergeTagList(tagIds, from, into)
-      );
-    }
-    for (const link of factLinks) {
-      const tagIds = await getFactTagIds(ctx, link.factId);
-      await writeFactTags(ctx, userId, link.factId, mergeTagList(tagIds, from, into));
-    }
-    await ctx.db.delete(from);
-  },
+      for (const link of links) {
+        const tagIds = (await getDocumentTags(ctx, link.documentId)).map((tag) => tag._id);
+        await writeDocumentTags(
+          ctx,
+          userId,
+          link.documentId,
+          mergeTagList(tagIds, from, into)
+        );
+      }
+      for (const link of factLinks) {
+        const tagIds = await getFactTagIds(ctx, link.factId);
+        await writeFactTags(ctx, userId, link.factId, mergeTagList(tagIds, from, into));
+      }
+      await ctx.db.delete(from);
+    }),
 });

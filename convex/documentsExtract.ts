@@ -9,6 +9,7 @@ import { parseYoutubeLink } from "./library/linkKind";
 import { isImageContentType } from "./library/picture";
 import { fetchPreview, previewText } from "./library/preview";
 import { fetchYoutubeTranscript } from "./library/youtube";
+import { enrich, recordError, withWideEvent } from "./wideEvent";
 
 const FETCH_TIMEOUT_MS = 20_000;
 /** A larger page is not an article. The limit also protects the action memory. */
@@ -23,40 +24,45 @@ const HTML_CONTENT_TYPES = ["text/html", "application/xhtml+xml"];
  */
 export const extract = internalAction({
   args: { documentId: v.id("documents") },
-  handler: async (ctx, { documentId }) => {
-    const document = await ctx.runQuery(
-      internal.documents.getForExtraction,
-      { documentId }
-    );
-    if (!document) return;
-
-    try {
-      const article =
-        document.kind === DocumentKind.YouTube
-          ? await extractYoutube(document.cleanUrl)
-          : document.kind === DocumentKind.BlockedLink
-            ? await blockedLinkArticle(document.cleanUrl, document.note)
-            : extractWebPage(await fetchPage(document.cleanUrl), document.cleanUrl);
-
-      const textFileId = await ctx.storage.store(
-        new Blob([article.text], { type: "text/plain; charset=utf-8" })
+  handler: async (ctx, { documentId }) =>
+    withWideEvent({ kind: "action", function: "documentsExtract:extract" }, async () => {
+      enrich({ document: { id: documentId } });
+      const document = await ctx.runQuery(
+        internal.documents.getForExtraction,
+        { documentId }
       );
-      await ctx.runMutation(internal.documents.finishExtraction, {
-        documentId,
-        title: article.title.slice(0, MAX_TITLE_LENGTH),
-        textFileId,
-      });
-    } catch (error) {
-      if (error instanceof PictureLinkError) {
-        await ctx.runMutation(internal.pictures.switchToPicture, { documentId });
-        return;
+      if (!document) return enrich({ skipped: "not_pending" });
+      enrich({ document: { kind: document.kind } });
+
+      try {
+        const article =
+          document.kind === DocumentKind.YouTube
+            ? await extractYoutube(document.cleanUrl)
+            : document.kind === DocumentKind.BlockedLink
+              ? await blockedLinkArticle(document.cleanUrl, document.note)
+              : extractWebPage(await fetchPage(document.cleanUrl), document.cleanUrl);
+
+        enrich({ document: { text_chars: article.text.length } });
+        const textFileId = await ctx.storage.store(
+          new Blob([article.text], { type: "text/plain; charset=utf-8" })
+        );
+        await ctx.runMutation(internal.documents.finishExtraction, {
+          documentId,
+          title: article.title.slice(0, MAX_TITLE_LENGTH),
+          textFileId,
+        });
+      } catch (error) {
+        if (error instanceof PictureLinkError) {
+          await ctx.runMutation(internal.pictures.switchToPicture, { documentId });
+          return;
+        }
+        recordError(error);
+        await ctx.runMutation(internal.documents.failExtraction, {
+          documentId,
+          error: errorText(error),
+        });
       }
-      await ctx.runMutation(internal.documents.failExtraction, {
-        documentId,
-        error: errorText(error),
-      });
-    }
-  },
+    }),
 });
 
 class PictureLinkError extends Error {}

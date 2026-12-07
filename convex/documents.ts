@@ -28,6 +28,7 @@ import {
 import { pictureUrl } from "./pictures";
 import { isPictureLink } from "./library/picture";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
+import { enrich, withWideEvent } from "./wideEvent";
 
 export const MAX_LIST_DOCUMENTS = 500;
 
@@ -92,6 +93,7 @@ async function getOwnDocument(
   if (document?.userId !== userId) {
     throw new Error(ErrorMessage.DocumentNotFound);
   }
+  enrich({ document: { id, kind: document.kind } });
   return document;
 }
 
@@ -101,27 +103,29 @@ async function getOwnDocument(
  */
 export const setTags = mutation({
   args: { id: v.id("documents"), tags: v.array(v.string()) },
-  handler: async (ctx, { id, tags }) => {
-    const userId = await requireAdmin(ctx);
-    await getOwnDocument(ctx, userId, id);
-    const { before, after } = await setDocumentTagNames(ctx, userId, id, tags);
-    if (before.join("\n") === after.join("\n")) return;
-    await ctx.db.insert("tagEdits", { userId, documentId: id, before, after });
-  },
+  handler: async (ctx, { id, tags }) =>
+    withWideEvent({ kind: "mutation", function: "documents:setTags", auth: ctx.auth }, async () => {
+      const userId = await requireAdmin(ctx);
+      await getOwnDocument(ctx, userId, id);
+      const { before, after } = await setDocumentTagNames(ctx, userId, id, tags);
+      if (before.join("\n") === after.join("\n")) return;
+      await ctx.db.insert("tagEdits", { userId, documentId: id, before, after });
+    }),
 });
 
 /** Asks the LLM again for the Tags of a Document. The new Tags replace the old Tags. */
 export const suggestTags = mutation({
   args: { id: v.id("documents") },
-  handler: async (ctx, { id }) => {
-    const userId = await requireAdmin(ctx);
-    const document = await getOwnDocument(ctx, userId, id);
-    if (!document.textFileId) throw new Error(ErrorMessage.DocumentHasNoText);
-    await ctx.scheduler.runAfter(0, internal.documentsTag.select, {
-      documentId: id,
-      replace: true,
-    });
-  },
+  handler: async (ctx, { id }) =>
+    withWideEvent({ kind: "mutation", function: "documents:suggestTags", auth: ctx.auth }, async () => {
+      const userId = await requireAdmin(ctx);
+      const document = await getOwnDocument(ctx, userId, id);
+      if (!document.textFileId) throw new Error(ErrorMessage.DocumentHasNoText);
+      await ctx.scheduler.runAfter(0, internal.documentsTag.select, {
+        documentId: id,
+        replace: true,
+      });
+    }),
 });
 
 /**
@@ -135,7 +139,9 @@ export const save = mutation({
     note: v.optional(v.string()),
   },
   handler: async (ctx, args) =>
-    await saveDocument(ctx, await requireAdmin(ctx), args),
+    withWideEvent({ kind: "mutation", function: "documents:save", auth: ctx.auth }, async () =>
+      await saveDocument(ctx, await requireAdmin(ctx), args)
+    ),
 });
 
 export const saveForUser = internalMutation({
@@ -164,6 +170,7 @@ async function saveDocument(
     )
     .first();
   if (existing) {
+    enrich({ document: { id: existing._id, kind: existing.kind, duplicate: true } });
     return { documentId: existing._id, duplicate: true };
   }
 
@@ -179,6 +186,7 @@ async function saveDocument(
     kind,
     status: DocumentStatus.Pending,
   });
+  enrich({ document: { id: documentId, kind, duplicate: false } });
   await scheduleFirstStep(ctx, documentId, kind);
   return { documentId, duplicate: false };
 }
@@ -234,19 +242,20 @@ export const getSectionForUser = internalQuery({
 /** Starts the text extraction again for a failed Document. */
 export const retry = mutation({
   args: { id: v.id("documents") },
-  handler: async (ctx, { id }) => {
-    const userId = await requireAdmin(ctx);
-    const document = await getOwnDocument(ctx, userId, id);
-    if (document.status !== DocumentStatus.Failed) {
-      throw new Error(ErrorMessage.DocumentNotFailed);
-    }
-    if (document.kind === DocumentKind.Pdf) {
-      await restartPdf(ctx, document);
-      return;
-    }
-    await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
-    await scheduleFirstStep(ctx, id, document.kind);
-  },
+  handler: async (ctx, { id }) =>
+    withWideEvent({ kind: "mutation", function: "documents:retry", auth: ctx.auth }, async () => {
+      const userId = await requireAdmin(ctx);
+      const document = await getOwnDocument(ctx, userId, id);
+      if (document.status !== DocumentStatus.Failed) {
+        throw new Error(ErrorMessage.DocumentNotFailed);
+      }
+      if (document.kind === DocumentKind.Pdf) {
+        await restartPdf(ctx, document);
+        return;
+      }
+      await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
+      await scheduleFirstStep(ctx, id, document.kind);
+    }),
 });
 
 async function scheduleFirstStep(
@@ -264,16 +273,17 @@ async function scheduleFirstStep(
 /** Deletes a Document, its text file, its Sections, its Chunks, and its Tag links. */
 export const remove = mutation({
   args: { id: v.id("documents") },
-  handler: async (ctx, { id }) => {
-    const userId = await requireAdmin(ctx);
-    const document = await getOwnDocument(ctx, userId, id);
-    if (document.textFileId) await ctx.storage.delete(document.textFileId);
-    if (document.imageFileId) await ctx.storage.delete(document.imageFileId);
-    await deletePdfFiles(ctx, document, true);
-    await deleteSectionsAndChunks(ctx, id);
-    await deleteDocumentTags(ctx, id);
-    await ctx.db.delete(id);
-  },
+  handler: async (ctx, { id }) =>
+    withWideEvent({ kind: "mutation", function: "documents:remove", auth: ctx.auth }, async () => {
+      const userId = await requireAdmin(ctx);
+      const document = await getOwnDocument(ctx, userId, id);
+      if (document.textFileId) await ctx.storage.delete(document.textFileId);
+      if (document.imageFileId) await ctx.storage.delete(document.imageFileId);
+      await deletePdfFiles(ctx, document, true);
+      await deleteSectionsAndChunks(ctx, id);
+      await deleteDocumentTags(ctx, id);
+      await ctx.db.delete(id);
+    }),
 });
 
 /** Gets the link that the extraction action must read. */

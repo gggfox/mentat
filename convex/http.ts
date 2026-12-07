@@ -4,7 +4,7 @@ import { mcp } from "./mcp";
 
 const http = httpRouter();
 
-authComponent.registerRoutes(http, createAuth);
+authComponent.registerRoutesLazy(http, createAuth);
 
 for (const method of ["POST", "GET", "DELETE"] as const) {
   http.route({ path: "/mcp", method, handler: mcp });

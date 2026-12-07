@@ -6,39 +6,49 @@ import { query } from "./_generated/server";
 import { betterAuth } from "better-auth/minimal";
 import { Resend } from "resend";
 import authConfig from "./auth.config";
-
-const siteUrl = process.env.SITE_URL!;
+import { convexEnv } from "./env";
+import { enrich, recordError, withWideEvent } from "./wideEvent";
 
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
 export const createAuth = (ctx: GenericCtx<DataModel>) => {
+  const env = convexEnv(
+    "SITE_URL",
+    "BETTER_AUTH_SECRET",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET"
+  );
   return betterAuth({
-    secret: process.env.BETTER_AUTH_SECRET,
-    baseURL: siteUrl,
-    trustedOrigins: [siteUrl, "https://*.vercel.app"],
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.SITE_URL,
+    trustedOrigins: [env.SITE_URL, "https://*.vercel.app"],
     database: authComponent.adapter(ctx),
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
-      sendResetPassword: async ({ user, url }) => {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        const { data, error } = await resend.emails.send({
-          from: process.env.EMAIL_FROM ?? "onboarding@resend.dev",
-          to: user.email,
-          subject: "Reset your password",
-          html: `<p>Click <a href="${url}">here</a> to reset your password. If you didn't request this, you can safely ignore this email.</p>`,
-        });
-        if (error) {
-          console.error("Resend error:", JSON.stringify(error));
-        } else {
-          console.log("Reset email sent:", data?.id);
-        }
-      },
+      sendResetPassword: ({ user, url }) =>
+        withWideEvent({ kind: "action", function: "auth:sendResetPassword" }, async () => {
+          enrich({ user: { id: user.id }, email: { kind: "password_reset" } });
+          const mail = convexEnv("RESEND_API_KEY", "EMAIL_FROM");
+          const resend = new Resend(mail.RESEND_API_KEY);
+          const { data, error } = await resend.emails.send({
+            from: mail.EMAIL_FROM,
+            to: user.email,
+            subject: "Reset your password",
+            html: `<p>Click <a href="${url}">here</a> to reset your password. If you didn't request this, you can safely ignore this email.</p>`,
+          });
+          enrich({
+            email: error
+              ? { sent: false, error_name: error.name }
+              : { sent: true, provider_id: data?.id ?? "" },
+          });
+          if (error) recordError(new Error(`Resend refused the email: ${error.name}`));
+        }),
     },
     socialProviders: {
       google: {
-        clientId: process.env.GOOGLE_CLIENT_ID!,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
       },
     },
     plugins: [convex({ authConfig })],

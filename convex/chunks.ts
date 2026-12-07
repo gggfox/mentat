@@ -17,6 +17,7 @@ import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { pictureUrl } from "./pictures";
 import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
+import { enrich, withWideEvent } from "./wideEvent";
 
 export const DEFAULT_SEARCH_LIMIT = 8;
 export const MAX_SEARCH_LIMIT = 50;
@@ -45,10 +46,12 @@ export const search = action({
     question: v.string(),
     limit: v.optional(v.number()),
   },
-  handler: async (ctx, args): Promise<SearchResult[]> => {
-    const userId = await ctx.runQuery(internal.chunks.requireAdminUserId, {});
-    return await searchLibrary(ctx, userId, args.question, args.limit);
-  },
+  handler: async (ctx, args): Promise<SearchResult[]> =>
+    withWideEvent({ kind: "action", function: "chunks:search" }, async () => {
+      const userId = await ctx.runQuery(internal.chunks.requireAdminUserId, {});
+      enrich({ user: { id: userId } });
+      return await searchLibrary(ctx, userId, args.question, args.limit);
+    }),
 });
 
 export async function searchLibrary(
@@ -71,6 +74,7 @@ export async function searchLibrary(
     usage,
   } = await embedTexts([question]);
   const tagKeys = [...new Set(tagNames.slice(0, MAX_TAGS).map(tagKey))];
+  enrich({ search: { limit, tag_filter_count: tagKeys.length } });
   const matches = await ctx.vectorSearch("chunks", "by_embedding", {
     vector,
     limit: tagKeys.length > 0 ? MAX_VECTOR_RESULTS : limit,
@@ -83,6 +87,7 @@ export async function searchLibrary(
       tagKeys,
     })
   ).slice(0, limit);
+  enrich({ search: { result_count: results.length, top_score: results[0]?.score } });
   await ctx.runMutation(internal.usage.record, {
     userId,
     kind: UsageKind.Search,

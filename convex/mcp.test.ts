@@ -28,8 +28,6 @@ function fakeVector(text: string): number[] {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv("OPENROUTER_API_KEY", "test-key");
-  // The HTTP router also loads Better Auth, which needs a valid site URL.
-  vi.stubEnv("SITE_URL", "http://localhost:3000");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init: RequestInit) => {
@@ -242,6 +240,32 @@ describe("the search tool", () => {
         score: expect.any(Number),
       }),
     ]);
+  });
+
+  it("logs one wide event with the tool, the user ID and the embedding cost, and no question", async () => {
+    const { t, adminToken } = await setup();
+    await indexedDocument(t, ADMIN, PETS_TEXT);
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+
+    await callToolJson(t, adminToken, "search", { query: "secret cats question" });
+
+    const events = info.mock.calls
+      .map(([line]) => JSON.parse(String(line)) as Record<string, unknown>)
+      .filter((event) => event.function === "mcp");
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      kind: "http",
+      outcome: "success",
+      http: { method: "POST", route: "/mcp", status_code: 200 },
+      user: { id: ADMIN },
+      mcp: { rpc_method: "tools/call", tool: "search" },
+      search: { result_count: 2 },
+      embedding: { model: EMBEDDING_CONFIG.model, calls: 1, tokens: 3 },
+    });
+    const text = JSON.stringify(events[0]);
+    expect(text).not.toContain("secret");
+    expect(text).not.toContain(adminToken);
+    info.mockRestore();
   });
 
   it("refuses a limit above the maximum", async () => {

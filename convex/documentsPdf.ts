@@ -15,6 +15,7 @@ import {
   ProgressStage,
 } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
+import { enrich, withWideEvent } from "./wideEvent";
 import {
   PDF_LIMITS,
   sectionPlanValidator,
@@ -43,10 +44,11 @@ export type RegisterResult =
 
 export const generateUploadUrl = mutation({
   args: {},
-  handler: async (ctx) => {
-    await requireAdmin(ctx);
-    return await ctx.storage.generateUploadUrl();
-  },
+  handler: async (ctx) =>
+    withWideEvent({ kind: "mutation", function: "documentsPdf:generateUploadUrl", auth: ctx.auth }, async () => {
+      await requireAdmin(ctx);
+      return await ctx.storage.generateUploadUrl();
+    }),
 });
 
 /**
@@ -61,48 +63,52 @@ export const register = mutation({
   handler: async (
     ctx,
     { storageId, fileName }
-  ): Promise<RegisterResult> => {
-    const userId = await requireAdmin(ctx);
-    const file = await ctx.db.system.get(storageId);
-    if (!file) throw new Error("The uploaded file is missing.");
-    const reject = async (reason: string): Promise<RegisterResult> => {
-      await ctx.storage.delete(storageId);
-      return { rejected: true, reason };
-    };
-    if (file.size === 0) return await reject(PdfErrorMessage.Empty);
-    if (file.size > PDF_LIMITS.maxFileBytes) {
-      return await reject(PdfErrorMessage.TooLarge);
-    }
+  ): Promise<RegisterResult> =>
+    withWideEvent({ kind: "mutation", function: "documentsPdf:register", auth: ctx.auth }, async () => {
+      const userId = await requireAdmin(ctx);
+      const file = await ctx.db.system.get(storageId);
+      if (!file) throw new Error("The uploaded file is missing.");
+      const reject = async (reason: string): Promise<RegisterResult> => {
+        await ctx.storage.delete(storageId);
+        enrich({ document: { kind: DocumentKind.Pdf, rejected: reason } });
+        return { rejected: true, reason };
+      };
+      if (file.size === 0) return await reject(PdfErrorMessage.Empty);
+      if (file.size > PDF_LIMITS.maxFileBytes) {
+        return await reject(PdfErrorMessage.TooLarge);
+      }
 
-    const existing = await ctx.db
-      .query("documents")
-      .withIndex("by_userId_and_fileHash", (q) =>
-        q.eq("userId", userId).eq("fileHash", file.sha256)
-      )
-      .first();
-    if (existing) {
-      await ctx.storage.delete(storageId);
-      return { rejected: false, documentId: existing._id, duplicate: true };
-    }
+      const existing = await ctx.db
+        .query("documents")
+        .withIndex("by_userId_and_fileHash", (q) =>
+          q.eq("userId", userId).eq("fileHash", file.sha256)
+        )
+        .first();
+      if (existing) {
+        await ctx.storage.delete(storageId);
+        enrich({ document: { id: existing._id, kind: DocumentKind.Pdf, duplicate: true } });
+        return { rejected: false, documentId: existing._id, duplicate: true };
+      }
 
-    const name = fileName.trim().slice(0, 300) || "document.pdf";
-    const documentId = await ctx.db.insert("documents", {
-      userId,
-      url: `file:${name}`,
-      cleanUrl: `file:${file.sha256}`,
-      title: titleFromFileName(name),
-      kind: DocumentKind.Pdf,
-      status: DocumentStatus.Pending,
-      fileId: storageId,
-      fileName: name,
-      fileHash: file.sha256,
-      progress: { stage: ProgressStage.Reading, done: 0, total: 0 },
-    });
-    await ctx.scheduler.runAfter(0, internal.documentsPdfNode.prepare, {
-      documentId,
-    });
-    return { rejected: false, documentId, duplicate: false };
-  },
+      const name = fileName.trim().slice(0, 300) || "document.pdf";
+      const documentId = await ctx.db.insert("documents", {
+        userId,
+        url: `file:${name}`,
+        cleanUrl: `file:${file.sha256}`,
+        title: titleFromFileName(name),
+        kind: DocumentKind.Pdf,
+        status: DocumentStatus.Pending,
+        fileId: storageId,
+        fileName: name,
+        fileHash: file.sha256,
+        progress: { stage: ProgressStage.Reading, done: 0, total: 0 },
+      });
+      await ctx.scheduler.runAfter(0, internal.documentsPdfNode.prepare, {
+        documentId,
+      });
+      enrich({ document: { id: documentId, kind: DocumentKind.Pdf, duplicate: false } });
+      return { rejected: false, documentId, duplicate: false };
+    }),
 });
 
 /**

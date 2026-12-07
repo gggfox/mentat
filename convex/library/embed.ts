@@ -1,5 +1,8 @@
 /** The embedding call to OpenRouter. See docs/adr/0001-hand-built-rag-pipeline.md. */
 
+import { convexEnv } from "../env";
+import { addModelUsage } from "../wideEvent";
+
 export const EMBEDDING_CONFIG = {
   model: "openai/text-embedding-3-small",
   dimensions: 1536,
@@ -32,11 +35,8 @@ export type EmbeddingUsage = {
 
 export type EmbeddingResult = { vectors: number[][]; usage: EmbeddingUsage };
 
-/** Reads the OpenRouter key from the Convex environment. */
 export function openRouterKey(): string {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key) throw new Error("OPENROUTER_API_KEY is not set in Convex.");
-  return key;
+  return convexEnv("OPENROUTER_API_KEY").OPENROUTER_API_KEY;
 }
 
 /**
@@ -58,17 +58,24 @@ export async function embedTexts(
   };
   for (let start = 0; start < texts.length; start += EMBEDDING_CONFIG.batchSize) {
     const batch = texts.slice(start, start + EMBEDDING_CONFIG.batchSize);
+    const batchStarted = Date.now();
     const result = await embedBatch(batch, apiKey);
     vectors.push(...result.vectors);
     usage.tokens += result.tokens;
     usage.requests += 1;
     // OpenRouter sends a cost of 0 for very small calls, so the app calculates it.
-    if (result.cost === undefined || (result.cost === 0 && result.tokens > 0)) {
-      usage.costIsEstimate = true;
-      usage.costUsd += estimateCostUsd(result.tokens);
-    } else {
-      usage.costUsd += result.cost;
-    }
+    const costIsEstimate =
+      result.cost === undefined || (result.cost === 0 && result.tokens > 0);
+    const costUsd = costIsEstimate ? estimateCostUsd(result.tokens) : result.cost ?? 0;
+    usage.costIsEstimate ||= costIsEstimate;
+    usage.costUsd += costUsd;
+    addModelUsage("embedding", {
+      model: EMBEDDING_CONFIG.model,
+      tokens: result.tokens,
+      costUsd,
+      costIsEstimate,
+      durationMs: Date.now() - batchStarted,
+    });
   }
   usage.durationMs = Date.now() - started;
   return { vectors, usage };
