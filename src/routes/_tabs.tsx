@@ -9,6 +9,7 @@ import {
   BookOpen,
   List,
   CalendarCheck,
+  Layers,
   Scale,
   User,
   type LucideIcon,
@@ -31,6 +32,7 @@ type Tab = {
 const TABS: readonly Tab[] = [
   { to: "/", label: "Trips", icon: List },
   { to: "/habits", label: "Habits", icon: CalendarCheck },
+  { to: "/review", label: "Review", icon: Layers },
   { to: "/weight", label: "Weight", icon: Scale },
   { to: "/library", label: "Library", icon: BookOpen, adminOnly: true },
   { to: "/profile", label: "Profile", icon: User },
