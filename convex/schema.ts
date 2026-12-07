@@ -135,10 +135,20 @@ export default defineSchema({
     front: v.string(),
     /** Markdown. */
     back: v.string(),
-    tags: v.array(v.string()),
+    tags: v.optional(v.array(v.string())),
     documentId: v.optional(v.id("documents")),
     quote: v.optional(v.string()),
   }).index("by_userId", ["userId"]),
+
+  /** One Tag on one Fact. The positions of a Fact go from 0, the most relevant Tag first. */
+  factTags: defineTable({
+    userId: v.string(),
+    factId: v.id("facts"),
+    tagId: v.id("tags"),
+    position: v.number(),
+  })
+    .index("by_factId_and_position", ["factId", "position"])
+    .index("by_tagId", ["tagId"]),
 
   /** One direction of a Fact, with its own FSRS schedule. See GLOSSARY.md. */
   cards: defineTable({

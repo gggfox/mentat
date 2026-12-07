@@ -33,6 +33,7 @@ import type * as library_tag from "../library/tag.js";
 import type * as library_usage from "../library/usage.js";
 import type * as mcp from "../mcp.js";
 import type * as mcpTool from "../mcpTool.js";
+import type * as migrations from "../migrations.js";
 import type * as review_fact from "../review/fact.js";
 import type * as review_schedule from "../review/schedule.js";
 import type * as tags from "../tags.js";
@@ -74,6 +75,7 @@ declare const fullApi: ApiFromModules<{
   "library/usage": typeof library_usage;
   mcp: typeof mcp;
   mcpTool: typeof mcpTool;
+  migrations: typeof migrations;
   "review/fact": typeof review_fact;
   "review/schedule": typeof review_schedule;
   tags: typeof tags;

@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireAdmin } from "./lib";
 import {
@@ -53,6 +53,62 @@ export async function deleteDocumentTags(
     .withIndex("by_documentId_and_position", (q) => q.eq("documentId", documentId))
     .take(MAX_TAGS * 2);
   for (const link of links) await ctx.db.delete(link._id);
+}
+
+/** Gets the Tag names of a Fact in order, the most relevant Tag first. */
+export async function getFactTagNames(
+  ctx: QueryCtx,
+  fact: Doc<"facts">
+): Promise<string[]> {
+  const links = await ctx.db
+    .query("factTags")
+    .withIndex("by_factId_and_position", (q) => q.eq("factId", fact._id))
+    .take(MAX_TAGS);
+  if (links.length === 0) return fact.tags ?? [];
+  const names: string[] = [];
+  for (const link of links) {
+    const tag = await ctx.db.get(link.tagId);
+    if (tag) names.push(tag.name);
+  }
+  return names;
+}
+
+async function getFactTagIds(ctx: QueryCtx, factId: Id<"facts">): Promise<Id<"tags">[]> {
+  const links = await ctx.db
+    .query("factTags")
+    .withIndex("by_factId_and_position", (q) => q.eq("factId", factId))
+    .take(MAX_TAGS);
+  return links.map((link) => link.tagId);
+}
+
+async function writeFactTags(
+  ctx: MutationCtx,
+  userId: string,
+  factId: Id<"facts">,
+  tagIds: readonly Id<"tags">[]
+): Promise<void> {
+  await deleteFactTags(ctx, factId);
+  for (const [position, tagId] of tagIds.entries()) {
+    await ctx.db.insert("factTags", { userId, factId, tagId, position });
+  }
+}
+
+export async function deleteFactTags(ctx: MutationCtx, factId: Id<"facts">): Promise<void> {
+  const links = await ctx.db
+    .query("factTags")
+    .withIndex("by_factId_and_position", (q) => q.eq("factId", factId))
+    .take(MAX_TAGS * 2);
+  for (const link of links) await ctx.db.delete(link._id);
+}
+
+export async function setFactTagNames(
+  ctx: MutationCtx,
+  userId: string,
+  factId: Id<"facts">,
+  names: readonly string[]
+): Promise<void> {
+  const tagIds = await getOrCreateTagIds(ctx, userId, parseTagNames(names));
+  await writeFactTags(ctx, userId, factId, tagIds);
 }
 
 async function getOrCreateTagIds(
@@ -129,8 +185,8 @@ export const list = query({
 });
 
 /**
- * Merges the Tag `from` into the Tag `into`. Each Document with `from` gets `into`, and `from` is deleted.
- * A Document with the two Tags keeps `into` at the better position.
+ * Merges the Tag `from` into the Tag `into`. Each Document and Fact with `from` gets `into`, and `from` is deleted.
+ * A Document or a Fact with the two Tags keeps `into` at the better position.
  */
 export const merge = mutation({
   args: { from: v.id("tags"), into: v.id("tags") },
@@ -145,6 +201,11 @@ export const merge = mutation({
       .withIndex("by_tagId", (q) => q.eq("tagId", from))
       .take(MAX_MERGE_DOCUMENTS + 1);
     if (links.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
+    const factLinks = await ctx.db
+      .query("factTags")
+      .withIndex("by_tagId", (q) => q.eq("tagId", from))
+      .take(MAX_MERGE_DOCUMENTS + 1);
+    if (factLinks.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
 
     for (const link of links) {
       const tagIds = (await getDocumentTags(ctx, link.documentId)).map((tag) => tag._id);
@@ -154,6 +215,10 @@ export const merge = mutation({
         link.documentId,
         mergeTagList(tagIds, from, into)
       );
+    }
+    for (const link of factLinks) {
+      const tagIds = await getFactTagIds(ctx, link.factId);
+      await writeFactTags(ctx, userId, link.factId, mergeTagList(tagIds, from, into));
     }
     await ctx.db.delete(from);
   },
