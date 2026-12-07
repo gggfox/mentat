@@ -1,0 +1,24 @@
+name: Feature
+description: A thing that the app must do that it does not do now
+type: Feature
+labels: [needs-triage]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem that this feature solves.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it must do
+      description: Use the terms in GLOSSARY.md. Add a Mermaid diagram if a flow changes.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we know that it works. A checklist is good.

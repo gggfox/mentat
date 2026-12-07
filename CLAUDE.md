@@ -1,12 +1,92 @@
+# Mentat: instructions for agents
+
+Mentat is a personal assistant app for one owner. See [README.md](README.md) for the stack and [PRODUCT.md](PRODUCT.md) for the goals. Write docs, commits and PRs in ASD-STE100 Simplified Technical English.
+
 ## Git workflow
 
 A pull request is the only path into `main`. Commit on a branch, push the branch, and open the pull request with `gh pr create`.
+
+The hook `.claude/hooks/guard-main.py` blocks `git commit` on `main`, `git push` to `main`, and file edits while `main` is checked out. `.claude/settings.json` registers it. If other sessions use the same checkout, work in a worktree:
+
+```bash
+git worktree add .claude/worktrees/<name> -b <branch> origin/main
+```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm install` | Installs the dependencies. Use pnpm, not npm. |
+| `pnpm exec convex dev` | Runs the Convex dev deployment and regenerates `convex/_generated/`. |
+| `pnpm dev` | Starts the app on http://localhost:3000. `.claude/launch.json` has the same server as `mentat-web`. |
+| `pnpm lint` | Type-checks `src/` and `convex/`. Run it before you push. |
+| `pnpm test` | Runs all Vitest tests once. |
+| `pnpm build` | Builds the app. |
+
+## Tests
+
+1. Run only the tests for the files that you change.
+2. Use `nice -n 10 pnpm exec vitest run <files> --maxWorkers=2`.
+3. Run the full suite only when you have a reason, for example a change to `convex/schema.ts`.
+
+Tests for Convex functions use `convex-test`. Put `// @vitest-environment edge-runtime` at the top of each such file. A bug-fix PR must add a test that fails before the fix.
+
+## Environment variables
+
+Do not commit values. `.env*.local` is in `.gitignore`.
+
+App variables, in `.env.local`:
+
+| Name | Use |
+| --- | --- |
+| `CONVEX_DEPLOYMENT` | The Convex dev deployment. `convex dev` writes it. |
+| `VITE_CONVEX_URL` | The Convex client URL (`*.convex.cloud`). |
+| `VITE_CONVEX_SITE_URL` | The Convex HTTP actions URL (`*.convex.site`). The `/api/auth` proxy in `vite.config.ts` and `src/lib/auth-server.ts` use it. |
+
+Convex variables, set with `pnpm exec convex env set <NAME> <value>`:
+
+| Name | Use |
+| --- | --- |
+| `SITE_URL` | The app URL, for example `http://localhost:3000`. Better Auth uses it. |
+| `BETTER_AUTH_SECRET` | The Better Auth signing secret. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. |
+| `RESEND_API_KEY` | Password reset email. See [ADR 0003](docs/adr/0003-password-reset-email-from-convex.md). |
+| `EMAIL_FROM` | Optional sender address. The default is `onboarding@resend.dev`. |
+| `OPENROUTER_API_KEY` | Embeddings for the Library. |
+
+The `/mcp` endpoint uses personal access tokens from the Profile tab, not a variable. See [docs/mcp.md](docs/mcp.md). Issue #40 adds typed validation for these variables.
+
+## Agent merges
+
+An agent may merge its own pull request into `main` when all these conditions are true:
+
+1. All CI checks pass. Do not merge while a check runs or fails.
+2. The pull request closes its issue (`Closes #<n>`).
+3. Each review comment has a fix or a reply.
+4. The pull request does not have the `owner-merge` label.
+
+To merge, run `gh pr merge <number> --squash --delete-branch`. Do not use `--admin`.
+
+These changes wait for the owner. Add the `owner-merge` label and do not merge:
+
+| Change | Paths |
+| --- | --- |
+| Database schema and data migrations | `convex/schema.ts`, `convex/convex.config.ts` |
+| Auth and roles | `convex/auth.ts`, `convex/auth.config.ts`, `convex/userRoles.ts` |
+| CI workflows | `.github/workflows/` |
+| Agent tooling that runs commands on this machine | `.claude/` |
+
+## Pull requests
+
+1. Open each PR as ready for review, not as a draft.
+2. Use the template in `.github/pull_request_template.md`.
+3. Add a screenshot for a UI change, and a Mermaid diagram for a changed flow.
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues live in GitHub Issues for gggfox/mentat (use the `gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for gggfox/mentat (use the `gh` CLI). See `docs/agents/issue-tracker.md`. Use the issue templates in `.github/ISSUE_TEMPLATE/`. Give each issue a type: Bug, Feature or Task. Add the `escaped` label to a Bug that the owner found in normal use.
 
 ### Triage labels
 
