@@ -13,7 +13,12 @@ import { deleteSectionsAndChunks } from "./chunks";
 import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
-import { blockedPlatform } from "./library/linkKind";
+import {
+  blockedPlatform,
+  detectLinkKind,
+  parseYoutubeLink,
+  youtubeWatchUrl,
+} from "./library/linkKind";
 import {
   DocumentKind,
   DocumentStatus,
@@ -146,7 +151,8 @@ async function saveDocument(
   userId: string,
   args: { url: string; note?: string }
 ): Promise<{ documentId: Id<"documents">; duplicate: boolean }> {
-  const clean = cleanUrl(args.url);
+  const youtube = parseYoutubeLink(args.url);
+  const clean = youtube ? youtubeWatchUrl(youtube.videoId) : cleanUrl(args.url);
   if (!clean) throw new Error(ErrorMessage.InvalidLink);
 
   const existing = await ctx.db
@@ -167,7 +173,7 @@ async function saveDocument(
     url: args.url.trim(),
     cleanUrl: clean,
     note,
-    kind: blocked ? DocumentKind.BlockedLink : DocumentKind.WebPage,
+    kind: detectLinkKind(clean),
     status: DocumentStatus.Pending,
   });
   await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {

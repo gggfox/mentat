@@ -5,6 +5,7 @@ export const DocumentKind = {
   WebPage: "webPage",
   BlockedLink: "blockedLink",
   Pdf: "pdf",
+  YouTube: "youtube",
 } as const;
 
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
@@ -12,7 +13,8 @@ export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 export const documentKindValidator = v.union(
   v.literal(DocumentKind.WebPage),
   v.literal(DocumentKind.BlockedLink),
-  v.literal(DocumentKind.Pdf)
+  v.literal(DocumentKind.Pdf),
+  v.literal(DocumentKind.YouTube)
 );
 
 /**
