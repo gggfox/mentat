@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Composer } from "@/components/library/Composer";
 import { DocumentRow } from "@/components/library/DocumentRow";
+import { PdfUpload } from "@/components/library/PdfUpload";
 import { TagMergePanel } from "@/components/library/TagMergePanel";
 import { UsagePanel } from "@/components/library/UsagePanel";
 import { errorMessage } from "@/components/library/format";
@@ -87,6 +88,7 @@ function Library() {
             onDuplicate={setDuplicateId}
             onShowDuplicate={setHighlightId}
           />
+          <PdfUpload onShowDuplicate={setHighlightId} />
 
           {documents && (documents.length > 0 || tagFilter) && (
             <>

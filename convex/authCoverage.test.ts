@@ -23,6 +23,8 @@ const ADMIN_FUNCTIONS = [
   "documents:save",
   "documents:setTags",
   "documents:suggestTags",
+  "documentsPdf:generateUploadUrl",
+  "documentsPdf:register",
   "pictures:generateUploadUrl",
   "pictures:save",
   "tags:list",

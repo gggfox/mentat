@@ -4,11 +4,18 @@ import { v } from "convex/values";
 export const DocumentKind = {
   WebPage: "webPage",
   Picture: "picture",
+  BlockedLink: "blockedLink",
+  Pdf: "pdf",
 } as const;
 
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 
-export const documentKindValidator = v.union(v.literal(DocumentKind.WebPage), v.literal(DocumentKind.Picture));
+export const documentKindValidator = v.union(
+  v.literal(DocumentKind.WebPage),
+  v.literal(DocumentKind.BlockedLink),
+  v.literal(DocumentKind.Pdf),
+  v.literal(DocumentKind.Picture)
+);
 
 /**
  * The state of the background work on a Document: text extraction, then indexing.
@@ -35,3 +42,22 @@ export const documentStatusValidator = v.union(
 export const MAX_NOTE_LENGTH = 2000;
 
 export const MAX_LISTED_SECTIONS = 500;
+
+export const ProgressStage = {
+  Reading: "reading",
+  Extracting: "extracting",
+  Embedding: "embedding",
+} as const;
+
+export type ProgressStage = (typeof ProgressStage)[keyof typeof ProgressStage];
+
+/** The progress of the background work. `done` and `total` count pages or Chunks, by stage. */
+export const progressValidator = v.object({
+  stage: v.union(
+    v.literal(ProgressStage.Reading),
+    v.literal(ProgressStage.Extracting),
+    v.literal(ProgressStage.Embedding)
+  ),
+  done: v.number(),
+  total: v.number(),
+});

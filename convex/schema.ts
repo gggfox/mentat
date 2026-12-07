@@ -1,7 +1,12 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { roleValidator } from "./lib";
-import { documentKindValidator, documentStatusValidator } from "./library/document";
+import {
+  documentKindValidator,
+  documentStatusValidator,
+  progressValidator,
+} from "./library/document";
+import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
 import {
@@ -43,9 +48,35 @@ export default defineSchema({
     textFileId: v.optional(v.id("_storage")),
     /** The original picture, in Convex file storage. Only a picture Document has it. */
     imageFileId: v.optional(v.id("_storage")),
+    /** The uploaded file of a PDF Document, in Convex file storage. */
+    fileId: v.optional(v.id("_storage")),
+    fileName: v.optional(v.string()),
+    /** The SHA-256 hash of the uploaded file. The duplicate check uses it. */
+    fileHash: v.optional(v.string()),
+    progress: v.optional(progressValidator),
+    pdf: v.optional(
+      v.object({
+        pageCount: v.number(),
+        sections: v.array(sectionPlanValidator),
+        /** The first page that no extraction batch read yet. */
+        nextPage: v.number(),
+        /** The files with the text of the pages that the app read so far. */
+        partFileIds: v.array(v.id("_storage")),
+        /** The count of pages that have text. */
+        textPages: v.number(),
+      })
+    ),
   })
     .index("by_userId", ["userId"])
-    .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"]),
+    .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
+    .index("by_userId_and_fileHash", ["userId", "fileHash"])
+    .index("by_fileId", ["fileId"]),
+
+  /** One row. The unused upload cleanup checked all files up to `checkedUntil`. */
+  uploadSweeps: defineTable({
+    /** The `_creationTime` of the last file in `_storage` that the cleanup checked. */
+    checkedUntil: v.number(),
+  }),
 
   /** The Tags of one user. See GLOSSARY.md. */
   tags: defineTable({
@@ -137,9 +168,14 @@ export default defineSchema({
     front: v.string(),
     /** Markdown. */
     back: v.string(),
-    tags: v.optional(v.array(v.string())),
     documentId: v.optional(v.id("documents")),
     quote: v.optional(v.string()),
+    /** Multiple choice only. Markdown strings. */
+    choices: v.optional(v.array(v.string())),
+    /** Multiple choice only. The index of the correct Choice. */
+    answerIndex: v.optional(v.number()),
+    /** Multiple choice only. Markdown, shown after the user answers. */
+    explanation: v.optional(v.string()),
   }).index("by_userId", ["userId"]),
 
   /** One Tag on one Fact. The positions of a Fact go from 0, the most relevant Tag first. */

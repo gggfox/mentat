@@ -5,6 +5,8 @@ import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { extractArticle } from "./library/extractArticle";
 import { isImageContentType } from "./library/picture";
+import { DocumentKind } from "./library/document";
+import { fetchPreview, previewText } from "./library/preview";
 
 const FETCH_TIMEOUT_MS = 20_000;
 /** A larger page is not an article. The limit also protects the action memory. */
@@ -27,9 +29,10 @@ export const extract = internalAction({
     if (!document) return;
 
     try {
-      const html = await fetchPage(document.cleanUrl);
-      const article = extractArticle(html, document.cleanUrl);
-      if (!article.text) throw new Error("The page has no text.");
+      const article =
+        document.kind === DocumentKind.BlockedLink
+          ? await blockedLinkArticle(document.cleanUrl, document.note)
+          : extractWebPage(await fetchPage(document.cleanUrl), document.cleanUrl);
 
       const textFileId = await ctx.storage.store(
         new Blob([article.text], { type: "text/plain; charset=utf-8" })
@@ -53,6 +56,19 @@ export const extract = internalAction({
 });
 
 class PictureLinkError extends Error {}
+function extractWebPage(html: string, url: string) {
+  const article = extractArticle(html, url);
+  if (!article.text) throw new Error("The page has no text.");
+  return article;
+}
+
+/** The text is the note plus the public preview. A failed preview leaves the note. */
+async function blockedLinkArticle(url: string, note: string | undefined) {
+  const preview = await fetchPreview(url);
+  const text = previewText(note, preview);
+  if (!text) throw new Error("The Document has no note and no preview.");
+  return { title: preview?.title ?? note?.slice(0, 80) ?? url, text };
+}
 
 async function fetchPage(url: string): Promise<string> {
   let response: Response;
