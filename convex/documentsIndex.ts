@@ -2,8 +2,10 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { chunkDocument, embeddingInput } from "./library/chunker";
+import { DocumentKind } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { UsageKind } from "./library/usage";
+import { stripTimeMarkers } from "./library/youtube";
 
 /** The count of Chunks in one insert mutation. It keeps each mutation small. */
 const INSERT_BATCH_SIZE = EMBEDDING_CONFIG.batchSize;
@@ -28,8 +30,19 @@ export const index = internalAction({
       if (sections.length === 0) throw new Error("The Document has no text.");
 
       const chunks = sections.flatMap((section, sectionIndex) =>
-        section.chunks.map((text, order) => ({ sectionIndex, text, order }))
+        section.chunks.map((raw, order) => ({
+          sectionIndex,
+          order,
+          ...(document.kind === DocumentKind.YouTube
+            ? stripTimeMarkers(raw)
+            : { text: raw, startSeconds: undefined }),
+        }))
       );
+      let lastStart: number | undefined;
+      for (const chunk of chunks) {
+        chunk.startSeconds ??= lastStart;
+        lastStart = chunk.startSeconds;
+      }
       // Embed before any write, so a failed call leaves no partial Chunks.
       const { vectors, usage } = await embedTexts(
         chunks.map((chunk) =>
@@ -56,6 +69,7 @@ export const index = internalAction({
               sectionId: sectionIds[chunk.sectionIndex],
               text: chunk.text,
               order: chunk.order,
+              startSeconds: chunk.startSeconds,
               embedding: vectors[start + i],
             })),
         });

@@ -124,6 +124,7 @@ export default defineSchema({
     text: v.string(),
     /** The order of the Chunk in its Section, from 0. */
     order: v.number(),
+    startSeconds: v.optional(v.number()),
     embedding: v.array(v.float64()),
     /** The embedding model that made the vector. */
     model: v.string(),

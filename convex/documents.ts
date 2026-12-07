@@ -13,7 +13,12 @@ import { deleteSectionsAndChunks } from "./chunks";
 import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
-import { blockedPlatform } from "./library/linkKind";
+import {
+  blockedPlatform,
+  detectLinkKind,
+  parseYoutubeLink,
+  youtubeWatchUrl,
+} from "./library/linkKind";
 import {
   DocumentKind,
   DocumentStatus,
@@ -148,7 +153,8 @@ async function saveDocument(
   userId: string,
   args: { url: string; note?: string }
 ): Promise<{ documentId: Id<"documents">; duplicate: boolean }> {
-  const clean = cleanUrl(args.url);
+  const youtube = parseYoutubeLink(args.url);
+  const clean = youtube ? youtubeWatchUrl(youtube.videoId) : cleanUrl(args.url);
   if (!clean) throw new Error(ErrorMessage.InvalidLink);
 
   const existing = await ctx.db
@@ -164,11 +170,7 @@ async function saveDocument(
   const note = args.note?.trim().slice(0, MAX_NOTE_LENGTH) || undefined;
   const blocked = blockedPlatform(clean) !== null;
   if (blocked && !note) throw new Error(ErrorMessage.NoteRequired);
-  const kind = isPictureLink(clean)
-    ? DocumentKind.Picture
-    : blocked
-      ? DocumentKind.BlockedLink
-      : DocumentKind.WebPage;
+  const kind = isPictureLink(clean) ? DocumentKind.Picture : detectLinkKind(clean);
   const documentId = await ctx.db.insert("documents", {
     userId,
     url: args.url.trim(),
