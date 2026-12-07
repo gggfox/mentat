@@ -7,7 +7,7 @@ import {
   reviewKeyAction,
   type QueueCard,
 } from "@/lib/review";
-import type { Grade } from "../../../convex/review/schedule";
+import type { Grade } from "../../../convex/review/validators";
 
 type CardViewProps = {
   card: QueueCard;

@@ -4,7 +4,7 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./_generated/api";
 import { FactType } from "./review/fact";
-import { Grade, ScheduleState } from "./review/schedule";
+import { Grade, ScheduleState } from "./review/validators";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
