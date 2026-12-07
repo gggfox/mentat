@@ -75,8 +75,8 @@ describe("editorFiles.register", () => {
   });
 });
 
-describe("editorFiles.url and remove", () => {
-  it("gives the URL only to the owner, and the owner can delete the file", async () => {
+describe("editorFiles.url", () => {
+  it("gives the URL only to the owner", async () => {
     const { t, user, other } = setup();
     const storageId = await storeFile(t, "image/png");
     await user.mutation(api.editorFiles.register, { storageId });
@@ -84,11 +84,5 @@ describe("editorFiles.url and remove", () => {
     expect(await user.query(api.editorFiles.url, { storageId })).toEqual(expect.any(String));
     expect(await other.query(api.editorFiles.url, { storageId })).toBeNull();
     expect(await user.query(api.editorFiles.url, { storageId: "not-an-id" })).toBeNull();
-
-    await other.mutation(api.editorFiles.remove, { storageId });
-    expect(await fileCount(t)).toBe(1);
-    await user.mutation(api.editorFiles.remove, { storageId });
-    expect(await fileCount(t)).toBe(0);
-    expect(await user.query(api.editorFiles.usage, {})).toMatchObject({ bytes: 0 });
   });
 });

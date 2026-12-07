@@ -90,19 +90,3 @@ export const usage = query({
     };
   },
 });
-
-/** Deletes an image of the current user, for example the old file of a changed diagram. */
-export const remove = mutation({
-  args: { storageId: v.id("_storage") },
-  handler: async (ctx, { storageId }) =>
-    withWideEvent({ kind: "mutation", function: "editorFiles:remove", auth: ctx.auth }, async () => {
-      const userId = await requireUser(ctx);
-      const file = await ctx.db
-        .query("editorFiles")
-        .withIndex("by_storageId", (q) => q.eq("storageId", storageId))
-        .unique();
-      if (file?.userId !== userId) return;
-      await ctx.storage.delete(storageId);
-      await ctx.db.delete(file._id);
-    }),
-});

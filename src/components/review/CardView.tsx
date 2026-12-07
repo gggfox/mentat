@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pause, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
-import { Markdown } from "./Markdown";
+import { MarkdownView } from "@/components/editor/MarkdownView";
 import { MultipleChoiceBody } from "./MultipleChoiceBody";
 import {
   GRADE_BUTTONS,
@@ -48,12 +48,12 @@ function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
     <>
       <div className="review-side">
         <span className="review-side-label">Front</span>
-        <Markdown source={card.prompt} />
+        <MarkdownView source={card.prompt} />
       </div>
       {revealed ? (
         <div className="review-side review-back">
           <span className="review-side-label">Back</span>
-          <Markdown source={card.answer} />
+          <MarkdownView source={card.answer} />
         </div>
       ) : (
         <Button size="lg" fullWidth onClick={() => setRevealed(true)}>

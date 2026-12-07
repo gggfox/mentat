@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { Plus } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { FactType } from "../../../convex/review/fact";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { FactType, MAX_FIELD_LENGTH } from "../../../convex/review/fact";
+import { RichEditor } from "@/components/editor/RichEditor";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { Button, Input, TextArea } from "@/components/ui";
+import { Role, useRole } from "@/hooks/useRole";
 import { errorMessage } from "@/components/library/format";
 import { parseChoiceLines, parseTagInput } from "@/lib/review";
 
@@ -14,9 +17,12 @@ const TYPE_OPTIONS = [
   { value: FactType.MultipleChoice, label: "Multiple choice" },
 ];
 
-/** A plain-text form that makes a Fact. The rich editor replaces it later. */
+/** The form that makes a Fact. Front, Back and Explanation use the rich editor. */
 export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
   const create = useMutation(api.facts.create);
+  const isAdmin = useRole() === Role.Admin;
+  const documents = useQuery(api.documents.list, isAdmin ? {} : "skip");
+  const [documentId, setDocumentId] = useState<Id<"documents"> | "">("");
   const [type, setType] = useState<FactType>(FactType.Basic);
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
@@ -31,7 +37,8 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
   const choices = parseChoiceLines(choicesText);
   const answerIndex = Math.min(Number(answer), choices.length) - 1;
   const hasBody = multipleChoice ? choices.length >= 2 : back.trim();
-  const canSave = front.trim() && hasBody && parseTagInput(tags).length > 0;
+  const fieldsFit = [front, back, explanation].every((field) => field.length <= MAX_FIELD_LENGTH);
+  const canSave = front.trim() && hasBody && fieldsFit && parseTagInput(tags).length > 0;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -43,6 +50,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
         type,
         front,
         tags: parseTagInput(tags),
+        documentId: documentId || undefined,
         ...(multipleChoice
           ? {
               choices,
@@ -67,12 +75,12 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
   return (
     <form className="review-form" onSubmit={handleSubmit}>
       <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} />
-      <TextArea
+      <RichEditor
         value={front}
-        onChange={(e) => setFront(e.target.value)}
+        onChange={setFront}
+        label={multipleChoice ? "Question" : "Front"}
         placeholder={multipleChoice ? "Question" : "Front"}
-        aria-label={multipleChoice ? "Question" : "Front"}
-        rows={3}
+        maxLength={MAX_FIELD_LENGTH}
       />
       {multipleChoice ? (
         <>
@@ -95,22 +103,37 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
               </option>
             ))}
           </select>
-          <TextArea
+          <RichEditor
             value={explanation}
-            onChange={(e) => setExplanation(e.target.value)}
+            onChange={setExplanation}
+            label="Explanation"
             placeholder="Explanation (optional)"
-            aria-label="Explanation"
-            rows={2}
+            maxLength={MAX_FIELD_LENGTH}
           />
         </>
       ) : (
-        <TextArea
+        <RichEditor
           value={back}
-          onChange={(e) => setBack(e.target.value)}
+          onChange={setBack}
+          label="Back"
           placeholder="Back"
-          aria-label="Back"
-          rows={3}
+          maxLength={MAX_FIELD_LENGTH}
         />
+      )}
+      {documents && documents.length > 0 && (
+        <select
+          className="review-tag-select"
+          aria-label="Source Document"
+          value={documentId}
+          onChange={(e) => setDocumentId(e.target.value as Id<"documents"> | "")}
+        >
+          <option value="">No source Document</option>
+          {documents.map((document) => (
+            <option key={document._id} value={document._id}>
+              {document.title ?? document.url}
+            </option>
+          ))}
+        </select>
       )}
       <Input
         value={tags}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, NotebookPen } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { EmptyState } from "@/components/EmptyState";
@@ -11,6 +11,8 @@ import { DocumentRow } from "@/components/library/DocumentRow";
 import { PdfUpload } from "@/components/library/PdfUpload";
 import { TagMergePanel } from "@/components/library/TagMergePanel";
 import { UsagePanel } from "@/components/library/UsagePanel";
+import { WrittenEditor } from "@/components/library/WrittenEditor";
+import { Button } from "@/components/ui";
 import { errorMessage } from "@/components/library/format";
 import { Role, useRole } from "@/hooks/useRole";
 import "@/components/library/library.css";
@@ -48,6 +50,7 @@ function Library() {
   const retry = useMutation(api.documents.retry);
 
   const [duplicateId, setDuplicateId] = useState<DocumentId | null>(null);
+  const [writing, setWriting] = useState<{ id: DocumentId | null } | null>(null);
   const [highlightId, setHighlightId] = useState<DocumentId | null>(null);
   const rowRefs = useRef(new Map<DocumentId, HTMLDivElement>());
 
@@ -89,6 +92,13 @@ function Library() {
             onShowDuplicate={setHighlightId}
           />
           <PdfUpload onShowDuplicate={setHighlightId} />
+          {writing ? (
+            <WrittenEditor documentId={writing.id} onClose={() => setWriting(null)} />
+          ) : (
+            <Button variant="outline" icon={NotebookPen} onClick={() => setWriting({ id: null })}>
+              Write a note
+            </Button>
+          )}
 
           {documents && (documents.length > 0 || tagFilter) && (
             <>
@@ -124,6 +134,7 @@ function Library() {
                     allTags={tagNames}
                     onSelectTag={setTagFilter}
                     onRetry={() => handleRetry(document._id)}
+                    onEditNote={() => setWriting({ id: document._id })}
                     onDelete={() =>
                       handleDelete(document._id, document.title ?? document.url)
                     }
