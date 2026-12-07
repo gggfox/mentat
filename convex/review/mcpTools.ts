@@ -1,0 +1,111 @@
+import { z } from "zod";
+import { internal } from "../_generated/api";
+import { DEFAULT_SEARCH_FACTS, MAX_SEARCH_FACTS } from "../facts";
+import { MAX_DUE_CARDS } from "../cards";
+import { defineTool, type McpTool } from "../mcpTool";
+import { MAX_TAG_LENGTH, MAX_TAGS } from "../library/tag";
+import { FactError, FactType, MAX_FIELD_LENGTH } from "./fact";
+
+const SearchError = { NoCriteria: "Give text or a Tag" } as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_DUE_LIMIT = 20;
+
+const factTypes = Object.values(FactType) as [FactType, ...FactType[]];
+
+const typeField = z.enum(factTypes).describe("The Fact type. It sets the Cards that the Fact makes.");
+const tagsField = z
+  .array(z.string().min(1).max(MAX_TAG_LENGTH))
+  .min(1)
+  .max(MAX_TAGS)
+  .describe("Tag names, the most relevant Tag first.");
+
+const createFact = defineTool({
+  name: "create_fact",
+  description:
+    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Quote needs a Document ID.",
+  inputSchema: {
+    type: typeField,
+    front: z.string().max(MAX_FIELD_LENGTH).describe("The Front, in Markdown."),
+    back: z.string().max(MAX_FIELD_LENGTH).describe("The Back, in Markdown."),
+    tags: tagsField,
+    documentId: z.string().optional().describe("The ID of the Document that is the source of the Fact."),
+    quote: z
+      .string()
+      .max(MAX_FIELD_LENGTH)
+      .optional()
+      .describe("A short piece of the text of the Document. It needs documentId."),
+  },
+  run: async (args, { ctx, userId }) => ({
+    id: await ctx.runMutation(internal.facts.createForUser, { userId, ...args }),
+  }),
+});
+
+const updateFact = defineTool({
+  name: "update_fact",
+  description:
+    "Changes a Fact. A field that you do not give stays as it is. The Cards keep their schedules. A change of the Fact type adds or deletes Cards. Returns the Fact.",
+  inputSchema: {
+    id: z.string().describe("The Fact ID."),
+    type: typeField.optional(),
+    front: z.string().max(MAX_FIELD_LENGTH).optional(),
+    back: z.string().max(MAX_FIELD_LENGTH).optional(),
+    tags: tagsField.optional().describe("Replaces all Tags of the Fact."),
+    documentId: z.string().optional(),
+    quote: z.string().max(MAX_FIELD_LENGTH).optional(),
+  },
+  run: async (args, { ctx, userId }) => {
+    const id = await ctx.runMutation(internal.facts.updateForUser, { userId, ...args });
+    return await ctx.runQuery(internal.facts.getForUser, { userId, id });
+  },
+});
+
+const searchFacts = defineTool({
+  name: "search_facts",
+  description: `Finds Facts of the user. Give text, tag, or both. text matches the Front or the Back, ignoring case. The search reads at most 2000 Facts.`,
+  inputSchema: {
+    text: z.string().min(1).optional().describe("Words in the Front or the Back."),
+    tag: z.string().min(1).max(MAX_TAG_LENGTH).optional().describe("A Tag name."),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_SEARCH_FACTS)
+      .optional()
+      .describe(`The maximum count of Facts. The default is ${DEFAULT_SEARCH_FACTS}.`),
+  },
+  run: async ({ text, tag, limit }, { ctx, userId }) => {
+    if (!text?.trim() && !tag?.trim()) throw new Error(SearchError.NoCriteria);
+    return await ctx.runQuery(internal.facts.searchForUser, {
+      userId,
+      text,
+      tag,
+      limit: limit ?? DEFAULT_SEARCH_FACTS,
+    });
+  },
+});
+
+const listDue = defineTool({
+  name: "list_due",
+  description:
+    "Lists the Due Cards of the user with their Facts. Due Cards come before new Cards. A day has a fixed count of new and Due Cards. The day starts at 00:00 UTC.",
+  inputSchema: {
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_DUE_CARDS)
+      .optional()
+      .describe(`The maximum count of Cards. The default is ${DEFAULT_DUE_LIMIT}.`),
+  },
+  run: async ({ limit }, { ctx, userId }) => {
+    const now = Date.now();
+    return await ctx.runQuery(internal.cards.listDueForUser, {
+      userId,
+      dayStart: now - (now % DAY_MS),
+      limit: limit ?? DEFAULT_DUE_LIMIT,
+    });
+  },
+});
+
+export const factTools: McpTool[] = [createFact, updateFact, searchFacts, listDue];
