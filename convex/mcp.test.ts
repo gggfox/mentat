@@ -93,6 +93,25 @@ async function indexedDocument(
   return documentId;
 }
 
+async function tagDocument(
+  t: Test,
+  userId: string,
+  documentId: Id<"documents">,
+  names: string[]
+): Promise<void> {
+  await t.run(async (ctx) => {
+    for (const [position, name] of names.entries()) {
+      const key = name.toLowerCase();
+      const existing = await ctx.db
+        .query("tags")
+        .filter((q) => q.and(q.eq(q.field("userId"), userId), q.eq(q.field("key"), key)))
+        .unique();
+      const tagId = existing?._id ?? (await ctx.db.insert("tags", { userId, name, key }));
+      await ctx.db.insert("documentTags", { userId, documentId, tagId, position });
+    }
+  });
+}
+
 const PETS_TEXT = "# Cats\n\nAll about cats.\n\n# Dogs\n\nAll about dogs.";
 
 async function post(
@@ -188,6 +207,7 @@ describe("the MCP server access", () => {
     };
     expect(result.tools.map((tool) => tool.name)).toEqual([
       "search",
+      "list_tags",
       "save",
       "get_document",
       "get_section",
@@ -226,6 +246,141 @@ describe("the search tool", () => {
       limit: 1000,
     });
     expect(result.isError).toBe(true);
+  });
+});
+
+describe("the search tool with Tags", () => {
+  async function twoDocuments() {
+    const base = await setup();
+    const tagged = await indexedDocument(base.t, ADMIN, PETS_TEXT);
+    const untagged = await indexedSecondDocument(base.t);
+    await tagDocument(base.t, ADMIN, tagged, ["Pets", "Home"]);
+    return { ...base, tagged, untagged };
+  }
+
+  async function indexedSecondDocument(t: Test): Promise<Id<"documents">> {
+    const documentId = await t.run(async (ctx) => {
+      const textFileId = await ctx.storage.store(new Blob([PETS_TEXT]));
+      return await ctx.db.insert("documents", {
+        userId: ADMIN,
+        url: "https://example.com/second",
+        cleanUrl: "https://example.com/second",
+        title: "Second",
+        kind: "webPage",
+        status: DocumentStatus.Pending,
+        textFileId,
+      });
+    });
+    await t.action(internal.documentsIndex.index, { documentId });
+    return documentId;
+  }
+
+  type Hit = { documentId: string };
+
+  it("keeps only the Chunks of Documents with the Tag, ignoring case", async () => {
+    const { t, adminToken, tagged } = await twoDocuments();
+
+    const all = await callToolJson<Hit[]>(t, adminToken, "search", {
+      query: "cats",
+      limit: 50,
+    });
+    expect(new Set(all.map((r) => r.documentId)).size).toBe(2);
+
+    const filtered = await callToolJson<Hit[]>(t, adminToken, "search", {
+      query: "cats",
+      tags: ["pETS"],
+      limit: 50,
+    });
+    expect(filtered.length).toBeGreaterThan(0);
+    expect(filtered.every((r) => r.documentId === tagged)).toBe(true);
+  });
+
+  it("needs all the given Tags", async () => {
+    const { t, adminToken, tagged, untagged } = await twoDocuments();
+    const both = await callToolJson<Hit[]>(t, adminToken, "search", {
+      query: "cats",
+      tags: ["pets", "home"],
+    });
+    expect(both.every((r) => r.documentId === tagged)).toBe(true);
+    expect(both.length).toBeGreaterThan(0);
+
+    await tagDocument(t, ADMIN, untagged, ["Work"]);
+    const missing = await callToolJson<Hit[]>(t, adminToken, "search", {
+      query: "cats",
+      tags: ["pets", "work"],
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it("returns nothing for an unknown Tag", async () => {
+    const { t, adminToken } = await twoDocuments();
+    const results = await callToolJson<Hit[]>(t, adminToken, "search", {
+      query: "cats",
+      tags: ["nothing"],
+    });
+    expect(results).toEqual([]);
+  });
+
+  it("applies the limit after the Tag filter", async () => {
+    const { t, adminToken } = await twoDocuments();
+    const results = await callToolJson<Hit[]>(t, adminToken, "search", {
+      query: "cats",
+      tags: ["pets"],
+      limit: 1,
+    });
+    expect(results).toHaveLength(1);
+  });
+
+  it("does not use a Tag of another user", async () => {
+    const { t, adminToken, otherAdminToken } = await twoDocuments();
+    const otherDocument = await indexedDocument(t, OTHER_ADMIN, PETS_TEXT);
+    await tagDocument(t, OTHER_ADMIN, otherDocument, ["Secret"]);
+
+    const own = await callToolJson<Hit[]>(t, adminToken, "search", {
+      query: "cats",
+      tags: ["secret"],
+    });
+    expect(own).toEqual([]);
+    const theirs = await callToolJson<Hit[]>(t, otherAdminToken, "search", {
+      query: "cats",
+      tags: ["secret"],
+    });
+    expect(theirs.length).toBeGreaterThan(0);
+  });
+
+  it("refuses more than five Tags", async () => {
+    const { t, adminToken } = await setup();
+    const result = await callTool(t, adminToken, "search", {
+      query: "cats",
+      tags: ["a", "b", "c", "d", "e", "f"],
+    });
+    expect(result.isError).toBe(true);
+  });
+});
+
+describe("the list_tags tool", () => {
+  it("returns the Tags of the token user in alphabetical order", async () => {
+    const { t, adminToken, otherAdminToken } = await setup();
+    const documentId = await indexedDocument(t, ADMIN, PETS_TEXT);
+    await tagDocument(t, ADMIN, documentId, ["Zoo", "Animals"]);
+    const otherDocumentId = await indexedDocument(t, OTHER_ADMIN, PETS_TEXT);
+    await tagDocument(t, OTHER_ADMIN, otherDocumentId, ["Secret"]);
+
+    const tags = await callToolJson<{ name: string }[]>(t, adminToken, "list_tags", {});
+    expect(tags.map((tag) => tag.name)).toEqual(["Animals", "Zoo"]);
+
+    const others = await callToolJson<{ name: string }[]>(
+      t,
+      otherAdminToken,
+      "list_tags",
+      {}
+    );
+    expect(others.map((tag) => tag.name)).toEqual(["Secret"]);
+  });
+
+  it("returns an empty list for a user with no Tags", async () => {
+    const { t, adminToken } = await setup();
+    expect(await callToolJson(t, adminToken, "list_tags", {})).toEqual([]);
   });
 });
 

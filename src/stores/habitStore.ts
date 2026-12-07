@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { Id } from "../../convex/_generated/dataModel";
+import { mutationFailed } from "@/lib/notice";
 import { generateId } from "@/utils/generateId";
 import type { Habit, HabitEntry, HabitType } from "@/types/habit";
 
@@ -217,7 +218,7 @@ export const useHabitStore = create<HabitState>()(
             createdAt: newHabit.createdAt,
             localId: newHabit.localId,
           })
-          ?.catch(console.error);
+          ?.catch(mutationFailed("save the habit"));
         return newHabit;
       },
 
@@ -231,7 +232,7 @@ export const useHabitStore = create<HabitState>()(
         if (habit?._id) {
           get()
             ._convex.updateHabit?.({ id: habit._id, ...fields })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("update the habit"));
         }
       },
 
@@ -246,7 +247,7 @@ export const useHabitStore = create<HabitState>()(
           entries: s.entries.filter((e) => e.habitId !== localId),
         }));
         if (habit?._id) {
-          get()._convex.removeHabit?.({ id: habit._id })?.catch(console.error);
+          get()._convex.removeHabit?.({ id: habit._id })?.catch(mutationFailed("remove the habit"));
         }
       },
 
@@ -272,7 +273,7 @@ export const useHabitStore = create<HabitState>()(
               value: existing.value,
               localId: existing.localId,
             })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("save the habit entry"));
         } else {
           const newEntry: HabitEntry = {
             localId: generateId(),
@@ -288,7 +289,7 @@ export const useHabitStore = create<HabitState>()(
               completed: newEntry.completed,
               localId: newEntry.localId,
             })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("save the habit entry"));
         }
       },
 
@@ -313,7 +314,7 @@ export const useHabitStore = create<HabitState>()(
               value,
               localId: existing.localId,
             })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("save the habit entry"));
         } else {
           const newEntry: HabitEntry = {
             localId: generateId(),
@@ -331,7 +332,7 @@ export const useHabitStore = create<HabitState>()(
               value,
               localId: newEntry.localId,
             })
-            ?.catch(console.error);
+            ?.catch(mutationFailed("save the habit entry"));
         }
       },
 

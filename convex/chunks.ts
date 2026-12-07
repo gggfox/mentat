@@ -7,15 +7,19 @@ import {
   internalMutation,
   internalQuery,
   type MutationCtx,
+  type QueryCtx,
 } from "./_generated/server";
 import { requireAdmin } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
 
 export const DEFAULT_SEARCH_LIMIT = 8;
 export const MAX_SEARCH_LIMIT = 50;
 const MAX_QUESTION_LENGTH = 2000;
+/** The most Chunks that one vector search returns. */
+const MAX_VECTOR_RESULTS = 256;
 
 export type SearchResult = {
   chunkId: Id<"chunks">;
@@ -47,7 +51,8 @@ export async function searchLibrary(
   ctx: ActionCtx,
   userId: string,
   rawQuestion: string,
-  rawLimit: number | undefined
+  rawLimit: number | undefined,
+  tagNames: readonly string[] = []
 ): Promise<SearchResult[]> {
   const started = Date.now();
   const question = rawQuestion.trim().slice(0, MAX_QUESTION_LENGTH);
@@ -61,15 +66,19 @@ export async function searchLibrary(
     vectors: [vector],
     usage,
   } = await embedTexts([question]);
+  const tagKeys = [...new Set(tagNames.slice(0, MAX_TAGS).map(tagKey))];
   const matches = await ctx.vectorSearch("chunks", "by_embedding", {
     vector,
-    limit,
+    limit: tagKeys.length > 0 ? MAX_VECTOR_RESULTS : limit,
     filter: (q) => q.eq("userId", userId),
   });
-  const results = await ctx.runQuery(internal.chunks.getSearchResults, {
-    userId,
-    matches: matches.map((match) => ({ id: match._id, score: match._score })),
-  });
+  const results = (
+    await ctx.runQuery(internal.chunks.getSearchResults, {
+      userId,
+      matches: matches.map((match) => ({ id: match._id, score: match._score })),
+      tagKeys,
+    })
+  ).slice(0, limit);
   await ctx.runMutation(internal.usage.record, {
     userId,
     kind: UsageKind.Search,
@@ -93,13 +102,19 @@ export const requireAdminUserId = internalQuery({
   handler: async (ctx) => await requireAdmin(ctx),
 });
 
-/** Adds the Document and the Section to each vector search match. */
+/**
+ * Adds the Document and the Section to each vector search match.
+ * With Tag keys, it keeps only the Chunks of Documents that have all these Tags.
+ */
 export const getSearchResults = internalQuery({
   args: {
     userId: v.string(),
     matches: v.array(v.object({ id: v.id("chunks"), score: v.number() })),
+    tagKeys: v.optional(v.array(v.string())),
   },
-  handler: async (ctx, { userId, matches }) => {
+  handler: async (ctx, { userId, matches, tagKeys }) => {
+    const filterTagIds = await findTagIds(ctx, userId, tagKeys ?? []);
+    if (!filterTagIds) return [];
     const results: SearchResult[] = [];
     for (const match of matches) {
       // A Chunk can go away between the vector search and this query.
@@ -110,6 +125,7 @@ export const getSearchResults = internalQuery({
         ctx.db.get(chunk.sectionId),
       ]);
       if (!document || !section) continue;
+      if (!(await hasAllTags(ctx, document._id, filterTagIds))) continue;
       results.push({
         chunkId: chunk._id,
         documentId: document._id,
@@ -123,6 +139,37 @@ export const getSearchResults = internalQuery({
     return results;
   },
 });
+
+/** Gets the Tag IDs for Tag keys of one user. It returns null when a Tag does not exist. */
+async function findTagIds(
+  ctx: QueryCtx,
+  userId: string,
+  tagKeys: readonly string[]
+): Promise<Id<"tags">[] | null> {
+  const ids: Id<"tags">[] = [];
+  for (const key of tagKeys) {
+    const tag = await ctx.db
+      .query("tags")
+      .withIndex("by_userId_and_key", (q) => q.eq("userId", userId).eq("key", key))
+      .unique();
+    if (!tag) return null;
+    ids.push(tag._id);
+  }
+  return ids;
+}
+
+async function hasAllTags(
+  ctx: QueryCtx,
+  documentId: Id<"documents">,
+  tagIds: readonly Id<"tags">[]
+): Promise<boolean> {
+  if (tagIds.length === 0) return true;
+  const links = await ctx.db
+    .query("documentTags")
+    .withIndex("by_documentId_and_position", (q) => q.eq("documentId", documentId))
+    .take(MAX_TAGS);
+  return tagIds.every((id) => links.some((link) => link.tagId === id));
+}
 
 /** Deletes all Sections and Chunks of a Document. */
 export async function deleteSectionsAndChunks(

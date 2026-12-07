@@ -37,12 +37,12 @@
 }
 
 .auth-error {
-  background: #ff4d4f18;
-  border: 1px solid #ff4d4f44;
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-error) 27%, transparent);
   border-radius: 8px;
   padding: 10px 14px;
   margin-bottom: 16px;
-  color: #ff4d4f;
+  color: var(--color-error);
   font-size: 14px;
 }
 

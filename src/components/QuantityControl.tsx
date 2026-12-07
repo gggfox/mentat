@@ -1,12 +1,14 @@
 import { Minus, Plus } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { IconButton } from "@/components/ui";
+import { MAX_QUANTITY } from "@/utils/bounds";
 
 interface QuantityControlProps {
   value: number;
   onChange: (newValue: number) => void;
   step?: number;
   min?: number;
+  max?: number;
   formatValue?: (v: number) => string;
 }
 
@@ -15,6 +17,7 @@ export function QuantityControl({
   onChange,
   step = 1,
   min = 0.1,
+  max = MAX_QUANTITY,
   formatValue,
 }: Readonly<QuantityControlProps>) {
   const { colors } = useTheme();
@@ -56,7 +59,7 @@ export function QuantityControl({
         icon={Plus}
         label="Increase"
         size={16}
-        onClick={() => onChange(value + step)}
+        onClick={() => onChange(Math.min(max, value + step))}
         style={btnStyle}
       />
     </div>

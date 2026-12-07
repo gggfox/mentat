@@ -66,6 +66,7 @@ export function TripItemCard({
           e.stopPropagation();
           onToggleChecked(ti.localId);
         }}
+        aria-label={`${ti.checked ? "Uncheck" : "Check"} ${itemName}`}
         style={{ marginRight: 10, display: "flex" }}
       >
         {ti.checked ? (

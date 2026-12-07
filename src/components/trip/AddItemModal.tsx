@@ -11,6 +11,7 @@ import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { FormField } from "@/components/FormField";
 import { Button, IconButton, Input } from "@/components/ui";
+import { MAX_QUANTITY, parseBounded } from "@/utils/bounds";
 
 interface AddItemModalProps {
   visible: boolean;
@@ -92,7 +93,7 @@ export function AddItemModal({
       category: newItemCategory || undefined,
       pricingType: newItemPricingType,
       unit: newItemUnit,
-      quantity: Number.parseFloat(newItemQuantity) || 1,
+      quantity: parseBounded(newItemQuantity, MAX_QUANTITY) ?? 1,
     });
     resetForm();
   };

@@ -12,6 +12,8 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { generateId } from "@/utils/generateId";
 import { authClient } from "@/lib/auth-client";
+import { mutationFailed, showError } from "@/lib/notice";
+import { safeSetItem } from "@/lib/safeStorage";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -58,10 +60,8 @@ function loadFromStorage(): WeightEntry[] {
 }
 
 function saveToStorage(data: WeightEntry[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
-    console.error("Failed to save weight data", e);
+  if (!safeSetItem(STORAGE_KEY, JSON.stringify(data))) {
+    showError("Could not save weight data on this device.");
   }
 }
 
@@ -148,7 +148,7 @@ export function WeightProvider({
         weight: newEntry.weight,
         recordedAt: newEntry.recordedAt,
         localId: newEntry.localId,
-      }).catch(console.error);
+      }).catch(mutationFailed("save the weight entry"));
       return newEntry;
     },
     [convexCreate]
@@ -163,7 +163,9 @@ export function WeightProvider({
       saveToStorage(next);
       const entry = entriesRef.current.find((e) => e.localId === localId);
       if (entry?._id) {
-        convexUpdate({ id: entry._id, weight }).catch(console.error);
+        convexUpdate({ id: entry._id, weight }).catch(
+          mutationFailed("update the weight entry")
+        );
       }
     },
     [convexUpdate]
@@ -176,7 +178,9 @@ export function WeightProvider({
       setEntries(next);
       saveToStorage(next);
       if (entry?._id) {
-        convexRemove({ id: entry._id }).catch(console.error);
+        convexRemove({ id: entry._id }).catch(
+          mutationFailed("remove the weight entry")
+        );
       }
     },
     [convexRemove]

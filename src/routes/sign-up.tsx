@@ -48,7 +48,7 @@ function SignUpPage() {
         <h1 className="auth-title">Create account</h1>
         <p className="auth-subtitle">Sign up to get started</p>
 
-        {error && <div className="auth-error">{error}</div>}
+        {error && <div className="auth-error" role="alert">{error}</div>}
 
         <GoogleOAuthButton />
 
