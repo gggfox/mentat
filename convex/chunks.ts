@@ -10,7 +10,9 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { requireAdmin } from "./lib";
-import { DocumentStatus } from "./library/document";
+import { DocumentKind, DocumentStatus } from "./library/document";
+import { parseYoutubeLink } from "./library/linkKind";
+import { youtubeLinkAtTime } from "./library/youtube";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
@@ -28,6 +30,7 @@ export type SearchResult = {
   url: string;
   sectionHeading: string;
   text: string;
+  startSeconds?: number;
   /** The cosine similarity, from -1 to 1. A higher score is a nearer Chunk. */
   score: number;
 };
@@ -96,6 +99,17 @@ export async function searchLibrary(
   return results;
 }
 
+function resultLink(
+  document: { url: string; cleanUrl: string; kind: DocumentKind },
+  startSeconds: number | undefined
+): string {
+  if (document.kind !== DocumentKind.YouTube || startSeconds === undefined) {
+    return document.url;
+  }
+  const youtube = parseYoutubeLink(document.cleanUrl);
+  return youtube ? youtubeLinkAtTime(youtube.videoId, startSeconds) : document.url;
+}
+
 /** Gets the user ID for an action. It refuses a user who is not an admin. */
 export const requireAdminUserId = internalQuery({
   args: {},
@@ -130,9 +144,10 @@ export const getSearchResults = internalQuery({
         chunkId: chunk._id,
         documentId: document._id,
         documentTitle: document.title ?? document.url,
-        url: document.url,
+        url: resultLink(document, chunk.startSeconds),
         sectionHeading: section.heading,
         text: chunk.text,
+        startSeconds: chunk.startSeconds,
         score: match.score,
       });
     }
@@ -200,6 +215,7 @@ export const getForIndexing = internalQuery({
     return {
       userId: document.userId,
       title: document.title ?? document.url,
+      kind: document.kind,
       textFileId: document.textFileId,
     };
   },
@@ -242,6 +258,7 @@ export const insertChunks = internalMutation({
         sectionId: v.id("sections"),
         text: v.string(),
         order: v.number(),
+        startSeconds: v.optional(v.number()),
         embedding: v.array(v.float64()),
       })
     ),

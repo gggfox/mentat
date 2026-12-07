@@ -3,7 +3,10 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
+import { DocumentKind } from "./library/document";
 import { extractArticle } from "./library/extractArticle";
+import { parseYoutubeLink } from "./library/linkKind";
+import { fetchYoutubeTranscript } from "./library/youtube";
 
 const FETCH_TIMEOUT_MS = 20_000;
 /** A larger page is not an article. The limit also protects the action memory. */
@@ -26,8 +29,10 @@ export const extract = internalAction({
     if (!document) return;
 
     try {
-      const html = await fetchPage(document.cleanUrl);
-      const article = extractArticle(html, document.cleanUrl);
+      const article =
+        document.kind === DocumentKind.YouTube
+          ? await extractYoutube(document.cleanUrl)
+          : extractArticle(await fetchPage(document.cleanUrl), document.cleanUrl);
       if (!article.text) throw new Error("The page has no text.");
 
       const textFileId = await ctx.storage.store(
@@ -46,6 +51,14 @@ export const extract = internalAction({
     }
   },
 });
+
+async function extractYoutube(
+  link: string
+): Promise<{ title: string; text: string }> {
+  const youtube = parseYoutubeLink(link);
+  if (!youtube) throw new Error("The link is not a YouTube video.");
+  return await fetchYoutubeTranscript(youtube.videoId);
+}
 
 async function fetchPage(url: string): Promise<string> {
   let response: Response;

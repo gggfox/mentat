@@ -12,8 +12,8 @@ import {
 import { deleteSectionsAndChunks } from "./chunks";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
+import { detectLinkKind, parseYoutubeLink, youtubeWatchUrl } from "./library/linkKind";
 import {
-  DocumentKind,
   DocumentStatus,
   MAX_LISTED_SECTIONS,
   MAX_NOTE_LENGTH,
@@ -142,7 +142,8 @@ async function saveDocument(
   userId: string,
   args: { url: string; note?: string }
 ): Promise<{ documentId: Id<"documents">; duplicate: boolean }> {
-  const clean = cleanUrl(args.url);
+  const youtube = parseYoutubeLink(args.url);
+  const clean = youtube ? youtubeWatchUrl(youtube.videoId) : cleanUrl(args.url);
   if (!clean) throw new Error(ErrorMessage.InvalidLink);
 
   const existing = await ctx.db
@@ -161,7 +162,7 @@ async function saveDocument(
     url: args.url.trim(),
     cleanUrl: clean,
     note,
-    kind: DocumentKind.WebPage,
+    kind: detectLinkKind(args.url),
     status: DocumentStatus.Pending,
   });
   await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
@@ -253,7 +254,7 @@ export const getForExtraction = internalQuery({
   handler: async (ctx, { documentId }) => {
     const document = await ctx.db.get(documentId);
     if (document?.status !== DocumentStatus.Pending) return null;
-    return { cleanUrl: document.cleanUrl };
+    return { cleanUrl: document.cleanUrl, kind: document.kind };
   },
 });
 

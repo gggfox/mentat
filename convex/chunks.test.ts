@@ -381,3 +381,37 @@ describe("usage", () => {
     );
   });
 });
+
+describe("YouTube Chunks", () => {
+  it("keeps the start time of a Chunk and links the search result to it", async () => {
+    const { t, admin } = await setup();
+    const documentId = await t.run(async (ctx) => {
+      const textFileId = await ctx.storage.store(
+        new Blob(["[0:05] cats are small.\n\n[2:10] dogs are loud."])
+      );
+      return await ctx.db.insert("documents", {
+        userId: ADMIN,
+        url: "https://youtu.be/jNQXAC9IVRw",
+        cleanUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+        title: "Pets",
+        kind: "youtube",
+        status: DocumentStatus.Pending,
+        textFileId,
+      });
+    });
+
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    const chunks = await t.run((ctx) => ctx.db.query("chunks").collect());
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0]).toMatchObject({
+      startSeconds: 5,
+      text: "cats are small.\n\ndogs are loud.",
+    });
+    const results = await admin.action(api.chunks.search, { question: "cats" });
+    expect(results[0]).toMatchObject({
+      startSeconds: 5,
+      url: "https://www.youtube.com/watch?v=jNQXAC9IVRw&t=5s",
+    });
+  });
+});

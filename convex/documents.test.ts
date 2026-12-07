@@ -96,6 +96,24 @@ describe("documents.save", () => {
     expect(result.duplicate).toBe(false);
   });
 
+  it("saves a YouTube link as a youtube Document with one clean link for all forms", async () => {
+    const { t, admin } = await setup();
+
+    const first = await admin.mutation(api.documents.save, {
+      url: "https://youtu.be/jNQXAC9IVRw?si=abc",
+    });
+    const second = await admin.mutation(api.documents.save, {
+      url: "https://www.youtube.com/shorts/jNQXAC9IVRw",
+    });
+
+    expect(second).toEqual({ documentId: first.documentId, duplicate: true });
+    const document = await t.run((ctx) => ctx.db.get(first.documentId));
+    expect(document).toMatchObject({
+      kind: "youtube",
+      cleanUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    });
+  });
+
   it("refuses a text that is not a web link", async () => {
     const { admin } = await setup();
 

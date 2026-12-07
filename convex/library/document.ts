@@ -1,13 +1,16 @@
 import { v } from "convex/values";
 
-/** The type of thing that a Document holds. Version 1 has web pages only. */
 export const DocumentKind = {
   WebPage: "webPage",
+  YouTube: "youtube",
 } as const;
 
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 
-export const documentKindValidator = v.literal(DocumentKind.WebPage);
+export const documentKindValidator = v.union(
+  v.literal(DocumentKind.WebPage),
+  v.literal(DocumentKind.YouTube)
+);
 
 /**
  * The state of the background work on a Document: text extraction, then indexing.
