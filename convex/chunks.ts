@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import {
   action,
+  type ActionCtx,
   internalMutation,
   internalQuery,
   type MutationCtx,
@@ -12,8 +13,8 @@ import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
 
-const DEFAULT_SEARCH_LIMIT = 8;
-const MAX_SEARCH_LIMIT = 50;
+export const DEFAULT_SEARCH_LIMIT = 8;
+export const MAX_SEARCH_LIMIT = 50;
 const MAX_QUESTION_LENGTH = 2000;
 
 export type SearchResult = {
@@ -37,45 +38,54 @@ export const search = action({
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args): Promise<SearchResult[]> => {
-    const started = Date.now();
     const userId = await ctx.runQuery(internal.chunks.requireAdminUserId, {});
-    const question = args.question.trim().slice(0, MAX_QUESTION_LENGTH);
-    if (!question) return [];
-    const limit = Math.min(
-      Math.max(Math.floor(args.limit ?? DEFAULT_SEARCH_LIMIT), 1),
-      MAX_SEARCH_LIMIT
-    );
-
-    const {
-      vectors: [vector],
-      usage,
-    } = await embedTexts([question]);
-    const matches = await ctx.vectorSearch("chunks", "by_embedding", {
-      vector,
-      limit,
-      filter: (q) => q.eq("userId", userId),
-    });
-    const results = await ctx.runQuery(internal.chunks.getSearchResults, {
-      userId,
-      matches: matches.map((match) => ({ id: match._id, score: match._score })),
-    });
-    await ctx.runMutation(internal.usage.record, {
-      userId,
-      kind: UsageKind.Search,
-      question: question.slice(0, MAX_STORED_QUESTION_LENGTH),
-      model: EMBEDDING_CONFIG.model,
-      tokens: usage.tokens,
-      costUsd: usage.costUsd,
-      costIsEstimate: usage.costIsEstimate,
-      requests: usage.requests,
-      embedMs: usage.durationMs,
-      totalMs: Date.now() - started,
-      chunkCount: results.length,
-      topScore: results[0]?.score,
-    });
-    return results;
+    return await searchLibrary(ctx, userId, args.question, args.limit);
   },
 });
+
+export async function searchLibrary(
+  ctx: ActionCtx,
+  userId: string,
+  rawQuestion: string,
+  rawLimit: number | undefined
+): Promise<SearchResult[]> {
+  const started = Date.now();
+  const question = rawQuestion.trim().slice(0, MAX_QUESTION_LENGTH);
+  if (!question) return [];
+  const limit = Math.min(
+    Math.max(Math.floor(rawLimit ?? DEFAULT_SEARCH_LIMIT), 1),
+    MAX_SEARCH_LIMIT
+  );
+
+  const {
+    vectors: [vector],
+    usage,
+  } = await embedTexts([question]);
+  const matches = await ctx.vectorSearch("chunks", "by_embedding", {
+    vector,
+    limit,
+    filter: (q) => q.eq("userId", userId),
+  });
+  const results = await ctx.runQuery(internal.chunks.getSearchResults, {
+    userId,
+    matches: matches.map((match) => ({ id: match._id, score: match._score })),
+  });
+  await ctx.runMutation(internal.usage.record, {
+    userId,
+    kind: UsageKind.Search,
+    question: question.slice(0, MAX_STORED_QUESTION_LENGTH),
+    model: EMBEDDING_CONFIG.model,
+    tokens: usage.tokens,
+    costUsd: usage.costUsd,
+    costIsEstimate: usage.costIsEstimate,
+    requests: usage.requests,
+    embedMs: usage.durationMs,
+    totalMs: Date.now() - started,
+    chunkCount: results.length,
+    topScore: results[0]?.score,
+  });
+  return results;
+}
 
 /** Gets the user ID for an action. It refuses a user who is not an admin. */
 export const requireAdminUserId = internalQuery({

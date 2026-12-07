@@ -10,13 +10,13 @@ Mentat is a personal assistant app for one person. It runs in the browser and in
 | Weight | `/weight` | Weight entries and a chart. |
 | Habits | `/habits` | Habits and daily habit entries. |
 | Library | `/library` | Saved links and text, with chunking, embeddings and vector search. Only an admin can use it. |
-| Profile | `/profile` | Account, theme and sign-out. |
+| Profile | `/profile` | Account, theme, sign-out, and MCP access tokens for an admin. |
 
 The Library uses a hand-built RAG pipeline. See [ADR 0001](docs/adr/0001-hand-built-rag-pipeline.md).
 
 A spaced-repetition review feature (Facts and Cards, like Anki) is in progress. The plan is in issue #32.
 
-Convex also serves an MCP endpoint at `/mcp` on the Convex site URL. Issue #7 tracks the MCP tools.
+Convex also serves an MCP server at `/mcp` on the Convex site URL. Claude can use it to search and fill the Library. See [docs/mcp.md](docs/mcp.md).
 
 ## Stack
 

@@ -53,9 +53,8 @@ Convex variables, set with `pnpm exec convex env set <NAME> <value>`:
 | `RESEND_API_KEY` | Password reset email. See [ADR 0003](docs/adr/0003-password-reset-email-from-convex.md). |
 | `EMAIL_FROM` | Optional sender address. The default is `onboarding@resend.dev`. |
 | `OPENROUTER_API_KEY` | Embeddings for the Library. |
-| `MCP_SPIKE_TOKEN` | The bearer token of the `/mcp` spike endpoint. |
 
-Issue #40 adds typed validation for these variables.
+The `/mcp` endpoint uses personal access tokens from the Profile tab, not a variable. See [docs/mcp.md](docs/mcp.md). Issue #40 adds typed validation for these variables.
 
 ## Agent merges
 

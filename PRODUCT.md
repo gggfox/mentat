@@ -13,7 +13,7 @@ Mentat has one owner, who is also the main user. A user with the member role can
 1. Make daily tracking fast on a phone. The app installs as a PWA.
 2. Keep the content that the owner saves, and find it again with search.
 3. Help the owner remember Facts with spaced-repetition review (issue #32).
-4. Let AI agents read and add content through MCP tools (issue #7).
+4. Let AI agents search and add content through MCP tools ([docs/mcp.md](docs/mcp.md)).
 5. Let the owner learn each step of the stack. For example, the Library uses a hand-built RAG pipeline ([ADR 0001](docs/adr/0001-hand-built-rag-pipeline.md)).
 
 ## Not goals
