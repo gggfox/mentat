@@ -7,6 +7,7 @@ import type { Id } from "./_generated/dataModel";
 import { ErrorMessage, Role } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
+import { FactError, MAX_FIELD_LENGTH } from "./review/fact";
 import { LIBRARY_MCP_CONFIG } from "./library/mcpTools";
 import schema from "./schema";
 
@@ -156,7 +157,7 @@ async function callToolJson<T>(
   args: Record<string, unknown>
 ): Promise<T> {
   const result = await callTool(t, token, name, args);
-  expect(result.isError).toBeFalsy();
+  expect(result.isError, result.content[0]?.text).toBeFalsy();
   return JSON.parse(result.content[0].text) as T;
 }
 
@@ -211,6 +212,10 @@ describe("the MCP server access", () => {
       "save",
       "get_document",
       "get_section",
+      "create_fact",
+      "update_fact",
+      "search_facts",
+      "list_due",
     ]);
   });
 });
@@ -526,5 +531,327 @@ describe("a token of one user", () => {
       { id: otherDocumentId }
     );
     expect(own.id).toBe(otherDocumentId);
+  });
+});
+
+type FactView = {
+  id: string;
+  type: string;
+  front: string;
+  back: string;
+  tags: string[];
+  documentId?: string;
+  quote?: string;
+};
+
+async function createFact(t: Test, token: string, args: Record<string, unknown> = {}) {
+  const { id } = await callToolJson<{ id: string }>(t, token, "create_fact", {
+    type: "basic",
+    front: "What is a cat?",
+    back: "An animal",
+    tags: ["general"],
+    ...args,
+  });
+  return id;
+}
+
+describe("the create_fact tool", () => {
+  it("makes a Fact with its Cards and Tags in the factTags table", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, {
+      type: "basicReverse",
+      front: "  Front  ",
+      back: "Back",
+      tags: ["Pets", "Cats"],
+    });
+    const stored = await t.run(async (ctx) => {
+      const fact = await ctx.db.query("facts").first();
+      return {
+        fact,
+        cards: await ctx.db.query("cards").collect(),
+        links: await ctx.db.query("factTags").collect(),
+      };
+    });
+    expect(stored.fact).toMatchObject({ _id: id, userId: ADMIN, front: "Front" });
+    expect(stored.cards.map((card) => card.direction).sort()).toEqual([
+      "backToFront",
+      "frontToBack",
+    ]);
+    expect(stored.links).toHaveLength(2);
+  });
+
+  it("links a Document of the user with a Quote", async () => {
+    const { t, adminToken } = await setup();
+    const documentId = await indexedDocument(t, ADMIN, PETS_TEXT);
+    const id = await createFact(t, adminToken, { documentId, quote: "All about cats." });
+    const [fact] = await callToolJson<FactView[]>(t, adminToken, "search_facts", {
+      text: "cat",
+    });
+    expect(fact).toMatchObject({ id, documentId, quote: "All about cats." });
+  });
+
+  it("refuses an empty Front, an empty Back, and a field that is too long", async () => {
+    const { t, adminToken } = await setup();
+    const empty = await callTool(t, adminToken, "create_fact", {
+      tags: ["general"],
+      type: "basic",
+      front: "  ",
+      back: "x",
+    });
+    expect(empty.isError).toBe(true);
+    expect(empty.content[0].text).toContain(FactError.EmptyFront);
+    const emptyBack = await callTool(t, adminToken, "create_fact", {
+      tags: ["general"],
+      type: "basic",
+      front: "x",
+      back: " ",
+    });
+    expect(emptyBack.content[0].text).toContain(FactError.EmptyBack);
+    const long = await callTool(t, adminToken, "create_fact", {
+      tags: ["general"],
+      type: "basic",
+      front: "x".repeat(MAX_FIELD_LENGTH + 1),
+      back: "x",
+    });
+    expect(long.isError).toBe(true);
+  });
+
+  it("refuses a Quote with no Document, an unknown type, and too many Tags", async () => {
+    const { t, adminToken } = await setup();
+    const quote = await callTool(t, adminToken, "create_fact", {
+      tags: ["general"],
+      type: "basic",
+      front: "x",
+      back: "y",
+      quote: "z",
+    });
+    expect(quote.content[0].text).toContain(FactError.QuoteWithoutDocument);
+    const type = await callTool(t, adminToken, "create_fact", {
+      tags: ["general"],
+      type: "nope",
+      front: "x",
+      back: "y",
+    });
+    expect(type.isError).toBe(true);
+    const tags = await callTool(t, adminToken, "create_fact", {
+      type: "basic",
+      front: "x",
+      back: "y",
+      tags: ["a", "b", "c", "d", "e", "f"],
+    });
+    expect(tags.isError).toBe(true);
+  });
+
+  it("refuses a Document of another user", async () => {
+    const { t, adminToken } = await setup();
+    const otherDocumentId = await indexedDocument(t, OTHER_ADMIN, PETS_TEXT);
+    const result = await callTool(t, adminToken, "create_fact", {
+      tags: ["general"],
+      type: "basic",
+      front: "x",
+      back: "y",
+      documentId: otherDocumentId,
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain(ErrorMessage.DocumentNotFound);
+  });
+});
+
+describe("the update_fact tool", () => {
+  it("changes only the given fields and keeps the Card schedule", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, { tags: ["pets"] });
+    const before = await t.run((ctx) => ctx.db.query("cards").first());
+    const fact = await callToolJson<FactView>(t, adminToken, "update_fact", {
+      id,
+      back: "A pet",
+    });
+    expect(fact).toMatchObject({ id, front: "What is a cat?", back: "A pet", tags: ["pets"] });
+    const after = await t.run((ctx) => ctx.db.query("cards").first());
+    expect(after?.schedule).toEqual(before?.schedule);
+  });
+
+  it("changes the Tags and the Fact type", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, { tags: ["pets"] });
+    const fact = await callToolJson<FactView>(t, adminToken, "update_fact", {
+      id,
+      type: "basicReverse",
+      tags: ["animals"],
+    });
+    expect(fact).toMatchObject({ type: "basicReverse", tags: ["animals"] });
+    const cards = await t.run((ctx) => ctx.db.query("cards").collect());
+    expect(cards).toHaveLength(2);
+  });
+
+  it("refuses an empty Front and a Fact of another user", async () => {
+    const { t, adminToken, otherAdminToken } = await setup();
+    const id = await createFact(t, adminToken);
+    const empty = await callTool(t, adminToken, "update_fact", { id, front: " " });
+    expect(empty.content[0].text).toContain(FactError.EmptyFront);
+    const other = await callTool(t, otherAdminToken, "update_fact", { id, front: "x" });
+    expect(other.isError).toBe(true);
+    expect(other.content[0].text).toContain(ErrorMessage.FactNotFound);
+    const bad = await callTool(t, adminToken, "update_fact", { id: "nope", front: "x" });
+    expect(bad.content[0].text).toContain(ErrorMessage.FactNotFound);
+  });
+});
+
+describe("the search_facts tool", () => {
+  it("finds Facts by text, ignoring case, in the Front or the Back", async () => {
+    const { t, adminToken } = await setup();
+    await createFact(t, adminToken, { front: "Capital of France", back: "Paris" });
+    await createFact(t, adminToken, { front: "Capital of Peru", back: "Lima" });
+    const byFront = await callToolJson<FactView[]>(t, adminToken, "search_facts", {
+      text: "FRANCE",
+    });
+    expect(byFront.map((fact) => fact.back)).toEqual(["Paris"]);
+    const byBack = await callToolJson<FactView[]>(t, adminToken, "search_facts", {
+      text: "lima",
+    });
+    expect(byBack.map((fact) => fact.front)).toEqual(["Capital of Peru"]);
+  });
+
+  it("finds Facts by Tag, and by Tag with text", async () => {
+    const { t, adminToken } = await setup();
+    await createFact(t, adminToken, { front: "A", tags: ["Geo"] });
+    await createFact(t, adminToken, { front: "B", tags: ["Geo"] });
+    await createFact(t, adminToken, { front: "C", tags: ["Other"] });
+    const byTag = await callToolJson<FactView[]>(t, adminToken, "search_facts", {
+      tag: "geo",
+    });
+    expect(byTag.map((fact) => fact.front).sort()).toEqual(["A", "B"]);
+    const both = await callToolJson<FactView[]>(t, adminToken, "search_facts", {
+      tag: "geo",
+      text: "b",
+    });
+    expect(both.map((fact) => fact.front)).toEqual(["B"]);
+    const none = await callToolJson<FactView[]>(t, adminToken, "search_facts", {
+      tag: "unknown",
+    });
+    expect(none).toEqual([]);
+  });
+
+  it("applies the limit and refuses a limit above 50 or no criteria", async () => {
+    const { t, adminToken } = await setup();
+    for (const front of ["a1", "a2", "a3"]) await createFact(t, adminToken, { front });
+    const limited = await callToolJson<FactView[]>(t, adminToken, "search_facts", {
+      text: "a",
+      limit: 2,
+    });
+    expect(limited).toHaveLength(2);
+    const high = await callTool(t, adminToken, "search_facts", { text: "a", limit: 51 });
+    expect(high.isError).toBe(true);
+    const none = await callTool(t, adminToken, "search_facts", {});
+    expect(none.isError).toBe(true);
+  });
+});
+
+describe("the list_due tool", () => {
+  it("lists new Cards with their Facts and applies the limit", async () => {
+    const { t, adminToken } = await setup();
+    await createFact(t, adminToken, { type: "basicReverse", tags: ["pets"] });
+    const all = await callToolJson<
+      { cardId: string; direction: string; prompt: string; fact: FactView }[]
+    >(t, adminToken, "list_due", {});
+    expect(all).toHaveLength(2);
+    expect(all[0].fact).toMatchObject({ front: "What is a cat?", tags: ["pets"] });
+    const one = await callToolJson<unknown[]>(t, adminToken, "list_due", { limit: 1 });
+    expect(one).toHaveLength(1);
+  });
+
+  it("refuses a limit above 100", async () => {
+    const { t, adminToken } = await setup();
+    const result = await callTool(t, adminToken, "list_due", { limit: 101 });
+    expect(result.isError).toBe(true);
+  });
+});
+
+describe("the Fact tools and a token of another user", () => {
+  it("do not show the Facts of another user", async () => {
+    const { t, adminToken, otherAdminToken } = await setup();
+    await createFact(t, adminToken, { tags: ["pets"] });
+    expect(
+      await callToolJson<unknown[]>(t, otherAdminToken, "search_facts", { text: "cat" })
+    ).toEqual([]);
+    expect(
+      await callToolJson<unknown[]>(t, otherAdminToken, "search_facts", { tag: "pets" })
+    ).toEqual([]);
+    expect(await callToolJson<unknown[]>(t, otherAdminToken, "list_due", {})).toEqual([]);
+  });
+});
+
+describe("the Fact tools with a Multiple choice Fact", () => {
+  const multipleChoice = {
+    type: "multipleChoice",
+    front: "Which animal barks?",
+    back: undefined,
+    choices: ["Cat", "Dog", "Cow"],
+    answerIndex: 1,
+    explanation: "Dogs bark.",
+  };
+
+  it("makes one Card and keeps the Choices, the answer and the explanation", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, multipleChoice);
+    const fact = await callToolJson<FactView & { choices: string[]; answerIndex: number }>(
+      t,
+      adminToken,
+      "update_fact",
+      { id }
+    );
+    expect(fact).toMatchObject({
+      type: "multipleChoice",
+      back: "Dog",
+      choices: ["Cat", "Dog", "Cow"],
+      answerIndex: 1,
+      explanation: "Dogs bark.",
+    });
+    const cards = await t.run(async (ctx) => await ctx.db.query("cards").collect());
+    expect(cards).toHaveLength(1);
+  });
+
+  it("changes only the answer and keeps the Choices", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, multipleChoice);
+    const fact = await callToolJson<FactView & { choices: string[]; answerIndex: number }>(
+      t,
+      adminToken,
+      "update_fact",
+      { id, answerIndex: 2 }
+    );
+    expect(fact).toMatchObject({ back: "Cow", choices: ["Cat", "Dog", "Cow"], answerIndex: 2 });
+  });
+
+  it("drops the Choices when the type changes to Basic", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken, multipleChoice);
+    const fact = await callToolJson<FactView & { choices?: string[] }>(
+      t,
+      adminToken,
+      "update_fact",
+      { id, type: "basic" }
+    );
+    expect(fact).toMatchObject({ type: "basic", back: "Dog" });
+    expect(fact.choices).toBeUndefined();
+  });
+
+  it("refuses an answer index outside the Choices and Choices on a Basic Fact", async () => {
+    const { t, adminToken } = await setup();
+    const badIndex = await callTool(t, adminToken, "create_fact", {
+      ...multipleChoice,
+      answerIndex: 3,
+      tags: ["general"],
+    });
+    expect(badIndex.isError).toBe(true);
+    const basicWithChoices = await callTool(t, adminToken, "create_fact", {
+      type: "basic",
+      front: "Q",
+      back: "A",
+      choices: ["A", "B"],
+      answerIndex: 0,
+      tags: ["general"],
+    });
+    expect(basicWithChoices.isError).toBe(true);
   });
 });

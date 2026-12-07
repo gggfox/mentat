@@ -1,7 +1,10 @@
 import { v } from "convex/values";
 
+/** The type of thing that a Document holds. */
 export const DocumentKind = {
   WebPage: "webPage",
+  BlockedLink: "blockedLink",
+  Pdf: "pdf",
   YouTube: "youtube",
 } as const;
 
@@ -9,6 +12,8 @@ export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
 
 export const documentKindValidator = v.union(
   v.literal(DocumentKind.WebPage),
+  v.literal(DocumentKind.BlockedLink),
+  v.literal(DocumentKind.Pdf),
   v.literal(DocumentKind.YouTube)
 );
 
@@ -37,3 +42,22 @@ export const documentStatusValidator = v.union(
 export const MAX_NOTE_LENGTH = 2000;
 
 export const MAX_LISTED_SECTIONS = 500;
+
+export const ProgressStage = {
+  Reading: "reading",
+  Extracting: "extracting",
+  Embedding: "embedding",
+} as const;
+
+export type ProgressStage = (typeof ProgressStage)[keyof typeof ProgressStage];
+
+/** The progress of the background work. `done` and `total` count pages or Chunks, by stage. */
+export const progressValidator = v.object({
+  stage: v.union(
+    v.literal(ProgressStage.Reading),
+    v.literal(ProgressStage.Extracting),
+    v.literal(ProgressStage.Embedding)
+  ),
+  done: v.number(),
+  total: v.number(),
+});

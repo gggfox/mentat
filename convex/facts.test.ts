@@ -120,7 +120,6 @@ describe("facts.create", () => {
 
     const fact = await t.run((ctx) => ctx.db.get(factId));
     expect(fact?.front).toBe("front");
-    expect(fact?.tags).toBeUndefined();
     expect(await getFactTagNames(t, factId)).toEqual(["b", "a"]);
   });
 
@@ -293,17 +292,14 @@ describe("facts.update", () => {
     expect(await getReviews(t, reverse._id)).toEqual([]);
   });
 
-  it("replaces the Tag links and removes the old Tag strings", async () => {
+  it("replaces the Tag links", async () => {
     const { t, user } = setup();
-    const factId = await t.run((ctx) =>
-      ctx.db.insert("facts", { userId: USER, ...basicFact, tags: ["old"] })
-    );
+    const factId = await user.mutation(api.facts.create, { ...basicFact, tags: ["old"] });
 
     await user.mutation(api.facts.update, { id: factId, ...basicFact, tags: ["b", "a"] });
     await user.mutation(api.facts.update, { id: factId, ...basicFact, tags: ["a", "c"] });
 
     expect(await getFactTagNames(t, factId)).toEqual(["a", "c"]);
-    expect((await t.run((ctx) => ctx.db.get(factId)))?.tags).toBeUndefined();
   });
 
   it("refuses a Fact of another user", async () => {
@@ -354,5 +350,115 @@ describe("facts.remove", () => {
     await expect(
       otherUser.mutation(api.facts.remove, { id: factId })
     ).rejects.toThrow(ErrorMessage.FactNotFound);
+  });
+});
+
+describe("Multiple choice Facts", () => {
+  const multipleChoiceFact = {
+    type: FactType.MultipleChoice,
+    front: "Which scheduler does Mentat use?",
+    choices: [" SM-2 ", "FSRS", "Leitner"],
+    answerIndex: 1,
+    explanation: " FSRS models memory. ",
+    tags: ["learning"],
+  };
+
+  it("makes one Card and saves the correct Choice as the Back", async () => {
+    const { t, user } = setup();
+
+    const factId = await user.mutation(api.facts.create, multipleChoiceFact);
+
+    const fact = await t.run((ctx) => ctx.db.get(factId));
+    expect(fact).toMatchObject({
+      back: "FSRS",
+      choices: ["SM-2", "FSRS", "Leitner"],
+      answerIndex: 1,
+      explanation: "FSRS models memory.",
+    });
+    expect(await getCards(t, factId)).toHaveLength(1);
+  });
+
+  it("accepts 2 and 6 Choices and refuses 1 and 7", async () => {
+    const { user } = setup();
+    const make = (count: number) =>
+      user.mutation(api.facts.create, {
+        ...multipleChoiceFact,
+        choices: Array.from({ length: count }, (_, i) => `Choice ${i}`),
+        answerIndex: 0,
+      });
+
+    await make(2);
+    await make(6);
+    await expect(make(1)).rejects.toThrow(FactError.ChoiceCount);
+    await expect(make(7)).rejects.toThrow(FactError.ChoiceCount);
+  });
+
+  it("refuses missing Choices, empty and duplicate Choices", async () => {
+    const { user } = setup();
+    const { choices: _choices, ...withoutChoices } = multipleChoiceFact;
+
+    await expect(user.mutation(api.facts.create, withoutChoices)).rejects.toThrow(
+      FactError.ChoiceCount
+    );
+    await expect(
+      user.mutation(api.facts.create, { ...multipleChoiceFact, choices: ["A", " "] })
+    ).rejects.toThrow(FactError.EmptyChoice);
+    await expect(
+      user.mutation(api.facts.create, { ...multipleChoiceFact, choices: ["A", " A "] })
+    ).rejects.toThrow(FactError.DuplicateChoice);
+  });
+
+  it("refuses an Answer that is not the index of a Choice", async () => {
+    const { user } = setup();
+
+    for (const answerIndex of [-1, 3, 1.5, undefined]) {
+      await expect(
+        user.mutation(api.facts.create, { ...multipleChoiceFact, answerIndex })
+      ).rejects.toThrow(FactError.AnswerOutOfRange);
+    }
+  });
+
+  it("refuses Choices on a Basic Fact", async () => {
+    const { user } = setup();
+
+    await expect(
+      user.mutation(api.facts.create, { ...basicFact, choices: ["A", "B"] })
+    ).rejects.toThrow(FactError.ChoicesOnWrongType);
+  });
+
+  it("refuses a Choice that is too long", async () => {
+    const { user } = setup();
+
+    await expect(
+      user.mutation(api.facts.create, {
+        ...multipleChoiceFact,
+        choices: ["A", "x".repeat(MAX_FIELD_LENGTH + 1)],
+        answerIndex: 0,
+      })
+    ).rejects.toThrow(FactError.FieldTooLong);
+  });
+
+  it("clears the Choices when the Fact changes to Basic", async () => {
+    const { t, user } = setup();
+    const id = await user.mutation(api.facts.create, multipleChoiceFact);
+
+    await user.mutation(api.facts.update, { id, ...basicFact });
+
+    const fact = await t.run((ctx) => ctx.db.get(id));
+    expect(fact?.choices).toBeUndefined();
+    expect(fact?.answerIndex).toBeUndefined();
+    expect(await getCards(t, id)).toHaveLength(1);
+  });
+
+  it("puts the Choices in the review queue", async () => {
+    const { user } = setup();
+    await user.mutation(api.facts.create, multipleChoiceFact);
+
+    const queue = await user.query(api.cards.due, { dayStart: NOW - 1000 });
+
+    expect(queue.newCards[0]).toMatchObject({
+      prompt: multipleChoiceFact.front,
+      multipleChoice: { choices: ["SM-2", "FSRS", "Leitner"], answerIndex: 1 },
+    });
   });
 });

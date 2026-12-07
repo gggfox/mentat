@@ -5,7 +5,12 @@ import { Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "lucide-react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { DocumentStatus } from "../../../convex/library/document";
+import {
+  DocumentKind,
+  DocumentStatus,
+  ProgressStage,
+} from "../../../convex/library/document";
+import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { errorMessage, formatDate, siteName } from "./format";
@@ -34,7 +39,8 @@ export function DocumentRow({
   ref,
 }: Readonly<DocumentRowProps>) {
   const title = document.title ?? document.url;
-  const site = siteName(document.url);
+  const isPdf = document.kind === DocumentKind.Pdf;
+  const site = isPdf ? "PDF" : siteName(document.url);
   const suggestTags = useMutation(api.documents.suggestTags);
   const [editing, setEditing] = useState(false);
 
@@ -53,18 +59,24 @@ export function DocumentRow({
       </div>
 
       <div className="library-row-body">
-        <a
-          className="library-row-title"
-          href={document.url}
-          target="_blank"
-          rel="noreferrer noopener"
-          title={title}
-        >
-          {title}
-        </a>
+        {isPdf ? (
+          <span className="library-row-title" title={title}>
+            {title}
+          </span>
+        ) : (
+          <a
+            className="library-row-title"
+            href={document.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            title={title}
+          >
+            {title}
+          </a>
+        )}
         <div className="library-row-meta">
-          <StatusBadge status={document.status} />
-          <span>{site}</span>
+          <StatusBadge status={document.status} progress={document.progress} />
+          <span>{document.platform ? BLOCKED_PLATFORM_LABEL[document.platform] : site}</span>
           <span aria-hidden>·</span>
           <span>{formatDate(document._creationTime)}</span>
         </div>
@@ -132,13 +144,24 @@ export function DocumentRow({
   );
 }
 
-function StatusBadge({ status }: Readonly<{ status: DocumentStatus }>) {
+function progressLabel(progress: LibraryDocument["progress"]): string {
+  if (!progress) return "Extracting";
+  if (progress.stage === ProgressStage.Reading) return "Reading the PDF";
+  const unit = progress.stage === ProgressStage.Extracting ? "pages" : "text parts";
+  const verb = progress.stage === ProgressStage.Extracting ? "Extracting" : "Embedding";
+  return `${verb} ${progress.done} of ${progress.total} ${unit}`;
+}
+
+function StatusBadge({
+  status,
+  progress,
+}: Readonly<{ status: DocumentStatus; progress: LibraryDocument["progress"] }>) {
   // A ready Document is the normal case, so it shows no badge.
   if (status === DocumentStatus.Ready) return null;
   if (status === DocumentStatus.Pending) {
     return (
       <span className="library-status pending">
-        <Loader2 size={11} className="spin" aria-hidden /> Extracting
+        <Loader2 size={11} className="spin" aria-hidden /> {progressLabel(progress)}
       </span>
     );
   }

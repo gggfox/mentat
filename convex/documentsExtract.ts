@@ -6,6 +6,7 @@ import { internalAction } from "./_generated/server";
 import { DocumentKind } from "./library/document";
 import { extractArticle } from "./library/extractArticle";
 import { parseYoutubeLink } from "./library/linkKind";
+import { fetchPreview, previewText } from "./library/preview";
 import { fetchYoutubeTranscript } from "./library/youtube";
 
 const FETCH_TIMEOUT_MS = 20_000;
@@ -32,8 +33,9 @@ export const extract = internalAction({
       const article =
         document.kind === DocumentKind.YouTube
           ? await extractYoutube(document.cleanUrl)
-          : extractArticle(await fetchPage(document.cleanUrl), document.cleanUrl);
-      if (!article.text) throw new Error("The page has no text.");
+          : document.kind === DocumentKind.BlockedLink
+            ? await blockedLinkArticle(document.cleanUrl, document.note)
+            : extractWebPage(await fetchPage(document.cleanUrl), document.cleanUrl);
 
       const textFileId = await ctx.storage.store(
         new Blob([article.text], { type: "text/plain; charset=utf-8" })
@@ -58,6 +60,20 @@ async function extractYoutube(
   const youtube = parseYoutubeLink(link);
   if (!youtube) throw new Error("The link is not a YouTube video.");
   return await fetchYoutubeTranscript(youtube.videoId);
+}
+
+function extractWebPage(html: string, url: string) {
+  const article = extractArticle(html, url);
+  if (!article.text) throw new Error("The page has no text.");
+  return article;
+}
+
+/** The text is the note plus the public preview. A failed preview leaves the note. */
+async function blockedLinkArticle(url: string, note: string | undefined) {
+  const preview = await fetchPreview(url);
+  const text = previewText(note, preview);
+  if (!text) throw new Error("The Document has no note and no preview.");
+  return { title: preview?.title ?? note?.slice(0, 80) ?? url, text };
 }
 
 async function fetchPage(url: string): Promise<string> {

@@ -10,10 +10,17 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { deleteSectionsAndChunks } from "./chunks";
+import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
-import { detectLinkKind, parseYoutubeLink, youtubeWatchUrl } from "./library/linkKind";
 import {
+  blockedPlatform,
+  detectLinkKind,
+  parseYoutubeLink,
+  youtubeWatchUrl,
+} from "./library/linkKind";
+import {
+  DocumentKind,
   DocumentStatus,
   MAX_LISTED_SECTIONS,
   MAX_NOTE_LENGTH,
@@ -45,8 +52,10 @@ export const list = query({
         title: document.title,
         note: document.note,
         kind: document.kind,
+        platform: blockedPlatform(document.url),
         status: document.status,
         error: document.error,
+        progress: document.progress,
         tags: await getDocumentTags(ctx, document._id),
       }))
     );
@@ -157,12 +166,14 @@ async function saveDocument(
   }
 
   const note = args.note?.trim().slice(0, MAX_NOTE_LENGTH) || undefined;
+  const blocked = blockedPlatform(clean) !== null;
+  if (blocked && !note) throw new Error(ErrorMessage.NoteRequired);
   const documentId = await ctx.db.insert("documents", {
     userId,
     url: args.url.trim(),
     cleanUrl: clean,
     note,
-    kind: detectLinkKind(args.url),
+    kind: detectLinkKind(clean),
     status: DocumentStatus.Pending,
   });
   await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
@@ -228,6 +239,10 @@ export const retry = mutation({
     if (document.status !== DocumentStatus.Failed) {
       throw new Error(ErrorMessage.DocumentNotFailed);
     }
+    if (document.kind === DocumentKind.Pdf) {
+      await restartPdf(ctx, document);
+      return;
+    }
     await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
     await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
       documentId: id,
@@ -242,6 +257,7 @@ export const remove = mutation({
     const userId = await requireAdmin(ctx);
     const document = await getOwnDocument(ctx, userId, id);
     if (document.textFileId) await ctx.storage.delete(document.textFileId);
+    await deletePdfFiles(ctx, document, true);
     await deleteSectionsAndChunks(ctx, id);
     await deleteDocumentTags(ctx, id);
     await ctx.db.delete(id);
@@ -254,7 +270,11 @@ export const getForExtraction = internalQuery({
   handler: async (ctx, { documentId }) => {
     const document = await ctx.db.get(documentId);
     if (document?.status !== DocumentStatus.Pending) return null;
-    return { cleanUrl: document.cleanUrl, kind: document.kind };
+    return {
+      cleanUrl: document.cleanUrl,
+      kind: document.kind,
+      note: document.note,
+    };
   },
 });
 

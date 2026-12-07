@@ -4,6 +4,10 @@ import { AlertTriangle, Link2, Plus, X } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_NOTE_LENGTH } from "../../../convex/library/document";
+import {
+  BLOCKED_PLATFORM_LABEL,
+  blockedPlatform,
+} from "../../../convex/library/linkKind";
 import { Button, Input, TextArea } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { errorMessage } from "./format";
@@ -29,8 +33,12 @@ export function Composer({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const platform = blockedPlatform(url);
+  const noteRequired = platform !== null;
+  const noteMissing = noteRequired && !note.trim();
+
   const handleSave = async () => {
-    if (!url.trim() || saving) return;
+    if (!url.trim() || saving || noteMissing) return;
     setSaving(true);
     setError(null);
     onDuplicate(null);
@@ -74,7 +82,7 @@ export function Composer({
           <Button
             size="sm"
             onClick={handleSave}
-            disabled={!url.trim()}
+            disabled={!url.trim() || noteMissing}
             loading={saving}
           >
             Save
@@ -82,16 +90,20 @@ export function Composer({
         }
       />
 
-      {showNote && (
+      {(showNote || noteRequired) && (
         <TextArea
-          autoFocus
+          autoFocus={!noteRequired}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleSave();
             if (e.key === "Escape") closeNote();
           }}
-          placeholder="Why do you save this? (optional)"
+          placeholder={
+            noteRequired
+              ? "Add a note (required)"
+              : "Why do you save this? (optional)"
+          }
           aria-label="Note"
           maxLength={MAX_NOTE_LENGTH}
           rows={2}
@@ -99,7 +111,12 @@ export function Composer({
       )}
 
       <div className="library-composer-footer">
-        {showNote ? (
+        {noteRequired ? (
+          <span role="status">
+            {BLOCKED_PLATFORM_LABEL[platform]} blocks the app. Your note and
+            the public preview are the text.
+          </span>
+        ) : showNote ? (
           <Button variant="ghost" size="sm" icon={X} onClick={closeNote}>
             Remove note
           </Button>

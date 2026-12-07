@@ -4,9 +4,10 @@ import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
 import { hashAccessToken } from "./accessTokens";
 import { libraryTools } from "./library/mcpTools";
+import { factTools } from "./review/mcpTools";
 import type { McpTool, McpToolContext } from "./mcpTool";
 
-const TOOLS: McpTool[] = [...libraryTools];
+const TOOLS: McpTool[] = [...libraryTools, ...factTools];
 
 /** Makes a new server for each request. Convex keeps no state between requests. */
 function createServer(context: McpToolContext): McpServer {

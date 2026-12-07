@@ -1,0 +1,266 @@
+// @vitest-environment edge-runtime
+/// <reference types="vite/client" />
+import { convexTest } from "convex-test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { buildPdf } from "../tests/pdfFixture";
+import { api, internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { UNUSED_UPLOAD_LIMITS } from "./documentsPdf";
+import { Role } from "./lib";
+import { DocumentStatus } from "./library/document";
+import { EMBEDDING_CONFIG } from "./library/embed";
+import { PDF_LIMITS, SCANNED_PDF_ERROR } from "./library/pdfPlan";
+import schema from "./schema";
+
+const modules = import.meta.glob("./**/*.ts");
+
+const ADMIN = "admin-user";
+const FILLER = "The quick brown fox jumps over the lazy dog. ".repeat(36);
+
+let embeddingInputs: number[] = [];
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+  embeddingInputs = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      const body = JSON.parse(init.body as string) as { input?: string[] };
+      if (!url.includes("embeddings")) {
+        return new Response(
+          JSON.stringify({
+            choices: [{ message: { content: '{"tags":["foxes"]}' } }],
+          })
+        );
+      }
+      embeddingInputs.push(body.input?.length ?? 0);
+      return new Response(
+        JSON.stringify({
+          data: (body.input ?? []).map((_, index) => ({
+            index,
+            embedding: new Array<number>(EMBEDDING_CONFIG.dimensions).fill(0.1),
+          })),
+          usage: { prompt_tokens: 10, cost: 0.001 },
+        })
+      );
+    })
+  );
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+async function setup() {
+  const t = convexTest(schema, modules);
+  await t.run((ctx) => ctx.db.insert("userRoles", { userId: ADMIN, role: Role.Admin }));
+  return { t, admin: t.withIdentity({ subject: ADMIN }) };
+}
+
+type Setup = Awaited<ReturnType<typeof setup>>;
+
+async function upload(
+  { t, admin }: Setup,
+  bytes: Uint8Array,
+  fileName = "book.pdf"
+) {
+  const storageId = await t.run((ctx) =>
+    ctx.storage.store(new Blob([bytes], { type: "application/pdf" }))
+  );
+  return await admin.mutation(api.documentsPdf.register, { storageId, fileName });
+}
+
+async function uploadSaved(s: Setup, bytes: Uint8Array, fileName?: string) {
+  const result = await upload(s, bytes, fileName);
+  if (result.rejected) throw new Error(result.reason);
+  return result;
+}
+
+async function runAll(t: Setup["t"]) {
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+}
+
+async function load(t: Setup["t"], id: Id<"documents">) {
+  return await t.run(async (ctx) => ({
+    document: await ctx.db.get(id),
+    chunks: await ctx.db
+      .query("chunks")
+      .withIndex("by_documentId", (q) => q.eq("documentId", id))
+      .collect(),
+    sections: await ctx.db
+      .query("sections")
+      .withIndex("by_documentId", (q) => q.eq("documentId", id))
+      .collect(),
+    files: (await ctx.db.system.query("_storage").collect()).length,
+  }));
+}
+
+describe("PDF upload", () => {
+  it("turns a long PDF into a ready Document in batches", async () => {
+    const s = await setup();
+    const pageCount = 500;
+    const pages = Array.from({ length: pageCount }, (_, i) => `Page ${i + 1}. ${FILLER}`);
+    const result = await uploadSaved(
+      s,
+      buildPdf(pages, [
+        { title: "Intro", page: 0 },
+        { title: "Main", page: 5 },
+      ])
+    );
+    expect(result.duplicate).toBe(false);
+
+    await runAll(s.t);
+
+    const { document, chunks, sections, files } = await load(s.t, result.documentId);
+    expect(document).toMatchObject({
+      status: DocumentStatus.Ready,
+      kind: "pdf",
+      title: "book",
+    });
+    expect(document?.progress).toBeUndefined();
+    expect(document?.pdf?.partFileIds).toEqual([]);
+    expect(document?.pdf?.pageCount).toBe(pageCount);
+    const headings = sections.map((section) => section.heading);
+    expect(headings[0]).toBe("Intro");
+    expect(headings).toContain("Main (part 1 of 20)");
+    expect(chunks.length).toBeGreaterThan(PDF_LIMITS.chunksPerEmbedBatch);
+    expect(embeddingInputs.reduce((a, b) => a + b, 0)).toBe(chunks.length);
+    expect(embeddingInputs.length).toBeGreaterThan(2);
+    expect(files).toBe(2);
+  }, 60_000);
+
+  it("finds a duplicate by the file hash and deletes the new file", async () => {
+    const s = await setup();
+    const bytes = buildPdf([`One. ${FILLER}`]);
+    const first = await uploadSaved(s, bytes, "a.pdf");
+    const second = await uploadSaved(s, bytes, "renamed.pdf");
+
+    expect(second).toEqual({
+      rejected: false,
+      documentId: first.documentId,
+      duplicate: true,
+    });
+    const { files } = await load(s.t, first.documentId);
+    expect(files).toBe(1);
+  });
+
+  it("fails a scanned PDF with the cause", async () => {
+    const s = await setup();
+    const result = await uploadSaved(s, buildPdf(["", "", ""]));
+
+    await runAll(s.t);
+
+    const { document, files } = await load(s.t, result.documentId);
+    expect(document?.status).toBe(DocumentStatus.Failed);
+    expect(document?.error).toBe(SCANNED_PDF_ERROR);
+    expect(document?.error).toContain("scanned PDF");
+    expect(files).toBe(1);
+  });
+
+  it("fails a file that is not a PDF", async () => {
+    const s = await setup();
+    const result = await uploadSaved(s, new TextEncoder().encode("hello"));
+    await runAll(s.t);
+    const { document } = await load(s.t, result.documentId);
+    expect(document?.status).toBe(DocumentStatus.Failed);
+    expect(document?.error).toContain("not a PDF");
+  });
+
+  it("refuses a file over the size limit and deletes it", async () => {
+    const s = await setup();
+    const result = await upload(s, new Uint8Array(PDF_LIMITS.maxFileBytes + 1));
+    expect(result).toEqual({ rejected: true, reason: expect.stringContaining("larger than") });
+    const files = await s.t.run(
+      async (ctx) => (await ctx.db.system.query("_storage").collect()).length
+    );
+    expect(files).toBe(0);
+  });
+
+  it("starts the work again when the user retries a failed PDF", async () => {
+    const s = await setup();
+    const result = await uploadSaved(s, buildPdf(["", ""]));
+    await runAll(s.t);
+
+    await s.admin.mutation(api.documents.retry, { id: result.documentId });
+
+    const { document } = await load(s.t, result.documentId);
+    expect(document).toMatchObject({ status: DocumentStatus.Pending });
+    expect(document?.progress?.stage).toBe("reading");
+    await runAll(s.t);
+    const after = await load(s.t, result.documentId);
+    expect(after.document?.status).toBe(DocumentStatus.Failed);
+  });
+
+  it("deletes the uploaded file and the text when the user deletes the Document", async () => {
+    const s = await setup();
+    const result = await uploadSaved(s, buildPdf([`One. ${FILLER}`]));
+    await runAll(s.t);
+
+    await s.admin.mutation(api.documents.remove, { id: result.documentId });
+
+    const { files, chunks } = await load(s.t, result.documentId);
+    expect(files).toBe(0);
+    expect(chunks).toEqual([]);
+  });
+});
+
+describe("documentsPdf.deleteUnusedUploads", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  function store({ t }: Setup, type?: string) {
+    vi.setSystemTime(Date.now() + 1);
+    return t.run((ctx) => ctx.storage.store(new Blob(["x"], type ? { type } : {})));
+  }
+
+  async function fileIds({ t }: Setup) {
+    return t.run(async (ctx) =>
+      (await ctx.db.system.query("_storage").collect()).map((file) => file._id)
+    );
+  }
+
+  function sweep({ t }: Setup) {
+    return t.mutation(internal.documentsPdf.deleteUnusedUploads, {});
+  }
+
+  it("deletes only an old PDF upload that no Document uses", async () => {
+    const s = await setup();
+    const unused = await store(s, "application/pdf");
+    const saved = await uploadSaved(s, buildPdf([`One. ${FILLER}`]));
+    const picture = await store(s, "image/png");
+    const text = await store(s, "text/plain; charset=utf-8");
+    const untyped = await store(s);
+    vi.setSystemTime(Date.now() + DAY + 1);
+    const young = await store(s, "application/pdf");
+
+    expect(await sweep(s)).toEqual({ checked: 5, deleted: 1 });
+
+    const ids = await fileIds(s);
+    expect(ids).not.toContain(unused);
+    expect(ids).toEqual(expect.arrayContaining([picture, text, untyped, young]));
+    const document = await s.t.run((ctx) => ctx.db.get(saved.documentId));
+    expect(ids).toContain(document?.fileId);
+  });
+
+  it("checks at most 100 files in each run and continues after the last one", async () => {
+    const s = await setup();
+    const count = UNUSED_UPLOAD_LIMITS.filesPerRun + 1;
+    for (let i = 0; i < count; i++) await store(s, "application/pdf");
+    vi.setSystemTime(Date.now() + DAY + 1);
+
+    expect(await sweep(s)).toEqual({ checked: 100, deleted: 100 });
+    expect(await fileIds(s)).toHaveLength(1);
+    expect(await sweep(s)).toEqual({ checked: 1, deleted: 1 });
+    expect(await sweep(s)).toEqual({ checked: 0, deleted: 0 });
+  });
+
+  it("does not check a file two times", async () => {
+    const s = await setup();
+    await store(s, "image/png");
+    vi.setSystemTime(Date.now() + DAY + 1);
+
+    expect(await sweep(s)).toEqual({ checked: 1, deleted: 0 });
+    expect(await sweep(s)).toEqual({ checked: 0, deleted: 0 });
+  });
+});

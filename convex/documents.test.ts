@@ -114,6 +114,48 @@ describe("documents.save", () => {
     });
   });
 
+  it("needs a note for a link on a blocked platform", async () => {
+    const { admin } = await setup();
+
+    await expect(
+      admin.mutation(api.documents.save, { url: "https://www.tiktok.com/@a/video/1" })
+    ).rejects.toThrow(ErrorMessage.NoteRequired);
+    await expect(
+      admin.mutation(api.documents.save, {
+        url: "https://www.tiktok.com/@a/video/1",
+        note: "   ",
+      })
+    ).rejects.toThrow(ErrorMessage.NoteRequired);
+  });
+
+  it("saves a blocked platform link with the blockedLink kind and lists the platform", async () => {
+    const { t, admin } = await setup();
+
+    const result = await admin.mutation(api.documents.save, {
+      url: "https://www.instagram.com/p/abc/?igshid=1",
+      note: "recipe idea",
+    });
+
+    const document = await t.run((ctx) => ctx.db.get(result.documentId));
+    expect(document).toMatchObject({ kind: "blockedLink", note: "recipe idea" });
+    const [listed] = await admin.query(api.documents.list, {});
+    expect(listed.platform).toBe("instagram");
+  });
+
+  it("gives the kind and the note to the extraction", async () => {
+    const { t, admin } = await setup();
+    const result = await admin.mutation(api.documents.save, {
+      url: "https://www.linkedin.com/posts/x",
+      note: "hiring post",
+    });
+
+    const job = await t.query(internal.documents.getForExtraction, {
+      documentId: result.documentId,
+    });
+
+    expect(job).toMatchObject({ kind: "blockedLink", note: "hiring post" });
+  });
+
   it("refuses a text that is not a web link", async () => {
     const { admin } = await setup();
 
