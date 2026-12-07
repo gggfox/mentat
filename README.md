@@ -1,84 +1,70 @@
-# Starter Template with Convex
+# Mentat
 
-This is a minimal starter template using [Convex](https://docs.convex.dev/quickstart/react-native).
+Mentat is a personal assistant app for one person. It runs in the browser and installs as a PWA. For the terms, see [GLOSSARY.md](GLOSSARY.md). For the product goals, see [PRODUCT.md](PRODUCT.md).
 
-## Launch your own
+## What it does
 
-[![Launch with Expo](https://github.com/expo/examples/blob/master/.gh-assets/launch.svg?raw=true)](https://launch.expo.dev/?github=https://github.com/expo/examples/tree/master/with-convex)
+| Tab | Route | What it does |
+| --- | --- | --- |
+| Groceries | `/`, `/trip/$id` | Grocery trips with items, quantities and prices. |
+| Weight | `/weight` | Weight entries and a chart. |
+| Habits | `/habits` | Habits and daily habit entries. |
+| Library | `/library` | Saved links and text, with chunking, embeddings and vector search. Only an admin can use it. |
+| Profile | `/profile` | Account, theme and sign-out. |
 
-It includes the following a simple list of products that update in real-time. It works on Android, iOS and Web.
+The Library uses a hand-built RAG pipeline. See [ADR 0001](docs/adr/0001-hand-built-rag-pipeline.md).
 
-## Getting Started
+A spaced-repetition review feature (Facts and Cards, like Anki) is in progress. The plan is in issue #32.
 
-1. Create a new project using this template:
+Convex also serves an MCP endpoint at `/mcp` on the Convex site URL. Issue #7 tracks the MCP tools.
 
-   ```sh
-   npx create-expo-app --example with-convex
-   yarn create expo-app --example with-convex
-   pnpm create expo-app --example with-convex
-   bun create expo-app --example with-convex
-   ```
+## Stack
 
-## Running the app
+```mermaid
+flowchart LR
+  B[Browser / PWA] --> S[TanStack Start + React 19]
+  S --> C[(Convex)]
+  S -- /api/auth --> A[Better Auth on Convex]
+  C --> O[OpenRouter embeddings]
+  A --> R[Resend email]
+```
 
-- Install the dependencies:
+- **App:** TanStack Start, TanStack Router, React 19, Vite, `vite-plugin-pwa`.
+- **Backend:** Convex (database, functions, vector index, HTTP actions).
+- **Auth:** Better Auth through `@convex-dev/better-auth`. Email and password, and Google sign-in.
+- **Review:** `ts-fsrs` for the review schedule.
+- **Tests:** Vitest and `convex-test`.
+- **Package manager:** pnpm.
 
-  ```sh
-  npx expo install
-  ```
+## Setup
 
-- Set up a [Convex dev deployment](https://docs.convex.dev/quickstart/react-native):
+1. Install Node.js 22 or later, and pnpm 10.
+2. Run `pnpm install`.
+3. Run `pnpm exec convex dev`. It creates a Convex deployment and writes `.env.local`.
+4. Add the app variables to `.env.local`. See "Environment variables" in [CLAUDE.md](CLAUDE.md).
+5. Set the Convex variables with `pnpm exec convex env set <NAME> <value>`.
+6. In a second terminal, run `pnpm dev`.
+7. Open http://localhost:3000.
 
-  ```sh
-  npx convex dev
-  ```
+To give a user the admin role, run:
 
-  This will prompt you to log in with GitHub, create a project, and save your production and deployment URLs.
+```bash
+pnpm exec convex run userRoles:setRole '{"email": "you@example.com", "role": "admin"}'
+```
 
-  It will also create a `.env.local` file with neccessary env variables and a `convex/` folder for you to write your backend API functions in. The dev command will then continue running to sync your functions with your dev deployment in the cloud.
+## Scripts
 
-- Add sample products to your database
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Starts the Vite dev server on port 3000. |
+| `pnpm build` | Builds the app into `.output/`. |
+| `pnpm start` | Starts the built server from `.output/server/index.mjs`. |
+| `pnpm lint` | Type-checks the app and the `convex/` folder with `tsc`. |
+| `pnpm test` | Runs the Vitest tests once. |
 
-  ```sh
-  npx convex import --table products sampleData.jsonl
-  ```
+## Docs
 
-- Add convex queries
-
-  Create a new file named `products.ts` in the generated `convex/` folder and paste the following code:
-
-  ```ts
-  import { query, mutation } from "./_generated/server";
-  import { v } from "convex/values";
-
-  export const getProducts = query({
-    args: {},
-    handler: async (ctx) => {
-      return await ctx.db.query("products").collect();
-    },
-  });
-
-  export const purchase = mutation({
-    args: { id: v.id("products") },
-    handler: async (ctx, args) => {
-      const product = await ctx.db.get(args.id);
-      if (!product || product.quantity <= 0) return;
-      await ctx.db.patch(args.id, { quantity: product.quantity - 1 });
-    },
-  });
-  ```
-
-  Feel free to add more queries and mutations. Learn more about [queries with Convex](https://docs.convex.dev/functions/query-functions)
-
-- Start the development server:
-
-  ```sh
-  npx expo start
-  ```
-
-- In the terminal running the development server, press `i` to open the iOS simulator, `a` to open the Android device or emulator, or `w` to open the web browser.
-
-## Resources
-
-- [Convex React Native documentation](https://docs.convex.dev/quickstart/react-native)
-- [Expo documentation](https://docs.expo.dev/)
+- [CLAUDE.md](CLAUDE.md): rules for agents, commands and environment variables.
+- [GLOSSARY.md](GLOSSARY.md): the domain terms.
+- [docs/adr/](docs/adr/): the architecture decisions.
+- [docs/agents/](docs/agents/): the issue tracker and the triage labels.

@@ -1,0 +1,35 @@
+name: Bug
+description: The app does a thing that is different from the intended behavior, or shows an error
+type: Bug
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No secrets. Do not paste tokens, API keys or `.env.local` values.
+        Add the `escaped` label if you found the bug in normal use, not in a test.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you saw, and where (route, tab, browser or installed PWA).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Library tab.
+        2. Add the link …
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A screenshot, a console error or a Convex log line.

@@ -1,0 +1,16 @@
+name: Task
+description: A chore, docs, tooling or a refactor
+type: Task
+labels: [needs-triage]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we know that it is complete. A checklist is good.
