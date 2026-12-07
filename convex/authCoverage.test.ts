@@ -33,6 +33,9 @@ const ADMIN_FUNCTIONS = [
   "tags:list",
   "tags:merge",
   "usage:summary",
+  "written:create",
+  "written:get",
+  "written:update",
 ];
 
 type Kind = "query" | "mutation" | "action";
