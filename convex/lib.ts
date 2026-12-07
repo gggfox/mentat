@@ -26,6 +26,7 @@ export const ErrorMessage = {
   DocumentNotFound: "Document not found",
   InvalidLink: "Enter a web link that starts with http or https",
   DocumentNotFailed: "Only a failed Document can try again",
+  DocumentHasNoText: "The Document has no text yet",
   FactNotFound: "Fact not found",
   CardNotFound: "Card not found",
   CardPaused: "Unpause the Card before you grade it",

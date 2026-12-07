@@ -41,7 +41,7 @@ One part of the text of a Section. A search of the Library returns Chunks.
 _Avoid_: Segment, passage, fragment
 
 **Usage event**:
-A record of one indexing run or one search. It holds the embedding token count, the cost, and the time.
+A record of one indexing run, one search, or one LLM Tag selection. It holds the token count, the cost, and the time.
 _Avoid_: Log, metric, trace
 
 **Tag**:
@@ -49,7 +49,7 @@ A topic label on a Document or a Fact, for example "distributed systems". A Docu
 _Avoid_: Category, label, topic
 
 **Tag merge**:
-The act of joining two Tags into one, to remove a duplicate.
+The act of joining two Tags into one, to remove a duplicate. Each Document with the old Tag gets the new Tag, and the old Tag is deleted.
 _Avoid_: Tag rename, tag dedupe
 
 ### Review

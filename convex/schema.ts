@@ -45,6 +45,34 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"]),
 
+  /** The Tags of one user. See GLOSSARY.md. */
+  tags: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    /** The lowercase name. Two Tags of one user never have the same key. */
+    key: v.string(),
+  }).index("by_userId_and_key", ["userId", "key"]),
+
+  /** One Tag on one Document. The positions of a Document go from 0, the most relevant Tag first. */
+  documentTags: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    tagId: v.id("tags"),
+    position: v.number(),
+  })
+    .index("by_documentId_and_position", ["documentId", "position"])
+    .index("by_tagId", ["tagId"]),
+
+  /** One manual change of the Tags of a Document. The Tag eval uses these records as test data. */
+  tagEdits: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    /** The Tag names before the change, in order. */
+    before: v.array(v.string()),
+    /** The Tag names after the change, in order. */
+    after: v.array(v.string()),
+  }).index("by_userId", ["userId"]),
+
   /** A named part of a Document. See GLOSSARY.md. */
   sections: defineTable({
     userId: v.string(),
@@ -74,11 +102,11 @@ export default defineSchema({
       filterFields: ["userId"],
     }),
 
-  /** One indexing run or one search, with its embedding cost and its time. See GLOSSARY.md. */
+  /** One indexing run, one search, or one Tag selection, with its model cost and its time. See GLOSSARY.md. */
   usageEvents: defineTable({
     userId: v.string(),
     kind: usageKindValidator,
-    /** The Document of an indexing run. */
+    /** The Document of an indexing run or a Tag selection. */
     documentId: v.optional(v.id("documents")),
     /** The question of a search, cut to a short length. */
     question: v.optional(v.string()),
@@ -87,13 +115,13 @@ export default defineSchema({
     costUsd: v.number(),
     /** True when OpenRouter sent no cost, so the app calculated it from the price. */
     costIsEstimate: v.boolean(),
-    /** The count of embedding requests. */
+    /** The count of model requests. */
     requests: v.number(),
-    /** The time of the embedding calls only. */
+    /** The time of the model calls only. */
     embedMs: v.number(),
     /** The time of the full indexing run or the full search. */
     totalMs: v.number(),
-    /** Chunks made by an indexing run, or Chunks returned by a search. */
+    /** Chunks made by an indexing run, or Chunks returned by a search. It is 0 for a Tag selection. */
     chunkCount: v.number(),
     /** The score of the nearest Chunk of a search. */
     topScore: v.optional(v.number()),
