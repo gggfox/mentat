@@ -7,8 +7,10 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "node .output/server/index.mjs",
-    "lint": "tsc --noEmit && tsc -p convex --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit && tsc -p convex --noEmit",
+    "lint": "pnpm run typecheck",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@convex-dev/better-auth": "0.10.10",
@@ -36,6 +38,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-v8": "^5.1.1",
     "convex-test": "^0.0.73",
     "typescript": "~5.8.3",
     "vite": "^7.0.0",
