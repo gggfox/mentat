@@ -12,6 +12,7 @@ import type * as accessTokens from "../accessTokens.js";
 import type * as auth from "../auth.js";
 import type * as cards from "../cards.js";
 import type * as chunks from "../chunks.js";
+import type * as crons from "../crons.js";
 import type * as documents from "../documents.js";
 import type * as documentsExtract from "../documentsExtract.js";
 import type * as documentsIndex from "../documentsIndex.js";
@@ -59,6 +60,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   cards: typeof cards;
   chunks: typeof chunks;
+  crons: typeof crons;
   documents: typeof documents;
   documentsExtract: typeof documentsExtract;
   documentsIndex: typeof documentsIndex;

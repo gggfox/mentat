@@ -3,8 +3,9 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildPdf } from "../tests/pdfFixture";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
+import { UNUSED_UPLOAD_LIMITS } from "./documentsPdf";
 import { Role } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
@@ -202,5 +203,64 @@ describe("PDF upload", () => {
     const { files, chunks } = await load(s.t, result.documentId);
     expect(files).toBe(0);
     expect(chunks).toEqual([]);
+  });
+});
+
+describe("documentsPdf.deleteUnusedUploads", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  function store({ t }: Setup, type?: string) {
+    vi.setSystemTime(Date.now() + 1);
+    return t.run((ctx) => ctx.storage.store(new Blob(["x"], type ? { type } : {})));
+  }
+
+  async function fileIds({ t }: Setup) {
+    return t.run(async (ctx) =>
+      (await ctx.db.system.query("_storage").collect()).map((file) => file._id)
+    );
+  }
+
+  function sweep({ t }: Setup) {
+    return t.mutation(internal.documentsPdf.deleteUnusedUploads, {});
+  }
+
+  it("deletes only an old PDF upload that no Document uses", async () => {
+    const s = await setup();
+    const unused = await store(s, "application/pdf");
+    const saved = await uploadSaved(s, buildPdf([`One. ${FILLER}`]));
+    const picture = await store(s, "image/png");
+    const text = await store(s, "text/plain; charset=utf-8");
+    const untyped = await store(s);
+    vi.setSystemTime(Date.now() + DAY + 1);
+    const young = await store(s, "application/pdf");
+
+    expect(await sweep(s)).toEqual({ checked: 5, deleted: 1 });
+
+    const ids = await fileIds(s);
+    expect(ids).not.toContain(unused);
+    expect(ids).toEqual(expect.arrayContaining([picture, text, untyped, young]));
+    const document = await s.t.run((ctx) => ctx.db.get(saved.documentId));
+    expect(ids).toContain(document?.fileId);
+  });
+
+  it("checks at most 100 files in each run and continues after the last one", async () => {
+    const s = await setup();
+    const count = UNUSED_UPLOAD_LIMITS.filesPerRun + 1;
+    for (let i = 0; i < count; i++) await store(s, "application/pdf");
+    vi.setSystemTime(Date.now() + DAY + 1);
+
+    expect(await sweep(s)).toEqual({ checked: 100, deleted: 100 });
+    expect(await fileIds(s)).toHaveLength(1);
+    expect(await sweep(s)).toEqual({ checked: 1, deleted: 1 });
+    expect(await sweep(s)).toEqual({ checked: 0, deleted: 0 });
+  });
+
+  it("does not check a file two times", async () => {
+    const s = await setup();
+    await store(s, "image/png");
+    vi.setSystemTime(Date.now() + DAY + 1);
+
+    expect(await sweep(s)).toEqual({ checked: 1, deleted: 0 });
+    expect(await sweep(s)).toEqual({ checked: 0, deleted: 0 });
   });
 });
