@@ -1,6 +1,5 @@
 import { DIAGRAM_TITLE } from "./editorFile";
 
-
 /** The maximum length of the Markdown of one written Document. */
 export const MAX_WRITTEN_LENGTH = 100_000;
 export const MAX_WRITTEN_TITLE_LENGTH = 300;
