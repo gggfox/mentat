@@ -10,6 +10,7 @@ import {
 import { ConvexReactClient } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
+import { clientEnv } from "@/lib/env";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { WeightProvider } from "@/context/WeightContext";
 import { useGrocerySync } from "@/hooks/useGrocerySync";
@@ -60,10 +61,9 @@ export const Route = createRootRoute({
   errorComponent: RootError,
 });
 
-const convex = new ConvexReactClient(
-  import.meta.env.VITE_CONVEX_URL as string,
-  { unsavedChangesWarning: false }
-);
+const convex = new ConvexReactClient(clientEnv().VITE_CONVEX_URL, {
+  unsavedChangesWarning: false,
+});
 
 function RootComponent() {
   return (

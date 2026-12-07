@@ -6,6 +6,7 @@ import { openRouterKey } from "./library/embed";
 import { callTagModel, parseTagSelection, TAG_MODEL_CONFIG } from "./library/selectTags";
 import { UsageKind } from "./library/usage";
 import { getDocumentTags, listUserTags, setDocumentTagNames } from "./tags";
+import { enrich, withWideEvent } from "./wideEvent";
 
 /**
  * Asks the LLM for the Tags of a Document and saves them on the Document.
@@ -14,43 +15,49 @@ import { getDocumentTags, listUserTags, setDocumentTagNames } from "./tags";
  */
 export const select = internalAction({
   args: { documentId: v.id("documents"), replace: v.boolean() },
-  handler: async (ctx, { documentId, replace }) => {
-    const document = await ctx.runQuery(internal.documentsTag.getForTagging, {
-      documentId,
-    });
-    if (!document || (document.hasTags && !replace)) return;
-    const started = Date.now();
+  handler: async (ctx, { documentId, replace }) =>
+    withWideEvent({ kind: "action", function: "documentsTag:select" }, async () => {
+      enrich({ document: { id: documentId } });
+      const document = await ctx.runQuery(internal.documentsTag.getForTagging, {
+        documentId,
+      });
+      if (!document) return enrich({ skipped: "not_ready_or_not_admin" });
+      enrich({ user: { id: document.userId } });
+      if (document.hasTags && !replace) return enrich({ skipped: "has_tags" });
+      const started = Date.now();
 
-    const blob = await ctx.storage.get(document.textFileId);
-    if (!blob) return;
-    const { content, usage } = await callTagModel(
-      {
-        title: document.title,
-        text: (await blob.text()).slice(0, TAG_MODEL_CONFIG.maxTextLength),
-        existingTags: document.existingTags,
-      },
-      openRouterKey()
-    );
-    await ctx.runMutation(internal.usage.record, {
-      userId: document.userId,
-      kind: UsageKind.Tagging,
-      documentId,
-      model: TAG_MODEL_CONFIG.model,
-      tokens: usage.tokens,
-      costUsd: usage.costUsd,
-      costIsEstimate: usage.costIsEstimate,
-      requests: 1,
-      embedMs: usage.durationMs,
-      totalMs: Date.now() - started,
-      chunkCount: 0,
-    });
+      const blob = await ctx.storage.get(document.textFileId);
+      if (!blob) return enrich({ skipped: "text_missing" });
+      const { content, usage } = await callTagModel(
+        {
+          title: document.title,
+          text: (await blob.text()).slice(0, TAG_MODEL_CONFIG.maxTextLength),
+          existingTags: document.existingTags,
+        },
+        openRouterKey()
+      );
+      await ctx.runMutation(internal.usage.record, {
+        userId: document.userId,
+        kind: UsageKind.Tagging,
+        documentId,
+        model: TAG_MODEL_CONFIG.model,
+        tokens: usage.tokens,
+        costUsd: usage.costUsd,
+        costIsEstimate: usage.costIsEstimate,
+        requests: 1,
+        embedMs: usage.durationMs,
+        totalMs: Date.now() - started,
+        chunkCount: 0,
+      });
 
-    await ctx.runMutation(internal.documentsTag.applyTags, {
-      documentId,
-      tags: parseTagSelection(content),
-      replace,
-    });
-  },
+      const tags = parseTagSelection(content);
+      enrich({ document: { tag_count: tags.length } });
+      await ctx.runMutation(internal.documentsTag.applyTags, {
+        documentId,
+        tags,
+        replace,
+      });
+    }),
 });
 
 /**

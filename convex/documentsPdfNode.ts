@@ -15,6 +15,7 @@ import {
   planSections,
 } from "./library/pdfPlan";
 import { UsageKind } from "./library/usage";
+import { enrich, recordError, withWideEvent } from "./wideEvent";
 
 const PAGE_SEPARATOR = "\f";
 
@@ -27,6 +28,7 @@ async function failDocumentOnError(
   try {
     await step();
   } catch (error) {
+    recordError(error);
     await ctx.runMutation(internal.documentsPdf.fail, {
       documentId,
       error: error instanceof Error ? error.message : String(error),
@@ -45,97 +47,106 @@ async function readFileBytes(
 
 export const prepare = internalAction({
   args: { documentId: v.id("documents") },
-  handler: async (ctx, { documentId }) => {
-    const document = await ctx.runQuery(internal.documentsPdf.getForPrepare, {
-      documentId,
-    });
-    if (!document) return;
-    await failDocumentOnError(ctx, documentId, async () => {
-      const pdf = await openPdf(await readFileBytes(ctx, document.fileId));
-      try {
-        if (pdf.numPages === 0) throw new Error("The PDF has no pages.");
-        if (pdf.numPages > PDF_LIMITS.maxPages) {
-          throw new Error(
-            `The PDF has ${pdf.numPages} pages. The limit is ${PDF_LIMITS.maxPages} pages.`
-          );
+  handler: async (ctx, { documentId }) =>
+    withWideEvent({ kind: "action", function: "documentsPdfNode:prepare" }, async () => {
+      enrich({ document: { id: documentId } });
+      const document = await ctx.runQuery(internal.documentsPdf.getForPrepare, {
+        documentId,
+      });
+      if (!document) return enrich({ skipped: "not_ready" });
+      await failDocumentOnError(ctx, documentId, async () => {
+        const pdf = await openPdf(await readFileBytes(ctx, document.fileId));
+        try {
+          enrich({ document: { page_count: pdf.numPages } });
+          if (pdf.numPages === 0) throw new Error("The PDF has no pages.");
+          if (pdf.numPages > PDF_LIMITS.maxPages) {
+            throw new Error(
+              `The PDF has ${pdf.numPages} pages. The limit is ${PDF_LIMITS.maxPages} pages.`
+            );
+          }
+          await ctx.runMutation(internal.documentsPdf.savePlan, {
+            documentId,
+            title: await readTitle(pdf),
+            pageCount: pdf.numPages,
+            sections: planSections(await readOutline(pdf), pdf.numPages),
+          });
+        } finally {
+          await pdf.loadingTask.destroy();
         }
-        await ctx.runMutation(internal.documentsPdf.savePlan, {
-          documentId,
-          title: await readTitle(pdf),
-          pageCount: pdf.numPages,
-          sections: planSections(await readOutline(pdf), pdf.numPages),
-        });
-      } finally {
-        await pdf.loadingTask.destroy();
-      }
-    });
-  },
+      });
+    }),
 });
 
 export const extractBatch = internalAction({
   args: { documentId: v.id("documents"), fromPage: v.number() },
-  handler: async (ctx, { documentId, fromPage }) => {
-    const document = await ctx.runQuery(internal.documentsPdf.getForExtract, {
-      documentId,
-      fromPage,
-    });
-    if (!document) return;
-    await failDocumentOnError(ctx, documentId, async () => {
-      const pdf = await openPdf(await readFileBytes(ctx, document.fileId));
-      try {
-        const toPage = Math.min(
-          fromPage + PDF_LIMITS.pagesPerExtractBatch,
-          document.pageCount
-        );
-        const pages = await extractPages(pdf, fromPage, toPage);
-        const fileId = await ctx.storage.store(
-          new Blob([pages.join(PAGE_SEPARATOR)], {
-            type: "text/plain; charset=utf-8",
-          })
-        );
-        await ctx.runMutation(internal.documentsPdf.addPart, {
-          documentId,
-          fromPage,
-          toPage,
-          fileId,
-          textPages: pages.filter(
-            (text) => text.length >= PDF_LIMITS.minCharsPerTextPage
-          ).length,
-        });
-      } finally {
-        await pdf.loadingTask.destroy();
-      }
-    });
-  },
+  handler: async (ctx, { documentId, fromPage }) =>
+    withWideEvent({ kind: "action", function: "documentsPdfNode:extractBatch" }, async () => {
+      enrich({ document: { id: documentId } });
+      const document = await ctx.runQuery(internal.documentsPdf.getForExtract, {
+        documentId,
+        fromPage,
+      });
+      if (!document) return enrich({ skipped: "not_ready" });
+      await failDocumentOnError(ctx, documentId, async () => {
+        const pdf = await openPdf(await readFileBytes(ctx, document.fileId));
+        try {
+          const toPage = Math.min(
+            fromPage + PDF_LIMITS.pagesPerExtractBatch,
+            document.pageCount
+          );
+          enrich({ document: { page_count: document.pageCount, from_page: fromPage, to_page: toPage } });
+          const pages = await extractPages(pdf, fromPage, toPage);
+          const fileId = await ctx.storage.store(
+            new Blob([pages.join(PAGE_SEPARATOR)], {
+              type: "text/plain; charset=utf-8",
+            })
+          );
+          await ctx.runMutation(internal.documentsPdf.addPart, {
+            documentId,
+            fromPage,
+            toPage,
+            fileId,
+            textPages: pages.filter(
+              (text) => text.length >= PDF_LIMITS.minCharsPerTextPage
+            ).length,
+          });
+        } finally {
+          await pdf.loadingTask.destroy();
+        }
+      });
+    }),
 });
 
 export const assemble = internalAction({
   args: { documentId: v.id("documents") },
-  handler: async (ctx, { documentId }) => {
-    const pdf = await ctx.runQuery(internal.documentsPdf.getForAssemble, {
-      documentId,
-    });
-    if (!pdf) return;
-    await failDocumentOnError(ctx, documentId, async () => {
-      if (isScanned(pdf.textPages, pdf.pageCount)) {
-        throw new Error(SCANNED_PDF_ERROR);
-      }
-      const pages: string[] = [];
-      for (const fileId of pdf.partFileIds) {
-        const blob = await ctx.storage.get(fileId);
-        if (!blob) throw new Error("A part of the extracted text is missing.");
-        pages.push(...(await blob.text()).split(PAGE_SEPARATOR));
-      }
-      const text = buildDocumentText(pdf.sections, pages);
-      const textFileId = await ctx.storage.store(
-        new Blob([text], { type: "text/plain; charset=utf-8" })
-      );
-      await ctx.runMutation(internal.documentsPdf.finishText, {
+  handler: async (ctx, { documentId }) =>
+    withWideEvent({ kind: "action", function: "documentsPdfNode:assemble" }, async () => {
+      enrich({ document: { id: documentId } });
+      const pdf = await ctx.runQuery(internal.documentsPdf.getForAssemble, {
         documentId,
-        textFileId,
       });
-    });
-  },
+      if (!pdf) return enrich({ skipped: "not_ready" });
+      await failDocumentOnError(ctx, documentId, async () => {
+        if (isScanned(pdf.textPages, pdf.pageCount)) {
+          throw new Error(SCANNED_PDF_ERROR);
+        }
+        const pages: string[] = [];
+        for (const fileId of pdf.partFileIds) {
+          const blob = await ctx.storage.get(fileId);
+          if (!blob) throw new Error("A part of the extracted text is missing.");
+          pages.push(...(await blob.text()).split(PAGE_SEPARATOR));
+        }
+        const text = buildDocumentText(pdf.sections, pages);
+        enrich({ document: { page_count: pdf.pageCount, text_chars: text.length } });
+        const textFileId = await ctx.storage.store(
+          new Blob([text], { type: "text/plain; charset=utf-8" })
+        );
+        await ctx.runMutation(internal.documentsPdf.finishText, {
+          documentId,
+          textFileId,
+        });
+      });
+    }),
 });
 
 async function readChunks(
@@ -156,97 +167,109 @@ async function readChunks(
 
 export const startEmbedding = internalAction({
   args: { documentId: v.id("documents") },
-  handler: async (ctx, { documentId }) => {
-    const document = await ctx.runQuery(internal.chunks.getForIndexing, {
-      documentId,
-    });
-    if (!document) return;
-    await failDocumentOnError(ctx, documentId, async () => {
-      const { sections, chunks } = await readChunks(ctx, document.textFileId);
-      if (chunks.length === 0) throw new Error("The Document has no text.");
-      if (chunks.length > PDF_LIMITS.maxChunks) {
-        throw new Error(
-          `The PDF has ${chunks.length} text parts. The limit is ${PDF_LIMITS.maxChunks}.`
+  handler: async (ctx, { documentId }) =>
+    withWideEvent({ kind: "action", function: "documentsPdfNode:startEmbedding" }, async () => {
+      enrich({ document: { id: documentId } });
+      const document = await ctx.runQuery(internal.chunks.getForIndexing, {
+        documentId,
+      });
+      if (!document) return enrich({ skipped: "not_ready" });
+      await failDocumentOnError(ctx, documentId, async () => {
+        const { sections, chunks } = await readChunks(ctx, document.textFileId);
+        enrich({
+          user: { id: document.userId },
+          document: { section_count: sections.length, chunk_count: chunks.length },
+        });
+        if (chunks.length === 0) throw new Error("The Document has no text.");
+        if (chunks.length > PDF_LIMITS.maxChunks) {
+          throw new Error(
+            `The PDF has ${chunks.length} text parts. The limit is ${PDF_LIMITS.maxChunks}.`
+          );
+        }
+        const sectionIds = await ctx.runMutation(internal.chunks.replaceSections, {
+          documentId,
+          headings: sections.map((section) => section.heading),
+        });
+        if (!sectionIds) return enrich({ skipped: "document_gone" });
+        const started = await ctx.runMutation(
+          internal.documentsPdf.beginEmbedding,
+          { documentId, total: chunks.length }
         );
-      }
-      const sectionIds = await ctx.runMutation(internal.chunks.replaceSections, {
-        documentId,
-        headings: sections.map((section) => section.heading),
+        if (!started) return enrich({ skipped: "already_started" });
+        await ctx.scheduler.runAfter(0, internal.documentsPdfNode.embedBatch, {
+          documentId,
+          offset: 0,
+        });
       });
-      if (!sectionIds) return;
-      const started = await ctx.runMutation(
-        internal.documentsPdf.beginEmbedding,
-        { documentId, total: chunks.length }
-      );
-      if (!started) return;
-      await ctx.scheduler.runAfter(0, internal.documentsPdfNode.embedBatch, {
-        documentId,
-        offset: 0,
-      });
-    });
-  },
+    }),
 });
 
 export const embedBatch = internalAction({
   args: { documentId: v.id("documents"), offset: v.number() },
-  handler: async (ctx, { documentId, offset }) => {
-    const document = await ctx.runQuery(internal.documentsPdf.getForEmbedding, {
-      documentId,
-      offset,
-    });
-    if (!document) return;
-    await failDocumentOnError(ctx, documentId, async () => {
-      const started = Date.now();
-      const { sections, chunks } = await readChunks(ctx, document.textFileId);
-      if (chunks.length !== document.total) {
-        throw new Error("The text of the Document changed during the embedding.");
-      }
-      const batch = chunks.slice(offset, offset + PDF_LIMITS.chunksPerEmbedBatch);
-      const { vectors, usage } = await embedTexts(
-        batch.map((chunk) =>
-          embeddingInput(
-            document.title,
-            sections[chunk.sectionIndex].heading,
-            chunk.text
-          )
-        )
-      );
-      for (let start = 0; start < batch.length; start += PDF_LIMITS.chunksPerInsert) {
-        await ctx.runMutation(internal.documentsPdf.insertBatch, {
-          documentId,
-          offset: offset + start,
-          chunks: batch
-            .slice(start, start + PDF_LIMITS.chunksPerInsert)
-            .map((chunk, i) => ({
-              sectionId: document.sectionIds[chunk.sectionIndex],
-              text: chunk.text,
-              order: chunk.order,
-              embedding: vectors[start + i],
-            })),
-        });
-      }
-      await ctx.runMutation(internal.usage.record, {
-        userId: document.userId,
-        kind: UsageKind.Indexing,
+  handler: async (ctx, { documentId, offset }) =>
+    withWideEvent({ kind: "action", function: "documentsPdfNode:embedBatch" }, async () => {
+      enrich({ document: { id: documentId } });
+      const document = await ctx.runQuery(internal.documentsPdf.getForEmbedding, {
         documentId,
-        model: EMBEDDING_CONFIG.model,
-        tokens: usage.tokens,
-        costUsd: usage.costUsd,
-        costIsEstimate: usage.costIsEstimate,
-        requests: usage.requests,
-        embedMs: usage.durationMs,
-        totalMs: Date.now() - started,
-        chunkCount: batch.length,
+        offset,
       });
-      const next = offset + batch.length;
-      if (next >= document.total) {
-        await ctx.runMutation(internal.documentsPdf.finish, { documentId });
-      } else {
-        await ctx.scheduler.runAfter(0, internal.documentsPdfNode.embedBatch, {
-          documentId,
-          offset: next,
+      if (!document) return enrich({ skipped: "not_ready" });
+      await failDocumentOnError(ctx, documentId, async () => {
+        const started = Date.now();
+        const { sections, chunks } = await readChunks(ctx, document.textFileId);
+        if (chunks.length !== document.total) {
+          throw new Error("The text of the Document changed during the embedding.");
+        }
+        const batch = chunks.slice(offset, offset + PDF_LIMITS.chunksPerEmbedBatch);
+        enrich({
+          user: { id: document.userId },
+          document: { offset, chunk_count: batch.length },
         });
-      }
-    });
-  },
+        const { vectors, usage } = await embedTexts(
+          batch.map((chunk) =>
+            embeddingInput(
+              document.title,
+              sections[chunk.sectionIndex].heading,
+              chunk.text
+            )
+          )
+        );
+        for (let start = 0; start < batch.length; start += PDF_LIMITS.chunksPerInsert) {
+          await ctx.runMutation(internal.documentsPdf.insertBatch, {
+            documentId,
+            offset: offset + start,
+            chunks: batch
+              .slice(start, start + PDF_LIMITS.chunksPerInsert)
+              .map((chunk, i) => ({
+                sectionId: document.sectionIds[chunk.sectionIndex],
+                text: chunk.text,
+                order: chunk.order,
+                embedding: vectors[start + i],
+              })),
+          });
+        }
+        await ctx.runMutation(internal.usage.record, {
+          userId: document.userId,
+          kind: UsageKind.Indexing,
+          documentId,
+          model: EMBEDDING_CONFIG.model,
+          tokens: usage.tokens,
+          costUsd: usage.costUsd,
+          costIsEstimate: usage.costIsEstimate,
+          requests: usage.requests,
+          embedMs: usage.durationMs,
+          totalMs: Date.now() - started,
+          chunkCount: batch.length,
+        });
+        const next = offset + batch.length;
+        if (next >= document.total) {
+          await ctx.runMutation(internal.documentsPdf.finish, { documentId });
+        } else {
+          await ctx.scheduler.runAfter(0, internal.documentsPdfNode.embedBatch, {
+            documentId,
+            offset: next,
+          });
+        }
+      });
+    }),
 });

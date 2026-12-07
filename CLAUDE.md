@@ -33,9 +33,9 @@ Tests for Convex functions use `convex-test`. Put `// @vitest-environment edge-r
 
 ## Environment variables
 
-Do not commit values. `.env*.local` is in `.gitignore`.
+Do not commit values. `.env*.local` is in `.gitignore`. `.env.example` lists each name. Read a variable only through its env module: `convex/env.ts`, `src/lib/serverEnv.ts` or `src/lib/env.ts`. `tests/envReads.test.ts` fails on other reads. See [ADR 0004](docs/adr/0004-typed-env-config.md).
 
-App variables, in `.env.local`:
+App variables, in `.env.local`. `src/lib/env.ts` (client) and `src/lib/serverEnv.ts` (app server) read them:
 
 | Name | Use |
 | --- | --- |
@@ -43,7 +43,7 @@ App variables, in `.env.local`:
 | `VITE_CONVEX_URL` | The Convex client URL (`*.convex.cloud`). |
 | `VITE_CONVEX_SITE_URL` | The Convex HTTP actions URL (`*.convex.site`). The `/api/auth` proxy in `vite.config.ts` and `src/lib/auth-server.ts` use it. |
 
-Convex variables, set with `pnpm exec convex env set <NAME> <value>`:
+Convex variables, set with `pnpm exec convex env set <NAME> <value>`. `convex/env.ts` reads them at the first use:
 
 | Name | Use |
 | --- | --- |
@@ -52,9 +52,9 @@ Convex variables, set with `pnpm exec convex env set <NAME> <value>`:
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. |
 | `RESEND_API_KEY` | Password reset email. See [ADR 0003](docs/adr/0003-password-reset-email-from-convex.md). |
 | `EMAIL_FROM` | Optional sender address. The default is `onboarding@resend.dev`. |
-| `OPENROUTER_API_KEY` | Embeddings for the Library. |
+| `OPENROUTER_API_KEY` | Embeddings and Tag selection for the Library. |
 
-The `/mcp` endpoint uses personal access tokens from the Profile tab, not a variable. See [docs/mcp.md](docs/mcp.md). Issue #40 adds typed validation for these variables.
+The `/mcp` endpoint uses personal access tokens from the Profile tab, not a variable. See [docs/mcp.md](docs/mcp.md).
 
 ## Agent merges
 
