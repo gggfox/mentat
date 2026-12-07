@@ -1,4 +1,19 @@
-import { DefaultScheduler, Rating } from "ts-fsrs";
+import {
+  DEFAULT_MAXIMUM_INTERVAL,
+  Rating,
+  dateChrono,
+  defaultLearningSteps,
+  defaultRelearningSteps,
+  defineScheduler,
+  schedulerDesiredRetentionMiddleware,
+  schedulerFuzzingMiddleware,
+  schedulerLearningStepsMiddleware,
+  schedulerMaximumIntervalMiddleware,
+  schedulerMonotonicIntervalMiddleware,
+  schedulerScheduledDaysMiddleware,
+  schedulerStatsMiddleware,
+} from "ts-fsrs";
+import { FSRS7Model, migrateFSRS7Parameters } from "ts-fsrs/models/fsrs-7";
 import { Grade, type Schedule } from "./validators";
 
 const RATING_BY_GRADE = {
@@ -8,19 +23,33 @@ const RATING_BY_GRADE = {
   [Grade.Easy]: Rating.Easy,
 } as const;
 
-function createScheduler() {
-  return DefaultScheduler({ version: "FSRS-7" });
-}
+// Same as `DefaultScheduler({ version: "FSRS-7" })`, which loads the model
+// with a dynamic import that the Convex runtime rejects (#92).
+const fsrs = defineScheduler({ model: FSRS7Model, chrono: dateChrono })
+  .use(
+    schedulerDesiredRetentionMiddleware,
+    schedulerFuzzingMiddleware,
+    schedulerStatsMiddleware,
+    schedulerScheduledDaysMiddleware,
+    schedulerLearningStepsMiddleware,
+    schedulerMaximumIntervalMiddleware,
+    schedulerMonotonicIntervalMiddleware
+  )
+  .create({
+    config: {
+      fractionalDays: true,
+      weights: migrateFSRS7Parameters(),
+      enableShortTerm: true,
+      desiredRetention: 0.9,
+      learningSteps: Array.from(defaultLearningSteps),
+      relearningSteps: Array.from(defaultRelearningSteps),
+      allowModelOverride: true,
+      enableFuzz: false,
+      maximumInterval: DEFAULT_MAXIMUM_INTERVAL,
+    },
+  });
 
-type Scheduler = Awaited<ReturnType<typeof createScheduler>>;
-type SchedulerCard = ReturnType<Scheduler["newCard"]>;
-
-let scheduler: Promise<Scheduler> | undefined;
-
-function getScheduler() {
-  scheduler ??= createScheduler();
-  return scheduler;
-}
+type SchedulerCard = ReturnType<typeof fsrs.newCard>;
 
 function toStored(card: SchedulerCard): Schedule {
   return {
@@ -50,7 +79,6 @@ function fromStored(schedule: Schedule, cardId: string): SchedulerCard {
 
 /** The schedule of a new Card. A new Card is Due at once. */
 export async function newSchedule(now: number): Promise<Schedule> {
-  const fsrs = await getScheduler();
   return toStored(fsrs.newCard({ now: new Date(now) }));
 }
 
@@ -61,7 +89,6 @@ export async function gradeSchedule(
   grade: Grade,
   now: number
 ): Promise<Schedule> {
-  const fsrs = await getScheduler();
   const result = fsrs.review({
     card: fromStored(schedule, cardId),
     grade: RATING_BY_GRADE[grade],
@@ -76,6 +103,5 @@ export async function resetSchedule(
   cardId: string,
   now: number
 ): Promise<Schedule> {
-  const fsrs = await getScheduler();
   return toStored(fsrs.forget({ card: fromStored(schedule, cardId), now: new Date(now) }));
 }
