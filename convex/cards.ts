@@ -8,12 +8,8 @@ import {
 } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import { CardDirection } from "./review/fact";
-import {
-  gradeSchedule,
-  gradeValidator,
-  resetSchedule,
-  ScheduleState,
-} from "./review/schedule";
+import { gradeSchedule, resetSchedule } from "./review/schedule";
+import { gradeValidator, ScheduleState } from "./review/validators";
 
 export const NEW_CARDS_PER_DAY = 20;
 export const DUE_CARDS_PER_DAY = 100;

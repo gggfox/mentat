@@ -8,7 +8,7 @@ import {
   gradeValidator,
   scheduleStateValidator,
   scheduleValidator,
-} from "./review/schedule";
+} from "./review/validators";
 
 export default defineSchema({
   userRoles: defineTable({
