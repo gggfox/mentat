@@ -6,9 +6,16 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["convex/**/*.test.ts", "src/**/*.test.ts"],
+    include: ["convex/**/*.test.ts", "src/**/*.test.ts", "tests/**/*.test.ts"],
     // Tests for Convex functions set `@vitest-environment edge-runtime` in the file.
     environment: "node",
     server: { deps: { inline: ["convex-test"] } },
+    coverage: {
+      provider: "v8",
+      include: ["convex/**/*.ts", "src/**/*.ts"],
+      exclude: ["**/*.test.ts", "convex/_generated/**", "**/*.d.ts", "src/routeTree.gen.ts"],
+      reporter: ["text-summary", "json-summary"],
+      thresholds: { lines: 50, statements: 48, functions: 42, branches: 39 },
+    },
   },
 });

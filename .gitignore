@@ -32,3 +32,9 @@ yarn-error.*
 # generated native folders (legacy)
 /ios
 /android
+
+# test coverage
+coverage/
+
+# Convex local backend
+.convex/

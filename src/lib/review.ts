@@ -1,5 +1,5 @@
 import type { Id } from "../../convex/_generated/dataModel";
-import type { Grade } from "../../convex/review/schedule";
+import type { Grade } from "../../convex/review/validators";
 
 export type QueueCard = {
   cardId: Id<"cards">;

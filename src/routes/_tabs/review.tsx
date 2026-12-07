@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { Flame, PartyPopper } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import type { Grade } from "../../../convex/review/schedule";
+import type { Grade } from "../../../convex/review/validators";
 import { EmptyState } from "@/components/EmptyState";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { errorMessage } from "@/components/library/format";
