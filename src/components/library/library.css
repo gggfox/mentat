@@ -537,3 +537,21 @@
 .library-tag-merge-body .library-tag-select {
   max-width: 12em;
 }
+
+/* The Upload PDF button and its messages. */
+.library-pdf-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.library-pdf-hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.library-pdf-upload .library-message {
+  flex-basis: 100%;
+}
