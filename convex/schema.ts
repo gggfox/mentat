@@ -1,7 +1,12 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { roleValidator } from "./lib";
-import { documentKindValidator, documentStatusValidator } from "./library/document";
+import {
+  documentKindValidator,
+  documentStatusValidator,
+  progressValidator,
+} from "./library/document";
+import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
 import {
@@ -41,9 +46,28 @@ export default defineSchema({
     error: v.optional(v.string()),
     /** The full text, in Convex file storage. It can be larger than one Convex document. */
     textFileId: v.optional(v.id("_storage")),
+    /** The uploaded file of a PDF Document, in Convex file storage. */
+    fileId: v.optional(v.id("_storage")),
+    fileName: v.optional(v.string()),
+    /** The SHA-256 hash of the uploaded file. The duplicate check uses it. */
+    fileHash: v.optional(v.string()),
+    progress: v.optional(progressValidator),
+    pdf: v.optional(
+      v.object({
+        pageCount: v.number(),
+        sections: v.array(sectionPlanValidator),
+        /** The first page that no extraction batch read yet. */
+        nextPage: v.number(),
+        /** The files with the text of the pages that the app read so far. */
+        partFileIds: v.array(v.id("_storage")),
+        /** The count of pages that have text. */
+        textPages: v.number(),
+      })
+    ),
   })
     .index("by_userId", ["userId"])
-    .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"]),
+    .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
+    .index("by_userId_and_fileHash", ["userId", "fileHash"]),
 
   /** The Tags of one user. See GLOSSARY.md. */
   tags: defineTable({
