@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import type { Doc, Id } from "./_generated/dataModel";
+import type { Id } from "./_generated/dataModel";
 import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireAdmin } from "./lib";
 import {
@@ -58,13 +58,12 @@ export async function deleteDocumentTags(
 /** Gets the Tag names of a Fact in order, the most relevant Tag first. */
 export async function getFactTagNames(
   ctx: QueryCtx,
-  fact: Doc<"facts">
+  factId: Id<"facts">
 ): Promise<string[]> {
   const links = await ctx.db
     .query("factTags")
-    .withIndex("by_factId_and_position", (q) => q.eq("factId", fact._id))
+    .withIndex("by_factId_and_position", (q) => q.eq("factId", factId))
     .take(MAX_TAGS);
-  if (links.length === 0) return fact.tags ?? [];
   const names: string[] = [];
   for (const link of links) {
     const tag = await ctx.db.get(link.tagId);
