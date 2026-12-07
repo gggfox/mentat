@@ -1,5 +1,7 @@
 # Starter Template with Convex
 
+> To let Claude Code search and fill the Library, see [docs/mcp.md](docs/mcp.md).
+
 This is a minimal starter template using [Convex](https://docs.convex.dev/quickstart/react-native).
 
 ## Launch your own
