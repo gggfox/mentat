@@ -16,6 +16,16 @@ export default defineSchema({
     role: roleValidator,
   }).index("by_userId", ["userId"]),
 
+  accessTokens: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    tokenHash: v.string(),
+    prefix: v.string(),
+    lastUsedAt: v.optional(v.number()),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_tokenHash", ["tokenHash"]),
+
   /** One thing that a user saved to the Library. See GLOSSARY.md. */
   documents: defineTable({
     userId: v.string(),

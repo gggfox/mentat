@@ -18,6 +18,10 @@ _Avoid_: Owner, superuser
 A user who cannot use the features that cost money. A user with no Role is a member.
 _Avoid_: Normal user, guest
 
+**Access token**:
+A secret that lets an MCP client, such as Claude Code, act as one admin. The app shows it one time and stores only its hash.
+_Avoid_: API key, PAT, password
+
 ### Library
 
 **Library**:

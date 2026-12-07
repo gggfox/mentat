@@ -1,45 +1,45 @@
-// Spike for issue #4: an MCP server that runs as a Convex HTTP action.
-// It is not production code. It has one test tool, `ping`.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { z } from "zod";
+import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
+import { hashAccessToken } from "./accessTokens";
+import { libraryTools } from "./library/mcpTools";
+import type { McpTool, McpToolContext } from "./mcpTool";
+
+const TOOLS: McpTool[] = [...libraryTools];
 
 /** Makes a new server for each request. Convex keeps no state between requests. */
-function createServer(): McpServer {
-  const server = new McpServer({ name: "mentat-spike", version: "0.0.1" });
-  server.registerTool(
-    "ping",
-    {
-      description: "Returns pong and the server time. Spike tool for issue #4.",
-      inputSchema: { message: z.string().optional() },
-    },
-    async ({ message }) => ({
-      content: [
-        {
-          type: "text",
-          text: `pong${message ? `: ${message}` : ""} (${new Date().toISOString()})`,
-        },
-      ],
-    })
-  );
+function createServer(context: McpToolContext): McpServer {
+  const server = new McpServer({ name: "mentat", version: "1.0.0" });
+  for (const tool of TOOLS) tool.register(server, context);
   return server;
 }
 
-/** Compares the Authorization header with the MCP_SPIKE_TOKEN environment variable. */
-function isAuthorized(request: Request): boolean {
-  const expected = process.env.MCP_SPIKE_TOKEN;
-  if (!expected) return false;
-  return request.headers.get("Authorization") === `Bearer ${expected}`;
+function bearerToken(request: Request): string | null {
+  const match = /^Bearer\s+(\S+)$/i.exec(
+    request.headers.get("Authorization") ?? ""
+  );
+  return match?.[1] ?? null;
 }
 
-export const mcp = httpAction(async (_ctx, request) => {
-  if (!isAuthorized(request)) {
-    return new Response(JSON.stringify({ error: "unauthorized" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+function jsonError(status: number, error: string): Response {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      ...(status === 401 ? { "WWW-Authenticate": "Bearer" } : {}),
+    },
+  });
+}
+
+export const mcp = httpAction(async (ctx, request) => {
+  const token = bearerToken(request);
+  if (!token) return jsonError(401, "unauthorized");
+  const check = await ctx.runMutation(internal.accessTokens.authenticateAndRecordUse, {
+    tokenHash: await hashAccessToken(token),
+  });
+  if (check.status === "unknown") return jsonError(401, "unauthorized");
+  if (check.status === "notAdmin") return jsonError(403, "forbidden");
 
   // No server-to-client stream: an HTTP action cannot keep a stream open.
   // The spec permits 405 for GET. DELETE ends a session, and we have none.
@@ -52,7 +52,7 @@ export const mcp = httpAction(async (_ctx, request) => {
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
-  const server = createServer();
+  const server = createServer({ ctx, userId: check.userId });
   await server.connect(transport);
   try {
     return await transport.handleRequest(request);

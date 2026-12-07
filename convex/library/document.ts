@@ -32,3 +32,5 @@ export const documentStatusValidator = v.union(
 
 /** The maximum length of the note that the user adds to a Document. */
 export const MAX_NOTE_LENGTH = 2000;
+
+export const MAX_LISTED_SECTIONS = 500;
