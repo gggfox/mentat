@@ -8,7 +8,7 @@ import { ErrorMessage } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { TagError } from "./library/tag";
 import { FactError, FactType, MAX_FIELD_LENGTH } from "./review/fact";
-import { ScheduleState } from "./review/schedule";
+import { ScheduleState } from "./review/validators";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");

@@ -7,7 +7,7 @@ import type { Id } from "./_generated/dataModel";
 import { DUE_CARDS_PER_DAY, NEW_CARDS_PER_DAY } from "./cards";
 import { ErrorMessage } from "./lib";
 import { FactType } from "./review/fact";
-import { ScheduleState, type Schedule } from "./review/schedule";
+import { ScheduleState, type Schedule } from "./review/validators";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
