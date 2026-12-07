@@ -6,6 +6,7 @@ import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { ErrorMessage } from "./lib";
 import { DocumentStatus } from "./library/document";
+import { TagError } from "./library/tag";
 import { FactError, FactType, MAX_FIELD_LENGTH } from "./review/fact";
 import { ScheduleState } from "./review/validators";
 import schema from "./schema";
@@ -38,6 +39,18 @@ function setup() {
 }
 
 type TestConvex = ReturnType<typeof setup>["t"];
+
+function getFactTagNames(t: TestConvex, factId: Id<"facts">) {
+  return t.run(async (ctx) => {
+    const links = await ctx.db
+      .query("factTags")
+      .withIndex("by_factId_and_position", (q) => q.eq("factId", factId))
+      .collect();
+    const names: string[] = [];
+    for (const link of links) names.push((await ctx.db.get(link.tagId))!.name);
+    return names;
+  });
+}
 
 function getCards(t: TestConvex, factId: Id<"facts">) {
   return t.run((ctx) =>
@@ -96,17 +109,29 @@ describe("facts.create", () => {
     ]);
   });
 
-  it("trims the fields and removes duplicate Tags", async () => {
+  it("trims the fields and saves the Tags as Tag links in order", async () => {
     const { t, user } = setup();
 
     const factId = await user.mutation(api.facts.create, {
       ...basicFact,
       front: "  front  ",
-      tags: [" a ", "a", "b", "  "],
+      tags: [" b ", "a"],
     });
 
     const fact = await t.run((ctx) => ctx.db.get(factId));
-    expect(fact).toMatchObject({ front: "front", tags: ["a", "b"] });
+    expect(fact?.front).toBe("front");
+    expect(fact?.tags).toBeUndefined();
+    expect(await getFactTagNames(t, factId)).toEqual(["b", "a"]);
+  });
+
+  it("uses the Tag of the user that has the same name", async () => {
+    const { t, user } = setup();
+    await user.mutation(api.facts.create, { ...basicFact, tags: ["Learning"] });
+
+    await user.mutation(api.facts.create, { ...basicFact, tags: ["learning"] });
+
+    const tags = await t.run((ctx) => ctx.db.query("tags").collect());
+    expect(tags).toMatchObject([{ userId: USER, name: "Learning", key: "learning" }]);
   });
 
   it("accepts a field with exactly the maximum length", async () => {
@@ -125,10 +150,11 @@ describe("facts.create", () => {
     ["an empty Back", { back: "" }, FactError.EmptyBack],
     ["a long Front", { front: "x".repeat(MAX_FIELD_LENGTH + 1) }, FactError.FieldTooLong],
     ["a long Back", { back: "x".repeat(MAX_FIELD_LENGTH + 1) }, FactError.FieldTooLong],
-    ["no Tags", { tags: [] }, FactError.TooFewTags],
-    ["only empty Tags", { tags: [" "] }, FactError.TooFewTags],
-    ["six Tags", { tags: ["1", "2", "3", "4", "5", "6"] }, FactError.TooManyTags],
-    ["a long Tag", { tags: ["x".repeat(51)] }, FactError.TagTooLong],
+    ["no Tags", { tags: [] }, TagError.TooFewTags],
+    ["an empty Tag", { tags: ["a", " "] }, TagError.TooFewTags],
+    ["six Tags", { tags: ["1", "2", "3", "4", "5", "6"] }, TagError.TooManyTags],
+    ["a long Tag", { tags: ["x".repeat(51)] }, TagError.TagTooLong],
+    ["a repeated Tag", { tags: ["a", " A"] }, TagError.RepeatedTag],
     ["a Quote without a Document", { quote: "text" }, FactError.QuoteWithoutDocument],
   ])("refuses %s", async (_name, change, error) => {
     const { t, user } = setup();
@@ -138,6 +164,7 @@ describe("facts.create", () => {
     ).rejects.toThrow(error);
 
     expect(await t.run((ctx) => ctx.db.query("facts").collect())).toEqual([]);
+    expect(await t.run((ctx) => ctx.db.query("tags").collect())).toEqual([]);
   });
 
   it("stores a Quote from a Document of the user", async () => {
@@ -266,6 +293,19 @@ describe("facts.update", () => {
     expect(await getReviews(t, reverse._id)).toEqual([]);
   });
 
+  it("replaces the Tag links and removes the old Tag strings", async () => {
+    const { t, user } = setup();
+    const factId = await t.run((ctx) =>
+      ctx.db.insert("facts", { userId: USER, ...basicFact, tags: ["old"] })
+    );
+
+    await user.mutation(api.facts.update, { id: factId, ...basicFact, tags: ["b", "a"] });
+    await user.mutation(api.facts.update, { id: factId, ...basicFact, tags: ["a", "c"] });
+
+    expect(await getFactTagNames(t, factId)).toEqual(["a", "c"]);
+    expect((await t.run((ctx) => ctx.db.get(factId)))?.tags).toBeUndefined();
+  });
+
   it("refuses a Fact of another user", async () => {
     const { user, otherUser } = setup();
     const factId = await user.mutation(api.facts.create, basicFact);
@@ -281,7 +321,7 @@ describe("facts.update", () => {
 
     await expect(
       user.mutation(api.facts.update, { id: factId, ...basicFact, tags: [] })
-    ).rejects.toThrow(FactError.TooFewTags);
+    ).rejects.toThrow(TagError.TooFewTags);
   });
 });
 
@@ -302,8 +342,9 @@ describe("facts.remove", () => {
       facts: await ctx.db.query("facts").collect(),
       cards: await ctx.db.query("cards").collect(),
       reviews: await ctx.db.query("reviews").collect(),
+      factTags: await ctx.db.query("factTags").collect(),
     }));
-    expect(rows).toEqual({ facts: [], cards: [], reviews: [] });
+    expect(rows).toEqual({ facts: [], cards: [], reviews: [], factTags: [] });
   });
 
   it("refuses a Fact of another user", async () => {

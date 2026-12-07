@@ -49,7 +49,7 @@ A topic label on a Document or a Fact, for example "distributed systems". A Docu
 _Avoid_: Category, label, topic
 
 **Tag merge**:
-The act of joining two Tags into one, to remove a duplicate. Each Document with the old Tag gets the new Tag, and the old Tag is deleted.
+The act of joining two Tags into one, to remove a duplicate. Each Document and Fact with the old Tag gets the new Tag, and the old Tag is deleted.
 _Avoid_: Tag rename, tag dedupe
 
 ### Review

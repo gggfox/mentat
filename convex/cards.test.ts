@@ -213,6 +213,19 @@ describe("cards.reset", () => {
 });
 
 describe("cards.due", () => {
+  it("shows the Fact Tags in order, and the old Tag strings of a Fact that has no Tag links", async () => {
+    const test = setup();
+    await createCard(test, { ...basicFact, tags: ["second", "first"] });
+    await insertDueCards(test, 1);
+
+    const { newCards, dueCards } = await test.user.query(api.cards.due, {
+      dayStart: DAY_START,
+    });
+
+    expect(newCards.map((card) => card.tags)).toEqual([["second", "first"]]);
+    expect(dueCards.map((card) => card.tags)).toEqual([["tag"]]);
+  });
+
   it("returns the prompt and the answer for each direction", async () => {
     const test = setup();
     await createCard(test, { ...basicFact, type: FactType.BasicReverse });

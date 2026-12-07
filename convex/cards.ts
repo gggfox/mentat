@@ -8,6 +8,7 @@ import {
 } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import { CardDirection } from "./review/fact";
+import { getFactTagNames } from "./tags";
 import { gradeSchedule, resetSchedule } from "./review/schedule";
 import { gradeValidator, ScheduleState } from "./review/validators";
 
@@ -162,6 +163,10 @@ export const due = query({
       const fact = await ctx.db.get(card.factId);
       if (fact) facts.set(card.factId, fact);
     }
+    const tagNames = new Map<Id<"facts">, string[]>();
+    for (const fact of facts.values()) {
+      tagNames.set(fact._id, await getFactTagNames(ctx, fact));
+    }
     const toQueueCards = (cards: Doc<"cards">[]) =>
       cards.flatMap((card) => {
         const fact = facts.get(card.factId);
@@ -174,7 +179,7 @@ export const due = query({
             direction: card.direction,
             prompt: reverse ? fact.back : fact.front,
             answer: reverse ? fact.front : fact.back,
-            tags: fact.tags,
+            tags: tagNames.get(card.factId) ?? [],
             state: card.schedule.state,
             dueAt: card.schedule.dueAt,
           },
