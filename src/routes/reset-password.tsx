@@ -122,7 +122,7 @@ function ResetPasswordPage() {
             : "Enter your new password below"}
         </p>
 
-        {error && <div className="auth-error">{error}</div>}
+        {error && <div className="auth-error" role="alert">{error}</div>}
 
         {renderBody()}
 

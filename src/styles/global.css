@@ -16,6 +16,7 @@
   --color-shadow: #000000;
   --color-tab-inactive: #999999;
   --color-icon-on-accent: #ffffff;
+  --color-error: #ff6b6b;
 }
 
 [data-theme="dark"] {

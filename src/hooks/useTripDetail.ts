@@ -7,6 +7,7 @@ import {
   type PricingType,
 } from "@/stores/groceryStore";
 import type { EditingContext } from "@/components/trip/EditItemModal";
+import { MAX_PRICE, parseBounded } from "@/utils/bounds";
 
 export function useTripDetail(tripId: string) {
   const {
@@ -92,8 +93,8 @@ export function useTripDetail(tripId: string) {
   };
 
   const handlePriceSave = (localId: string) => {
-    const price = Number.parseFloat(editingPriceValue);
-    if (!Number.isNaN(price) && price >= 0) {
+    const price = parseBounded(editingPriceValue, MAX_PRICE, true);
+    if (price !== null) {
       updateTripItemPrice(localId, price);
     }
     setEditingPriceId(null);

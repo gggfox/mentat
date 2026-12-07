@@ -13,6 +13,7 @@ import {
 import { useTheme } from "@/context/ThemeContext";
 import { useWeight } from "@/context/WeightContext";
 import { isImeComposing } from "@/utils/isImeComposing";
+import { MAX_WEIGHT_LBS, parseBounded } from "@/utils/bounds";
 import { Button, IconButton, Input } from "@/components/ui";
 
 export const Route = createFileRoute("/_tabs/weight")({
@@ -39,9 +40,9 @@ function WeightScreen() {
   const chartEntries = sortedAsc.slice(-30);
 
   const handleLogWeight = () => {
-    const value = Number.parseFloat(weightInput);
-    if (Number.isNaN(value) || value <= 0) {
-      alert("Please enter a valid weight value.");
+    const value = parseBounded(weightInput, MAX_WEIGHT_LBS);
+    if (value === null) {
+      alert(`Please enter a weight between 0 and ${MAX_WEIGHT_LBS} lbs.`);
       return;
     }
     addEntry(value);
@@ -61,8 +62,8 @@ function WeightScreen() {
 
   const confirmEdit = () => {
     if (!editingId) return;
-    const value = Number.parseFloat(editValue);
-    if (Number.isNaN(value) || value <= 0) {
+    const value = parseBounded(editValue, MAX_WEIGHT_LBS);
+    if (value === null) {
       cancelEdit();
       return;
     }

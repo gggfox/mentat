@@ -42,7 +42,7 @@ function ForgotPasswordPage() {
             : "Enter your email to receive a reset link"}
         </p>
 
-        {error && <div className="auth-error">{error}</div>}
+        {error && <div className="auth-error" role="alert">{error}</div>}
 
         {sent ? (
           <div className="auth-success">
