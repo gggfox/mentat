@@ -138,6 +138,12 @@ export default defineSchema({
     tags: v.optional(v.array(v.string())),
     documentId: v.optional(v.id("documents")),
     quote: v.optional(v.string()),
+    /** Multiple choice only. Markdown strings. */
+    choices: v.optional(v.array(v.string())),
+    /** Multiple choice only. The index of the correct Choice. */
+    answerIndex: v.optional(v.number()),
+    /** Multiple choice only. Markdown, shown after the user answers. */
+    explanation: v.optional(v.string()),
   }).index("by_userId", ["userId"]),
 
   /** One Tag on one Fact. The positions of a Fact go from 0, the most relevant Tag first. */

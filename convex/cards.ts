@@ -179,6 +179,14 @@ export const due = query({
             direction: card.direction,
             prompt: reverse ? fact.back : fact.front,
             answer: reverse ? fact.front : fact.back,
+            multipleChoice:
+              fact.choices && fact.answerIndex !== undefined
+                ? {
+                    choices: fact.choices,
+                    answerIndex: fact.answerIndex,
+                    explanation: fact.explanation,
+                  }
+                : undefined,
             tags: tagNames.get(card.factId) ?? [],
             state: card.schedule.state,
             dueAt: card.schedule.dueAt,
