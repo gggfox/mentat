@@ -11,10 +11,7 @@ export const WrittenError = {
 
 const IMAGE_LINK = /!\[([^\]]*)\]\(mentat-file:[^\s)]+(?:\s+"([^"]*)")?\)/g;
 
-/**
- * Makes the text that the indexing reads from the Markdown of a written Document.
- * An image link becomes its alt text, because the file link has no meaning for search.
- */
+/** Makes the text that the indexing reads from the Markdown of a written Document. */
 export function writtenIndexText(body: string): string {
   return body.replace(IMAGE_LINK, (_match, alt: string, title?: string) => {
     const label = title === "excalidraw" ? "Diagram" : "Image";

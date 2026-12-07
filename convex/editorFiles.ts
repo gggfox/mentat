@@ -33,7 +33,7 @@ async function usedBytes(ctx: MutationCtx, userId: string): Promise<number> {
 
 /**
  * Records an uploaded image or diagram of the current user and returns its Markdown link.
- * A file that is not an image, or that takes the user past 50 MB, is deleted, and the result holds the reason.
+ * A file that is not an image, or that takes the user past `EDITOR_FILE_LIMITS.maxBytesPerUser`, is deleted, and the result holds the reason.
  * It returns the reason because a thrown error would undo the deletion.
  */
 export const register = mutation({

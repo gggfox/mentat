@@ -82,10 +82,7 @@ export const getForText = internalQuery({
   },
 });
 
-/**
- * Puts the index text of a written Document in file storage.
- * Then `finishExtraction` starts the indexing and the Tag selection, as for a link.
- */
+/** Puts the index text of a written Document in file storage. */
 export const storeText = internalAction({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) =>

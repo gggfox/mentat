@@ -77,7 +77,7 @@ export default defineSchema({
   editorFiles: defineTable({
     userId: v.string(),
     storageId: v.id("_storage"),
-    /** The size in bytes. The 50 MB limit of each user adds these sizes. */
+    /** The size in bytes. `EDITOR_FILE_LIMITS.maxBytesPerUser` limits the sum of these sizes for each user. */
     size: v.number(),
   })
     .index("by_userId", ["userId"])
