@@ -10,6 +10,7 @@ import {
   type FactFieldsInput,
 } from "./review/fact";
 import { newSchedule } from "./review/schedule";
+import { deleteFactTags, setFactTagNames } from "./tags";
 
 async function parseFields(
   ctx: MutationCtx,
@@ -71,8 +72,9 @@ export const create = mutation({
   args: factFieldsValidator,
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
-    const fields = await parseFields(ctx, userId, args);
+    const { tags, ...fields } = await parseFields(ctx, userId, args);
     const factId = await ctx.db.insert("facts", { userId, ...fields });
+    await setFactTagNames(ctx, userId, factId, tags);
     for (const direction of cardDirectionsFor(fields.type)) {
       await insertCard(ctx, { _id: factId, userId }, direction);
     }
@@ -89,8 +91,9 @@ export const update = mutation({
   handler: async (ctx, { id, ...args }) => {
     const userId = await requireUser(ctx);
     const fact = await getOwnFact(ctx, userId, id);
-    const fields = await parseFields(ctx, userId, args);
+    const { tags, ...fields } = await parseFields(ctx, userId, args);
     await ctx.db.replace(id, { userId, ...fields });
+    await setFactTagNames(ctx, userId, id, tags);
 
     const directions = cardDirectionsFor(fields.type);
     const cards = await getCards(ctx, id);
@@ -105,13 +108,14 @@ export const update = mutation({
   },
 });
 
-/** Deletes a Fact with its Cards and their Reviews. */
+/** Deletes a Fact with its Cards, their Reviews, and its Tag links. */
 export const remove = mutation({
   args: { id: v.id("facts") },
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     await getOwnFact(ctx, userId, id);
     for (const card of await getCards(ctx, id)) await deleteCard(ctx, card._id);
+    await deleteFactTags(ctx, id);
     await ctx.db.delete(id);
   },
 });

@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { parseTagNames } from "../library/tag";
 
 /** The kind of a Fact. It sets the Cards that the Fact makes. See GLOSSARY.md. */
 export const FactType = {
@@ -37,17 +38,11 @@ export function cardDirectionsFor(type: FactType): readonly CardDirection[] {
 }
 
 export const MAX_FIELD_LENGTH = 10_000;
-export const MIN_TAGS = 1;
-export const MAX_TAGS = 5;
-export const MAX_TAG_LENGTH = 50;
 
 export const FactError = {
   EmptyFront: "The Front is empty",
   EmptyBack: "The Back is empty",
   FieldTooLong: `A field has more than ${MAX_FIELD_LENGTH} characters`,
-  TooFewTags: `A Fact needs at least ${MIN_TAGS} Tag`,
-  TooManyTags: `A Fact has at most ${MAX_TAGS} Tags`,
-  TagTooLong: `A Tag has at most ${MAX_TAG_LENGTH} characters`,
   QuoteWithoutDocument: "A Quote needs a Document",
 } as const;
 
@@ -69,7 +64,7 @@ export interface FactFieldsInput<DocumentId> {
   quote?: string;
 }
 
-/** Trims the fields, removes duplicate Tags, and refuses a Fact that breaks a limit. */
+/** Trims the fields, cleans the Tag names, and refuses a Fact that breaks a limit. */
 export function parseFactFields<DocumentId>(
   input: FactFieldsInput<DocumentId>
 ): FactFieldsInput<DocumentId> {
@@ -83,12 +78,7 @@ export function parseFactFields<DocumentId>(
   }
   if (quote && !input.documentId) throw new Error(FactError.QuoteWithoutDocument);
 
-  const tags = [...new Set(input.tags.map((tag) => tag.trim()).filter(Boolean))];
-  if (tags.length < MIN_TAGS) throw new Error(FactError.TooFewTags);
-  if (tags.length > MAX_TAGS) throw new Error(FactError.TooManyTags);
-  if (tags.some((tag) => tag.length > MAX_TAG_LENGTH)) {
-    throw new Error(FactError.TagTooLong);
-  }
+  const tags = parseTagNames(input.tags);
 
   return { type: input.type, front, back, tags, documentId: input.documentId, quote };
 }
