@@ -6,7 +6,7 @@ import { UsageKind, usageKindValidator } from "./library/usage";
 
 const RECENT_EVENT_COUNT = 20;
 
-/** Stores one usage event. The indexing action and the search action call it. */
+/** Stores one usage event. The indexing, search, and Tag selection actions call it. */
 export const record = internalMutation({
   args: {
     userId: v.string(),
@@ -61,7 +61,7 @@ export const summary = query({
           label:
             event.kind === UsageKind.Search
               ? (event.question ?? "")
-              : (document?.title ?? "Deleted Document"),
+              : (document?.title ?? document?.url ?? "Deleted Document"),
           tokens: event.tokens,
           costUsd: event.costUsd,
           costIsEstimate: event.costIsEstimate,
@@ -76,6 +76,7 @@ export const summary = query({
     return {
       indexing: totals(events.filter((e) => e.kind === UsageKind.Indexing)),
       search: totals(events.filter((e) => e.kind === UsageKind.Search)),
+      tagging: totals(events.filter((e) => e.kind === UsageKind.Tagging)),
       recent,
     };
   },

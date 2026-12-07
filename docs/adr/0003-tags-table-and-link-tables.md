@@ -1,0 +1,27 @@
+---
+status: accepted
+---
+
+# A `tags` table and one link table for each tagged thing
+
+A Tag merge must find all Documents with a Tag. Convex cannot index the items of an array field. So the Tags are rows in a `tags` table, and a `documentTags` link table holds one row for each Tag on a Document. The `position` field of a link row keeps the order of relevance.
+
+```mermaid
+erDiagram
+  TAGS ||--o{ DOCUMENT_TAGS : "by_tagId"
+  DOCUMENTS ||--|{ DOCUMENT_TAGS : "by_documentId_and_position"
+  TAGS ||--o{ FACT_TAGS : "later"
+  FACTS ||--|{ FACT_TAGS : "later"
+```
+
+## Considered options
+
+- **Tag names as strings on each row** (the `facts` table does this now): simple, but a Tag merge and a Tag filter must read all rows of the user.
+- **An array of Tag IDs on each row**: the order is clear, but a Tag merge must also read all rows of the user.
+- **A `tags` table and a link table** (selected): a Tag merge and a Tag filter read only the link rows of one Tag, with an index.
+
+## Consequences
+
+- A Fact Tag change needs a `factTags` table of the same shape and a migration from the `tags` strings of the `facts` table. Then a Tag merge also changes the `factTags` rows.
+- Each list of Documents reads up to five link rows and five Tags for each Document.
+- Two Tags of one user cannot have the same lowercase name.

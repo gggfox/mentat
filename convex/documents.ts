@@ -1,10 +1,12 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import type { Doc, Id } from "./_generated/dataModel";
 import {
   internalMutation,
   internalQuery,
   mutation,
   query,
+  type QueryCtx,
 } from "./_generated/server";
 import { deleteSectionsAndChunks } from "./chunks";
 import { ErrorMessage, requireAdmin } from "./lib";
@@ -14,27 +16,98 @@ import {
   DocumentStatus,
   MAX_NOTE_LENGTH,
 } from "./library/document";
+import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
 
-/** Lists the Documents of the current admin, the newest first. */
+export const MAX_LIST_DOCUMENTS = 500;
+
+/**
+ * Lists the Documents of the current admin with their Tags, the newest first.
+ * With `tagId`, it lists only the Documents that have this Tag.
+ */
 export const list = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { tagId: v.optional(v.id("tags")) },
+  handler: async (ctx, { tagId }) => {
     const userId = await requireAdmin(ctx);
-    const documents = await ctx.db
-      .query("documents")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .order("desc")
-      .collect();
-    return documents.map((document) => ({
-      _id: document._id,
-      _creationTime: document._creationTime,
-      url: document.url,
-      title: document.title,
-      note: document.note,
-      kind: document.kind,
-      status: document.status,
-      error: document.error,
-    }));
+    const documents = tagId
+      ? await listDocumentsWithTag(ctx, userId, tagId)
+      : await ctx.db
+          .query("documents")
+          .withIndex("by_userId", (q) => q.eq("userId", userId))
+          .order("desc")
+          .take(MAX_LIST_DOCUMENTS);
+    return await Promise.all(
+      documents.map(async (document) => ({
+        _id: document._id,
+        _creationTime: document._creationTime,
+        url: document.url,
+        title: document.title,
+        note: document.note,
+        kind: document.kind,
+        status: document.status,
+        error: document.error,
+        tags: await getDocumentTags(ctx, document._id),
+      }))
+    );
+  },
+});
+
+async function listDocumentsWithTag(
+  ctx: QueryCtx,
+  userId: string,
+  tagId: Id<"tags">
+): Promise<Doc<"documents">[]> {
+  const tag = await ctx.db.get(tagId);
+  if (tag?.userId !== userId) return [];
+  const links = await ctx.db
+    .query("documentTags")
+    .withIndex("by_tagId", (q) => q.eq("tagId", tagId))
+    .take(MAX_LIST_DOCUMENTS);
+  const documents: Doc<"documents">[] = [];
+  for (const link of links) {
+    const document = await ctx.db.get(link.documentId);
+    if (document) documents.push(document);
+  }
+  return documents.sort((a, b) => b._creationTime - a._creationTime);
+}
+
+async function getOwnDocument(
+  ctx: QueryCtx,
+  userId: string,
+  id: Id<"documents">
+): Promise<Doc<"documents">> {
+  const document = await ctx.db.get(id);
+  if (document?.userId !== userId) {
+    throw new Error(ErrorMessage.DocumentNotFound);
+  }
+  return document;
+}
+
+/**
+ * Sets the Tags of a Document, in order of relevance. The user adds, removes, and reorders Tags with it.
+ * It records each change as test data for the Tag eval.
+ */
+export const setTags = mutation({
+  args: { id: v.id("documents"), tags: v.array(v.string()) },
+  handler: async (ctx, { id, tags }) => {
+    const userId = await requireAdmin(ctx);
+    await getOwnDocument(ctx, userId, id);
+    const { before, after } = await setDocumentTagNames(ctx, userId, id, tags);
+    if (before.join("\n") === after.join("\n")) return;
+    await ctx.db.insert("tagEdits", { userId, documentId: id, before, after });
+  },
+});
+
+/** Asks the LLM again for the Tags of a Document. The new Tags replace the old Tags. */
+export const suggestTags = mutation({
+  args: { id: v.id("documents") },
+  handler: async (ctx, { id }) => {
+    const userId = await requireAdmin(ctx);
+    const document = await getOwnDocument(ctx, userId, id);
+    if (!document.textFileId) throw new Error(ErrorMessage.DocumentHasNoText);
+    await ctx.scheduler.runAfter(0, internal.documentsTag.select, {
+      documentId: id,
+      replace: true,
+    });
   },
 });
 
@@ -84,10 +157,7 @@ export const retry = mutation({
   args: { id: v.id("documents") },
   handler: async (ctx, { id }) => {
     const userId = await requireAdmin(ctx);
-    const document = await ctx.db.get(id);
-    if (document?.userId !== userId) {
-      throw new Error(ErrorMessage.DocumentNotFound);
-    }
+    const document = await getOwnDocument(ctx, userId, id);
     if (document.status !== DocumentStatus.Failed) {
       throw new Error(ErrorMessage.DocumentNotFailed);
     }
@@ -98,17 +168,15 @@ export const retry = mutation({
   },
 });
 
-/** Deletes a Document, its text file, its Sections, and its Chunks. */
+/** Deletes a Document, its text file, its Sections, its Chunks, and its Tag links. */
 export const remove = mutation({
   args: { id: v.id("documents") },
   handler: async (ctx, { id }) => {
     const userId = await requireAdmin(ctx);
-    const document = await ctx.db.get(id);
-    if (document?.userId !== userId) {
-      throw new Error(ErrorMessage.DocumentNotFound);
-    }
+    const document = await getOwnDocument(ctx, userId, id);
     if (document.textFileId) await ctx.storage.delete(document.textFileId);
     await deleteSectionsAndChunks(ctx, id);
+    await deleteDocumentTags(ctx, id);
     await ctx.db.delete(id);
   },
 });
@@ -124,7 +192,7 @@ export const getForExtraction = internalQuery({
 });
 
 /**
- * Records the result of a good extraction and starts the indexing in the background.
+ * Records the result of a good extraction and starts the indexing and the Tag selection in the background.
  * The Document stays pending until the indexing finishes.
  * If the user deleted the Document during the extraction, it deletes the new text file.
  */
@@ -144,6 +212,10 @@ export const finishExtraction = internalMutation({
     await ctx.db.patch(documentId, { title, textFileId, error: undefined });
     await ctx.scheduler.runAfter(0, internal.documentsIndex.index, {
       documentId,
+    });
+    await ctx.scheduler.runAfter(0, internal.documentsTag.select, {
+      documentId,
+      replace: false,
     });
   },
 });

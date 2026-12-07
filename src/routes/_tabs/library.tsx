@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { Composer } from "@/components/library/Composer";
 import { DocumentRow } from "@/components/library/DocumentRow";
+import { TagMergePanel } from "@/components/library/TagMergePanel";
 import { UsagePanel } from "@/components/library/UsagePanel";
 import { errorMessage } from "@/components/library/format";
 import { Role, useRole } from "@/hooks/useRole";
@@ -35,7 +36,13 @@ function LibraryScreen() {
 }
 
 function Library() {
-  const documents = useQuery(api.documents.list);
+  const [tagFilter, setTagFilter] = useState<Id<"tags"> | null>(null);
+  const documents = useQuery(
+    api.documents.list,
+    tagFilter ? { tagId: tagFilter } : {}
+  );
+  const tags = useQuery(api.tags.list);
+  const tagNames = tags?.map((tag) => tag.name) ?? [];
   const remove = useMutation(api.documents.remove);
   const retry = useMutation(api.documents.retry);
 
@@ -81,10 +88,25 @@ function Library() {
             onShowDuplicate={setHighlightId}
           />
 
-          {documents && documents.length > 0 && (
+          {documents && (documents.length > 0 || tagFilter) && (
             <>
               <div className="library-list-header">
                 <span>Documents</span>
+                <select
+                  className="library-tag-select"
+                  aria-label="Filter by Tag"
+                  value={tagFilter ?? ""}
+                  onChange={(event) =>
+                    setTagFilter((event.target.value || null) as Id<"tags"> | null)
+                  }
+                >
+                  <option value="">All Tags</option>
+                  {tags?.map((tag) => (
+                    <option key={tag._id} value={tag._id}>
+                      {tag.name}
+                    </option>
+                  ))}
+                </select>
                 <span>{documents.length}</span>
               </div>
               <div className="library-list">
@@ -97,6 +119,8 @@ function Library() {
                     }}
                     document={document}
                     highlighted={highlightId === document._id}
+                    allTags={tagNames}
+                    onSelectTag={setTagFilter}
                     onRetry={() => handleRetry(document._id)}
                     onDelete={() =>
                       handleDelete(document._id, document.title ?? document.url)
@@ -107,8 +131,9 @@ function Library() {
             </>
           )}
 
-          {documents?.length === 0 && <EmptyLibrary />}
+          {documents?.length === 0 && !tagFilter && <EmptyLibrary />}
 
+          {tags && <TagMergePanel tags={tags} />}
           <UsagePanel />
         </div>
       </div>

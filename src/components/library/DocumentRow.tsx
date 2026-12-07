@@ -1,17 +1,23 @@
 import type React from "react";
-import { Loader2, RotateCw, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useMutation } from "convex/react";
+import { Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "lucide-react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
 import { DocumentStatus } from "../../../convex/library/document";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { formatDate, siteName } from "./format";
+import { errorMessage, formatDate, siteName } from "./format";
+import { TagEditor } from "./TagEditor";
 
 export type LibraryDocument = FunctionReturnType<typeof api.documents.list>[number];
 
 type DocumentRowProps = {
   document: LibraryDocument;
   highlighted: boolean;
+  allTags: readonly string[];
+  onSelectTag: (tagId: Id<"tags">) => void;
   onRetry: () => void;
   onDelete: () => void;
   ref?: React.Ref<HTMLDivElement>;
@@ -21,12 +27,24 @@ type DocumentRowProps = {
 export function DocumentRow({
   document,
   highlighted,
+  allTags,
+  onSelectTag,
   onRetry,
   onDelete,
   ref,
 }: Readonly<DocumentRowProps>) {
   const title = document.title ?? document.url;
   const site = siteName(document.url);
+  const suggestTags = useMutation(api.documents.suggestTags);
+  const [editing, setEditing] = useState(false);
+
+  const handleSuggest = async () => {
+    try {
+      await suggestTags({ id: document._id });
+    } catch (e) {
+      alert(errorMessage(e));
+    }
+  };
 
   return (
     <div ref={ref} className={cx("library-row", highlighted && "highlight")}>
@@ -51,6 +69,45 @@ export function DocumentRow({
           <span>{formatDate(document._creationTime)}</span>
         </div>
         {document.note && <p className="library-row-note">{document.note}</p>}
+        {editing ? (
+          <TagEditor
+            documentId={document._id}
+            tags={document.tags.map((tag) => tag.name)}
+            allTags={allTags}
+            onClose={() => setEditing(false)}
+          />
+        ) : (
+          <div className="library-row-tags">
+            {document.tags.map((tag) => (
+              <button
+                key={tag._id}
+                type="button"
+                className="library-tag"
+                title={`Show the Documents with ${tag.name}`}
+                onClick={() => onSelectTag(tag._id)}
+              >
+                {tag.name}
+              </button>
+            ))}
+            {document.tags.length > 0 && (
+              <IconButton
+                icon={Pencil}
+                label={`Edit the Tags of ${title}`}
+                size={13}
+                onClick={() => setEditing(true)}
+              />
+            )}
+            {document.status !== DocumentStatus.Failed && (
+              <IconButton
+                icon={Sparkles}
+                label={`Ask the LLM for the Tags of ${title}`}
+                size={13}
+                tone="accent"
+                onClick={handleSuggest}
+              />
+            )}
+          </div>
+        )}
         {document.status === DocumentStatus.Failed && (
           <div className="library-row-error">
             <span style={{ flex: 1 }}>

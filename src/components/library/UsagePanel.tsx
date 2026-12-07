@@ -5,10 +5,16 @@ import { api } from "../../../convex/_generated/api";
 import { UsageKind } from "../../../convex/library/usage";
 
 type Summary = FunctionReturnType<typeof api.usage.summary>;
+
+const KIND_LABEL: Record<UsageKind, string> = {
+  [UsageKind.Indexing]: "Index",
+  [UsageKind.Search]: "Search",
+  [UsageKind.Tagging]: "Tags",
+};
 type Totals = Summary["indexing"];
 
 /**
- * Shows the embedding cost and the time of the indexing runs and the searches.
+ * Shows the model cost and the time of the indexing runs, the searches, and the Tag selections.
  * It is closed by default, so that it does not push the Documents down.
  */
 export function UsagePanel() {
@@ -16,8 +22,9 @@ export function UsagePanel() {
   const captionId = useId();
   if (!summary) return null;
 
-  const totalCost = summary.indexing.costUsd + summary.search.costUsd;
-  const estimate = summary.indexing.costIsEstimate || summary.search.costIsEstimate;
+  const all = [summary.indexing, summary.search, summary.tagging];
+  const totalCost = all.reduce((sum, totals) => sum + totals.costUsd, 0);
+  const estimate = all.some((totals) => totals.costIsEstimate);
 
   return (
     <details className="library-usage">
@@ -32,11 +39,12 @@ export function UsagePanel() {
         <div className="library-usage-tiles">
           <TotalsTile title="Indexing" unit="runs" totals={summary.indexing} />
           <TotalsTile title="Search" unit="searches" totals={summary.search} />
+          <TotalsTile title="Tags" unit="selections" totals={summary.tagging} />
         </div>
 
         {summary.recent.length === 0 ? (
           <p className="library-usage-empty">
-            No indexing runs or searches yet.
+            No indexing runs, searches, or Tag selections yet.
           </p>
         ) : (
           <div
@@ -64,14 +72,14 @@ export function UsagePanel() {
                   <tr key={event._id}>
                     <th scope="row" title={event.label}>
                       <span className={`library-usage-kind ${event.kind}`}>
-                        {event.kind === UsageKind.Search ? "Search" : "Index"}
+                        {KIND_LABEL[event.kind]}
                       </span>
                       <span className="library-usage-label">{event.label}</span>
                     </th>
                     <td>{formatDateTime(event._creationTime)}</td>
                     <td>{event.tokens.toLocaleString("en-US")}</td>
                     <td>{formatCost(event.costUsd, event.costIsEstimate)}</td>
-                    <td title={`Embedding: ${formatMs(event.embedMs)}`}>
+                    <td title={`Model: ${formatMs(event.embedMs)}`}>
                       {formatMs(event.totalMs)}
                     </td>
                     <td>
