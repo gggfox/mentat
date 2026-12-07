@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { addModelUsage } from "../wideEvent";
 import { MAX_TAGS, MAX_TAG_LENGTH, MAX_TAGS_PER_USER, parseTagNames } from "./tag";
 
 export const TAG_MODEL_CONFIG = {
@@ -149,13 +150,12 @@ export async function callTagModel(
   const outputTokens = body.data.usage?.completion_tokens ?? 0;
   const cost = body.data.usage?.cost;
   const costIsEstimate = typeof cost !== "number";
-  return {
-    content: body.data.choices[0].message.content ?? "",
-    usage: {
-      tokens: body.data.usage?.total_tokens ?? inputTokens + outputTokens,
-      costUsd: costIsEstimate ? estimateTagCostUsd(inputTokens, outputTokens) : cost,
-      costIsEstimate,
-      durationMs: Date.now() - started,
-    },
+  const usage: TagModelUsage = {
+    tokens: body.data.usage?.total_tokens ?? inputTokens + outputTokens,
+    costUsd: costIsEstimate ? estimateTagCostUsd(inputTokens, outputTokens) : cost,
+    costIsEstimate,
+    durationMs: Date.now() - started,
   };
+  addModelUsage("tagging", { model: TAG_MODEL_CONFIG.model, ...usage });
+  return { content: body.data.choices[0].message.content ?? "", usage };
 }
