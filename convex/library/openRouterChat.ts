@@ -53,16 +53,46 @@ export function estimateCostUsd(model: ChatModel, inputTokens: number, outputTok
   );
 }
 
-/** Removes the tags of the data blocks, so that untrusted text cannot close its block. */
-export function stripDataBlockTags(text: string, maxLength: number, names: readonly string[]): string {
-  const pattern = new RegExp(`</?(${names.join("|")})>`, "gi");
-  return text.slice(0, maxLength).replace(pattern, "");
+/** A byte-level tokenizer makes at most one token from one byte of UTF-8 text. The cost limits use this bound. */
+export const MAX_TOKENS_PER_BYTE = 1;
+
+const encoder = new TextEncoder();
+
+export function utf8Length(text: string): number {
+  return encoder.encode(text).length;
+}
+
+export function cutToBytes(text: string, maxBytes: number): string {
+  const bytes = encoder.encode(text);
+  if (bytes.length <= maxBytes) return text;
+  return new TextDecoder().decode(bytes.slice(0, maxBytes)).replace(/�$/, "");
 }
 
 /**
- * Sends one chat request with a JSON schema answer to OpenRouter. It returns the raw answer and the usage.
- * The caller records the usage before it parses the answer, because a bad answer also costs money.
+ * Puts untrusted text in a block `<name>…</name>` of at most `maxBytes` bytes of text.
+ * It removes the tags of all `blockNames` from the text, so that the text cannot close its block.
  */
+export function dataBlock(name: string, text: string, maxBytes: number, blockNames: readonly string[]): string {
+  const pattern = new RegExp(`</?(${blockNames.join("|")})>`, "gi");
+  return `<${name}>\n${cutToBytes(text, maxBytes).replace(pattern, "")}\n</${name}>`;
+}
+
+export type DataBlockSpec = { name: string; maxBytes: number };
+
+/** The tokens that a provider can add to a request: the role markers and the answer schema. */
+export const REQUEST_OVERHEAD_TOKENS = 1000;
+
+export function dataBlocks(blocks: readonly (DataBlockSpec & { text: string })[], blockNames: readonly string[]): string {
+  return blocks.map((block) => dataBlock(block.name, block.text, block.maxBytes, blockNames)).join("\n\n");
+}
+
+/** The highest input token count of a system prompt and a user message made with `dataBlocks`. */
+export function maxInputTokens(systemPrompt: string, blocks: readonly DataBlockSpec[]): number {
+  const frames = blocks.reduce((sum, block) => sum + block.maxBytes + utf8Length(`<${block.name}>\n\n</${block.name}>`), 0);
+  const separators = 2 * Math.max(0, blocks.length - 1);
+  return (utf8Length(systemPrompt) + frames + separators) * MAX_TOKENS_PER_BYTE + REQUEST_OVERHEAD_TOKENS;
+}
+
 export async function callChatModel(
   request: ChatRequest,
   apiKey: string

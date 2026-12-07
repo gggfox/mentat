@@ -44,10 +44,6 @@ import { enrich, recordError, safeMessage, withWideEvent } from "./wideEvent";
 
 const DAY_MS = 24 * 60 * 60_000;
 
-/**
- * The review LLM cost of the budget day of `now`: the recorded usage events and the
- * reservations of the runs that did not finish.
- */
 export async function reviewSpendUsd(ctx: QueryCtx, userId: string, now: number): Promise<number> {
   const dayStart = budgetDayStart(now);
   const events = await ctx.db
@@ -132,7 +128,7 @@ export const forDocument = query({
 });
 
 /**
- * Starts one LLM run that proposes at most four Facts from a Document. A second call is "ask for more".
+ * Starts one LLM run that proposes at most `MAX_PROPOSALS_PER_RUN` Facts from a Document. A second call is "ask for more".
  * It reserves the highest cost of the run first, so that two runs cannot go past the daily budget together.
  */
 export const make = mutation({
@@ -222,7 +218,7 @@ function toRunUsage(kind: RunUsage["kind"], model: string, usage: ChatUsage): Ru
 
 /**
  * Calls the LLM for one run and saves the result. It records the usage of each call, also when a later step fails.
- * The Fact proposals get the Document Tags. When the Document has no Tags, the LLM selects 1 to 5 Tags.
+ * The Fact proposals get the Document Tags. When the Document has no Tags, the LLM selects at most `MAX_TAGS` Tags.
  */
 export const generate = internalAction({
   args: { runId: v.id("factProposalRuns") },
@@ -403,11 +399,7 @@ export const flag = mutation({
     }),
 });
 
-/**
- * Deletes the Fact proposals and the ended runs of a deleted Document.
- * Flagged proposals stay for the eval set. A running run stays, so that it can record its usage.
- */
-export async function deleteDocumentProposals(ctx: MutationCtx, documentId: Id<"documents">) {
+export async function deleteDocumentProposalsKeepFlagged(ctx: MutationCtx, documentId: Id<"documents">) {
   for (const proposal of await documentProposals(ctx, documentId)) {
     if (proposal.status !== ProposalStatus.Flagged) await ctx.db.delete(proposal._id);
   }

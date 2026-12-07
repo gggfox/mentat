@@ -562,7 +562,6 @@
   flex-basis: 100%;
 }
 
-/* Fact proposals of one Document. */
 .proposals {
   display: flex;
   flex-direction: column;

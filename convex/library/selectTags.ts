@@ -1,8 +1,9 @@
 import { z } from "zod";
 import {
   callChatModel,
+  dataBlocks,
   estimateCostUsd,
-  stripDataBlockTags,
+  maxInputTokens,
   type ChatModel,
   type ChatUsage,
 } from "./openRouterChat";
@@ -46,21 +47,35 @@ const selectionSchema = z.object({
   tags: z.array(z.string().max(MAX_TAG_LENGTH * 2)).max(MAX_TAGS * 2),
 });
 
-const DATA_BLOCKS = ["document", "title", "existing_tags"];
+const TAG_BLOCKS = [
+  { name: "existing_tags", maxBytes: MAX_TAGS_PER_USER * (MAX_TAG_LENGTH + 1) },
+  { name: "title", maxBytes: TAG_MODEL_CONFIG.maxTitleLength },
+  { name: "document", maxBytes: TAG_MODEL_CONFIG.maxTextLength },
+] as const;
+
+const TAG_BLOCK_NAMES = TAG_BLOCKS.map((block) => block.name);
 
 export function buildTagMessages(input: TagModelInput) {
   const existing = input.existingTags.slice(0, MAX_TAGS_PER_USER).join("\n");
+  const [existingTags, title, document] = TAG_BLOCKS;
   return [
     { role: "system" as const, content: SYSTEM_PROMPT },
     {
       role: "user" as const,
-      content: [
-        `<existing_tags>\n${stripDataBlockTags(existing, MAX_TAGS_PER_USER * (MAX_TAG_LENGTH + 1), DATA_BLOCKS)}\n</existing_tags>`,
-        `<title>\n${stripDataBlockTags(input.title, TAG_MODEL_CONFIG.maxTitleLength, DATA_BLOCKS)}\n</title>`,
-        `<document>\n${stripDataBlockTags(input.text, TAG_MODEL_CONFIG.maxTextLength, DATA_BLOCKS)}\n</document>`,
-      ].join("\n\n"),
+      content: dataBlocks(
+        [
+          { ...existingTags, text: existing },
+          { ...title, text: input.title },
+          { ...document, text: input.text },
+        ],
+        TAG_BLOCK_NAMES
+      ),
     },
   ];
+}
+
+export function maxTagCostUsd(model: ChatModel): number {
+  return estimateCostUsd(model, maxInputTokens(SYSTEM_PROMPT, TAG_BLOCKS), TAG_MODEL_CONFIG.maxOutputTokens);
 }
 
 /**
@@ -84,7 +99,6 @@ export function estimateTagCostUsd(inputTokens: number, outputTokens: number): n
 }
 
 /**
- * Asks the LLM for the Tags of a text. It returns the raw answer and the usage.
  * The caller records the usage before it parses the answer, because a bad answer also costs money.
  */
 export async function callTagModel(

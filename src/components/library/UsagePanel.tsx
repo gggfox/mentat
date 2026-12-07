@@ -16,7 +16,6 @@ const KIND_LABEL: Record<UsageKind, string> = {
 type Totals = Summary["indexing"];
 
 /**
- * Shows the model cost and the time of the indexing runs, the searches, the Tag selections, and the review LLM work.
  * It is closed by default, so that it does not push the Documents down.
  */
 export function UsagePanel() {

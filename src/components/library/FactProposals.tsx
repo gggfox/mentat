@@ -12,7 +12,6 @@ import { errorMessage } from "./format";
 type View = FunctionReturnType<typeof api.factProposals.forDocument>;
 type Proposal = View["proposals"][number];
 
-/** The Fact proposals of one Document, with the actions to make more, accept, reject, and Flag them. */
 export function FactProposals({ documentId }: Readonly<{ documentId: Id<"documents"> }>) {
   const view = useQuery(api.factProposals.forDocument, { documentId });
   const make = useMutation(api.factProposals.make);

@@ -6,7 +6,7 @@ import { REVIEW_USAGE_KINDS, UsageKind, usageKindValidator } from "./library/usa
 
 const RECENT_EVENT_COUNT = 20;
 
-/** Stores one usage event. The indexing, search, and Tag selection actions call it. Fact proposal runs use factProposals:finishRun. */
+/** Stores one usage event. The indexing, search, and Tag selection actions call it. */
 export const record = internalMutation({
   args: {
     userId: v.string(),

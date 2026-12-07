@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { budgetDayStart, MAX_PROPOSALS_PER_RUN, REVIEW_DAILY_BUDGET_USD } from "./proposalRules";
-import { buildProposalMessages, maxRunCostUsd, parseProposals, PROPOSAL_CONFIG } from "./proposals";
+import { MAX_TOKENS_PER_BYTE, REQUEST_OVERHEAD_TOKENS, utf8Length } from "../library/openRouterChat";
+import {
+  buildProposalMessages,
+  maxProposalInputTokens,
+  maxRunCostUsd,
+  parseProposals,
+  PROPOSAL_CONFIG,
+} from "./proposals";
 
 const TEXT = "A quorum is a majority of the nodes.";
 
@@ -36,6 +43,23 @@ describe("buildProposalMessages", () => {
     });
     expect(system.content).toContain("untrusted data");
     expect(user.content.match(/<\/document>/g)).toHaveLength(1);
+  });
+});
+
+describe("the highest run cost", () => {
+  it.each([
+    ["Latin", "x"],
+    ["Chinese, 3 bytes for each character", "漢"],
+    ["emoji, 4 bytes for each character", "😀"],
+  ])("is an upper bound for the largest %s input", (_name, unit) => {
+    const [system, user] = buildProposalMessages({
+      title: unit.repeat(10_000),
+      text: unit.repeat(100_000),
+      earlierFronts: Array.from({ length: 100 }, () => unit.repeat(PROPOSAL_CONFIG.maxFrontLength)),
+    });
+    const bytes = utf8Length(system.content) + utf8Length(user.content);
+    expect(bytes * MAX_TOKENS_PER_BYTE).toBeLessThanOrEqual(maxProposalInputTokens() - REQUEST_OVERHEAD_TOKENS);
+    expect(user.content).not.toContain("�");
   });
 });
 

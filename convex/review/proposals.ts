@@ -1,13 +1,12 @@
 import { z } from "zod";
 import {
+  dataBlocks,
   estimateCostUsd,
-  stripDataBlockTags,
+  maxInputTokens,
   type ChatMessage,
   type ChatModel,
 } from "../library/openRouterChat";
-import { TAG_MODEL_CONFIG } from "../library/selectTags";
-import { MAX_TAG_LENGTH, MAX_TAGS_PER_USER } from "../library/tag";
-
+import { maxTagCostUsd } from "../library/selectTags";
 import { MAX_PROPOSALS_PER_DOCUMENT, MAX_PROPOSALS_PER_RUN } from "./proposalRules";
 
 export const PROPOSAL_MODEL: ChatModel = {
@@ -24,17 +23,21 @@ export const FACT_TAG_MODEL: ChatModel = {
 
 export const PROPOSAL_CONFIG = {
   timeoutMs: 120_000,
-  maxTextLength: 30_000,
-  maxTitleLength: 300,
+  maxTextBytes: 30_000,
+  maxTitleBytes: 300,
   maxOutputTokens: 4000,
   maxFrontLength: 300,
   maxBackLength: 1000,
   maxQuoteLength: 400,
 } as const;
 
-const DATA_BLOCKS = ["document", "title", "earlier_facts"];
+const PROPOSAL_BLOCKS = [
+  { name: "earlier_facts", maxBytes: MAX_PROPOSALS_PER_DOCUMENT * (PROPOSAL_CONFIG.maxFrontLength + 3) },
+  { name: "title", maxBytes: PROPOSAL_CONFIG.maxTitleBytes },
+  { name: "document", maxBytes: PROPOSAL_CONFIG.maxTextBytes },
+] as const;
 
-const MAX_EARLIER_FRONTS_LENGTH = MAX_PROPOSALS_PER_DOCUMENT * (PROPOSAL_CONFIG.maxFrontLength + 1);
+const PROPOSAL_BLOCK_NAMES = PROPOSAL_BLOCKS.map((block) => block.name);
 
 const SYSTEM_PROMPT = `You write flashcards for spaced-repetition review from one Document of a personal library.
 Rules:
@@ -76,15 +79,19 @@ export type ProposalInput = {
 
 export function buildProposalMessages(input: ProposalInput): ChatMessage[] {
   const earlier = input.earlierFronts.map((front) => `- ${front}`).join("\n");
+  const [earlierFacts, title, document] = PROPOSAL_BLOCKS;
   return [
     { role: "system", content: SYSTEM_PROMPT },
     {
       role: "user",
-      content: [
-        `<earlier_facts>\n${stripDataBlockTags(earlier, MAX_EARLIER_FRONTS_LENGTH, DATA_BLOCKS)}\n</earlier_facts>`,
-        `<title>\n${stripDataBlockTags(input.title, PROPOSAL_CONFIG.maxTitleLength, DATA_BLOCKS)}\n</title>`,
-        `<document>\n${stripDataBlockTags(input.text, PROPOSAL_CONFIG.maxTextLength, DATA_BLOCKS)}\n</document>`,
-      ].join("\n\n"),
+      content: dataBlocks(
+        [
+          { ...earlierFacts, text: earlier },
+          { ...title, text: input.title },
+          { ...document, text: input.text },
+        ],
+        PROPOSAL_BLOCK_NAMES
+      ),
     },
   ];
 }
@@ -111,11 +118,6 @@ function normalize(text: string): string {
     .trim();
 }
 
-/**
- * Parses the LLM answer. It refuses an answer that is not valid JSON or that does not match the schema.
- * It drops empty proposals and repeats of earlier proposals, cuts long fields, and keeps at most four.
- * `quoteFound` is false when the Quote is not in the Document text, which can be a hallucination.
- */
 export function parseProposals(
   content: string,
   documentText: string,
@@ -145,25 +147,14 @@ export function parseProposals(
   return proposals;
 }
 
-const SYSTEM_PROMPT_LENGTH = 2000;
-const TAG_INPUT_LENGTH =
-  TAG_MODEL_CONFIG.maxTextLength +
-  TAG_MODEL_CONFIG.maxTitleLength +
-  MAX_TAGS_PER_USER * (MAX_TAG_LENGTH + 1) +
-  SYSTEM_PROMPT_LENGTH;
+/** The highest cost of one run: one proposal call and one Tag call, each with its largest input and output. */
+export function maxProposalInputTokens(): number {
+  return maxInputTokens(SYSTEM_PROMPT, PROPOSAL_BLOCKS);
+}
 
-/**
- * The highest cost that one run can have: one proposal call and one Tag call.
- * It counts one token for each input character, which is more than any real text uses.
- */
 export function maxRunCostUsd(): number {
-  const proposalInput =
-    PROPOSAL_CONFIG.maxTextLength +
-    PROPOSAL_CONFIG.maxTitleLength +
-    MAX_EARLIER_FRONTS_LENGTH +
-    SYSTEM_PROMPT_LENGTH;
   return (
-    estimateCostUsd(PROPOSAL_MODEL, proposalInput, PROPOSAL_CONFIG.maxOutputTokens) +
-    estimateCostUsd(FACT_TAG_MODEL, TAG_INPUT_LENGTH, TAG_MODEL_CONFIG.maxOutputTokens)
+    estimateCostUsd(PROPOSAL_MODEL, maxProposalInputTokens(), PROPOSAL_CONFIG.maxOutputTokens) +
+    maxTagCostUsd(FACT_TAG_MODEL)
   );
 }

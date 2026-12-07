@@ -22,7 +22,6 @@ export const usageKindValidator = v.union(
   v.literal(UsageKind.FactTagging)
 );
 
-/** The usage kinds of review LLM work. The daily review budget counts only these. */
 export const REVIEW_USAGE_KINDS: readonly UsageKind[] = [
   UsageKind.FactProposals,
   UsageKind.FactTagging,
