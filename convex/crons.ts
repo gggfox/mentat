@@ -10,4 +10,11 @@ crons.interval(
   {}
 );
 
+crons.interval(
+  "delete unused editor files",
+  { hours: 24 },
+  internal.editorFiles.deleteUnused,
+  {}
+);
+
 export default crons;

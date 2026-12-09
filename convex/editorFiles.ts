@@ -1,10 +1,14 @@
 import { v } from "convex/values";
-import { mutation, type MutationCtx, query } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { internalMutation, mutation, type MutationCtx, query } from "./_generated/server";
 import { requireUser } from "./lib";
+import { DocumentKind } from "./library/document";
 import {
+  EDITOR_FILE_CLEANUP,
   EDITOR_FILE_LIMITS,
   EditorFileError,
   isEditorImage,
+  mentatFileIds,
   mentatFileLink,
 } from "./library/editorFile";
 import { enrich, withWideEvent } from "./wideEvent";
@@ -88,5 +92,58 @@ export const usage = query({
       bytes: files.reduce((sum, file) => sum + file.size, 0),
       limit: EDITOR_FILE_LIMITS.maxBytesPerUser,
     };
+  },
+});
+
+type LinkedFiles = { kind: "tooManyRows" } | { kind: "checked"; ids: Set<string> };
+
+async function linkedFiles(ctx: MutationCtx, userId: string): Promise<LinkedFiles> {
+  const limit = EDITOR_FILE_CLEANUP.maxRowsPerUser;
+  const facts = await ctx.db
+    .query("facts")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .take(limit + 1);
+  const documents = await ctx.db
+    .query("documents")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .take(limit + 1);
+  if (facts.length > limit || documents.length > limit) return { kind: "tooManyRows" };
+  const texts = [
+    ...facts.flatMap((fact) => [fact.front, fact.back, fact.explanation ?? "", ...(fact.choices ?? [])]),
+    ...documents.filter((document) => document.kind === DocumentKind.Written).map((document) => document.body ?? ""),
+  ];
+  return { kind: "checked", ids: new Set(texts.flatMap(mentatFileIds)) };
+}
+
+/** Deletes editor images and diagrams that no Fact and no written Document of their user links to, when they are older than 24 hours. */
+export const deleteUnused = internalMutation({
+  args: { cursor: v.optional(v.string()), run: v.optional(v.number()) },
+  handler: async (ctx, { cursor, run = 0 }) => {
+    const cutoff = Date.now() - EDITOR_FILE_CLEANUP.minAgeMs;
+    const page = await ctx.db
+      .query("editorFiles")
+      .paginate({ cursor: cursor ?? null, numItems: EDITOR_FILE_CLEANUP.filesPerRun });
+    const linkedByUser = new Map<string, LinkedFiles>();
+    let deleted = 0;
+    for (const file of page.page) {
+      if (file._creationTime > cutoff) continue;
+      let linked = linkedByUser.get(file.userId);
+      if (!linked) {
+        linked = await linkedFiles(ctx, file.userId);
+        linkedByUser.set(file.userId, linked);
+      }
+      if (linked.kind === "tooManyRows" || linked.ids.has(file.storageId)) continue;
+      await ctx.storage.delete(file.storageId);
+      await ctx.db.delete(file._id);
+      deleted++;
+    }
+    const next = !page.isDone && run + 1 < EDITOR_FILE_CLEANUP.maxRuns;
+    if (next) {
+      await ctx.scheduler.runAfter(0, internal.editorFiles.deleteUnused, {
+        cursor: page.continueCursor,
+        run: run + 1,
+      });
+    }
+    return { checked: page.page.length, deleted, next };
   },
 });
