@@ -19,6 +19,8 @@ import type * as documentsIndex from "../documentsIndex.js";
 import type * as documentsPdf from "../documentsPdf.js";
 import type * as documentsPdfNode from "../documentsPdfNode.js";
 import type * as documentsTag from "../documentsTag.js";
+import type * as env from "../env.js";
+import type * as factProposals from "../factProposals.js";
 import type * as facts from "../facts.js";
 import type * as habitEntries from "../habitEntries.js";
 import type * as habits from "../habits.js";
@@ -30,17 +32,26 @@ import type * as library_cleanUrl from "../library/cleanUrl.js";
 import type * as library_document from "../library/document.js";
 import type * as library_embed from "../library/embed.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
+import type * as library_linkKind from "../library/linkKind.js";
 import type * as library_mcpTools from "../library/mcpTools.js";
+import type * as library_openRouterChat from "../library/openRouterChat.js";
 import type * as library_pdf from "../library/pdf.js";
 import type * as library_pdfPlan from "../library/pdfPlan.js";
+import type * as library_preview from "../library/preview.js";
 import type * as library_selectTags from "../library/selectTags.js";
 import type * as library_tag from "../library/tag.js";
 import type * as library_usage from "../library/usage.js";
+import type * as library_youtube from "../library/youtube.js";
 import type * as mcp from "../mcp.js";
 import type * as mcpTool from "../mcpTool.js";
+import type * as publicAllowlist from "../publicAllowlist.js";
 import type * as review_fact from "../review/fact.js";
+import type * as review_mcpTools from "../review/mcpTools.js";
+import type * as review_proposalRules from "../review/proposalRules.js";
+import type * as review_proposals from "../review/proposals.js";
 import type * as review_schedule from "../review/schedule.js";
 import type * as review_streak from "../review/streak.js";
+import type * as review_validators from "../review/validators.js";
 import type * as reviews from "../reviews.js";
 import type * as tags from "../tags.js";
 import type * as tripItems from "../tripItems.js";
@@ -48,6 +59,7 @@ import type * as trips from "../trips.js";
 import type * as usage from "../usage.js";
 import type * as userRoles from "../userRoles.js";
 import type * as weightEntries from "../weightEntries.js";
+import type * as wideEvent from "../wideEvent.js";
 
 import type {
   ApiFromModules,
@@ -67,6 +79,8 @@ declare const fullApi: ApiFromModules<{
   documentsPdf: typeof documentsPdf;
   documentsPdfNode: typeof documentsPdfNode;
   documentsTag: typeof documentsTag;
+  env: typeof env;
+  factProposals: typeof factProposals;
   facts: typeof facts;
   habitEntries: typeof habitEntries;
   habits: typeof habits;
@@ -78,17 +92,26 @@ declare const fullApi: ApiFromModules<{
   "library/document": typeof library_document;
   "library/embed": typeof library_embed;
   "library/extractArticle": typeof library_extractArticle;
+  "library/linkKind": typeof library_linkKind;
   "library/mcpTools": typeof library_mcpTools;
+  "library/openRouterChat": typeof library_openRouterChat;
   "library/pdf": typeof library_pdf;
   "library/pdfPlan": typeof library_pdfPlan;
+  "library/preview": typeof library_preview;
   "library/selectTags": typeof library_selectTags;
   "library/tag": typeof library_tag;
   "library/usage": typeof library_usage;
+  "library/youtube": typeof library_youtube;
   mcp: typeof mcp;
   mcpTool: typeof mcpTool;
+  publicAllowlist: typeof publicAllowlist;
   "review/fact": typeof review_fact;
+  "review/mcpTools": typeof review_mcpTools;
+  "review/proposalRules": typeof review_proposalRules;
+  "review/proposals": typeof review_proposals;
   "review/schedule": typeof review_schedule;
   "review/streak": typeof review_streak;
+  "review/validators": typeof review_validators;
   reviews: typeof reviews;
   tags: typeof tags;
   tripItems: typeof tripItems;
@@ -96,6 +119,7 @@ declare const fullApi: ApiFromModules<{
   usage: typeof usage;
   userRoles: typeof userRoles;
   weightEntries: typeof weightEntries;
+  wideEvent: typeof wideEvent;
 }>;
 
 /**
