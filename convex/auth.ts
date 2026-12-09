@@ -11,6 +11,28 @@ import { enrich, recordError, withWideEvent } from "./wideEvent";
 
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
+// A Convex HTTP action can run in a new isolate for each request, so the
+// Better Auth "memory" store does not keep counts. The rateLimit table of the
+// Better Auth component keeps them.
+//
+// A caller can set X-Forwarded-For on the public .convex.site URL, so the keys
+// ignore client IP headers: each path has one count for all callers. Mentat has
+// one owner, so a shared count stops a password guesser with many fake IPs.
+const authRateLimit = {
+  enabled: true,
+  storage: "database",
+  window: 10,
+  max: 100,
+  customRules: {
+    "/sign-in/email": { window: 60, max: 5 },
+    "/sign-up/email": { window: 60, max: 3 },
+    "/request-password-reset": { window: 3600, max: 3 },
+    "/reset-password": { window: 600, max: 5 },
+  },
+} as const;
+
+const authIpAddress = { ipAddressHeaders: [] as string[] };
+
 export const createAuth = (ctx: GenericCtx<DataModel>) => {
   const env = convexEnv(
     "SITE_URL",
@@ -23,6 +45,8 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
     baseURL: env.SITE_URL,
     trustedOrigins: [env.SITE_URL, "https://*.vercel.app"],
     database: authComponent.adapter(ctx),
+    rateLimit: authRateLimit,
+    advanced: { ipAddress: authIpAddress },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
