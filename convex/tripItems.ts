@@ -31,10 +31,12 @@ export const getByTrip = query({
     const trip = await ctx.db.get(tripId);
     if (trip?.userId !== userId) return [];
 
-    const tripItems = await ctx.db
-      .query("tripItems")
-      .withIndex("by_tripId", (q) => q.eq("tripId", tripId))
-      .collect();
+    const tripItems = (
+      await ctx.db
+        .query("tripItems")
+        .withIndex("by_tripId", (q) => q.eq("tripId", tripId))
+        .collect()
+    ).filter((ti) => ti.userId === userId);
 
     const enriched = await Promise.all(
       tripItems.map(async (ti) => {
@@ -57,6 +59,10 @@ export const add = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
+    const trip = await ctx.db.get(args.tripId);
+    if (trip?.userId !== userId) throw new Error(ErrorMessage.TripNotFound);
+    const item = await ctx.db.get(args.itemId);
+    if (item?.userId !== userId) throw new Error(ErrorMessage.ItemNotFound);
     if (args.localId) {
       const existing = await ctx.db
         .query("tripItems")
@@ -130,7 +136,9 @@ export const priceHistory = query({
       .withIndex("by_itemId", (q) => q.eq("itemId", itemId))
       .collect();
 
-    const withPrice = entries.filter((e) => e.price !== undefined);
+    const withPrice = entries.filter(
+      (e) => e.userId === userId && e.price !== undefined
+    );
 
     const enriched = await Promise.all(
       withPrice.map(async (entry) => {
@@ -161,7 +169,7 @@ export const lastPrice = query({
       .collect();
 
     const withPrice = entries
-      .filter((e) => e.price !== undefined)
+      .filter((e) => e.userId === userId && e.price !== undefined)
       .sort((a, b) => b._creationTime - a._creationTime);
 
     return withPrice.length > 0 ? withPrice[0].price : null;
