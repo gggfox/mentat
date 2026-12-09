@@ -62,6 +62,8 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ github.token }}
+          # Temporary (#100): show the real error. Turn off after the cause is known.
+          show_full_output: true
           prompt: |
             Review pull request ${{ github.event.pull_request.number }} in ${{ github.repository }}.
 
@@ -92,7 +94,6 @@ jobs:
             simple, short sentences.
           claude_args: |
             --permission-mode default
-            --setting-sources user
             --max-turns 30
             --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*)"
             --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"
