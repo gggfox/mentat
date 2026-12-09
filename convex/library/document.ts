@@ -3,6 +3,7 @@ import { v } from "convex/values";
 /** The type of thing that a Document holds. */
 export const DocumentKind = {
   WebPage: "webPage",
+  Picture: "picture",
   BlockedLink: "blockedLink",
   Pdf: "pdf",
   YouTube: "youtube",
@@ -15,6 +16,7 @@ export const documentKindValidator = v.union(
   v.literal(DocumentKind.WebPage),
   v.literal(DocumentKind.BlockedLink),
   v.literal(DocumentKind.Pdf),
+  v.literal(DocumentKind.Picture),
   v.literal(DocumentKind.YouTube),
   v.literal(DocumentKind.Written)
 );

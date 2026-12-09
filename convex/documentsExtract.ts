@@ -6,6 +6,7 @@ import { internalAction } from "./_generated/server";
 import { DocumentKind } from "./library/document";
 import { extractArticle } from "./library/extractArticle";
 import { parseYoutubeLink } from "./library/linkKind";
+import { isImageContentType } from "./library/picture";
 import { fetchPreview, previewText } from "./library/preview";
 import { fetchYoutubeTranscript } from "./library/youtube";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
@@ -51,6 +52,10 @@ export const extract = internalAction({
           textFileId,
         });
       } catch (error) {
+        if (error instanceof PictureLinkError) {
+          await ctx.runMutation(internal.pictures.switchToPicture, { documentId });
+          return;
+        }
         recordError(error);
         await ctx.runMutation(internal.documents.failExtraction, {
           documentId,
@@ -59,6 +64,8 @@ export const extract = internalAction({
       }
     }),
 });
+
+class PictureLinkError extends Error {}
 
 async function extractYoutube(
   link: string
@@ -109,6 +116,7 @@ async function fetchPage(url: string): Promise<string> {
   }
 
   const contentType = response.headers.get("content-type") ?? "";
+  if (isImageContentType(contentType)) throw new PictureLinkError();
   if (!HTML_CONTENT_TYPES.some((type) => contentType.includes(type))) {
     throw new Error(
       `The link is not a web page. Its content type is "${contentType || "unknown"}".`

@@ -30,6 +30,8 @@ const ADMIN_FUNCTIONS = [
   "factProposals:forDocument",
   "factProposals:make",
   "factProposals:reject",
+  "pictures:generateUploadUrl",
+  "pictures:save",
   "tags:list",
   "tags:merge",
   "usage:summary",

@@ -14,6 +14,7 @@ import { DocumentKind, DocumentStatus } from "./library/document";
 import { parseYoutubeLink } from "./library/linkKind";
 import { youtubeLinkAtTime } from "./library/youtube";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { pictureUrl } from "./pictures";
 import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
 import { enrich, withWideEvent } from "./wideEvent";
@@ -149,7 +150,9 @@ export const getSearchResults = internalQuery({
         chunkId: chunk._id,
         documentId: document._id,
         documentTitle: document.title ?? document.url,
-        url: resultLink(document, chunk.startSeconds),
+        url: document.imageFileId
+          ? await pictureUrl(ctx, document)
+          : resultLink(document, chunk.startSeconds),
         sectionHeading: section.heading,
         text: chunk.text,
         startSeconds: chunk.startSeconds,

@@ -49,6 +49,8 @@ export default defineSchema({
     error: v.optional(v.string()),
     /** The full text, in Convex file storage. It can be larger than one Convex document. */
     textFileId: v.optional(v.id("_storage")),
+    /** The original picture, in Convex file storage. Only a picture Document has it. */
+    imageFileId: v.optional(v.id("_storage")),
     /** The uploaded file of a PDF Document, in Convex file storage. */
     fileId: v.optional(v.id("_storage")),
     fileName: v.optional(v.string()),
@@ -147,7 +149,7 @@ export default defineSchema({
       filterFields: ["userId"],
     }),
 
-  /** One indexing run, one search, or one Tag selection, with its model cost and its time. See GLOSSARY.md. */
+  /** One indexing run, one search, or one Tag selection, one picture description, with its model cost and its time. See GLOSSARY.md. */
   usageEvents: defineTable({
     userId: v.string(),
     kind: usageKindValidator,

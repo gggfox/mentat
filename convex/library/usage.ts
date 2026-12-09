@@ -2,12 +2,14 @@ import { v } from "convex/values";
 
 /**
  * The type of work that a usage event records. Tagging is one LLM Tag selection of a Document.
+ * Vision is one picture description.
  * FactProposals is one LLM run that proposes Facts, and FactTagging is one LLM Tag selection for Fact proposals.
  */
 export const UsageKind = {
   Indexing: "indexing",
   Search: "search",
   Tagging: "tagging",
+  Vision: "vision",
   FactProposals: "factProposals",
   FactTagging: "factTagging",
 } as const;
@@ -18,6 +20,7 @@ export const usageKindValidator = v.union(
   v.literal(UsageKind.Indexing),
   v.literal(UsageKind.Search),
   v.literal(UsageKind.Tagging),
+  v.literal(UsageKind.Vision),
   v.literal(UsageKind.FactProposals),
   v.literal(UsageKind.FactTagging)
 );

@@ -29,7 +29,7 @@ The collection of all Documents that one user saved.
 _Avoid_: Knowledge base, RAG database, store
 
 **Document**:
-One thing in the Library. A Document is a link or a file with the text taken from it, or a text that the user writes in Mentat.
+One thing in the Library. A Document is a link or a file (a picture is one) with the text taken from it, or a text that the user writes in Mentat.
 _Avoid_: Source, item, entry, post
 
 **Section**:
@@ -41,7 +41,7 @@ One part of the text of a Section. A search of the Library returns Chunks.
 _Avoid_: Segment, passage, fragment
 
 **Usage event**:
-A record of one indexing run, one search, one LLM Tag selection, or one LLM call that proposes or tags Facts. It holds the token count, the cost, and the time.
+A record of one indexing run, one search, one LLM Tag selection, one picture description, or one LLM call that proposes or tags Facts. It holds the token count, the cost, and the time.
 _Avoid_: Log, metric, trace
 
 **Tag**:

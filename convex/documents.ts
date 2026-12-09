@@ -26,6 +26,8 @@ import {
   MAX_LISTED_SECTIONS,
   MAX_NOTE_LENGTH,
 } from "./library/document";
+import { pictureUrl } from "./pictures";
+import { isPictureLink } from "./library/picture";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
 import { enrich, withWideEvent } from "./wideEvent";
 
@@ -50,7 +52,7 @@ export const list = query({
       documents.map(async (document) => ({
         _id: document._id,
         _creationTime: document._creationTime,
-        url: document.url,
+        url: await pictureUrl(ctx, document),
         title: document.title,
         note: document.note,
         kind: document.kind,
@@ -176,18 +178,17 @@ async function saveDocument(
   const note = args.note?.trim().slice(0, MAX_NOTE_LENGTH) || undefined;
   const blocked = blockedPlatform(clean) !== null;
   if (blocked && !note) throw new Error(ErrorMessage.NoteRequired);
+  const kind = isPictureLink(clean) ? DocumentKind.Picture : detectLinkKind(clean);
   const documentId = await ctx.db.insert("documents", {
     userId,
     url: args.url.trim(),
     cleanUrl: clean,
     note,
-    kind: detectLinkKind(clean),
+    kind,
     status: DocumentStatus.Pending,
   });
-  enrich({ document: { id: documentId, kind: detectLinkKind(clean), duplicate: false } });
-  await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
-    documentId,
-  });
+  enrich({ document: { id: documentId, kind, duplicate: false } });
+  await scheduleFirstStep(ctx, documentId, kind);
   return { documentId, duplicate: false };
 }
 
@@ -204,7 +205,7 @@ export const getForUser = internalQuery({
     return {
       id: document._id,
       title: document.title ?? document.url,
-      url: document.url,
+      url: await pictureUrl(ctx, document),
       note: document.note,
       status: document.status,
       error: document.error,
@@ -254,13 +255,23 @@ export const retry = mutation({
         return;
       }
       await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
-      const extract =
-        document.kind === DocumentKind.Written
-          ? internal.written.storeText
-          : internal.documentsExtract.extract;
-      await ctx.scheduler.runAfter(0, extract, { documentId: id });
+      await scheduleFirstStep(ctx, id, document.kind);
     }),
 });
+
+async function scheduleFirstStep(
+  ctx: MutationCtx,
+  documentId: Id<"documents">,
+  kind: DocumentKind
+): Promise<void> {
+  if (kind === DocumentKind.Picture) {
+    await ctx.scheduler.runAfter(0, internal.picturesDescribe.describe, { documentId });
+  } else if (kind === DocumentKind.Written) {
+    await ctx.scheduler.runAfter(0, internal.written.storeText, { documentId });
+  } else {
+    await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, { documentId });
+  }
+}
 
 /** Deletes a Document, its text file, its Sections, its Chunks, and its Tag links. */
 export const remove = mutation({
@@ -270,6 +281,7 @@ export const remove = mutation({
       const userId = await requireAdmin(ctx);
       const document = await getOwnDocument(ctx, userId, id);
       if (document.textFileId) await ctx.storage.delete(document.textFileId);
+      if (document.imageFileId) await ctx.storage.delete(document.imageFileId);
       await deletePdfFiles(ctx, document, true);
       await deleteSectionsAndChunks(ctx, id);
       await deleteDocumentTags(ctx, id);
