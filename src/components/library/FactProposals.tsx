@@ -6,7 +6,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { RunStatus } from "../../../convex/review/proposalRules";
 import { Button, Input, TextArea } from "@/components/ui";
-import { Markdown } from "@/components/review/Markdown";
+import { MarkdownView } from "@/components/editor/MarkdownView";
 import { errorMessage } from "./format";
 
 type View = FunctionReturnType<typeof api.factProposals.forDocument>;
@@ -121,10 +121,10 @@ function ProposalCard({ proposal }: Readonly<{ proposal: Proposal }>) {
       ) : (
         <>
           <div className="proposal-front">
-            <Markdown source={front} />
+            <MarkdownView source={front} />
           </div>
           <div className="proposal-back">
-            <Markdown source={back} />
+            <MarkdownView source={back} />
           </div>
         </>
       )}

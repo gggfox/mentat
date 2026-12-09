@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui";
-import { Markdown } from "./Markdown";
+import { MarkdownView } from "@/components/editor/MarkdownView";
 import {
   GRADE_BUTTONS,
   isTypingTarget,
@@ -60,7 +60,7 @@ export function MultipleChoiceBody({
     <>
       <div className="review-side">
         <span className="review-side-label">Question</span>
-        <Markdown source={card.prompt} />
+        <MarkdownView source={card.prompt} />
       </div>
       <ol className="review-choices">
         {shuffled.choices.map((choice, index) => {
@@ -76,7 +76,7 @@ export function MultipleChoiceBody({
                 onClick={() => pick(index)}
               >
                 <kbd>{index + 1}</kbd>
-                <Markdown source={choice} />
+                <MarkdownView source={choice} />
                 {isAnswer && <span className="review-choice-mark">Correct</span>}
                 {isWrongPick && <span className="review-choice-mark">Your answer</span>}
               </button>
@@ -87,7 +87,7 @@ export function MultipleChoiceBody({
       {answered && (
         <div className="review-side review-back" role="status">
           <span className="review-side-label">{correct ? "Correct" : "Wrong"}</span>
-          {explanation && <Markdown source={explanation} />}
+          {explanation && <MarkdownView source={explanation} />}
         </div>
       )}
       {answered && (

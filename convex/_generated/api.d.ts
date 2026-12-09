@@ -19,6 +19,7 @@ import type * as documentsIndex from "../documentsIndex.js";
 import type * as documentsPdf from "../documentsPdf.js";
 import type * as documentsPdfNode from "../documentsPdfNode.js";
 import type * as documentsTag from "../documentsTag.js";
+import type * as editorFiles from "../editorFiles.js";
 import type * as env from "../env.js";
 import type * as factProposals from "../factProposals.js";
 import type * as facts from "../facts.js";
@@ -30,6 +31,7 @@ import type * as lib from "../lib.js";
 import type * as library_chunker from "../library/chunker.js";
 import type * as library_cleanUrl from "../library/cleanUrl.js";
 import type * as library_document from "../library/document.js";
+import type * as library_editorFile from "../library/editorFile.js";
 import type * as library_embed from "../library/embed.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
 import type * as library_linkKind from "../library/linkKind.js";
@@ -41,6 +43,7 @@ import type * as library_preview from "../library/preview.js";
 import type * as library_selectTags from "../library/selectTags.js";
 import type * as library_tag from "../library/tag.js";
 import type * as library_usage from "../library/usage.js";
+import type * as library_written from "../library/written.js";
 import type * as library_youtube from "../library/youtube.js";
 import type * as mcp from "../mcp.js";
 import type * as mcpTool from "../mcpTool.js";
@@ -60,6 +63,7 @@ import type * as usage from "../usage.js";
 import type * as userRoles from "../userRoles.js";
 import type * as weightEntries from "../weightEntries.js";
 import type * as wideEvent from "../wideEvent.js";
+import type * as written from "../written.js";
 
 import type {
   ApiFromModules,
@@ -79,6 +83,7 @@ declare const fullApi: ApiFromModules<{
   documentsPdf: typeof documentsPdf;
   documentsPdfNode: typeof documentsPdfNode;
   documentsTag: typeof documentsTag;
+  editorFiles: typeof editorFiles;
   env: typeof env;
   factProposals: typeof factProposals;
   facts: typeof facts;
@@ -90,6 +95,7 @@ declare const fullApi: ApiFromModules<{
   "library/chunker": typeof library_chunker;
   "library/cleanUrl": typeof library_cleanUrl;
   "library/document": typeof library_document;
+  "library/editorFile": typeof library_editorFile;
   "library/embed": typeof library_embed;
   "library/extractArticle": typeof library_extractArticle;
   "library/linkKind": typeof library_linkKind;
@@ -101,6 +107,7 @@ declare const fullApi: ApiFromModules<{
   "library/selectTags": typeof library_selectTags;
   "library/tag": typeof library_tag;
   "library/usage": typeof library_usage;
+  "library/written": typeof library_written;
   "library/youtube": typeof library_youtube;
   mcp: typeof mcp;
   mcpTool: typeof mcpTool;
@@ -120,6 +127,7 @@ declare const fullApi: ApiFromModules<{
   userRoles: typeof userRoles;
   weightEntries: typeof weightEntries;
   wideEvent: typeof wideEvent;
+  written: typeof written;
 }>;
 
 /**

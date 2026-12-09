@@ -26,6 +26,7 @@ type DocumentRowProps = {
   onSelectTag: (tagId: Id<"tags">) => void;
   onRetry: () => void;
   onDelete: () => void;
+  onEditNote: () => void;
   ref?: React.Ref<HTMLDivElement>;
 };
 
@@ -37,11 +38,13 @@ export function DocumentRow({
   onSelectTag,
   onRetry,
   onDelete,
+  onEditNote,
   ref,
 }: Readonly<DocumentRowProps>) {
   const title = document.title ?? document.url;
   const isPdf = document.kind === DocumentKind.Pdf;
-  const site = isPdf ? "PDF" : siteName(document.url);
+  const isWritten = document.kind === DocumentKind.Written;
+  const site = isPdf ? "PDF" : isWritten ? "Note" : siteName(document.url);
   const suggestTags = useMutation(api.documents.suggestTags);
   const [editing, setEditing] = useState(false);
   const [showProposals, setShowProposals] = useState(false);
@@ -61,7 +64,16 @@ export function DocumentRow({
       </div>
 
       <div className="library-row-body">
-        {isPdf ? (
+        {isWritten ? (
+          <button
+            type="button"
+            className="library-row-title library-row-title-button"
+            title={`Edit ${title}`}
+            onClick={onEditNote}
+          >
+            {title}
+          </button>
+        ) : isPdf ? (
           <span className="library-row-title" title={title}>
             {title}
           </span>

@@ -41,6 +41,8 @@ export default defineSchema({
     cleanUrl: v.string(),
     title: v.optional(v.string()),
     note: v.optional(v.string()),
+    /** The Markdown of a written Document. */
+    body: v.optional(v.string()),
     kind: documentKindValidator,
     status: documentStatusValidator,
     /** The cause of the failure, when the status is "failed". */
@@ -70,6 +72,16 @@ export default defineSchema({
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
     .index("by_userId_and_fileHash", ["userId", "fileHash"])
     .index("by_fileId", ["fileId"]),
+
+  /** An image or a diagram that a user put in a Fact or a written Document. Markdown links to it as `mentat-file:<storageId>`. */
+  editorFiles: defineTable({
+    userId: v.string(),
+    storageId: v.id("_storage"),
+    /** The size in bytes. `EDITOR_FILE_LIMITS.maxBytesPerUser` limits the sum of these sizes for each user. */
+    size: v.number(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_storageId", ["storageId"]),
 
   /** One row. The unused upload cleanup checked all files up to `checkedUntil`. */
   uploadSweeps: defineTable({

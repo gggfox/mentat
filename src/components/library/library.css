@@ -126,6 +126,32 @@
   white-space: nowrap;
 }
 
+.library-row-title-button {
+  max-width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.library-written {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-written .ui-field {
+  background: var(--color-card);
+}
+
+.library-written-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .library-row-title:hover {
   text-decoration: underline;
 }

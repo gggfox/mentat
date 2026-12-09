@@ -254,9 +254,11 @@ export const retry = mutation({
         return;
       }
       await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
-      await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, {
-        documentId: id,
-      });
+      const extract =
+        document.kind === DocumentKind.Written
+          ? internal.written.storeText
+          : internal.documentsExtract.extract;
+      await ctx.scheduler.runAfter(0, extract, { documentId: id });
     }),
 });
 
