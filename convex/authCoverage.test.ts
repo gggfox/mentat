@@ -25,11 +25,19 @@ const ADMIN_FUNCTIONS = [
   "documents:suggestTags",
   "documentsPdf:generateUploadUrl",
   "documentsPdf:register",
+  "factProposals:accept",
+  "factProposals:flag",
+  "factProposals:forDocument",
+  "factProposals:make",
+  "factProposals:reject",
   "pictures:generateUploadUrl",
   "pictures:save",
   "tags:list",
   "tags:merge",
   "usage:summary",
+  "written:create",
+  "written:get",
+  "written:update",
 ];
 
 type Kind = "query" | "mutation" | "action";

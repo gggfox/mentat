@@ -14,6 +14,9 @@
   },
   "dependencies": {
     "@convex-dev/better-auth": "0.13.1",
+    "@excalidraw/excalidraw": "0.18.1",
+    "@milkdown/crepe": "7.24.0",
+    "@milkdown/kit": "7.24.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@mozilla/readability": "^0.6.0",
     "@tanstack/react-form": "^1.33.6",
@@ -21,12 +24,17 @@
     "@tanstack/react-start": "~1.168.61",
     "better-auth": "1.7.29",
     "convex": "^1.51.1",
+    "katex": "0.19.1",
     "linkedom": "^0.18.15",
     "lucide-react": "^0.511.0",
     "nitro": "3.0.1-alpha.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "10.1.0",
     "recharts": "^2.15.4",
+    "rehype-katex": "7.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
     "resend": "^6.42.0",
     "ts-fsrs": "^6.0.1",
     "unpdf": "^2.2.3",
@@ -41,6 +49,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^5.1.2",
     "convex-test": "^0.0.73",
+    "esbuild": "0.27.0",
     "typescript": "~5.8.3",
     "vite": "^7.3.8",
     "vite-plugin-pwa": "^1.3.0",
@@ -53,7 +62,10 @@
     ],
     "overrides": {
       "serialize-javascript": ">=7.0.3",
-      "ws": ">=8.23.0"
+      "ws": ">=8.23.0",
+      "@excalidraw/excalidraw>nanoid": "^3.3.18",
+      "@excalidraw/mermaid-to-excalidraw>nanoid": "^5.1.16",
+      "lodash-es": "^4.18.0"
     }
   },
   "packageManager": "pnpm@10.30.1+sha512.3590e550d5384caa39bd5c7c739f72270234b2f6059e13018f975c313b1eb9fefcc09714048765d4d9efe961382c312e624572c0420762bdc5d5940cdf9be73a"

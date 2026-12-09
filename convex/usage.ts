@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, query } from "./_generated/server";
 import { requireAdmin } from "./lib";
-import { UsageKind, usageKindValidator } from "./library/usage";
+import { REVIEW_USAGE_KINDS, UsageKind, usageKindValidator } from "./library/usage";
 
 const RECENT_EVENT_COUNT = 20;
 
@@ -78,6 +78,7 @@ export const summary = query({
       search: totals(events.filter((e) => e.kind === UsageKind.Search)),
       tagging: totals(events.filter((e) => e.kind === UsageKind.Tagging)),
       vision: totals(events.filter((e) => e.kind === UsageKind.Vision)),
+      review: totals(events.filter((e) => REVIEW_USAGE_KINDS.includes(e.kind))),
       recent,
     };
   },

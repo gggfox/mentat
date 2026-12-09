@@ -9,6 +9,7 @@ import {
 import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
+import { proposalStatusValidator, runStatusValidator } from "./review/proposalRules";
 import {
   gradeValidator,
   scheduleStateValidator,
@@ -40,6 +41,8 @@ export default defineSchema({
     cleanUrl: v.string(),
     title: v.optional(v.string()),
     note: v.optional(v.string()),
+    /** The Markdown of a written Document. */
+    body: v.optional(v.string()),
     kind: documentKindValidator,
     status: documentStatusValidator,
     /** The cause of the failure, when the status is "failed". */
@@ -71,6 +74,16 @@ export default defineSchema({
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
     .index("by_userId_and_fileHash", ["userId", "fileHash"])
     .index("by_fileId", ["fileId"]),
+
+  /** An image or a diagram that a user put in a Fact or a written Document. Markdown links to it as `mentat-file:<storageId>`. */
+  editorFiles: defineTable({
+    userId: v.string(),
+    storageId: v.id("_storage"),
+    /** The size in bytes. `EDITOR_FILE_LIMITS.maxBytesPerUser` limits the sum of these sizes for each user. */
+    size: v.number(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_storageId", ["storageId"]),
 
   /** One row. The unused upload cleanup checked all files up to `checkedUntil`. */
   uploadSweeps: defineTable({
@@ -204,6 +217,38 @@ export default defineSchema({
       "schedule.state",
       "schedule.dueAt",
     ]),
+
+  /** A Fact that an LLM proposes from a Document. See GLOSSARY.md. Flagged proposals stay for a later eval set. */
+  factProposals: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    runId: v.id("factProposalRuns"),
+    front: v.string(),
+    back: v.string(),
+    quote: v.string(),
+    /** False when the Quote is not in the Document text. */
+    quoteFound: v.boolean(),
+    /** The Tags that the Fact gets when the user accepts it, the most relevant Tag first. */
+    tags: v.array(v.string()),
+    status: proposalStatusValidator,
+    flagReason: v.optional(v.string()),
+    /** The Fact that the user made from the proposal. */
+    factId: v.optional(v.id("facts")),
+  })
+    .index("by_documentId_and_status", ["documentId", "status"])
+    .index("by_userId_and_status", ["userId", "status"]),
+
+  /** One LLM run that makes Fact proposals for one Document. */
+  factProposalRuns: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    status: runStatusValidator,
+    /** The highest cost of the run. The daily review budget counts it until the run finishes. */
+    reservedUsd: v.number(),
+    error: v.optional(v.string()),
+  })
+    .index("by_documentId", ["documentId"])
+    .index("by_userId_and_status", ["userId", "status"]),
 
   /** One grading of one Card. See GLOSSARY.md. */
   reviews: defineTable({

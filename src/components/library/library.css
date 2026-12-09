@@ -126,6 +126,32 @@
   white-space: nowrap;
 }
 
+.library-row-title-button {
+  max-width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.library-written {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-written .ui-field {
+  background: var(--color-card);
+}
+
+.library-written-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .library-row-title:hover {
   text-decoration: underline;
 }
@@ -453,6 +479,12 @@
   color: #a855f7;
 }
 
+.library-usage-kind.factProposals,
+.library-usage-kind.factTagging {
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+}
+
 .library-row-tags {
   display: flex;
   align-items: center;
@@ -554,4 +586,85 @@
 
 .library-pdf-upload .library-message {
   flex-basis: 100%;
+}
+
+.proposals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.proposal-front {
+  font-weight: 600;
+}
+
+.proposal-back {
+  color: var(--color-text-tertiary);
+}
+
+.proposal-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proposal-quote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.proposal-quote-warning {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: #f59e0b;
+  font-style: normal;
+}
+
+.proposal-actions,
+.proposal-flag,
+.proposals-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.proposal-flag .ui-field {
+  flex: 1;
+  min-width: 180px;
+}
+
+.proposals-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.proposals-status.error,
+.proposals-budget.used-up {
+  color: var(--color-error);
+}
+
+.proposals-budget {
+  color: var(--color-text-secondary);
+  font-size: 12px;
 }

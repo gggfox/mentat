@@ -1,0 +1,86 @@
+import { useMemo, useState } from "react";
+import { Excalidraw, exportToSvg, loadFromBlob } from "@excalidraw/excalidraw";
+import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import "@excalidraw/excalidraw/index.css";
+import { Button, Input } from "@/components/ui";
+import { useTheme } from "@/context/ThemeContext";
+import type { DiagramLink } from "@/lib/editorMarkdown";
+
+export type DiagramDialogProps = {
+  diagram: DiagramLink | null;
+  resolveUrl: (src: string) => Promise<string>;
+  onSave: (svg: Blob, alt: string) => Promise<void>;
+  onClose: () => void;
+};
+
+async function loadScene(diagram: DiagramLink, resolveUrl: DiagramDialogProps["resolveUrl"]) {
+  const url = await resolveUrl(`mentat-file:${diagram.storageId}`);
+  const blob = await (await fetch(url)).blob();
+  const scene = await loadFromBlob(blob, null, null);
+  return { elements: scene.elements, appState: scene.appState, files: scene.files };
+}
+
+/** A full-screen Excalidraw canvas. Save exports an SVG file with the scene in it. */
+export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: Readonly<DiagramDialogProps>) {
+  const { isDark } = useTheme();
+  const [excalidraw, setExcalidraw] = useState<ExcalidrawImperativeAPI | null>(null);
+  const [alt, setAlt] = useState(diagram?.alt.replace(/\|\d+\.\d{2}$/, "") ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const initialData = useMemo(
+    () => (diagram ? loadScene(diagram, resolveUrl) : null),
+    [diagram, resolveUrl]
+  );
+
+  const handleSave = async () => {
+    if (!excalidraw) return;
+    const elements = excalidraw.getSceneElements();
+    if (elements.length === 0) {
+      setError("Draw something before you save.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const svg = await exportToSvg({
+        elements,
+        appState: { ...excalidraw.getAppState(), exportEmbedScene: true, exportBackground: true },
+        files: excalidraw.getFiles(),
+      });
+      await onSave(new Blob([svg.outerHTML], { type: "image/svg+xml" }), alt);
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="diagram-dialog" role="dialog" aria-modal="true" aria-label="Diagram">
+      <div className="diagram-dialog-bar">
+        <Input
+          value={alt}
+          onChange={(e) => setAlt(e.target.value)}
+          placeholder="Describe the diagram"
+          aria-label="Diagram description"
+        />
+        <Button variant="secondary" size="sm" onClick={onClose} disabled={saving}>
+          Cancel
+        </Button>
+        <Button size="sm" onClick={handleSave} loading={saving}>
+          Save
+        </Button>
+      </div>
+      {error && <p className="diagram-dialog-error" role="alert">{error}</p>}
+      <div className="diagram-dialog-canvas">
+        <Excalidraw
+          excalidrawAPI={setExcalidraw}
+          initialData={initialData}
+          theme={isDark ? "dark" : "light"}
+          UIOptions={{ tools: { image: false } }}
+        />
+      </div>
+    </div>
+  );
+}
