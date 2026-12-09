@@ -33,3 +33,16 @@ export function parseMentatFileLink(src: string): string | null {
   if (!src.startsWith(MENTAT_FILE_SCHEME)) return null;
   return src.slice(MENTAT_FILE_SCHEME.length) || null;
 }
+
+export const EDITOR_FILE_CLEANUP = {
+  minAgeMs: 24 * 60 * 60 * 1000,
+  filesPerRun: 100,
+  maxRuns: 100,
+  maxRowsPerUser: 20_000,
+} as const;
+
+const MENTAT_FILE_LINK = /mentat-file:([^\s()<>"'\]]+)/g;
+
+export function mentatFileIds(markdown: string): string[] {
+  return Array.from(markdown.matchAll(MENTAT_FILE_LINK), (match) => match[1]);
+}
