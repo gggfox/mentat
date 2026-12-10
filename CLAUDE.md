@@ -42,7 +42,7 @@ Biome fails on these. A canary test in `tests/lintCanaries.test.ts` proves that 
 | Floating or misused promise | `await` it, return it, or mark it with `void`. |
 | Cognitive complexity over 15, function over 80 lines, more than 4 parameters | Split the function. |
 
-Old code that breaks a rule is in a file list in `biome.jsonc`. Each list can only shrink: fix a file, then remove it from the list. Do not add a file.
+Old code that breaks a rule is in a file list in `biome.jsonc`. Each list can only shrink: fix a file, then remove it from the list. Do not add a file. `tests/lintFileLists.test.ts` fails when a list has a file that `tests/lintFileLists.baseline.json` lacks.
 
 Two ratchets count what is left. `tests/commentRatchet.baseline.json` holds the comment count of each file. `tests/tsFlagRatchet.baseline.json` holds the error count under `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. A count can go down and never up. Run `pnpm run ratchet:update` after you remove comments or fix errors.
 
