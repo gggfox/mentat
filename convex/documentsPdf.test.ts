@@ -7,7 +7,7 @@ import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { UNUSED_UPLOAD_LIMITS } from "./documentsPdf";
 import { Role } from "./lib";
-import { DocumentStatus } from "./library/document";
+import { DocumentKind, DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
 import { PDF_LIMITS, SCANNED_PDF_ERROR } from "./library/pdfPlan";
 import schema from "./schema";
@@ -228,17 +228,16 @@ describe("documentsPdf.deleteUnusedUploads", () => {
     const s = await setup();
     const unused = await store(s, "application/pdf");
     const saved = await uploadSaved(s, buildPdf([`One. ${FILLER}`]));
-    const picture = await store(s, "image/png");
     const text = await store(s, "text/plain; charset=utf-8");
     const untyped = await store(s);
     vi.setSystemTime(Date.now() + DAY + 1);
     const young = await store(s, "application/pdf");
 
-    expect(await sweep(s)).toEqual({ checked: 5, deleted: 1 });
+    expect(await sweep(s)).toEqual({ checked: 4, deleted: 1 });
 
     const ids = await fileIds(s);
     expect(ids).not.toContain(unused);
-    expect(ids).toEqual(expect.arrayContaining([picture, text, untyped, young]));
+    expect(ids).toEqual(expect.arrayContaining([text, untyped, young]));
     const document = await s.t.run((ctx) => ctx.db.get(saved.documentId));
     expect(ids).toContain(document?.fileId);
   });
@@ -255,9 +254,35 @@ describe("documentsPdf.deleteUnusedUploads", () => {
     expect(await sweep(s)).toEqual({ checked: 0, deleted: 0 });
   });
 
+  it("deletes an old image that has no editorFiles row and no picture Document", async () => {
+    const s = await setup();
+    const orphan = await store(s, "image/png");
+    const registered = await store(s, "image/jpeg");
+    const pictureImage = await store(s, "image/webp");
+    await s.t.run(async (ctx) => {
+      await ctx.db.insert("editorFiles", { userId: "u", storageId: registered, size: 1 });
+      await ctx.db.insert("documents", {
+        userId: "u",
+        url: "https://example.com/a.webp",
+        cleanUrl: "https://example.com/a.webp",
+        kind: DocumentKind.Picture,
+        status: DocumentStatus.Ready,
+        imageFileId: pictureImage,
+      });
+    });
+    vi.setSystemTime(Date.now() + DAY + 1);
+    const young = await store(s, "image/png");
+
+    expect(await sweep(s)).toEqual({ checked: 3, deleted: 1 });
+
+    const ids = await fileIds(s);
+    expect(ids).not.toContain(orphan);
+    expect(ids).toEqual(expect.arrayContaining([registered, pictureImage, young]));
+  });
+
   it("does not check a file two times", async () => {
     const s = await setup();
-    await store(s, "image/png");
+    await store(s, "text/plain");
     vi.setSystemTime(Date.now() + DAY + 1);
 
     expect(await sweep(s)).toEqual({ checked: 1, deleted: 0 });
