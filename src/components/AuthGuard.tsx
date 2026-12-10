@@ -10,7 +10,7 @@ export function AuthGuard({ children }: Readonly<{ children: ReactNode }>) {
 
   useEffect(() => {
     if (!isPending && !session) {
-      navigate({ to: "/sign-in" });
+      void navigate({ to: "/sign-in" });
     }
   }, [isPending, session, navigate]);
 

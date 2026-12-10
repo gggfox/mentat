@@ -94,9 +94,9 @@ function sampleArgs(fn: PublicFunction): Record<string, unknown> {
 }
 
 function kindOf(value: Record<string, unknown>): Kind | null {
-  if (value.isQuery) return "query";
-  if (value.isMutation) return "mutation";
-  if (value.isAction) return "action";
+  if (value["isQuery"]) return "query";
+  if (value["isMutation"]) return "mutation";
+  if (value["isAction"]) return "action";
   return null;
 }
 
@@ -110,11 +110,11 @@ async function listPublicFunctions(): Promise<PublicFunction[]> {
       if (typeof value !== "function") continue;
       const fn = value as unknown as Record<string, unknown>;
       const kind = kindOf(fn);
-      if (!kind || !fn.isPublic) continue;
+      if (!kind || !fn["isPublic"]) continue;
       found.push({
         name: `${modulePath}:${exportName}`,
         kind,
-        exportArgs: fn.exportArgs as () => string,
+        exportArgs: fn["exportArgs"] as () => string,
       });
     }
   }

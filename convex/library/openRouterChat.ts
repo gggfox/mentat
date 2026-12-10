@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addModelUsage, type ModelGroup } from "../wideEvent";
+import { nowMs } from "../lib/time";
 
 export const OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
 
@@ -100,7 +101,7 @@ export async function callChatModel(
   request: ChatRequest,
   apiKey: string,
 ): Promise<{ content: string; usage: ChatUsage }> {
-  const started = Date.now();
+  const started = nowMs();
   const response = await fetch(OPENROUTER_CHAT_URL, {
     method: "POST",
     signal: AbortSignal.timeout(request.timeoutMs),
@@ -138,7 +139,7 @@ export async function callChatModel(
     tokens: body.data.usage?.total_tokens ?? inputTokens + outputTokens,
     costUsd: costIsEstimate ? estimateCostUsd(request.model, inputTokens, outputTokens) : cost,
     costIsEstimate,
-    durationMs: Date.now() - started,
+    durationMs: nowMs() - started,
   };
   addModelUsage(request.group, { model: request.model.model, ...usage });
   return { content: body.data.choices[0].message.content ?? "", usage };

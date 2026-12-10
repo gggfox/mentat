@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Auth } from "convex/server";
 import { ErrorMessage } from "./lib";
+import { isoNow, nowMs } from "./lib/time";
 
 export type Kind = "mutation" | "action" | "http";
 export type Outcome = "success" | "client_error" | "error";
@@ -152,8 +153,8 @@ export type Unit = { kind: Kind; function: string; auth?: Auth };
 
 export async function withWideEvent<T>(unit: Unit, run: () => Promise<T>, judge?: (result: T) => Outcome): Promise<T> {
   const draft: Draft = {};
-  const timestamp = new Date().toISOString();
-  const started = Date.now();
+  const timestamp = isoNow();
+  const started = nowMs();
   let outcome: Outcome = "success";
   return await current.run(draft, async () => {
     try {
@@ -176,7 +177,7 @@ export async function withWideEvent<T>(unit: Unit, run: () => Promise<T>, judge?
         kind: unit.kind,
         function: unit.function,
         outcome,
-        duration_ms: Date.now() - started,
+        duration_ms: nowMs() - started,
         ...draft,
       });
     }

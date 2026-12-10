@@ -221,7 +221,7 @@ describe("the search tool", () => {
 
     const events = info.mock.calls
       .map(([line]) => JSON.parse(String(line)) as Record<string, unknown>)
-      .filter((event) => event.function === "mcp");
+      .filter((event) => event["function"] === "mcp");
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       kind: "http",

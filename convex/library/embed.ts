@@ -2,6 +2,7 @@
 
 import { convexEnv } from "../env";
 import { addModelUsage } from "../wideEvent";
+import { nowMs } from "../lib/time";
 
 export const EMBEDDING_CONFIG = {
   model: "openai/text-embedding-3-small",
@@ -44,7 +45,7 @@ export function openRouterKey(): string {
  * It also returns the token count, the cost, and the time of all the calls.
  */
 export async function embedTexts(texts: string[], apiKey: string = openRouterKey()): Promise<EmbeddingResult> {
-  const started = Date.now();
+  const started = nowMs();
   const vectors: number[][] = [];
   const usage: EmbeddingUsage = {
     tokens: 0,
@@ -55,7 +56,7 @@ export async function embedTexts(texts: string[], apiKey: string = openRouterKey
   };
   for (let start = 0; start < texts.length; start += EMBEDDING_CONFIG.batchSize) {
     const batch = texts.slice(start, start + EMBEDDING_CONFIG.batchSize);
-    const batchStarted = Date.now();
+    const batchStarted = nowMs();
     const result = await embedBatch(batch, apiKey);
     vectors.push(...result.vectors);
     usage.tokens += result.tokens;
@@ -70,10 +71,10 @@ export async function embedTexts(texts: string[], apiKey: string = openRouterKey
       tokens: result.tokens,
       costUsd,
       costIsEstimate,
-      durationMs: Date.now() - batchStarted,
+      durationMs: nowMs() - batchStarted,
     });
   }
-  usage.durationMs = Date.now() - started;
+  usage.durationMs = nowMs() - started;
   return { vectors, usage };
 }
 

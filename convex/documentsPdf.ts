@@ -7,6 +7,7 @@ import { DocumentKind, DocumentStatus, ProgressStage } from "./library/document"
 import { EMBEDDING_CONFIG } from "./library/embed";
 import { enrich, withWideEvent } from "./wideEvent";
 import { PDF_LIMITS, sectionPlanValidator, titleFromFileName } from "./library/pdfPlan";
+import { nowMs } from "./lib/time";
 
 export const PdfErrorMessage = {
   TooLarge: `The file is larger than ${PDF_LIMITS.maxFileBytes / (1024 * 1024)} MB.`,
@@ -111,7 +112,7 @@ export const deleteUnusedUploads = internalMutation({
   handler: async (ctx) => {
     const sweep = await ctx.db.query("uploadSweeps").first();
     const checkedUntil = sweep?.checkedUntil ?? 0;
-    const cutoff = Date.now() - UNUSED_UPLOAD_LIMITS.minAgeMs;
+    const cutoff = nowMs() - UNUSED_UPLOAD_LIMITS.minAgeMs;
     const files = await ctx.db.system
       .query("_storage")
       .withIndex("by_creation_time", (q) => q.gt("_creationTime", checkedUntil).lt("_creationTime", cutoff))

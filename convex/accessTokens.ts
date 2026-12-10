@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { action, internalMutation, mutation, query } from "./_generated/server";
 import { ErrorMessage, requireAdmin, requireAdminRole } from "./lib";
+import { nowMs } from "./lib/time";
 
 const MARKER = "mentat_";
 const SHOWN_RANDOM_CHARS = 5;
@@ -121,7 +122,7 @@ export const authenticateAndRecordUse = internalMutation({
     } catch {
       return { status: "notAdmin" };
     }
-    const now = Date.now();
+    const now = nowMs();
     if (token.lastUsedAt === undefined || now - token.lastUsedAt >= ACCESS_TOKEN_CONFIG.lastUsedWriteIntervalMs) {
       await ctx.db.patch(token._id, { lastUsedAt: now });
     }

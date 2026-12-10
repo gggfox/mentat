@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { nowMs } from "../lib/time";
 
 export const PICTURE_CONFIG = {
   model: "openai/gpt-4.1-mini",
@@ -168,7 +169,7 @@ export async function callVisionModel(
   if (!isAllowedImageType(image.contentType)) {
     throw new Error("The picture type is not allowed.");
   }
-  const started = Date.now();
+  const started = nowMs();
   const dataUrl = `data:${mediaType(image.contentType)};base64,${toBase64(image.bytes)}`;
   const response = await fetch(PICTURE_CONFIG.url, {
     method: "POST",
@@ -206,7 +207,7 @@ export async function callVisionModel(
       tokens: body.data.usage?.total_tokens ?? inputTokens + outputTokens,
       costUsd: costIsEstimate ? estimatePictureCostUsd(inputTokens, outputTokens) : cost,
       costIsEstimate,
-      durationMs: Date.now() - started,
+      durationMs: nowMs() - started,
     },
   };
 }

@@ -35,7 +35,7 @@ function ProfileScreen() {
             trips: [],
             tripItems: [],
           });
-          navigate({ to: "/sign-in" });
+          void navigate({ to: "/sign-in" });
         },
       },
     });

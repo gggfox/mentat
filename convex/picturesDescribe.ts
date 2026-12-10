@@ -11,6 +11,7 @@ import {
   pictureText,
 } from "./library/picture";
 import { UsageKind } from "./library/usage";
+import { nowMs } from "./lib/time";
 
 /**
  * Gets the original picture, asks the vision model for a description and the visible text,
@@ -23,7 +24,7 @@ export const describe = internalAction({
       documentId,
     });
     if (!document) return;
-    const started = Date.now();
+    const started = nowMs();
 
     try {
       let image: { bytes: Uint8Array; contentType: string };
@@ -51,7 +52,7 @@ export const describe = internalAction({
         costIsEstimate: usage.costIsEstimate,
         requests: 1,
         embedMs: usage.durationMs,
-        totalMs: Date.now() - started,
+        totalMs: nowMs() - started,
         chunkCount: 0,
       });
 

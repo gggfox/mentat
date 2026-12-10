@@ -1,0 +1,7 @@
+or {
+  TsAsExpression(ty=$type),
+  TsTypeAssertionExpression(ty=$type)
+} as $match where {
+  $type <: not r"const",
+  register_diagnostic(span=$match, message="Do not cast a type. Narrow the value with a type guard or a parser, or give the value the right type at its source. `as const` and `satisfies` are allowed.", severity="error")
+}

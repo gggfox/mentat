@@ -41,6 +41,7 @@ import {
 } from "./review/proposals";
 import { getDocumentTags, listUserTags } from "./tags";
 import { enrich, recordError, safeMessage, withWideEvent } from "./wideEvent";
+import { nowMs } from "./lib/time";
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -107,7 +108,7 @@ export const forDocument = query({
   handler: async (ctx, { documentId }) => {
     const userId = await requireAdmin(ctx);
     await getOwnDocument(ctx, userId, documentId);
-    const now = Date.now();
+    const now = nowMs();
     const [newest] = await documentRuns(ctx, documentId);
     const proposals = await documentProposals(ctx, documentId, ProposalStatus.Open);
     return {
@@ -138,7 +139,7 @@ export const make = mutation({
       enrich({ document: { id: documentId } });
       if (!document.textFileId) throw new Error(ErrorMessage.DocumentHasNoText);
 
-      const now = Date.now();
+      const now = nowMs();
       const runs = await documentRuns(ctx, documentId);
       if (runs.some((run) => isActive(run, now))) throw new Error(ErrorMessage.ProposalRunInProgress);
       if (runs.length >= MAX_RUNS_PER_DOCUMENT) throw new Error(ErrorMessage.TooManyProposalRuns);

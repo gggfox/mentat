@@ -8,10 +8,6 @@ import { authClient } from "@/lib/auth-client";
 import { mutationFailed, showError } from "@/lib/notice";
 import { safeSetItem } from "@/lib/safeStorage";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
 export interface WeightEntry {
   _id?: Id<"weightEntries">;
   localId: string;
@@ -19,15 +15,7 @@ export interface WeightEntry {
   recordedAt: number;
 }
 
-// ---------------------------------------------------------------------------
-// Storage key
-// ---------------------------------------------------------------------------
-
 const STORAGE_KEY = "weight-entries";
-
-// ---------------------------------------------------------------------------
-// Context value
-// ---------------------------------------------------------------------------
 
 interface WeightContextValue {
   entries: WeightEntry[];
@@ -38,10 +26,6 @@ interface WeightContextValue {
 }
 
 const WeightContext = createContext<WeightContextValue | undefined>(undefined);
-
-// ---------------------------------------------------------------------------
-// Persist helpers
-// ---------------------------------------------------------------------------
 
 function loadFromStorage(): WeightEntry[] {
   try {
@@ -58,10 +42,6 @@ function saveToStorage(data: WeightEntry[]) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Merge bailout helper
-// ---------------------------------------------------------------------------
-
 const WEIGHT_KEYS: (keyof WeightEntry)[] = ["_id", "localId", "weight", "recordedAt"];
 
 function entriesMatch(prev: WeightEntry[], next: WeightEntry[]): boolean {
@@ -73,10 +53,6 @@ function entriesMatch(prev: WeightEntry[], next: WeightEntry[]): boolean {
   }
   return true;
 }
-
-// ---------------------------------------------------------------------------
-// Provider
-// ---------------------------------------------------------------------------
 
 export function WeightProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [entries, setEntries] = useState<WeightEntry[]>([]);
@@ -176,10 +152,6 @@ export function WeightProvider({ children }: Readonly<{ children: React.ReactNod
 
   return <WeightContext.Provider value={value}>{children}</WeightContext.Provider>;
 }
-
-// ---------------------------------------------------------------------------
-// Hook
-// ---------------------------------------------------------------------------
 
 export function useWeight(): WeightContextValue {
   const ctx = useContext(WeightContext);

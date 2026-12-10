@@ -10,7 +10,7 @@ const CLIENT_ENV_SHAPE = {
 export function clientEnv(): EnvOf<typeof CLIENT_ENV_SHAPE, "VITE_CONVEX_URL"> {
   return parseEnv(
     CLIENT_ENV_SHAPE,
-    { VITE_CONVEX_URL: import.meta.env.VITE_CONVEX_URL },
+    { VITE_CONVEX_URL: import.meta.env["VITE_CONVEX_URL"] },
     ["VITE_CONVEX_URL"],
     "Set each one in `.env.local`.",
   );

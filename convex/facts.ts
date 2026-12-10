@@ -14,6 +14,7 @@ import {
 import { tagKey } from "./library/tag";
 import { newSchedule } from "./review/schedule";
 import { deleteFactTags, getFactTagNames, setFactTagNames } from "./tags";
+import { nowMs } from "./lib/time";
 
 async function parseFields(ctx: MutationCtx, userId: string, input: FactFieldsInput<Id<"documents">>) {
   const fields = parseFactFields(input);
@@ -38,7 +39,7 @@ async function insertCard(ctx: MutationCtx, fact: Pick<Doc<"facts">, "_id" | "us
     factId: fact._id,
     direction,
     paused: false,
-    schedule: await newSchedule(Date.now()),
+    schedule: await newSchedule(nowMs()),
   });
 }
 

@@ -4,10 +4,6 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { mutationFailed } from "@/lib/notice";
 import { generateId } from "@/utils/generateId";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
 export type PricingType = "unit" | "weight";
 export type TripStatus = "planning" | "completed";
 
@@ -39,10 +35,6 @@ export interface TripItem {
   checked: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// Convex mutation slot
-// ---------------------------------------------------------------------------
-
 type MutationFn = (args: any) => Promise<any>;
 
 export interface ConvexMutations {
@@ -70,10 +62,6 @@ const NULL_CONVEX: ConvexMutations = {
   toggleChecked: null,
   removeTripItem: null,
 };
-
-// ---------------------------------------------------------------------------
-// Store interface
-// ---------------------------------------------------------------------------
 
 interface GroceryState {
   items: GroceryItem[];
@@ -119,10 +107,6 @@ interface GroceryState {
   getLastPrice: (itemLocalId: string) => number | undefined;
 }
 
-// ---------------------------------------------------------------------------
-// Merge bailout helper – avoids unnecessary set() when data is unchanged
-// ---------------------------------------------------------------------------
-
 function arraysMatch<T extends Record<string, any>>(prev: T[], next: T[], keys: (keyof T)[]): boolean {
   if (prev.length !== next.length) return false;
   for (let i = 0; i < prev.length; i++) {
@@ -136,10 +120,6 @@ function arraysMatch<T extends Record<string, any>>(prev: T[], next: T[], keys: 
 const ITEM_KEYS: (keyof GroceryItem)[] = ["_id", "localId", "name", "emoji", "category", "pricingType", "unit"];
 const TRIP_KEYS: (keyof Trip)[] = ["_id", "localId", "name", "createdAt", "status"];
 const TRIP_ITEM_KEYS: (keyof TripItem)[] = ["_id", "localId", "tripId", "itemId", "quantity", "price", "checked"];
-
-// ---------------------------------------------------------------------------
-// Store
-// ---------------------------------------------------------------------------
 
 export const useGroceryStore = create<GroceryState>()(
   persist(

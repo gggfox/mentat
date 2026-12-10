@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { utcDayStart } from "../lib/time";
 
 export const MAX_PROPOSALS_PER_RUN = 4;
 export const MAX_PROPOSALS_PER_DOCUMENT = 40;
@@ -10,8 +11,7 @@ export const MAX_BUDGET_EVENTS = 2000;
 export const MAX_RUNNING_RUNS = 50;
 
 export function budgetDayStart(now: number): number {
-  const date = new Date(now);
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  return utcDayStart(now);
 }
 
 export const ProposalStatus = {

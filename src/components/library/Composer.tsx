@@ -96,7 +96,7 @@ export function Composer({ duplicateId, onDuplicate, onShowDuplicate }: Readonly
           onDuplicate(null);
         }}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !isImeComposing(e)) handleSave();
+          if (e.key === "Enter" && !isImeComposing(e)) void handleSave();
         }}
         placeholder="Paste a link to save"
         inputMode="url"
@@ -115,7 +115,7 @@ export function Composer({ duplicateId, onDuplicate, onShowDuplicate }: Readonly
           value={note}
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleSave();
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void handleSave();
             if (e.key === "Escape") closeNote();
           }}
           placeholder={noteRequired ? "Add a note (required)" : "Why do you save this? (optional)"}

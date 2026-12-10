@@ -7,6 +7,7 @@ import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { UsageKind } from "./library/usage";
 import { stripTimeMarkers } from "./library/youtube";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
+import { nowMs } from "./lib/time";
 
 /** The count of Chunks in one insert mutation. It keeps each mutation small. */
 const INSERT_BATCH_SIZE = EMBEDDING_CONFIG.batchSize;
@@ -25,7 +26,7 @@ export const index = internalAction({
       });
       if (!document) return enrich({ skipped: "not_ready" });
       enrich({ user: { id: document.userId }, document: { kind: document.kind } });
-      const started = Date.now();
+      const started = nowMs();
 
       try {
         const blob = await ctx.storage.get(document.textFileId);
@@ -82,7 +83,7 @@ export const index = internalAction({
           costIsEstimate: usage.costIsEstimate,
           requests: usage.requests,
           embedMs: usage.durationMs,
-          totalMs: Date.now() - started,
+          totalMs: nowMs() - started,
           chunkCount: chunks.length,
         });
       } catch (error) {
