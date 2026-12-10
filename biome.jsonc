@@ -78,7 +78,6 @@
         "!convex/lib/time.ts",
         "!**/*.test.ts",
         "!**/*.test.tsx",
-        "!convex/lib/time.ts",
         "!src/components/habit-tracker/HabitTrackerPage.tsx",
         "!src/components/habit-tracker/WeekView.tsx",
         "!src/components/habit-tracker/YearView.tsx",
