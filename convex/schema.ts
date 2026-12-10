@@ -73,7 +73,8 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
     .index("by_userId_and_fileHash", ["userId", "fileHash"])
-    .index("by_fileId", ["fileId"]),
+    .index("by_fileId", ["fileId"])
+    .index("by_imageFileId", ["imageFileId"]),
 
   /** An image or a diagram that a user put in a Fact or a written Document. Markdown links to it as `mentat-file:<storageId>`. */
   editorFiles: defineTable({

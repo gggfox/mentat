@@ -33,9 +33,17 @@ export const UNUSED_UPLOAD_LIMITS = {
   filesPerRun: 100,
 } as const;
 
+function mimeType(contentType: string | undefined): string {
+  return contentType?.split(";")[0].trim().toLowerCase() ?? "";
+}
+
 /** Only the PDF upload flow stores files of this type. */
 export function isPdfUpload(contentType: string | undefined): boolean {
-  return contentType?.split(";")[0].trim().toLowerCase() === "application/pdf";
+  return mimeType(contentType) === "application/pdf";
+}
+
+export function isImageUpload(contentType: string | undefined): boolean {
+  return mimeType(contentType).startsWith("image/");
 }
 
 export type RegisterResult =
@@ -112,7 +120,9 @@ export const register = mutation({
 });
 
 /**
- * Deletes uploaded PDF files that no Document uses, when they are older than 24 hours.
+ * Deletes uploaded files that nothing uses, when they are older than 24 hours.
+ * A PDF file is in use when a Document has it in `fileId`.
+ * An image file is in use when an `editorFiles` row has it, or a picture Document has it in `imageFileId`.
  * It checks at most 100 files in each run, in creation order, and keeps its place in `uploadSweeps`.
  */
 export const deleteUnusedUploads = internalMutation({
@@ -129,12 +139,7 @@ export const deleteUnusedUploads = internalMutation({
       .take(UNUSED_UPLOAD_LIMITS.filesPerRun);
     let deleted = 0;
     for (const file of files) {
-      if (!isPdfUpload(file.contentType)) continue;
-      const document = await ctx.db
-        .query("documents")
-        .withIndex("by_fileId", (q) => q.eq("fileId", file._id))
-        .first();
-      if (document) continue;
+      if (await isUsedUpload(ctx, file)) continue;
       await ctx.storage.delete(file._id);
       deleted++;
     }
@@ -147,6 +152,32 @@ export const deleteUnusedUploads = internalMutation({
     return { checked: files.length, deleted };
   },
 });
+
+async function isUsedUpload(
+  ctx: { db: QueryCtx["db"] },
+  file: { _id: Id<"_storage">; contentType?: string }
+): Promise<boolean> {
+  if (isPdfUpload(file.contentType)) {
+    const document = await ctx.db
+      .query("documents")
+      .withIndex("by_fileId", (q) => q.eq("fileId", file._id))
+      .first();
+    return document !== null;
+  }
+  if (isImageUpload(file.contentType)) {
+    const editorFile = await ctx.db
+      .query("editorFiles")
+      .withIndex("by_storageId", (q) => q.eq("storageId", file._id))
+      .first();
+    if (editorFile) return true;
+    const picture = await ctx.db
+      .query("documents")
+      .withIndex("by_imageFileId", (q) => q.eq("imageFileId", file._id))
+      .first();
+    return picture !== null;
+  }
+  return true;
+}
 
 /** Deletes the files of the PDF work: the part files and, with `all`, the uploaded file. */
 export async function deletePdfFiles(
