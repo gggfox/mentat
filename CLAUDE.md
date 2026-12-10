@@ -19,9 +19,16 @@ git worktree add .claude/worktrees/<name> -b <branch> origin/main
 | `pnpm install` | Installs the dependencies. Use pnpm, not npm. |
 | `pnpm exec convex dev` | Runs the Convex dev deployment and regenerates `convex/_generated/`. |
 | `pnpm dev` | Starts the app on http://localhost:3000. `.claude/launch.json` has the same server as `mentat-web`. |
-| `pnpm lint` | Type-checks `src/` and `convex/`. Run it before you push. |
+| `pnpm lint` | Runs Biome lint and format checks. Warnings fail the run. Run it before you push. |
+| `pnpm lint:fix` | Fixes the Biome findings that are safe to fix, and formats the files. |
+| `pnpm format` | Formats the files with Biome. |
+| `pnpm typecheck` | Type-checks `src/` and `convex/`. It needs `src/routeTree.gen.ts`: run `pnpm build` once first. |
 | `pnpm test` | Runs all Vitest tests once. |
 | `pnpm build` | Builds the app. |
+
+## Pre-commit hook
+
+`pnpm install` sets `core.hooksPath` to `.githooks`. The hook `.githooks/pre-commit` runs Biome on the staged files and then `gitleaks`. Install gitleaks with `brew install gitleaks`. The hook `.claude/hooks/format.sh` formats each file that an agent edits.
 
 ## Tests
 

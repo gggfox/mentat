@@ -1,0 +1,15 @@
+#!/bin/sh
+if ! pnpm exec biome check --staged --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true; then
+  echo "pre-commit: Biome found errors in the staged files. Run 'pnpm run lint:fix', stage the files, and commit again." >&2
+  exit 1
+fi
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed (brew install gitleaks). This commit is not scanned for secrets." >&2
+  exit 0
+fi
+
+if ! gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --no-banner --exit-code 1 .; then
+  echo "pre-commit: gitleaks found a secret in the staged changes. Unstage it. For a false positive, add a narrow allowlist to .gitleaks.toml." >&2
+  exit 1
+fi
