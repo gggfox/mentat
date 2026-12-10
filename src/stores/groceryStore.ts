@@ -43,7 +43,6 @@ export interface TripItem {
 // Convex mutation slot
 // ---------------------------------------------------------------------------
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type MutationFn = (args: any) => Promise<any>;
 
 export interface ConvexMutations {
@@ -89,11 +88,8 @@ interface GroceryState {
   _markSyncing: (localId: string) => void;
   _unmarkSyncing: (localId: string) => void;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _mergeItems: (convexItems: any[]) => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _mergeTrips: (convexTrips: any[]) => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _mergeTripItems: (convexTripItems: any[]) => void;
 
   createItem: (input: Omit<GroceryItem, "localId">) => GroceryItem;
@@ -127,7 +123,6 @@ interface GroceryState {
 // Merge bailout helper – avoids unnecessary set() when data is unchanged
 // ---------------------------------------------------------------------------
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function arraysMatch<T extends Record<string, any>>(prev: T[], next: T[], keys: (keyof T)[]): boolean {
   if (prev.length !== next.length) return false;
   for (let i = 0; i < prev.length; i++) {

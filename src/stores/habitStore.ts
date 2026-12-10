@@ -4,7 +4,6 @@ import { mutationFailed } from "@/lib/notice";
 import { generateId } from "@/utils/generateId";
 import type { Habit, HabitEntry, HabitType } from "@/types/habit";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type MutationFn = (args: any) => Promise<any>;
 
 export interface HabitConvexMutations {
@@ -35,9 +34,7 @@ interface HabitState {
   _markSyncing: (localId: string) => void;
   _unmarkSyncing: (localId: string) => void;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _mergeHabits: (convexHabits: any[]) => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _mergeEntries: (convexEntries: any[]) => void;
 
   addHabit: (input: {
@@ -74,7 +71,6 @@ interface HabitState {
 // Merge bailout helper – avoids unnecessary set() when data is unchanged
 // ---------------------------------------------------------------------------
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function arraysMatch<T extends Record<string, any>>(prev: T[], next: T[], keys: (keyof T)[]): boolean {
   if (prev.length !== next.length) return false;
   for (let i = 0; i < prev.length; i++) {

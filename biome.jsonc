@@ -24,13 +24,12 @@
       }
     },
     {
-      // Old stores. The Convex mutation types are not exported, so `any` stands in for them.
+      // Old stores type their Convex mutations as `any`. This list can only shrink.
       "includes": ["src/stores/groceryStore.ts", "src/stores/habitStore.ts"],
       "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
     },
     {
-      // Old UI code. Each file has click handlers on non-interactive elements, a label without a control,
-      // or index keys. This list can only shrink: fix a file, then remove it here.
+      // Old UI code with accessibility and index-key findings. This list can only shrink: fix a file, then remove it here.
       "includes": [
         "src/components/BottomSheetModal.tsx",
         "src/components/FormField.tsx",
