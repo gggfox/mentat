@@ -2,6 +2,7 @@ export type Canary = { readonly as: readonly string[]; readonly rules: readonly 
 
 export const CANARIES: Readonly<Record<string, Canary>> = {
   "as-cast.ts": { as: ["convex/lib/canary.ts", "src/lib/canary.ts", "tests/canary.test.ts"], rules: ["plugin:noCast.grit"] },
+  "as-const-lookalike.ts": { as: ["src/lib/canary.ts"], rules: ["plugin:noCast.grit"] },
   "angle-cast.ts": { as: ["src/lib/canary.ts"], rules: ["plugin:noCast.grit"] },
   "date-now.ts": { as: ["convex/canary.ts", "src/lib/canary.ts"], rules: ["plugin:noDate.grit"] },
   "new-date.ts": { as: ["convex/library/canary.ts", "src/hooks/canary.ts"], rules: ["plugin:noDate.grit"] },
