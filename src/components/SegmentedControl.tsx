@@ -48,12 +48,7 @@ export function SegmentedControl<T extends string = string>({
               gap: 6,
             }}
           >
-            {Icon && (
-              <Icon
-                size={16}
-                color={isActive ? colors.iconOnAccent : colors.textSecondary}
-              />
-            )}
+            {Icon && <Icon size={16} color={isActive ? colors.iconOnAccent : colors.textSecondary} />}
             <span
               style={{
                 fontSize: 14,

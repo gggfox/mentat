@@ -57,7 +57,7 @@ interface HabitState {
       totalSteps?: number;
       targetDate?: string;
       archived?: boolean;
-    }
+    },
   ) => void;
   archiveHabit: (localId: string) => void;
   removeHabit: (localId: string) => void;
@@ -76,11 +76,7 @@ interface HabitState {
 // ---------------------------------------------------------------------------
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function arraysMatch<T extends Record<string, any>>(
-  prev: T[],
-  next: T[],
-  keys: (keyof T)[]
-): boolean {
+function arraysMatch<T extends Record<string, any>>(prev: T[], next: T[], keys: (keyof T)[]): boolean {
   if (prev.length !== next.length) return false;
   for (let i = 0; i < prev.length; i++) {
     for (const k of keys) {
@@ -101,14 +97,7 @@ const HABIT_KEYS: (keyof Habit)[] = [
   "archived",
   "createdAt",
 ];
-const ENTRY_KEYS: (keyof HabitEntry)[] = [
-  "_id",
-  "localId",
-  "habitId",
-  "date",
-  "completed",
-  "value",
-];
+const ENTRY_KEYS: (keyof HabitEntry)[] = ["_id", "localId", "habitId", "date", "completed", "value"];
 
 // ---------------------------------------------------------------------------
 
@@ -136,16 +125,10 @@ export const useHabitStore = create<HabitState>()(
 
       _mergeHabits: (convexHabits) => {
         set((s) => {
-          const convexIds = new Set(
-            convexHabits.map((ch: { _id: string }) => ch._id)
-          );
-          const merged: Habit[] = s.habits.filter(
-            (h) => !h._id || convexIds.has(h._id)
-          );
+          const convexIds = new Set(convexHabits.map((ch: { _id: string }) => ch._id));
+          const merged: Habit[] = s.habits.filter((h) => !h._id || convexIds.has(h._id));
           for (const ch of convexHabits) {
-            const idx = merged.findIndex(
-              (h) => h.localId === ch.localId || h._id === ch._id
-            );
+            const idx = merged.findIndex((h) => h.localId === ch.localId || h._id === ch._id);
             const mapped: Habit = {
               _id: ch._id,
               localId: ch.localId ?? ch._id,
@@ -170,16 +153,10 @@ export const useHabitStore = create<HabitState>()(
 
       _mergeEntries: (convexEntries) => {
         set((s) => {
-          const convexIds = new Set(
-            convexEntries.map((ce: { _id: string }) => ce._id)
-          );
-          const merged: HabitEntry[] = s.entries.filter(
-            (e) => !e._id || convexIds.has(e._id)
-          );
+          const convexIds = new Set(convexEntries.map((ce: { _id: string }) => ce._id));
+          const merged: HabitEntry[] = s.entries.filter((e) => !e._id || convexIds.has(e._id));
           for (const ce of convexEntries) {
-            const idx = merged.findIndex(
-              (e) => e.localId === ce.localId || e._id === ce._id
-            );
+            const idx = merged.findIndex((e) => e.localId === ce.localId || e._id === ce._id);
             const mapped: HabitEntry = {
               _id: ce._id,
               localId: ce.localId ?? ce._id,
@@ -224,9 +201,7 @@ export const useHabitStore = create<HabitState>()(
 
       updateHabit: (localId, fields) => {
         set((s) => ({
-          habits: s.habits.map((h) =>
-            h.localId === localId ? { ...h, ...fields } : h
-          ),
+          habits: s.habits.map((h) => (h.localId === localId ? { ...h, ...fields } : h)),
         }));
         const habit = get().habits.find((h) => h.localId === localId);
         if (habit?._id) {
@@ -252,18 +227,12 @@ export const useHabitStore = create<HabitState>()(
       },
 
       toggleEntry: (habitLocalId, date) => {
-        const existing = get().entries.find(
-          (e) => e.habitId === habitLocalId && e.date === date
-        );
+        const existing = get().entries.find((e) => e.habitId === habitLocalId && e.date === date);
 
         if (existing) {
           const newCompleted = !existing.completed;
           set((s) => ({
-            entries: s.entries.map((e) =>
-              e.localId === existing.localId
-                ? { ...e, completed: newCompleted }
-                : e
-            ),
+            entries: s.entries.map((e) => (e.localId === existing.localId ? { ...e, completed: newCompleted } : e)),
           }));
           get()
             ._convex.upsertEntry?.({
@@ -294,17 +263,11 @@ export const useHabitStore = create<HabitState>()(
       },
 
       setEntryValue: (habitLocalId, date, value) => {
-        const existing = get().entries.find(
-          (e) => e.habitId === habitLocalId && e.date === date
-        );
+        const existing = get().entries.find((e) => e.habitId === habitLocalId && e.date === date);
 
         if (existing) {
           set((s) => ({
-            entries: s.entries.map((e) =>
-              e.localId === existing.localId
-                ? { ...e, value, completed: true }
-                : e
-            ),
+            entries: s.entries.map((e) => (e.localId === existing.localId ? { ...e, value, completed: true } : e)),
           }));
           get()
             ._convex.upsertEntry?.({
@@ -338,13 +301,11 @@ export const useHabitStore = create<HabitState>()(
 
       getHabit: (localId) => get().habits.find((h) => h.localId === localId),
 
-      getEntriesForHabit: (habitId) =>
-        get().entries.filter((e) => e.habitId === habitId),
+      getEntriesForHabit: (habitId) => get().entries.filter((e) => e.habitId === habitId),
 
       getEntriesForDate: (date) => get().entries.filter((e) => e.date === date),
 
-      getEntry: (habitId, date) =>
-        get().entries.find((e) => e.habitId === habitId && e.date === date),
+      getEntry: (habitId, date) => get().entries.find((e) => e.habitId === habitId && e.date === date),
     }),
     {
       name: "habit-store",
@@ -357,6 +318,6 @@ export const useHabitStore = create<HabitState>()(
         useHabitStore.setState({ isHydrated: true });
       },
       skipHydration: true,
-    }
-  )
+    },
+  ),
 );

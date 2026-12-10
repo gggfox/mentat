@@ -37,17 +37,18 @@ function ForgotPasswordPage() {
       <div className="auth-card">
         <h1 className="auth-title">Reset password</h1>
         <p className="auth-subtitle">
-          {sent
-            ? "Check your email for a reset link"
-            : "Enter your email to receive a reset link"}
+          {sent ? "Check your email for a reset link" : "Enter your email to receive a reset link"}
         </p>
 
-        {error && <div className="auth-error" role="alert">{error}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
 
         {sent ? (
           <div className="auth-success">
-            If an account exists with that email, you'll receive a password
-            reset link shortly.
+            If an account exists with that email, you'll receive a password reset link shortly.
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
@@ -70,8 +71,7 @@ function ForgotPasswordPage() {
         )}
 
         <p className="auth-footer">
-          Back to{" "}
-          <Link to="/sign-in">Sign in</Link>
+          Back to <Link to="/sign-in">Sign in</Link>
         </p>
       </div>
     </div>

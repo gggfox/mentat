@@ -11,10 +11,7 @@ export function useGrocerySync() {
 
   const convexItems = useQuery(api.items.getAll, session ? undefined : "skip");
   const convexTrips = useQuery(api.trips.getAll, session ? undefined : "skip");
-  const convexTripItems = useQuery(
-    api.tripItems.getAll,
-    session ? undefined : "skip"
-  );
+  const convexTripItems = useQuery(api.tripItems.getAll, session ? undefined : "skip");
 
   const createItem = useMutation(api.items.create);
   const updateItem = useMutation(api.items.update);
@@ -72,9 +69,7 @@ export function useGrocerySync() {
     const state = useGroceryStore.getState();
     const { _convex, _syncingIds, _markSyncing, _unmarkSyncing } = state;
 
-    const unsyncedItems = state.items.filter(
-      (i: GroceryItem) => !i._id && !_syncingIds.has(i.localId)
-    );
+    const unsyncedItems = state.items.filter((i: GroceryItem) => !i._id && !_syncingIds.has(i.localId));
     for (const item of unsyncedItems) {
       _markSyncing(item.localId);
       _convex
@@ -92,9 +87,7 @@ export function useGrocerySync() {
         });
     }
 
-    const unsyncedTrips = state.trips.filter(
-      (t: Trip) => !t._id && !_syncingIds.has(t.localId)
-    );
+    const unsyncedTrips = state.trips.filter((t: Trip) => !t._id && !_syncingIds.has(t.localId));
     for (const trip of unsyncedTrips) {
       _markSyncing(trip.localId);
       _convex
@@ -110,14 +103,10 @@ export function useGrocerySync() {
         });
     }
 
-    const unsyncedTripItems = state.tripItems.filter(
-      (ti: TripItem) => !ti._id && !_syncingIds.has(ti.localId)
-    );
+    const unsyncedTripItems = state.tripItems.filter((ti: TripItem) => !ti._id && !_syncingIds.has(ti.localId));
     for (const ti of unsyncedTripItems) {
       const trip = state.trips.find((t: Trip) => t.localId === ti.tripId);
-      const item = state.items.find(
-        (i: GroceryItem) => i.localId === ti.itemId
-      );
+      const item = state.items.find((i: GroceryItem) => i.localId === ti.itemId);
       if (!trip?._id || !item?._id) continue;
       _markSyncing(ti.localId);
       _convex
@@ -138,12 +127,5 @@ export function useGrocerySync() {
   useEffect(() => {
     if (!isHydrated || !session) return;
     pushUnsynced();
-  }, [
-    convexItems,
-    convexTrips,
-    convexTripItems,
-    isHydrated,
-    session,
-    pushUnsynced,
-  ]);
+  }, [convexItems, convexTrips, convexTripItems, isHydrated, session, pushUnsynced]);
 }

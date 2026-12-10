@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  clearNotice,
-  getNotice,
-  mutationFailed,
-  subscribeNotice,
-} from "./notice";
+import { clearNotice, getNotice, mutationFailed, subscribeNotice } from "./notice";
 
 afterEach(() => {
   clearNotice();
@@ -15,9 +10,7 @@ describe("mutationFailed", () => {
   it("shows a message to the user", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mutationFailed("save the weight")(new Error("network"));
-    expect(getNotice()).toBe(
-      "Could not save the weight. Your change may not be saved."
-    );
+    expect(getNotice()).toBe("Could not save the weight. Your change may not be saved.");
   });
 
   it("tells subscribers and stops after unsubscribe", () => {

@@ -53,7 +53,7 @@ describe("buildTranscriptText", () => {
         { startSeconds: 0, text: "one" },
         { startSeconds: 4, text: "two" },
       ],
-      []
+      [],
     );
     expect(text).toBe("[0:00] one two");
   });
@@ -69,11 +69,9 @@ describe("buildTranscriptText", () => {
         { startSeconds: 0, title: "One" },
         { startSeconds: 60, title: "Two" },
         { startSeconds: 120, title: "Three" },
-      ]
+      ],
     );
-    expect(text).toBe(
-      "## One (0:00)\n\n[0:00] a\n\n## Two (1:00)\n\n[1:10] b\n\n## Three (2:00)\n\n[2:10] c"
-    );
+    expect(text).toBe("## One (0:00)\n\n[0:00] a\n\n## Two (1:00)\n\n[1:10] b\n\n## Three (2:00)\n\n[2:10] c");
   });
 
   it("makes five minute Sections in a long video with no chapters", () => {
@@ -83,11 +81,9 @@ describe("buildTranscriptText", () => {
         { startSeconds: 400, text: "b" },
         { startSeconds: 700, text: "c" },
       ],
-      []
+      [],
     );
-    expect(text).toBe(
-      "## 0:00-5:00\n\n[0:00] a\n\n## 5:00-10:00\n\n[6:40] b\n\n## 10:00-15:00\n\n[11:40] c"
-    );
+    expect(text).toBe("## 0:00-5:00\n\n[0:00] a\n\n## 5:00-10:00\n\n[6:40] b\n\n## 10:00-15:00\n\n[11:40] c");
   });
 });
 
@@ -110,9 +106,7 @@ describe("time markers", () => {
   it("formats times and links", () => {
     expect(formatTime(65.9)).toBe("1:05");
     expect(formatTime(3723)).toBe("1:02:03");
-    expect(youtubeLinkAtTime("abcdefghijk", 65.9)).toBe(
-      "https://www.youtube.com/watch?v=abcdefghijk&t=65s"
-    );
+    expect(youtubeLinkAtTime("abcdefghijk", 65.9)).toBe("https://www.youtube.com/watch?v=abcdefghijk&t=65s");
   });
 });
 
@@ -130,9 +124,7 @@ describe("pickTrack", () => {
 
 function stubFetch(player: object, captions = XML) {
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
-    url.includes("/player")
-      ? new Response(JSON.stringify(player))
-      : new Response(captions)
+    url.includes("/player") ? new Response(JSON.stringify(player)) : new Response(captions),
   );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -160,27 +152,20 @@ describe("fetchYoutubeTranscript", () => {
       playabilityStatus: { status: "OK" },
       videoDetails: { title: "No captions" },
     });
-    await expect(fetchYoutubeTranscript("jNQXAC9IVRw")).rejects.toThrow(
-      "The video has no transcript."
-    );
+    await expect(fetchYoutubeTranscript("jNQXAC9IVRw")).rejects.toThrow("The video has no transcript.");
   });
 
   it("fails with the reason of YouTube when the video is not playable", async () => {
     stubFetch({
       playabilityStatus: { status: "LOGIN_REQUIRED", reason: "Private video" },
     });
-    await expect(fetchYoutubeTranscript("jNQXAC9IVRw")).rejects.toThrow(
-      "Private video"
-    );
+    await expect(fetchYoutubeTranscript("jNQXAC9IVRw")).rejects.toThrow("Private video");
   });
 
   it("fails when the answer is larger than the limit", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(
-        async () =>
-          new Response("x", { headers: { "content-length": String(10 * 1024 * 1024) } })
-      )
+      vi.fn(async () => new Response("x", { headers: { "content-length": String(10 * 1024 * 1024) } })),
     );
     await expect(fetchYoutubeTranscript("jNQXAC9IVRw")).rejects.toThrow("too large");
   });

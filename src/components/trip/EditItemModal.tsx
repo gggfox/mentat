@@ -20,15 +20,11 @@ interface EditItemModalProps {
   onSave: (
     itemLocalId: string,
     updates: { name: string; emoji?: string; quantity: number; pricingType: PricingType; unit: string },
-    tripItemLocalId: string
+    tripItemLocalId: string,
   ) => void;
 }
 
-export function EditItemModal({
-  editing,
-  onDismiss,
-  onSave,
-}: Readonly<EditItemModalProps>) {
+export function EditItemModal({ editing, onDismiss, onSave }: Readonly<EditItemModalProps>) {
   const { colors } = useTheme();
 
   const [editName, setEditName] = useState("");
@@ -54,7 +50,7 @@ export function EditItemModal({
     onSave(
       editing.item.localId,
       { name, emoji: editEmoji || undefined, quantity: editQuantity, pricingType: editPricingType, unit: editUnit },
-      editing.tripItemLocalId
+      editing.tripItemLocalId,
     );
   };
 
@@ -62,11 +58,7 @@ export function EditItemModal({
   const step = isWeight ? 0.1 : 1;
 
   return (
-    <BottomSheetModal
-      visible={editing !== null}
-      onDismiss={onDismiss}
-      position="center"
-    >
+    <BottomSheetModal visible={editing !== null} onDismiss={onDismiss} position="center">
       <div
         style={{
           display: "flex",
@@ -75,19 +67,12 @@ export function EditItemModal({
           marginBottom: 20,
         }}
       >
-        <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>
-          Edit Item
-        </span>
+        <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>Edit Item</span>
         <IconButton icon={X} label="Close" size={24} onClick={onDismiss} />
       </div>
 
       <FormField label="Name" required style={{ marginBottom: 16 }}>
-        <Input
-          value={editName}
-          onChange={(e) => setEditName(e.target.value)}
-          placeholder="Item name"
-          autoFocus
-        />
+        <Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Item name" autoFocus />
       </FormField>
 
       <FormField label="Emoji" style={{ marginBottom: 16 }}>
@@ -114,17 +99,10 @@ export function EditItemModal({
       </FormField>
 
       <FormField label="Unit" style={{ marginBottom: 16 }}>
-        <Input
-          value={editUnit}
-          onChange={(e) => setEditUnit(e.target.value)}
-          placeholder="each, lb, kg..."
-        />
+        <Input value={editUnit} onChange={(e) => setEditUnit(e.target.value)} placeholder="each, lb, kg..." />
       </FormField>
 
-      <FormField
-        label={isWeight ? `Weight (${editUnit})` : `Quantity (${editUnit})`}
-        style={{ marginBottom: 24 }}
-      >
+      <FormField label={isWeight ? `Weight (${editUnit})` : `Quantity (${editUnit})`} style={{ marginBottom: 24 }}>
         <div
           style={{
             display: "flex",
@@ -147,12 +125,7 @@ export function EditItemModal({
         <Button variant="outline" size="lg" fullWidth onClick={onDismiss}>
           Cancel
         </Button>
-        <Button
-          size="lg"
-          fullWidth
-          onClick={handleSave}
-          disabled={!editName.trim()}
-        >
+        <Button size="lg" fullWidth onClick={handleSave} disabled={!editName.trim()}>
           Save
         </Button>
       </div>

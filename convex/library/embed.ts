@@ -43,10 +43,7 @@ export function openRouterKey(): string {
  * Gets one vector for each text. It sends the texts in batches of `batchSize`.
  * It also returns the token count, the cost, and the time of all the calls.
  */
-export async function embedTexts(
-  texts: string[],
-  apiKey: string = openRouterKey()
-): Promise<EmbeddingResult> {
+export async function embedTexts(texts: string[], apiKey: string = openRouterKey()): Promise<EmbeddingResult> {
   const started = Date.now();
   const vectors: number[][] = [];
   const usage: EmbeddingUsage = {
@@ -64,9 +61,8 @@ export async function embedTexts(
     usage.tokens += result.tokens;
     usage.requests += 1;
     // OpenRouter sends a cost of 0 for very small calls, so the app calculates it.
-    const costIsEstimate =
-      result.cost === undefined || (result.cost === 0 && result.tokens > 0);
-    const costUsd = costIsEstimate ? estimateCostUsd(result.tokens) : result.cost ?? 0;
+    const costIsEstimate = result.cost === undefined || (result.cost === 0 && result.tokens > 0);
+    const costUsd = costIsEstimate ? estimateCostUsd(result.tokens) : (result.cost ?? 0);
     usage.costIsEstimate ||= costIsEstimate;
     usage.costUsd += costUsd;
     addModelUsage("embedding", {
@@ -88,7 +84,7 @@ export function estimateCostUsd(tokens: number): number {
 
 async function embedBatch(
   texts: string[],
-  apiKey: string
+  apiKey: string,
 ): Promise<{ vectors: number[][]; tokens: number; cost?: number }> {
   const response = await fetch(EMBEDDING_CONFIG.url, {
     method: "POST",
@@ -110,19 +106,13 @@ async function embedBatch(
     throw new Error(`The embedding call failed: ${cause}`);
   }
   if (body.data.length !== texts.length) {
-    throw new Error(
-      `The embedding call sent ${body.data.length} vectors for ${texts.length} texts.`
-    );
+    throw new Error(`The embedding call sent ${body.data.length} vectors for ${texts.length} texts.`);
   }
 
-  const vectors = [...body.data]
-    .sort((a, b) => a.index - b.index)
-    .map((item) => item.embedding);
+  const vectors = [...body.data].sort((a, b) => a.index - b.index).map((item) => item.embedding);
   for (const vector of vectors) {
     if (vector.length !== EMBEDDING_CONFIG.dimensions) {
-      throw new Error(
-        `The embedding call sent a vector with ${vector.length} dimensions.`
-      );
+      throw new Error(`The embedding call sent a vector with ${vector.length} dimensions.`);
     }
   }
   return {

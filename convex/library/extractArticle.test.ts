@@ -46,7 +46,7 @@ describe("extractArticle", () => {
   it("uses the body text when the page has no article", () => {
     const article = extractArticle(
       "<html><head><title>Short</title></head><body><p>Only one line.</p></body></html>",
-      "https://example.com/short"
+      "https://example.com/short",
     );
 
     expect(article.title).toBe("Short");
@@ -54,10 +54,7 @@ describe("extractArticle", () => {
   });
 
   it("uses the link as the title when the page has no title", () => {
-    const article = extractArticle(
-      "<html><body><p>Text</p></body></html>",
-      "https://example.com/untitled"
-    );
+    const article = extractArticle("<html><body><p>Text</p></body></html>", "https://example.com/untitled");
 
     expect(article.title).toBe("https://example.com/untitled");
   });

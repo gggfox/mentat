@@ -30,7 +30,7 @@ function insertTrip(t: TestConvex, userId: string, name: string) {
       createdAt: 1,
       status: "planning",
       userId,
-    })
+    }),
   );
 }
 
@@ -41,17 +41,11 @@ function insertItem(t: TestConvex, userId: string) {
       pricingType: "unit",
       unit: "l",
       userId,
-    })
+    }),
   );
 }
 
-function insertTripItem(
-  t: TestConvex,
-  userId: string,
-  tripId: Id<"trips">,
-  itemId: Id<"items">,
-  price: number
-) {
+function insertTripItem(t: TestConvex, userId: string, tripId: Id<"trips">, itemId: Id<"items">, price: number) {
   return t.run((ctx) =>
     ctx.db.insert("tripItems", {
       tripId,
@@ -60,7 +54,7 @@ function insertTripItem(
       price,
       checked: false,
       userId,
-    })
+    }),
   );
 }
 
@@ -84,9 +78,9 @@ describe("tripItems.add", () => {
     const tripId = await insertTrip(t, USER, "Groceries");
     const itemId = await insertItem(t, OTHER_USER);
 
-    await expect(
-      otherUser.mutation(api.tripItems.add, { tripId, itemId, quantity: 1 })
-    ).rejects.toThrow(ErrorMessage.TripNotFound);
+    await expect(otherUser.mutation(api.tripItems.add, { tripId, itemId, quantity: 1 })).rejects.toThrow(
+      ErrorMessage.TripNotFound,
+    );
     expect(await countTripItems(t)).toBe(0);
   });
 
@@ -95,9 +89,9 @@ describe("tripItems.add", () => {
     const tripId = await insertTrip(t, OTHER_USER, "Groceries");
     const itemId = await insertItem(t, USER);
 
-    await expect(
-      otherUser.mutation(api.tripItems.add, { tripId, itemId, quantity: 1 })
-    ).rejects.toThrow(ErrorMessage.ItemNotFound);
+    await expect(otherUser.mutation(api.tripItems.add, { tripId, itemId, quantity: 1 })).rejects.toThrow(
+      ErrorMessage.ItemNotFound,
+    );
     expect(await countTripItems(t)).toBe(0);
   });
 });

@@ -5,10 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_NOTE_LENGTH } from "../../../convex/library/document";
 import { ALLOWED_IMAGE_TYPES, PICTURE_CONFIG } from "../../../convex/library/picture";
-import {
-  BLOCKED_PLATFORM_LABEL,
-  blockedPlatform,
-} from "../../../convex/library/linkKind";
+import { BLOCKED_PLATFORM_LABEL, blockedPlatform } from "../../../convex/library/linkKind";
 import { Button, Input, TextArea } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { errorMessage } from "./format";
@@ -22,11 +19,7 @@ type ComposerProps = {
 };
 
 /** The link box, the optional note, and the Save button. */
-export function Composer({
-  duplicateId,
-  onDuplicate,
-  onShowDuplicate,
-}: Readonly<ComposerProps>) {
+export function Composer({ duplicateId, onDuplicate, onShowDuplicate }: Readonly<ComposerProps>) {
   const save = useMutation(api.documents.save);
   const generateUploadUrl = useMutation(api.pictures.generateUploadUrl);
   const savePicture = useMutation(api.pictures.save);
@@ -110,12 +103,7 @@ export function Composer({
         aria-label="Link"
         leading={<Link2 size={18} />}
         trailing={
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={!url.trim() || noteMissing}
-            loading={saving}
-          >
+          <Button size="sm" onClick={handleSave} disabled={!url.trim() || noteMissing} loading={saving}>
             Save
           </Button>
         }
@@ -130,11 +118,7 @@ export function Composer({
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) handleSave();
             if (e.key === "Escape") closeNote();
           }}
-          placeholder={
-            noteRequired
-              ? "Add a note (required)"
-              : "Why do you save this? (optional)"
-          }
+          placeholder={noteRequired ? "Add a note (required)" : "Why do you save this? (optional)"}
           aria-label="Note"
           maxLength={MAX_NOTE_LENGTH}
           rows={2}
@@ -150,19 +134,12 @@ export function Composer({
           aria-label="Picture file"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={ImagePlus}
-          disabled={saving}
-          onClick={() => fileInput.current?.click()}
-        >
+        <Button variant="ghost" size="sm" icon={ImagePlus} disabled={saving} onClick={() => fileInput.current?.click()}>
           Upload a picture
         </Button>
         {noteRequired ? (
           <span role="status">
-            {BLOCKED_PLATFORM_LABEL[platform]} blocks the app. Your note and
-            the public preview are the text.
+            {BLOCKED_PLATFORM_LABEL[platform]} blocks the app. Your note and the public preview are the text.
           </span>
         ) : showNote ? (
           <Button variant="ghost" size="sm" icon={X} onClick={closeNote}>

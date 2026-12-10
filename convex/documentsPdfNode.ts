@@ -7,13 +7,7 @@ import { type ActionCtx, internalAction } from "./_generated/server";
 import { chunkDocument, embeddingInput } from "./library/chunker";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { extractPages, openPdf, readOutline, readTitle } from "./library/pdf";
-import {
-  PDF_LIMITS,
-  SCANNED_PDF_ERROR,
-  buildDocumentText,
-  isScanned,
-  planSections,
-} from "./library/pdfPlan";
+import { PDF_LIMITS, SCANNED_PDF_ERROR, buildDocumentText, isScanned, planSections } from "./library/pdfPlan";
 import { UsageKind } from "./library/usage";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
 
@@ -23,7 +17,7 @@ const PAGE_SEPARATOR = "\f";
 async function failDocumentOnError(
   ctx: ActionCtx,
   documentId: Id<"documents">,
-  step: () => Promise<void>
+  step: () => Promise<void>,
 ): Promise<void> {
   try {
     await step();
@@ -36,10 +30,7 @@ async function failDocumentOnError(
   }
 }
 
-async function readFileBytes(
-  ctx: ActionCtx,
-  fileId: Id<"_storage">
-): Promise<Uint8Array> {
+async function readFileBytes(ctx: ActionCtx, fileId: Id<"_storage">): Promise<Uint8Array> {
   const blob = await ctx.storage.get(fileId);
   if (!blob) throw new Error("The uploaded file is missing.");
   return new Uint8Array(await blob.arrayBuffer());
@@ -60,9 +51,7 @@ export const prepare = internalAction({
           enrich({ document: { page_count: pdf.numPages } });
           if (pdf.numPages === 0) throw new Error("The PDF has no pages.");
           if (pdf.numPages > PDF_LIMITS.maxPages) {
-            throw new Error(
-              `The PDF has ${pdf.numPages} pages. The limit is ${PDF_LIMITS.maxPages} pages.`
-            );
+            throw new Error(`The PDF has ${pdf.numPages} pages. The limit is ${PDF_LIMITS.maxPages} pages.`);
           }
           await ctx.runMutation(internal.documentsPdf.savePlan, {
             documentId,
@@ -90,25 +79,20 @@ export const extractBatch = internalAction({
       await failDocumentOnError(ctx, documentId, async () => {
         const pdf = await openPdf(await readFileBytes(ctx, document.fileId));
         try {
-          const toPage = Math.min(
-            fromPage + PDF_LIMITS.pagesPerExtractBatch,
-            document.pageCount
-          );
+          const toPage = Math.min(fromPage + PDF_LIMITS.pagesPerExtractBatch, document.pageCount);
           enrich({ document: { page_count: document.pageCount, from_page: fromPage, to_page: toPage } });
           const pages = await extractPages(pdf, fromPage, toPage);
           const fileId = await ctx.storage.store(
             new Blob([pages.join(PAGE_SEPARATOR)], {
               type: "text/plain; charset=utf-8",
-            })
+            }),
           );
           await ctx.runMutation(internal.documentsPdf.addPart, {
             documentId,
             fromPage,
             toPage,
             fileId,
-            textPages: pages.filter(
-              (text) => text.length >= PDF_LIMITS.minCharsPerTextPage
-            ).length,
+            textPages: pages.filter((text) => text.length >= PDF_LIMITS.minCharsPerTextPage).length,
           });
         } finally {
           await pdf.loadingTask.destroy();
@@ -138,9 +122,7 @@ export const assemble = internalAction({
         }
         const text = buildDocumentText(pdf.sections, pages);
         enrich({ document: { page_count: pdf.pageCount, text_chars: text.length } });
-        const textFileId = await ctx.storage.store(
-          new Blob([text], { type: "text/plain; charset=utf-8" })
-        );
+        const textFileId = await ctx.storage.store(new Blob([text], { type: "text/plain; charset=utf-8" }));
         await ctx.runMutation(internal.documentsPdf.finishText, {
           documentId,
           textFileId,
@@ -151,7 +133,7 @@ export const assemble = internalAction({
 
 async function readChunks(
   ctx: ActionCtx,
-  textFileId: Id<"_storage">
+  textFileId: Id<"_storage">,
 ): Promise<{
   sections: ReturnType<typeof chunkDocument>;
   chunks: { sectionIndex: number; text: string; order: number }[];
@@ -160,7 +142,7 @@ async function readChunks(
   if (!blob) throw new Error("The text file of the Document is missing.");
   const sections = chunkDocument(await blob.text());
   const chunks = sections.flatMap((section, sectionIndex) =>
-    section.chunks.map((text, order) => ({ sectionIndex, text, order }))
+    section.chunks.map((text, order) => ({ sectionIndex, text, order })),
   );
   return { sections, chunks };
 }
@@ -182,19 +164,17 @@ export const startEmbedding = internalAction({
         });
         if (chunks.length === 0) throw new Error("The Document has no text.");
         if (chunks.length > PDF_LIMITS.maxChunks) {
-          throw new Error(
-            `The PDF has ${chunks.length} text parts. The limit is ${PDF_LIMITS.maxChunks}.`
-          );
+          throw new Error(`The PDF has ${chunks.length} text parts. The limit is ${PDF_LIMITS.maxChunks}.`);
         }
         const sectionIds = await ctx.runMutation(internal.chunks.replaceSections, {
           documentId,
           headings: sections.map((section) => section.heading),
         });
         if (!sectionIds) return enrich({ skipped: "document_gone" });
-        const started = await ctx.runMutation(
-          internal.documentsPdf.beginEmbedding,
-          { documentId, total: chunks.length }
-        );
+        const started = await ctx.runMutation(internal.documentsPdf.beginEmbedding, {
+          documentId,
+          total: chunks.length,
+        });
         if (!started) return enrich({ skipped: "already_started" });
         await ctx.scheduler.runAfter(0, internal.documentsPdfNode.embedBatch, {
           documentId,
@@ -226,26 +206,18 @@ export const embedBatch = internalAction({
           document: { offset, chunk_count: batch.length },
         });
         const { vectors, usage } = await embedTexts(
-          batch.map((chunk) =>
-            embeddingInput(
-              document.title,
-              sections[chunk.sectionIndex].heading,
-              chunk.text
-            )
-          )
+          batch.map((chunk) => embeddingInput(document.title, sections[chunk.sectionIndex].heading, chunk.text)),
         );
         for (let start = 0; start < batch.length; start += PDF_LIMITS.chunksPerInsert) {
           await ctx.runMutation(internal.documentsPdf.insertBatch, {
             documentId,
             offset: offset + start,
-            chunks: batch
-              .slice(start, start + PDF_LIMITS.chunksPerInsert)
-              .map((chunk, i) => ({
-                sectionId: document.sectionIds[chunk.sectionIndex],
-                text: chunk.text,
-                order: chunk.order,
-                embedding: vectors[start + i],
-              })),
+            chunks: batch.slice(start, start + PDF_LIMITS.chunksPerInsert).map((chunk, i) => ({
+              sectionId: document.sectionIds[chunk.sectionIndex],
+              text: chunk.text,
+              order: chunk.order,
+              embedding: vectors[start + i],
+            })),
           });
         }
         await ctx.runMutation(internal.usage.record, {

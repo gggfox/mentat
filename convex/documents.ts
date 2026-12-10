@@ -1,31 +1,14 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import {
-  internalMutation,
-  internalQuery,
-  type MutationCtx,
-  mutation,
-  query,
-  type QueryCtx,
-} from "./_generated/server";
+import { internalMutation, internalQuery, type MutationCtx, mutation, query, type QueryCtx } from "./_generated/server";
 import { deleteSectionsAndChunks } from "./chunks";
 import { deleteDocumentProposalsKeepFlagged } from "./factProposals";
 import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
-import {
-  blockedPlatform,
-  detectLinkKind,
-  parseYoutubeLink,
-  youtubeWatchUrl,
-} from "./library/linkKind";
-import {
-  DocumentKind,
-  DocumentStatus,
-  MAX_LISTED_SECTIONS,
-  MAX_NOTE_LENGTH,
-} from "./library/document";
+import { blockedPlatform, detectLinkKind, parseYoutubeLink, youtubeWatchUrl } from "./library/linkKind";
+import { DocumentKind, DocumentStatus, MAX_LISTED_SECTIONS, MAX_NOTE_LENGTH } from "./library/document";
 import { pictureUrl } from "./pictures";
 import { isPictureLink } from "./library/picture";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
@@ -61,16 +44,12 @@ export const list = query({
         error: document.error,
         progress: document.progress,
         tags: await getDocumentTags(ctx, document._id),
-      }))
+      })),
     );
   },
 });
 
-async function listDocumentsWithTag(
-  ctx: QueryCtx,
-  userId: string,
-  tagId: Id<"tags">
-): Promise<Doc<"documents">[]> {
+async function listDocumentsWithTag(ctx: QueryCtx, userId: string, tagId: Id<"tags">): Promise<Doc<"documents">[]> {
   const tag = await ctx.db.get(tagId);
   if (tag?.userId !== userId) return [];
   const links = await ctx.db
@@ -85,11 +64,7 @@ async function listDocumentsWithTag(
   return documents.sort((a, b) => b._creationTime - a._creationTime);
 }
 
-async function getOwnDocument(
-  ctx: QueryCtx,
-  userId: string,
-  id: Id<"documents">
-): Promise<Doc<"documents">> {
+async function getOwnDocument(ctx: QueryCtx, userId: string, id: Id<"documents">): Promise<Doc<"documents">> {
   const document = await ctx.db.get(id);
   if (document?.userId !== userId) {
     throw new Error(ErrorMessage.DocumentNotFound);
@@ -140,8 +115,9 @@ export const save = mutation({
     note: v.optional(v.string()),
   },
   handler: async (ctx, args) =>
-    withWideEvent({ kind: "mutation", function: "documents:save", auth: ctx.auth }, async () =>
-      await saveDocument(ctx, await requireAdmin(ctx), args)
+    withWideEvent(
+      { kind: "mutation", function: "documents:save", auth: ctx.auth },
+      async () => await saveDocument(ctx, await requireAdmin(ctx), args),
     ),
 });
 
@@ -151,14 +127,13 @@ export const saveForUser = internalMutation({
     url: v.string(),
     note: v.optional(v.string()),
   },
-  handler: async (ctx, { userId, ...args }) =>
-    await saveDocument(ctx, userId, args),
+  handler: async (ctx, { userId, ...args }) => await saveDocument(ctx, userId, args),
 });
 
 async function saveDocument(
   ctx: MutationCtx,
   userId: string,
-  args: { url: string; note?: string }
+  args: { url: string; note?: string },
 ): Promise<{ documentId: Id<"documents">; duplicate: boolean }> {
   const youtube = parseYoutubeLink(args.url);
   const clean = youtube ? youtubeWatchUrl(youtube.videoId) : cleanUrl(args.url);
@@ -166,9 +141,7 @@ async function saveDocument(
 
   const existing = await ctx.db
     .query("documents")
-    .withIndex("by_userId_and_cleanUrl", (q) =>
-      q.eq("userId", userId).eq("cleanUrl", clean)
-    )
+    .withIndex("by_userId_and_cleanUrl", (q) => q.eq("userId", userId).eq("cleanUrl", clean))
     .first();
   if (existing) {
     enrich({ document: { id: existing._id, kind: existing.kind, duplicate: true } });
@@ -259,11 +232,7 @@ export const retry = mutation({
     }),
 });
 
-async function scheduleFirstStep(
-  ctx: MutationCtx,
-  documentId: Id<"documents">,
-  kind: DocumentKind
-): Promise<void> {
+async function scheduleFirstStep(ctx: MutationCtx, documentId: Id<"documents">, kind: DocumentKind): Promise<void> {
   if (kind === DocumentKind.Picture) {
     await ctx.scheduler.runAfter(0, internal.picturesDescribe.describe, { documentId });
   } else if (kind === DocumentKind.Written) {

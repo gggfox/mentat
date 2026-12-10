@@ -32,9 +32,7 @@ export function UsagePanel() {
     <details className="library-usage">
       <summary>
         <span>Usage</span>
-        <span className="library-usage-total">
-          {formatCost(totalCost, estimate)} total
-        </span>
+        <span className="library-usage-total">{formatCost(totalCost, estimate)} total</span>
       </summary>
 
       <div className="library-usage-body">
@@ -47,20 +45,11 @@ export function UsagePanel() {
         </div>
 
         {summary.recent.length === 0 ? (
-          <p className="library-usage-empty">
-            No indexing runs, searches, or Tag selections yet.
-          </p>
+          <p className="library-usage-empty">No indexing runs, searches, or Tag selections yet.</p>
         ) : (
-          <div
-            className="library-usage-table-wrapper"
-            role="region"
-            aria-labelledby={captionId}
-            tabIndex={0}
-          >
+          <div className="library-usage-table-wrapper" role="region" aria-labelledby={captionId} tabIndex={0}>
             <table className="library-usage-table">
-              <caption id={captionId}>
-                The newest {summary.recent.length} events
-              </caption>
+              <caption id={captionId}>The newest {summary.recent.length} events</caption>
               <thead>
                 <tr>
                   <th scope="col">Item</th>
@@ -75,21 +64,16 @@ export function UsagePanel() {
                 {summary.recent.map((event) => (
                   <tr key={event._id}>
                     <th scope="row" title={event.label}>
-                      <span className={`library-usage-kind ${event.kind}`}>
-                        {KIND_LABEL[event.kind]}
-                      </span>
+                      <span className={`library-usage-kind ${event.kind}`}>{KIND_LABEL[event.kind]}</span>
                       <span className="library-usage-label">{event.label}</span>
                     </th>
                     <td>{formatDateTime(event._creationTime)}</td>
                     <td>{event.tokens.toLocaleString("en-US")}</td>
                     <td>{formatCost(event.costUsd, event.costIsEstimate)}</td>
-                    <td title={`Model: ${formatMs(event.embedMs)}`}>
-                      {formatMs(event.totalMs)}
-                    </td>
+                    <td title={`Model: ${formatMs(event.embedMs)}`}>{formatMs(event.totalMs)}</td>
                     <td>
                       {event.chunkCount}
-                      {event.topScore !== undefined &&
-                        ` · top ${event.topScore.toFixed(2)}`}
+                      {event.topScore !== undefined && ` · top ${event.topScore.toFixed(2)}`}
                     </td>
                   </tr>
                 ))}
@@ -102,17 +86,11 @@ export function UsagePanel() {
   );
 }
 
-function TotalsTile({
-  title,
-  unit,
-  totals,
-}: Readonly<{ title: string; unit: string; totals: Totals }>) {
+function TotalsTile({ title, unit, totals }: Readonly<{ title: string; unit: string; totals: Totals }>) {
   return (
     <div className="library-usage-tile">
       <div className="library-usage-tile-title">{title}</div>
-      <div className="library-usage-tile-value">
-        {formatCost(totals.costUsd, totals.costIsEstimate)}
-      </div>
+      <div className="library-usage-tile-value">{formatCost(totals.costUsd, totals.costIsEstimate)}</div>
       <dl>
         <dt>{unit}</dt>
         <dd>{totals.count}</dd>

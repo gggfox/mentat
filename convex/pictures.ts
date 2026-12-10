@@ -97,7 +97,7 @@ export const switchToPicture = internalMutation({
 
 export async function pictureUrl(
   ctx: { storage: { getUrl(id: Id<"_storage">): Promise<string | null> } },
-  document: { url: string; imageFileId?: Id<"_storage"> }
+  document: { url: string; imageFileId?: Id<"_storage"> },
 ): Promise<string> {
   if (!document.imageFileId) return document.url;
   return (await ctx.storage.getUrl(document.imageFileId)) ?? document.url;

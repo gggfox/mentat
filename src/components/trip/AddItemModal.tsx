@@ -2,11 +2,7 @@ import { useState, useMemo } from "react";
 import { Search, X, PlusCircle, ArrowLeft } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useTheme } from "@/context/ThemeContext";
-import {
-  useGroceryStore,
-  type GroceryItem,
-  type PricingType,
-} from "@/stores/groceryStore";
+import { useGroceryStore, type GroceryItem, type PricingType } from "@/stores/groceryStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { FormField } from "@/components/FormField";
@@ -37,12 +33,16 @@ export function AddItemModal({
 }: Readonly<AddItemModalProps>) {
   const { colors } = useTheme();
 
-  const { items: allItems, searchItems, getLastPrice } = useGroceryStore(
+  const {
+    items: allItems,
+    searchItems,
+    getLastPrice,
+  } = useGroceryStore(
     useShallow((s) => ({
       items: s.items,
       searchItems: s.searchItems,
       getLastPrice: s.getLastPrice,
-    }))
+    })),
   );
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -51,15 +51,12 @@ export function AddItemModal({
   const [newItemName, setNewItemName] = useState("");
   const [newItemEmoji, setNewItemEmoji] = useState("");
   const [newItemCategory, setNewItemCategory] = useState("");
-  const [newItemPricingType, setNewItemPricingType] =
-    useState<PricingType>("unit");
+  const [newItemPricingType, setNewItemPricingType] = useState<PricingType>("unit");
   const [newItemUnit, setNewItemUnit] = useState("each");
   const [newItemQuantity, setNewItemQuantity] = useState("1");
 
   const searchResults = useMemo(() => {
-    const results = searchQuery.trim()
-      ? searchItems(searchQuery)
-      : allItems;
+    const results = searchQuery.trim() ? searchItems(searchQuery) : allItems;
     return results.filter((i) => !existingItemIds.has(i.localId));
   }, [searchQuery, searchItems, allItems, existingItemIds]);
 
@@ -99,11 +96,7 @@ export function AddItemModal({
   };
 
   return (
-    <BottomSheetModal
-      visible={visible}
-      onDismiss={handleDismiss}
-      position="center"
-    >
+    <BottomSheetModal visible={visible} onDismiss={handleDismiss} position="center">
       {/* Header */}
       <div
         style={{
@@ -114,9 +107,7 @@ export function AddItemModal({
           borderBottom: `1px solid ${colors.border}`,
         }}
       >
-        <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>
-          Add Item
-        </span>
+        <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>Add Item</span>
         <IconButton icon={X} label="Close" size={24} onClick={handleDismiss} />
       </div>
 
@@ -151,9 +142,7 @@ export function AddItemModal({
             }}
           >
             <PlusCircle size={22} color={colors.accent} />
-            <span
-              style={{ fontSize: 15, fontWeight: 600, color: colors.accent }}
-            >
+            <span style={{ fontSize: 15, fontWeight: 600, color: colors.accent }}>
               Create New Item
               {searchQuery.trim() ? `: "${searchQuery.trim()}"` : ""}
             </span>
@@ -178,11 +167,7 @@ export function AddItemModal({
                   textAlign: "left",
                 }}
               >
-                {item.emoji && (
-                  <span style={{ fontSize: 24, marginRight: 12 }}>
-                    {item.emoji}
-                  </span>
-                )}
+                {item.emoji && <span style={{ fontSize: 24, marginRight: 12 }}>{item.emoji}</span>}
                 <div style={{ flex: 1 }}>
                   <span
                     style={{
@@ -214,11 +199,7 @@ export function AddItemModal({
                     ${lastPr.toFixed(2)}
                   </span>
                 )}
-                <PlusCircle
-                  size={24}
-                  color={colors.accent}
-                  style={{ marginLeft: 8 }}
-                />
+                <PlusCircle size={24} color={colors.accent} style={{ marginLeft: 8 }} />
               </button>
             );
           })}
@@ -256,9 +237,7 @@ export function AddItemModal({
             />
           </FormField>
 
-          <div
-            style={{ display: "flex", gap: 12, marginBottom: 16 }}
-          >
+          <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
             <FormField label="Emoji" style={{ width: 80 }}>
               <Input
                 value={newItemEmoji}
@@ -290,9 +269,7 @@ export function AddItemModal({
             />
           </FormField>
 
-          <div
-            style={{ display: "flex", gap: 12, marginBottom: 24 }}
-          >
+          <div style={{ display: "flex", gap: 12, marginBottom: 24 }}>
             <FormField label="Unit" style={{ flex: 1 }}>
               <Input
                 value={newItemUnit}
@@ -301,20 +278,11 @@ export function AddItemModal({
               />
             </FormField>
             <FormField label="Quantity" style={{ flex: 1 }}>
-              <Input
-                value={newItemQuantity}
-                onChange={(e) => setNewItemQuantity(e.target.value)}
-                inputMode="decimal"
-              />
+              <Input value={newItemQuantity} onChange={(e) => setNewItemQuantity(e.target.value)} inputMode="decimal" />
             </FormField>
           </div>
 
-          <Button
-            size="lg"
-            fullWidth
-            onClick={handleCreateAndAdd}
-            disabled={!newItemName.trim()}
-          >
+          <Button size="lg" fullWidth onClick={handleCreateAndAdd} disabled={!newItemName.trim()}>
             Add to Trip
           </Button>
         </div>

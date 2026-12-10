@@ -32,10 +32,7 @@ const TRACKING_PREFIXES = ["utm_", "pk_", "mtm_"];
 
 function isTrackingParameter(name: string): boolean {
   const lower = name.toLowerCase();
-  return (
-    TRACKING_PARAMETERS.has(lower) ||
-    TRACKING_PREFIXES.some((prefix) => lower.startsWith(prefix))
-  );
+  return TRACKING_PARAMETERS.has(lower) || TRACKING_PREFIXES.some((prefix) => lower.startsWith(prefix));
 }
 
 /**

@@ -11,7 +11,11 @@
   border-radius: 10px;
   font-weight: 700;
   white-space: nowrap;
-  transition: opacity 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    opacity 0.15s,
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .ui-button:disabled {
@@ -105,7 +109,10 @@
   padding: 6px;
   border-radius: 8px;
   color: var(--color-text-secondary);
-  transition: color 0.15s, background 0.15s, opacity 0.15s;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    opacity 0.15s;
 }
 
 .ui-icon-button:not(:disabled):hover {

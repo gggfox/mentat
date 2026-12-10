@@ -31,7 +31,7 @@ describe("content types", () => {
 describe("parsePictureDescription", () => {
   it("parses the answer and makes Sections", () => {
     const result = parsePictureDescription(
-      JSON.stringify({ title: " Chart ", description: "A box.", visible_text: "Hi" })
+      JSON.stringify({ title: " Chart ", description: "A box.", visible_text: "Hi" }),
     );
     expect(result.title).toBe("Chart");
     expect(pictureText(result)).toBe("## Description\n\nA box.\n\n## Visible text\n\nHi");
@@ -45,9 +45,9 @@ describe("parsePictureDescription", () => {
   it("refuses bad answers", () => {
     expect(() => parsePictureDescription("no")).toThrow("not valid JSON");
     expect(() => parsePictureDescription("{}")).toThrow("schema");
-    expect(() =>
-      parsePictureDescription(JSON.stringify({ title: "", description: " ", visible_text: "" }))
-    ).toThrow("no text");
+    expect(() => parsePictureDescription(JSON.stringify({ title: "", description: " ", visible_text: "" }))).toThrow(
+      "no text",
+    );
   });
 });
 
@@ -59,7 +59,7 @@ describe("callVisionModel", () => {
       Response.json({
         choices: [{ message: { content: "{}" } }],
         usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, cost: 0.002 },
-      })
+      }),
     );
     vi.stubGlobal("fetch", fetchMock);
     const { usage } = await callVisionModel({ bytes, contentType: "image/png" }, "key");
@@ -76,8 +76,8 @@ describe("callVisionModel", () => {
         Response.json({
           choices: [{ message: { content: "{}" } }],
           usage: { prompt_tokens: 1_000_000, completion_tokens: 0 },
-        })
-      )
+        }),
+      ),
     );
     const { usage } = await callVisionModel({ bytes, contentType: "image/png" }, "key");
     expect(usage.costIsEstimate).toBe(true);
@@ -88,7 +88,7 @@ describe("callVisionModel", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await expect(
-      callVisionModel({ bytes: new Uint8Array(PICTURE_CONFIG.maxImageBytes + 1), contentType: "image/png" }, "k")
+      callVisionModel({ bytes: new Uint8Array(PICTURE_CONFIG.maxImageBytes + 1), contentType: "image/png" }, "k"),
     ).rejects.toThrow("too large");
     await expect(callVisionModel({ bytes, contentType: "image/bmp" }, "k")).rejects.toThrow("not allowed");
     expect(fetchMock).not.toHaveBeenCalled();

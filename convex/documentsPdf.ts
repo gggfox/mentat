@@ -1,26 +1,12 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import {
-  internalMutation,
-  internalQuery,
-  type MutationCtx,
-  mutation,
-  type QueryCtx,
-} from "./_generated/server";
+import { internalMutation, internalQuery, type MutationCtx, mutation, type QueryCtx } from "./_generated/server";
 import { requireAdmin } from "./lib";
-import {
-  DocumentKind,
-  DocumentStatus,
-  ProgressStage,
-} from "./library/document";
+import { DocumentKind, DocumentStatus, ProgressStage } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
 import { enrich, withWideEvent } from "./wideEvent";
-import {
-  PDF_LIMITS,
-  sectionPlanValidator,
-  titleFromFileName,
-} from "./library/pdfPlan";
+import { PDF_LIMITS, sectionPlanValidator, titleFromFileName } from "./library/pdfPlan";
 
 export const PdfErrorMessage = {
   TooLarge: `The file is larger than ${PDF_LIMITS.maxFileBytes / (1024 * 1024)} MB.`,
@@ -68,10 +54,7 @@ export const generateUploadUrl = mutation({
  */
 export const register = mutation({
   args: { storageId: v.id("_storage"), fileName: v.string() },
-  handler: async (
-    ctx,
-    { storageId, fileName }
-  ): Promise<RegisterResult> =>
+  handler: async (ctx, { storageId, fileName }): Promise<RegisterResult> =>
     withWideEvent({ kind: "mutation", function: "documentsPdf:register", auth: ctx.auth }, async () => {
       const userId = await requireAdmin(ctx);
       const file = await ctx.db.system.get(storageId);
@@ -88,9 +71,7 @@ export const register = mutation({
 
       const existing = await ctx.db
         .query("documents")
-        .withIndex("by_userId_and_fileHash", (q) =>
-          q.eq("userId", userId).eq("fileHash", file.sha256)
-        )
+        .withIndex("by_userId_and_fileHash", (q) => q.eq("userId", userId).eq("fileHash", file.sha256))
         .first();
       if (existing) {
         await ctx.storage.delete(storageId);
@@ -133,9 +114,7 @@ export const deleteUnusedUploads = internalMutation({
     const cutoff = Date.now() - UNUSED_UPLOAD_LIMITS.minAgeMs;
     const files = await ctx.db.system
       .query("_storage")
-      .withIndex("by_creation_time", (q) =>
-        q.gt("_creationTime", checkedUntil).lt("_creationTime", cutoff)
-      )
+      .withIndex("by_creation_time", (q) => q.gt("_creationTime", checkedUntil).lt("_creationTime", cutoff))
       .take(UNUSED_UPLOAD_LIMITS.filesPerRun);
     let deleted = 0;
     for (const file of files) {
@@ -155,7 +134,7 @@ export const deleteUnusedUploads = internalMutation({
 
 async function isUsedUpload(
   ctx: { db: QueryCtx["db"] },
-  file: { _id: Id<"_storage">; contentType?: string }
+  file: { _id: Id<"_storage">; contentType?: string },
 ): Promise<boolean> {
   if (isPdfUpload(file.contentType)) {
     const document = await ctx.db
@@ -180,19 +159,12 @@ async function isUsedUpload(
 }
 
 /** Deletes the files of the PDF work: the part files and, with `all`, the uploaded file. */
-export async function deletePdfFiles(
-  ctx: MutationCtx,
-  document: Doc<"documents">,
-  all: boolean
-): Promise<void> {
+export async function deletePdfFiles(ctx: MutationCtx, document: Doc<"documents">, all: boolean): Promise<void> {
   for (const id of document.pdf?.partFileIds ?? []) await ctx.storage.delete(id);
   if (all && document.fileId) await ctx.storage.delete(document.fileId);
 }
 
-export async function restartPdf(
-  ctx: MutationCtx,
-  document: Doc<"documents">
-): Promise<void> {
+export async function restartPdf(ctx: MutationCtx, document: Doc<"documents">): Promise<void> {
   await deletePdfFiles(ctx, document, false);
   if (document.textFileId) await ctx.storage.delete(document.textFileId);
   await ctx.db.patch(document._id, {
@@ -209,7 +181,7 @@ export async function restartPdf(
 
 async function getPendingPdf(
   ctx: { db: QueryCtx["db"] },
-  documentId: Id<"documents">
+  documentId: Id<"documents">,
 ): Promise<Doc<"documents"> | null> {
   const document = await ctx.db.get(documentId);
   if (document?.status !== DocumentStatus.Pending) return null;
@@ -363,11 +335,7 @@ export const getForEmbedding = internalQuery({
   handler: async (ctx, { documentId, offset }) => {
     const document = await getPendingPdf(ctx, documentId);
     const progress = document?.progress;
-    if (
-      !document?.textFileId ||
-      progress?.stage !== ProgressStage.Embedding ||
-      progress.done !== offset
-    ) {
+    if (!document?.textFileId || progress?.stage !== ProgressStage.Embedding || progress.done !== offset) {
       return null;
     }
     const sections = await ctx.db
@@ -398,7 +366,7 @@ export const insertBatch = internalMutation({
         text: v.string(),
         order: v.number(),
         embedding: v.array(v.float64()),
-      })
+      }),
     ),
   },
   handler: async (ctx, { documentId, offset, chunks }) => {

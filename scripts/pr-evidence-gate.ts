@@ -75,8 +75,7 @@ export function evidenceGate(pr: PullRequest): Verdict {
   };
 }
 
-const gh = (args: string[]) =>
-  execFileSync("gh", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const gh = (args: string[]) => execFileSync("gh", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
 function readPullRequest(number: string): PullRequest {
   const pr: { body: string | null; user: { login: string } } = JSON.parse(

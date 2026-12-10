@@ -63,13 +63,7 @@ export function PdfUpload({ onShowDuplicate }: Readonly<PdfUploadProps>) {
           if (file) void upload(file);
         }}
       />
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={FileUp}
-        loading={uploading}
-        onClick={() => input.current?.click()}
-      >
+      <Button variant="ghost" size="sm" icon={FileUp} loading={uploading} onClick={() => input.current?.click()}>
         Upload a PDF
       </Button>
       <span className="library-pdf-hint">

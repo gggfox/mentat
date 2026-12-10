@@ -9,14 +9,8 @@ export function useHabitSync() {
   const isHydrated = useHabitStore((s) => s.isHydrated);
   const { data: session } = authClient.useSession();
 
-  const convexHabits = useQuery(
-    api.habits.getAll,
-    session ? undefined : "skip"
-  );
-  const convexEntries = useQuery(
-    api.habitEntries.getAll,
-    session ? undefined : "skip"
-  );
+  const convexHabits = useQuery(api.habits.getAll, session ? undefined : "skip");
+  const convexEntries = useQuery(api.habitEntries.getAll, session ? undefined : "skip");
 
   const createHabit = useMutation(api.habits.create);
   const updateHabit = useMutation(api.habits.update);
@@ -48,9 +42,7 @@ export function useHabitSync() {
     const state = useHabitStore.getState();
     const { _convex, _syncingIds, _markSyncing, _unmarkSyncing } = state;
 
-    const unsyncedHabits = state.habits.filter(
-      (h: Habit) => !h._id && !_syncingIds.has(h.localId)
-    );
+    const unsyncedHabits = state.habits.filter((h: Habit) => !h._id && !_syncingIds.has(h.localId));
     for (const habit of unsyncedHabits) {
       _markSyncing(habit.localId);
       _convex
@@ -70,9 +62,7 @@ export function useHabitSync() {
         });
     }
 
-    const unsyncedEntries = state.entries.filter(
-      (e: HabitEntry) => !e._id && !_syncingIds.has(e.localId)
-    );
+    const unsyncedEntries = state.entries.filter((e: HabitEntry) => !e._id && !_syncingIds.has(e.localId));
     for (const entry of unsyncedEntries) {
       _markSyncing(entry.localId);
       _convex

@@ -114,17 +114,13 @@ export function extractArticle(html: string, pageUrl: string): Article {
   const article = new Readability(copy as unknown as Document).parse();
 
   if (article?.content) {
-    const { document: content } = parseHTML(
-      `<!doctype html><html><body>${article.content}</body></html>`
-    );
+    const { document: content } = parseHTML(`<!doctype html><html><body>${article.content}</body></html>`);
     const text = htmlToText(content.body as unknown as TextNode);
     if (text) {
       return { title: article.title?.trim() || pageTitle || pageUrl, text };
     }
   }
 
-  const text = document.body
-    ? htmlToText(document.body as unknown as TextNode)
-    : "";
+  const text = document.body ? htmlToText(document.body as unknown as TextNode) : "";
   return { title: pageTitle || pageUrl, text };
 }

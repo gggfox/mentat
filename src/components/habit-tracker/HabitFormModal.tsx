@@ -33,11 +33,7 @@ const TYPE_OPTIONS = [
   { value: "progress" as HabitType, label: "Progress" },
 ];
 
-export function HabitFormModal({
-  visible,
-  onDismiss,
-  editHabit,
-}: Readonly<HabitFormModalProps>) {
+export function HabitFormModal({ visible, onDismiss, editHabit }: Readonly<HabitFormModalProps>) {
   const { colors } = useTheme();
   const addHabit = useHabitStore((s) => s.addHabit);
   const updateHabit = useHabitStore((s) => s.updateHabit);
@@ -102,20 +98,11 @@ export function HabitFormModal({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <FormField label="Name" required>
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Read 30 minutes"
-            autoFocus
-          />
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Read 30 minutes" autoFocus />
         </FormField>
 
         <FormField label="Type">
-          <SegmentedControl
-            options={TYPE_OPTIONS}
-            value={type}
-            onChange={setType}
-          />
+          <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} />
         </FormField>
 
         {type === "progress" && (
@@ -132,11 +119,7 @@ export function HabitFormModal({
 
         {type === "progress" && (
           <FormField label="Target Date (optional)">
-            <Input
-              type="date"
-              value={targetDate}
-              onChange={(e) => setTargetDate(e.target.value)}
-            />
+            <Input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
           </FormField>
         )}
 

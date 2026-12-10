@@ -67,7 +67,7 @@ describe("editorFiles.register", () => {
         userId: USER,
         storageId: old,
         size: EDITOR_FILE_LIMITS.maxBytesPerUser - 5,
-      })
+      }),
     );
     const storageId = await storeFile(t, "image/png", "123456");
 
@@ -129,7 +129,7 @@ describe("editorFiles.deleteUnused", () => {
 
   function insertFact(t: T, front: string, extra: { choices?: string[]; explanation?: string } = {}) {
     return t.run((ctx) =>
-      ctx.db.insert("facts", { userId: USER, type: FactType.Basic, front, back: "Back", ...extra })
+      ctx.db.insert("facts", { userId: USER, type: FactType.Basic, front, back: "Back", ...extra }),
     );
   }
 
@@ -142,7 +142,7 @@ describe("editorFiles.deleteUnused", () => {
         kind: DocumentKind.Written,
         status: DocumentStatus.Ready,
         body,
-      })
+      }),
     );
   }
 

@@ -40,7 +40,7 @@ export const index = internalAction({
             ...(document.kind === DocumentKind.YouTube
               ? stripTimeMarkers(raw)
               : { text: raw, startSeconds: undefined }),
-          }))
+          })),
         );
         enrich({ document: { section_count: sections.length, chunk_count: chunks.length } });
         let lastStart: number | undefined;
@@ -50,13 +50,7 @@ export const index = internalAction({
         }
         // Embed before any write, so a failed call leaves no partial Chunks.
         const { vectors, usage } = await embedTexts(
-          chunks.map((chunk) =>
-            embeddingInput(
-              document.title,
-              sections[chunk.sectionIndex].heading,
-              chunk.text
-            )
-          )
+          chunks.map((chunk) => embeddingInput(document.title, sections[chunk.sectionIndex].heading, chunk.text)),
         );
 
         const sectionIds = await ctx.runMutation(internal.chunks.replaceSections, {
@@ -68,15 +62,13 @@ export const index = internalAction({
         for (let start = 0; start < chunks.length; start += INSERT_BATCH_SIZE) {
           await ctx.runMutation(internal.chunks.insertChunks, {
             documentId,
-            chunks: chunks
-              .slice(start, start + INSERT_BATCH_SIZE)
-              .map((chunk, i) => ({
-                sectionId: sectionIds[chunk.sectionIndex],
-                text: chunk.text,
-                order: chunk.order,
-                startSeconds: chunk.startSeconds,
-                embedding: vectors[start + i],
-              })),
+            chunks: chunks.slice(start, start + INSERT_BATCH_SIZE).map((chunk, i) => ({
+              sectionId: sectionIds[chunk.sectionIndex],
+              text: chunk.text,
+              order: chunk.order,
+              startSeconds: chunk.startSeconds,
+              embedding: vectors[start + i],
+            })),
           });
         }
         await ctx.runMutation(internal.chunks.finishIndexing, { documentId });

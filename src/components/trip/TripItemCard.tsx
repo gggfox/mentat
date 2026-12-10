@@ -34,8 +34,7 @@ export function TripItemCard({
   const itemEmoji = ti.item?.emoji;
   const itemUnit = ti.item?.unit ?? "each";
   const isWeightBased = ti.item?.pricingType === "weight";
-  const lineTotal =
-    ti.price !== undefined ? ti.quantity * ti.price : undefined;
+  const lineTotal = ti.price !== undefined ? ti.quantity * ti.price : undefined;
 
   return (
     <div
@@ -49,13 +48,7 @@ export function TripItemCard({
         padding: 14,
         marginBottom: 10,
         opacity: ti.checked ? 0.6 : 1,
-        borderLeft: `3px solid ${
-          ti.checked
-            ? "#22c55e"
-            : ti.price !== undefined
-              ? colors.accent
-              : colors.border
-        }`,
+        borderLeft: `3px solid ${ti.checked ? "#22c55e" : ti.price !== undefined ? colors.accent : colors.border}`,
         display: "flex",
         alignItems: "center",
         cursor: "pointer",
@@ -69,16 +62,10 @@ export function TripItemCard({
         aria-label={`${ti.checked ? "Uncheck" : "Check"} ${itemName}`}
         style={{ marginRight: 10, display: "flex" }}
       >
-        {ti.checked ? (
-          <CheckCircle2 size={24} color="#22c55e" />
-        ) : (
-          <Circle size={24} color={colors.disabled} />
-        )}
+        {ti.checked ? <CheckCircle2 size={24} color="#22c55e" /> : <Circle size={24} color={colors.disabled} />}
       </button>
 
-      {itemEmoji && (
-        <span style={{ fontSize: 28, marginRight: 10 }}>{itemEmoji}</span>
-      )}
+      {itemEmoji && <span style={{ fontSize: 28, marginRight: 10 }}>{itemEmoji}</span>}
 
       <div style={{ flex: 1 }}>
         <span
@@ -91,14 +78,10 @@ export function TripItemCard({
         >
           {itemName}
         </span>
-        <p
-          style={{ fontSize: 13, color: colors.textSecondary, marginTop: 2 }}
-        >
+        <p style={{ fontSize: 13, color: colors.textSecondary, marginTop: 2 }}>
           {ti.quantity} {itemUnit}
           {isWeightBased ? "" : ti.quantity !== 1 ? "s" : ""}
-          {lastPrice !== undefined &&
-            ti.price === undefined &&
-            ` · last $${lastPrice.toFixed(2)}/${itemUnit}`}
+          {lastPrice !== undefined && ti.price === undefined && ` · last $${lastPrice.toFixed(2)}/${itemUnit}`}
         </p>
       </div>
 
@@ -131,22 +114,19 @@ export function TripItemCard({
           >
             ${lineTotal.toFixed(2)}
           </span>
-          {ti.price !== undefined &&
-            (isWeightBased || ti.quantity > 1) && (
-              <p
-                style={{
-                  fontSize: 12,
-                  color: colors.textSecondary,
-                  marginTop: 1,
-                }}
-              >
-                {isWeightBased ? ti.quantity.toFixed(1) : ti.quantity} x $
-                {ti.price.toFixed(2)}/{itemUnit}
-              </p>
-            )}
+          {ti.price !== undefined && (isWeightBased || ti.quantity > 1) && (
+            <p
+              style={{
+                fontSize: 12,
+                color: colors.textSecondary,
+                marginTop: 1,
+              }}
+            >
+              {isWeightBased ? ti.quantity.toFixed(1) : ti.quantity} x ${ti.price.toFixed(2)}/{itemUnit}
+            </p>
+          )}
         </div>
       )}
-
     </div>
   );
 }
@@ -237,19 +217,17 @@ function PriceCell({
                 /{itemUnit}
               </span>
             </span>
-            {lineTotal !== undefined &&
-              (isWeightBased || quantity > 1) && (
-                <p
-                  style={{
-                    fontSize: 12,
-                    color: colors.textSecondary,
-                    marginTop: 1,
-                  }}
-                >
-                  {isWeightBased ? quantity.toFixed(1) : quantity} x $
-                  {price.toFixed(2)} = ${lineTotal.toFixed(2)}
-                </p>
-              )}
+            {lineTotal !== undefined && (isWeightBased || quantity > 1) && (
+              <p
+                style={{
+                  fontSize: 12,
+                  color: colors.textSecondary,
+                  marginTop: 1,
+                }}
+              >
+                {isWeightBased ? quantity.toFixed(1) : quantity} x ${price.toFixed(2)} = ${lineTotal.toFixed(2)}
+              </p>
+            )}
           </div>
         ) : (
           <span

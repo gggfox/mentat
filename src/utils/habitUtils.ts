@@ -12,9 +12,7 @@ function todayStr(): string {
 }
 
 export function calculateCurrentStreak(entries: HabitEntry[]): number {
-  const completed = new Set(
-    entries.filter((e) => e.completed).map((e) => e.date)
-  );
+  const completed = new Set(entries.filter((e) => e.completed).map((e) => e.date));
   if (completed.size === 0) return 0;
 
   const today = new Date();
@@ -62,54 +60,34 @@ export function calculateLongestStreak(entries: HabitEntry[]): number {
   return longest;
 }
 
-export function getCompletionRate(
-  entries: HabitEntry[],
-  startDate: string,
-  endDate: string
-): number {
+export function getCompletionRate(entries: HabitEntry[], startDate: string, endDate: string): number {
   const start = new Date(startDate);
   const end = new Date(endDate);
-  const totalDays =
-    Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  const totalDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
   if (totalDays <= 0) return 0;
 
-  const completedInRange = entries.filter(
-    (e) => e.completed && e.date >= startDate && e.date <= endDate
-  ).length;
+  const completedInRange = entries.filter((e) => e.completed && e.date >= startDate && e.date <= endDate).length;
 
   return completedInRange / totalDays;
 }
 
-export function getProgressPercent(
-  entries: HabitEntry[],
-  totalSteps: number
-): number {
+export function getProgressPercent(entries: HabitEntry[], totalSteps: number): number {
   if (totalSteps <= 0) return 0;
   const completedSteps = entries.filter((e) => e.completed).length;
   return Math.min(1, completedSteps / totalSteps);
 }
 
-export function getEntriesByMonth(
-  entries: HabitEntry[],
-  year: number,
-  month: number
-): HabitEntry[] {
+export function getEntriesByMonth(entries: HabitEntry[], year: number, month: number): HabitEntry[] {
   const prefix = `${year}-${String(month).padStart(2, "0")}`;
   return entries.filter((e) => e.date.startsWith(prefix));
 }
 
-export function getEntriesByYear(
-  entries: HabitEntry[],
-  year: number
-): HabitEntry[] {
+export function getEntriesByYear(entries: HabitEntry[], year: number): HabitEntry[] {
   const prefix = `${year}-`;
   return entries.filter((e) => e.date.startsWith(prefix));
 }
 
-export function getIntensityLevel(
-  entry: HabitEntry | undefined,
-  habit: Habit
-): 0 | 1 | 2 | 3 | 4 {
+export function getIntensityLevel(entry: HabitEntry | undefined, habit: Habit): 0 | 1 | 2 | 3 | 4 {
   if (!entry || !entry.completed) return 0;
 
   if (habit.type === "daily") {
@@ -138,9 +116,7 @@ export function getHabitStats(entries: HabitEntry[], habit: Habit): HabitStats {
     completionRate: getCompletionRate(entries, startOfYear, today),
     totalCompleted,
     progressPercent:
-      habit.type === "progress" && habit.totalSteps
-        ? getProgressPercent(entries, habit.totalSteps)
-        : undefined,
+      habit.type === "progress" && habit.totalSteps ? getProgressPercent(entries, habit.totalSteps) : undefined,
   };
 }
 
@@ -160,9 +136,7 @@ export function generateYearGrid(year: number): GridCell[] {
 
   const cursor = new Date(start);
   while (cursor <= end) {
-    const dayOfYear = Math.floor(
-      (cursor.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)
-    );
+    const dayOfYear = Math.floor((cursor.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     const adjustedDay = dayOfYear + mondayOffset;
     const week = Math.floor(adjustedDay / 7);
     const dayOfWeek = (cursor.getDay() + 6) % 7; // Mon=0 ... Sun=6
@@ -195,8 +169,7 @@ export function generateMonthGrid(year: number, month: number): MonthCell[] {
   for (let i = 0; i < 42; i++) {
     const d = new Date(gridStart);
     d.setDate(d.getDate() + i);
-    const isCurrentMonth =
-      d.getMonth() === month - 1 && d.getFullYear() === year;
+    const isCurrentMonth = d.getMonth() === month - 1 && d.getFullYear() === year;
 
     cells.push({
       date: toDateStr(d),

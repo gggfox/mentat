@@ -3,13 +3,7 @@ import { Loader2, type LucideIcon } from "lucide-react";
 import { cx } from "./cx";
 import "./ui.css";
 
-export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "outline"
-  | "ghost"
-  | "link"
-  | "danger";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "link" | "danger";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -47,13 +41,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cx(
-        "ui-button",
-        `variant-${variant}`,
-        `size-${size}`,
-        fullWidth && "full-width",
-        className
-      )}
+      className={cx("ui-button", `variant-${variant}`, `size-${size}`, fullWidth && "full-width", className)}
       {...rest}
     >
       {loading ? (

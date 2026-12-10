@@ -1,12 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import {
-  action,
-  internalMutation,
-  mutation,
-  query,
-} from "./_generated/server";
+import { action, internalMutation, mutation, query } from "./_generated/server";
 import { ErrorMessage, requireAdmin, requireAdminRole } from "./lib";
 
 const MARKER = "mentat_";
@@ -23,25 +18,15 @@ export const ACCESS_TOKEN_CONFIG = {
 
 /** Makes a new random token. Call it only in an action: queries and mutations have a fixed random seed. */
 export function generateAccessToken(): string {
-  const bytes = crypto.getRandomValues(
-    new Uint8Array(ACCESS_TOKEN_CONFIG.randomBytes)
-  );
+  const bytes = crypto.getRandomValues(new Uint8Array(ACCESS_TOKEN_CONFIG.randomBytes));
   const base64 = btoa(String.fromCharCode(...bytes));
-  const base64Url = base64
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
+  const base64Url = base64.replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
   return ACCESS_TOKEN_CONFIG.marker + base64Url;
 }
 
 export async function hashAccessToken(token: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(token)
-  );
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0")
-  ).join("");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export function accessTokenPrefix(token: string): string {
@@ -74,23 +59,17 @@ export const list = query({
  */
 export const create = action({
   args: { name: v.string() },
-  handler: async (
-    ctx,
-    args
-  ): Promise<{ id: Id<"accessTokens">; token: string }> => {
+  handler: async (ctx, args): Promise<{ id: Id<"accessTokens">; token: string }> => {
     const userId = await ctx.runQuery(internal.chunks.requireAdminUserId, {});
     const name = args.name.trim().slice(0, ACCESS_TOKEN_CONFIG.maxNameLength);
     if (!name) throw new Error(ErrorMessage.AccessTokenNameRequired);
     const token = generateAccessToken();
-    const id: Id<"accessTokens"> = await ctx.runMutation(
-      internal.accessTokens.insert,
-      {
-        userId,
-        name,
-        tokenHash: await hashAccessToken(token),
-        prefix: accessTokenPrefix(token),
-      }
-    );
+    const id: Id<"accessTokens"> = await ctx.runMutation(internal.accessTokens.insert, {
+      userId,
+      name,
+      tokenHash: await hashAccessToken(token),
+      prefix: accessTokenPrefix(token),
+    });
     return { id, token };
   },
 });
@@ -127,10 +106,7 @@ export const revoke = mutation({
   },
 });
 
-export type AccessTokenCheck =
-  | { status: "valid"; userId: string }
-  | { status: "unknown" }
-  | { status: "notAdmin" };
+export type AccessTokenCheck = { status: "valid"; userId: string } | { status: "unknown" } | { status: "notAdmin" };
 
 export const authenticateAndRecordUse = internalMutation({
   args: { tokenHash: v.string() },
@@ -146,10 +122,7 @@ export const authenticateAndRecordUse = internalMutation({
       return { status: "notAdmin" };
     }
     const now = Date.now();
-    if (
-      token.lastUsedAt === undefined ||
-      now - token.lastUsedAt >= ACCESS_TOKEN_CONFIG.lastUsedWriteIntervalMs
-    ) {
+    if (token.lastUsedAt === undefined || now - token.lastUsedAt >= ACCESS_TOKEN_CONFIG.lastUsedWriteIntervalMs) {
       await ctx.db.patch(token._id, { lastUsedAt: now });
     }
     return { status: "valid", userId: token.userId };

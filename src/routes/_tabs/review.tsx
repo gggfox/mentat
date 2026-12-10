@@ -85,7 +85,7 @@ function ReviewScreen() {
       if (!cardId) return;
       void run(() => grade({ id: cardId, grade: value }));
     },
-    [cardId, grade, run]
+    [cardId, grade, run],
   );
 
   return (
@@ -103,9 +103,7 @@ function ReviewScreen() {
               <Flame size={18} aria-hidden />
               {streak ?? 0} {streak === 1 ? "day" : "days"}
             </span>
-            {queue && (
-              <span>{cards.length} left</span>
-            )}
+            {queue && <span>{cards.length} left</span>}
             <select
               className="review-tag-select"
               aria-label="Filter by Tag"
@@ -147,9 +145,7 @@ function ReviewScreen() {
                   icon={PartyPopper}
                   title="Done for today"
                   subtitle={
-                    tag
-                      ? "No Cards are due with this Tag."
-                      : `Streak: ${streak ?? 0} ${streak === 1 ? "day" : "days"}.`
+                    tag ? "No Cards are due with this Tag." : `Streak: ${streak ?? 0} ${streak === 1 ? "day" : "days"}.`
                   }
                 />
               </div>

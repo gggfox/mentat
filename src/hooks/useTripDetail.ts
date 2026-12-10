@@ -1,11 +1,6 @@
 import { useState, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-  useGroceryStore,
-  type TripStatus,
-  type GroceryItem,
-  type PricingType,
-} from "@/stores/groceryStore";
+import { useGroceryStore, type TripStatus, type GroceryItem, type PricingType } from "@/stores/groceryStore";
 import type { EditingContext } from "@/components/trip/EditItemModal";
 import { MAX_PRICE, parseBounded } from "@/utils/bounds";
 
@@ -37,16 +32,14 @@ export function useTripDetail(tripId: string) {
       updateItem: s.updateItem,
       createItem: s.createItem,
       getLastPrice: s.getLastPrice,
-    }))
+    })),
   );
 
   const trip = getTrip(tripId);
   const tripItems = getTripItems(tripId);
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [editingContext, setEditingContext] = useState<EditingContext | null>(
-    null
-  );
+  const [editingContext, setEditingContext] = useState<EditingContext | null>(null);
 
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [editingPriceValue, setEditingPriceValue] = useState("");
@@ -57,7 +50,7 @@ export function useTripDetail(tripId: string) {
         if (ti.price !== undefined) return sum + ti.quantity * ti.price;
         return sum;
       }, 0),
-    [tripItems]
+    [tripItems],
   );
 
   const checkedCount = tripItems.filter((ti) => ti.checked).length;
@@ -120,7 +113,7 @@ export function useTripDetail(tripId: string) {
       pricingType?: PricingType;
       unit?: string;
     },
-    tripItemLocalId: string
+    tripItemLocalId: string,
   ) => {
     updateItem(itemLocalId, {
       name: updates.name,
@@ -128,10 +121,7 @@ export function useTripDetail(tripId: string) {
       pricingType: updates.pricingType,
       unit: updates.unit,
     });
-    updateTripItemQuantity(
-      tripItemLocalId,
-      Math.round(updates.quantity * 10) / 10
-    );
+    updateTripItemQuantity(tripItemLocalId, Math.round(updates.quantity * 10) / 10);
     setEditingContext(null);
   };
 

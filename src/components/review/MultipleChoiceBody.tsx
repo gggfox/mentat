@@ -20,12 +20,7 @@ type MultipleChoiceBodyProps = {
 };
 
 /** The body of a Multiple choice Card. The Choices have a new order each time this mounts. */
-export function MultipleChoiceBody({
-  card,
-  multipleChoice,
-  busy,
-  onGrade,
-}: Readonly<MultipleChoiceBodyProps>) {
+export function MultipleChoiceBody({ card, multipleChoice, busy, onGrade }: Readonly<MultipleChoiceBodyProps>) {
   const { explanation } = multipleChoice;
   const [shuffled] = useState(() => shuffleChoices(multipleChoice));
   const [picked, setPicked] = useState<number | null>(null);

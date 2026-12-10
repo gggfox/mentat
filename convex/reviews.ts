@@ -1,12 +1,7 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { requireUser } from "./lib";
-import {
-  dayIndex,
-  dayStartOf,
-  MAX_STREAK_DAYS,
-  streakLength,
-} from "./review/streak";
+import { dayIndex, dayStartOf, MAX_STREAK_DAYS, streakLength } from "./review/streak";
 
 /** The count of days in a row with at least one Review. */
 export const streak = query({
@@ -20,9 +15,7 @@ export const streak = query({
     for (let i = 0; i < MAX_STREAK_DAYS; i++) {
       const review = await ctx.db
         .query("reviews")
-        .withIndex("by_userId_and_reviewedAt", (q) =>
-          q.eq("userId", userId).lt("reviewedAt", upper)
-        )
+        .withIndex("by_userId_and_reviewedAt", (q) => q.eq("userId", userId).lt("reviewedAt", upper))
         .order("desc")
         .first();
       if (!review) break;

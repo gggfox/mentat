@@ -57,7 +57,7 @@ export async function reviewSpendUsd(ctx: QueryCtx, userId: string, now: number)
   const running = await ctx.db
     .query("factProposalRuns")
     .withIndex("by_userId_and_status", (q) =>
-      q.eq("userId", userId).eq("status", RunStatus.Running).gte("_creationTime", dayStart)
+      q.eq("userId", userId).eq("status", RunStatus.Running).gte("_creationTime", dayStart),
     )
     .take(MAX_RUNNING_RUNS);
   if (running.length >= MAX_RUNNING_RUNS) return REVIEW_DAILY_BUDGET_USD;
@@ -84,7 +84,7 @@ async function documentProposals(ctx: QueryCtx, documentId: Id<"documents">, sta
   return await ctx.db
     .query("factProposals")
     .withIndex("by_documentId_and_status", (q) =>
-      status ? q.eq("documentId", documentId).eq("status", status) : q.eq("documentId", documentId)
+      status ? q.eq("documentId", documentId).eq("status", status) : q.eq("documentId", documentId),
     )
     .take(MAX_PROPOSALS_PER_DOCUMENT);
 }
@@ -119,9 +119,7 @@ export const forDocument = query({
         quoteFound: proposal.quoteFound,
         tags: proposal.tags,
       })),
-      run: newest
-        ? { status: newest.status, active: isActive(newest, now), error: newest.error }
-        : null,
+      run: newest ? { status: newest.status, active: isActive(newest, now), error: newest.error } : null,
       budget: await budgetView(ctx, userId, now),
     };
   },
@@ -250,7 +248,7 @@ export const generate = internalAction({
             group: "proposals",
             label: "Fact proposal",
           },
-          apiKey
+          apiKey,
         );
         usages.push(toRunUsage(UsageKind.FactProposals, PROPOSAL_MODEL.model, answer.usage));
         proposals = parseProposals(answer.content, text, input.earlierFronts);
@@ -267,7 +265,7 @@ export const generate = internalAction({
                 existingTags: input.userTags,
               },
               apiKey,
-              FACT_TAG_MODEL
+              FACT_TAG_MODEL,
             );
             usages.push(toRunUsage(UsageKind.FactTagging, FACT_TAG_MODEL.model, tagAnswer.usage));
             tags = parseTagSelection(tagAnswer.content);

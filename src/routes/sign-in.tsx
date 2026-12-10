@@ -20,10 +20,7 @@ function SignInPage() {
     }
   }, [isPending, session, navigate]);
 
-  const handleSignIn = async (values: {
-    email: string;
-    password: string;
-  }) => {
+  const handleSignIn = async (values: { email: string; password: string }) => {
     setError("");
     setLoading(true);
 
@@ -47,7 +44,11 @@ function SignInPage() {
         <h1 className="auth-title">Welcome back</h1>
         <p className="auth-subtitle">Sign in to your account</p>
 
-        {error && <div className="auth-error" role="alert">{error}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
 
         <GoogleOAuthButton />
 
@@ -58,8 +59,7 @@ function SignInPage() {
         <AuthForm mode="sign-in" onSubmit={handleSignIn} loading={loading} />
 
         <p className="auth-footer">
-          Don't have an account?{" "}
-          <Link to="/sign-up">Sign up</Link>
+          Don't have an account? <Link to="/sign-up">Sign up</Link>
         </p>
       </div>
     </div>

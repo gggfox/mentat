@@ -35,7 +35,7 @@ async function statuses(
   path: string,
   body: unknown,
   times: number,
-  ipFor: (i: number) => string = () => "203.0.113.7"
+  ipFor: (i: number) => string = () => "203.0.113.7",
 ) {
   const result: number[] = [];
   for (let i = 0; i < times; i++) {

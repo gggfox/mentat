@@ -104,7 +104,7 @@ interface GroceryState {
       emoji?: string;
       pricingType?: PricingType;
       unit?: string;
-    }
+    },
   ) => void;
   searchItems: (query: string) => GroceryItem[];
 
@@ -114,11 +114,7 @@ interface GroceryState {
   getTrip: (localId: string) => Trip | undefined;
 
   getTripItems: (tripLocalId: string) => (TripItem & { item?: GroceryItem })[];
-  addTripItem: (
-    tripLocalId: string,
-    itemLocalId: string,
-    quantity: number
-  ) => TripItem;
+  addTripItem: (tripLocalId: string, itemLocalId: string, quantity: number) => TripItem;
   updateTripItemPrice: (localId: string, price: number) => void;
   updateTripItemQuantity: (localId: string, quantity: number) => void;
   toggleTripItemChecked: (localId: string) => void;
@@ -132,11 +128,7 @@ interface GroceryState {
 // ---------------------------------------------------------------------------
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function arraysMatch<T extends Record<string, any>>(
-  prev: T[],
-  next: T[],
-  keys: (keyof T)[]
-): boolean {
+function arraysMatch<T extends Record<string, any>>(prev: T[], next: T[], keys: (keyof T)[]): boolean {
   if (prev.length !== next.length) return false;
   for (let i = 0; i < prev.length; i++) {
     for (const k of keys) {
@@ -146,31 +138,9 @@ function arraysMatch<T extends Record<string, any>>(
   return true;
 }
 
-const ITEM_KEYS: (keyof GroceryItem)[] = [
-  "_id",
-  "localId",
-  "name",
-  "emoji",
-  "category",
-  "pricingType",
-  "unit",
-];
-const TRIP_KEYS: (keyof Trip)[] = [
-  "_id",
-  "localId",
-  "name",
-  "createdAt",
-  "status",
-];
-const TRIP_ITEM_KEYS: (keyof TripItem)[] = [
-  "_id",
-  "localId",
-  "tripId",
-  "itemId",
-  "quantity",
-  "price",
-  "checked",
-];
+const ITEM_KEYS: (keyof GroceryItem)[] = ["_id", "localId", "name", "emoji", "category", "pricingType", "unit"];
+const TRIP_KEYS: (keyof Trip)[] = ["_id", "localId", "name", "createdAt", "status"];
+const TRIP_ITEM_KEYS: (keyof TripItem)[] = ["_id", "localId", "tripId", "itemId", "quantity", "price", "checked"];
 
 // ---------------------------------------------------------------------------
 // Store
@@ -201,16 +171,10 @@ export const useGroceryStore = create<GroceryState>()(
 
       _mergeItems: (convexItems) => {
         set((s) => {
-          const convexIds = new Set(
-            convexItems.map((ci: { _id: string }) => ci._id)
-          );
-          const merged: GroceryItem[] = s.items.filter(
-            (i) => !i._id || convexIds.has(i._id)
-          );
+          const convexIds = new Set(convexItems.map((ci: { _id: string }) => ci._id));
+          const merged: GroceryItem[] = s.items.filter((i) => !i._id || convexIds.has(i._id));
           for (const ci of convexItems) {
-            const idx = merged.findIndex(
-              (i) => i.localId === ci.localId || i._id === ci._id
-            );
+            const idx = merged.findIndex((i) => i.localId === ci.localId || i._id === ci._id);
             const mapped: GroceryItem = {
               _id: ci._id,
               localId: ci.localId ?? ci._id,
@@ -233,16 +197,10 @@ export const useGroceryStore = create<GroceryState>()(
 
       _mergeTrips: (convexTrips) => {
         set((s) => {
-          const convexIds = new Set(
-            convexTrips.map((ct: { _id: string }) => ct._id)
-          );
-          const merged: Trip[] = s.trips.filter(
-            (t) => !t._id || convexIds.has(t._id)
-          );
+          const convexIds = new Set(convexTrips.map((ct: { _id: string }) => ct._id));
+          const merged: Trip[] = s.trips.filter((t) => !t._id || convexIds.has(t._id));
           for (const ct of convexTrips) {
-            const idx = merged.findIndex(
-              (t) => t.localId === ct.localId || t._id === ct._id
-            );
+            const idx = merged.findIndex((t) => t.localId === ct.localId || t._id === ct._id);
             const mapped: Trip = {
               _id: ct._id,
               localId: ct.localId ?? ct._id,
@@ -263,20 +221,14 @@ export const useGroceryStore = create<GroceryState>()(
 
       _mergeTripItems: (convexTripItems) => {
         set((s) => {
-          const convexIds = new Set(
-            convexTripItems.map((cti: { _id: string }) => cti._id)
-          );
-          const merged: TripItem[] = s.tripItems.filter(
-            (ti) => !ti._id || convexIds.has(ti._id)
-          );
+          const convexIds = new Set(convexTripItems.map((cti: { _id: string }) => cti._id));
+          const merged: TripItem[] = s.tripItems.filter((ti) => !ti._id || convexIds.has(ti._id));
           for (const cti of convexTripItems) {
             const tripLocalId = cti.tripLocalId ?? undefined;
             const itemLocalId = cti.itemLocalId ?? undefined;
             if (!tripLocalId || !itemLocalId) continue;
 
-            const idx = merged.findIndex(
-              (ti) => ti.localId === cti.localId || ti._id === cti._id
-            );
+            const idx = merged.findIndex((ti) => ti.localId === cti.localId || ti._id === cti._id);
             const mapped: TripItem = {
               _id: cti._id,
               localId: cti.localId ?? cti._id,
@@ -315,9 +267,7 @@ export const useGroceryStore = create<GroceryState>()(
 
       updateItem: (localId, fields) => {
         set((s) => ({
-          items: s.items.map((i) =>
-            i.localId === localId ? { ...i, ...fields } : i
-          ),
+          items: s.items.map((i) => (i.localId === localId ? { ...i, ...fields } : i)),
         }));
         const item = get().items.find((i) => i.localId === localId);
         if (item?._id) {
@@ -331,11 +281,7 @@ export const useGroceryStore = create<GroceryState>()(
         const { items } = get();
         if (!query.trim()) return items;
         const lower = query.toLowerCase();
-        return items.filter(
-          (i) =>
-            i.name.toLowerCase().includes(lower) ||
-            i.category?.toLowerCase().includes(lower)
-        );
+        return items.filter((i) => i.name.toLowerCase().includes(lower) || i.category?.toLowerCase().includes(lower));
       },
 
       createTrip: (name) => {
@@ -359,15 +305,11 @@ export const useGroceryStore = create<GroceryState>()(
 
       updateTripStatus: (localId, status) => {
         set((s) => ({
-          trips: s.trips.map((t) =>
-            t.localId === localId ? { ...t, status } : t
-          ),
+          trips: s.trips.map((t) => (t.localId === localId ? { ...t, status } : t)),
         }));
         const trip = get().trips.find((t) => t.localId === localId);
         if (trip?._id) {
-          get()
-            ._convex.updateTripStatus?.({ id: trip._id, status })
-            ?.catch(mutationFailed("update the trip"));
+          get()._convex.updateTripStatus?.({ id: trip._id, status })?.catch(mutationFailed("update the trip"));
         }
       },
 
@@ -424,37 +366,27 @@ export const useGroceryStore = create<GroceryState>()(
 
       updateTripItemPrice: (localId, price) => {
         set((s) => ({
-          tripItems: s.tripItems.map((ti) =>
-            ti.localId === localId ? { ...ti, price } : ti
-          ),
+          tripItems: s.tripItems.map((ti) => (ti.localId === localId ? { ...ti, price } : ti)),
         }));
         const ti = get().tripItems.find((t) => t.localId === localId);
         if (ti?._id) {
-          get()
-            ._convex.updatePrice?.({ id: ti._id, price })
-            ?.catch(mutationFailed("save the price"));
+          get()._convex.updatePrice?.({ id: ti._id, price })?.catch(mutationFailed("save the price"));
         }
       },
 
       updateTripItemQuantity: (localId, quantity) => {
         set((s) => ({
-          tripItems: s.tripItems.map((ti) =>
-            ti.localId === localId ? { ...ti, quantity } : ti
-          ),
+          tripItems: s.tripItems.map((ti) => (ti.localId === localId ? { ...ti, quantity } : ti)),
         }));
         const ti = get().tripItems.find((t) => t.localId === localId);
         if (ti?._id) {
-          get()
-            ._convex.updateQuantity?.({ id: ti._id, quantity })
-            ?.catch(mutationFailed("save the quantity"));
+          get()._convex.updateQuantity?.({ id: ti._id, quantity })?.catch(mutationFailed("save the quantity"));
         }
       },
 
       toggleTripItemChecked: (localId) => {
         set((s) => ({
-          tripItems: s.tripItems.map((ti) =>
-            ti.localId === localId ? { ...ti, checked: !ti.checked } : ti
-          ),
+          tripItems: s.tripItems.map((ti) => (ti.localId === localId ? { ...ti, checked: !ti.checked } : ti)),
         }));
         const ti = get().tripItems.find((t) => t.localId === localId);
         if (ti?._id) {
@@ -496,6 +428,6 @@ export const useGroceryStore = create<GroceryState>()(
         useGroceryStore.setState({ isHydrated: true });
       },
       skipHydration: true,
-    }
-  )
+    },
+  ),
 );

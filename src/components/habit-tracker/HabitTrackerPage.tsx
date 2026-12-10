@@ -44,10 +44,7 @@ export function HabitTrackerPage() {
     return d;
   });
 
-  const activeHabits = useMemo(
-    () => habits.filter((h) => !h.archived),
-    [habits]
-  );
+  const activeHabits = useMemo(() => habits.filter((h) => !h.archived), [habits]);
 
   const selectedHabit = useMemo(() => {
     if (selectedHabitId) {
@@ -111,22 +108,14 @@ export function HabitTrackerPage() {
       <ScreenHeader title="Habits">
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <div style={{ flex: 1 }}>
-            <SegmentedControl
-              options={VIEW_OPTIONS}
-              value={viewMode}
-              onChange={setViewMode}
-            />
+            <SegmentedControl options={VIEW_OPTIONS} value={viewMode} onChange={setViewMode} />
           </div>
           {viewMode === "year" && (
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <Button variant="outline" size="xs" onClick={() => setYear((y) => y - 1)}>
                 {year - 1}
               </Button>
-              <span
-                style={{ fontSize: 15, fontWeight: 700, color: colors.text }}
-              >
-                {year}
-              </span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: colors.text }}>{year}</span>
               <Button variant="outline" size="xs" onClick={() => setYear((y) => y + 1)}>
                 {year + 1}
               </Button>
@@ -188,10 +177,7 @@ export function HabitTrackerPage() {
                         h.localId === selectedHabit.localId
                           ? `color-mix(in srgb, ${h.color} 15%, transparent)`
                           : "transparent",
-                      color:
-                        h.localId === selectedHabit.localId
-                          ? h.color
-                          : colors.textSecondary,
+                      color: h.localId === selectedHabit.localId ? h.color : colors.textSecondary,
                     }}
                   >
                     {h.name}
@@ -216,9 +202,7 @@ export function HabitTrackerPage() {
                 </button>
               </div>
 
-              {viewMode === "year" && (
-                <YearView habit={selectedHabit} year={year} />
-              )}
+              {viewMode === "year" && <YearView habit={selectedHabit} year={year} />}
               {viewMode === "month" && (
                 <MonthView
                   habit={selectedHabit}
@@ -229,12 +213,7 @@ export function HabitTrackerPage() {
                 />
               )}
               {viewMode === "week" && (
-                <WeekView
-                  habit={selectedHabit}
-                  weekStart={weekStart}
-                  onPrev={handlePrevWeek}
-                  onNext={handleNextWeek}
-                />
+                <WeekView habit={selectedHabit} weekStart={weekStart} onPrev={handlePrevWeek} onNext={handleNextWeek} />
               )}
             </>
           )}
@@ -252,17 +231,9 @@ export function HabitTrackerPage() {
         </div>
       </div>
 
-      <HabitFormModal
-        visible={showForm}
-        onDismiss={() => setShowForm(false)}
-        editHabit={editHabit}
-      />
+      <HabitFormModal visible={showForm} onDismiss={() => setShowForm(false)} editHabit={editHabit} />
 
-      <DayDetailPanel
-        visible={!!dayDetailDate}
-        onDismiss={() => setDayDetailDate(null)}
-        date={dayDetailDate ?? ""}
-      />
+      <DayDetailPanel visible={!!dayDetailDate} onDismiss={() => setDayDetailDate(null)} date={dayDetailDate ?? ""} />
     </div>
   );
 }

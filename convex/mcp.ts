@@ -24,9 +24,7 @@ function createServer(context: McpToolContext): McpServer {
 }
 
 function bearerToken(request: Request): string | null {
-  const match = /^Bearer\s+(\S+)$/i.exec(
-    request.headers.get("Authorization") ?? ""
-  );
+  const match = /^Bearer\s+(\S+)$/i.exec(request.headers.get("Authorization") ?? "");
   return match?.[1] ?? null;
 }
 
@@ -41,7 +39,10 @@ function jsonError(status: number, error: string): Response {
 }
 
 async function rpcFields(request: Request): Promise<{ rpc_method?: string; tool?: string }> {
-  const body: unknown = await request.clone().json().catch(() => null);
+  const body: unknown = await request
+    .clone()
+    .json()
+    .catch(() => null);
   const parsed = rpcSchema.safeParse(body);
   if (!parsed.success) return {};
   return { rpc_method: parsed.data.method, tool: parsed.data.params?.name };
@@ -56,8 +57,8 @@ export const mcp = httpAction((ctx, request) =>
       enrich({ http: { status_code: response.status } });
       return response;
     },
-    (response) => outcomeOfStatus(response.status)
-  )
+    (response) => outcomeOfStatus(response.status),
+  ),
 );
 
 async function handleMcp(ctx: ActionCtx, request: Request): Promise<Response> {

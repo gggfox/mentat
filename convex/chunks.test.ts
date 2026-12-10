@@ -59,9 +59,9 @@ beforeEach(() => {
             prompt_tokens: body.input.join(" ").split(/\s+/).length,
             ...(sendCost === false ? {} : { cost: sendCost }),
           },
-        })
+        }),
       );
-    })
+    }),
   );
 });
 afterEach(() => {
@@ -88,7 +88,7 @@ async function setup() {
 async function extractedDocument(
   t: Awaited<ReturnType<typeof setup>>["t"],
   userId: string,
-  text: string
+  text: string,
 ): Promise<Id<"documents">> {
   return await t.run(async (ctx) => {
     const textFileId = await ctx.storage.store(new Blob([text]));
@@ -258,9 +258,7 @@ describe("chunks.search", () => {
   it("refuses a member", async () => {
     const { member } = await setup();
 
-    await expect(
-      member.action(api.chunks.search, { question: "cats" })
-    ).rejects.toThrow(ErrorMessage.NotAuthorized);
+    await expect(member.action(api.chunks.search, { question: "cats" })).rejects.toThrow(ErrorMessage.NotAuthorized);
   });
 });
 
@@ -354,11 +352,7 @@ describe("usage", () => {
       costUsd: estimateCostUsd(1) + estimateCostUsd(2),
       costIsEstimate: true,
     });
-    expect(summary.recent.map((event) => event.label)).toEqual([
-      "about dogs",
-      "cats",
-      "Pets",
-    ]);
+    expect(summary.recent.map((event) => event.label)).toEqual(["about dogs", "cats", "Pets"]);
   });
 
   it("keeps the cost of a deleted Document", async () => {
@@ -376,9 +370,7 @@ describe("usage", () => {
   it("refuses a member", async () => {
     const { member } = await setup();
 
-    await expect(member.query(api.usage.summary, {})).rejects.toThrow(
-      ErrorMessage.NotAuthorized
-    );
+    await expect(member.query(api.usage.summary, {})).rejects.toThrow(ErrorMessage.NotAuthorized);
   });
 });
 
@@ -386,9 +378,7 @@ describe("YouTube Chunks", () => {
   it("keeps the start time of a Chunk and links the search result to it", async () => {
     const { t, admin } = await setup();
     const documentId = await t.run(async (ctx) => {
-      const textFileId = await ctx.storage.store(
-        new Blob(["[0:05] cats are small.\n\n[2:10] dogs are loud."])
-      );
+      const textFileId = await ctx.storage.store(new Blob(["[0:05] cats are small.\n\n[2:10] dogs are loud."]));
       return await ctx.db.insert("documents", {
         userId: ADMIN,
         url: "https://youtu.be/jNQXAC9IVRw",

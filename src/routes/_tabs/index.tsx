@@ -29,7 +29,7 @@ function TripsScreen() {
       createTrip: s.createTrip,
       deleteTrip: s.deleteTrip,
       getTripItems: s.getTripItems,
-    }))
+    })),
   );
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
@@ -73,107 +73,105 @@ function TripsScreen() {
           />
         ) : (
           <div className="trips-grid">
-          {sortedTrips.map((trip) => {
-            const items = getTripItems(trip.localId);
-            const status = STATUS_CONFIG[trip.status] ?? STATUS_CONFIG.planning;
-            const StatusIcon = STATUS_ICONS[status.icon];
-            const total = items.reduce((sum, ti) => {
-              if (ti.price !== undefined) {
-                return sum + ti.quantity * ti.price;
-              }
-              return sum;
-            }, 0);
-
-            return (
-              <div
-                key={trip.localId}
-                onClick={() =>
-                  navigate({ to: "/trip/$id", params: { id: trip.localId } })
+            {sortedTrips.map((trip) => {
+              const items = getTripItems(trip.localId);
+              const status = STATUS_CONFIG[trip.status] ?? STATUS_CONFIG.planning;
+              const StatusIcon = STATUS_ICONS[status.icon];
+              const total = items.reduce((sum, ti) => {
+                if (ti.price !== undefined) {
+                  return sum + ti.quantity * ti.price;
                 }
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  handleDeleteTrip(trip.localId, trip.name);
-                }}
-                className="card"
-                style={{
-                  padding: 16,
-                  marginBottom: 12,
-                  cursor: "pointer",
-                }}
-              >
+                return sum;
+              }, 0);
+
+              return (
                 <div
+                  key={trip.localId}
+                  onClick={() => navigate({ to: "/trip/$id", params: { id: trip.localId } })}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    handleDeleteTrip(trip.localId, trip.name);
+                  }}
+                  className="card"
                   style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "flex-start",
+                    padding: 16,
+                    marginBottom: 12,
+                    cursor: "pointer",
                   }}
                 >
-                  <div style={{ flex: 1 }}>
-                    <span
-                      style={{
-                        fontSize: 18,
-                        fontWeight: 700,
-                        color: colors.text,
-                      }}
-                    >
-                      {trip.name}
-                    </span>
-                    <p
-                      style={{
-                        fontSize: 14,
-                        color: colors.textSecondary,
-                        marginTop: 4,
-                      }}
-                    >
-                      {formatDate(trip.createdAt)}
-                    </p>
-                  </div>
-
-                  <span
+                  <div
                     style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      background: status.color + "18",
-                      padding: "5px 10px",
-                      borderRadius: 20,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: status.color,
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
                     }}
                   >
-                    {StatusIcon && <StatusIcon size={14} color={status.color} />}
-                    {status.label}
-                  </span>
-                </div>
+                    <div style={{ flex: 1 }}>
+                      <span
+                        style={{
+                          fontSize: 18,
+                          fontWeight: 700,
+                          color: colors.text,
+                        }}
+                      >
+                        {trip.name}
+                      </span>
+                      <p
+                        style={{
+                          fontSize: 14,
+                          color: colors.textSecondary,
+                          marginTop: 4,
+                        }}
+                      >
+                        {formatDate(trip.createdAt)}
+                      </p>
+                    </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginTop: 12,
-                    paddingTop: 12,
-                    borderTop: `1px solid ${colors.border}`,
-                  }}
-                >
-                  <span style={{ fontSize: 14, color: colors.textTertiary }}>
-                    {items.length} {items.length === 1 ? "item" : "items"}
-                  </span>
-                  {total > 0 && (
                     <span
                       style={{
-                        fontSize: 14,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        background: status.color + "18",
+                        padding: "5px 10px",
+                        borderRadius: 20,
+                        fontSize: 12,
                         fontWeight: 700,
-                        color: colors.accent,
+                        color: status.color,
                       }}
                     >
-                      ${total.toFixed(2)}
+                      {StatusIcon && <StatusIcon size={14} color={status.color} />}
+                      {status.label}
                     </span>
-                  )}
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginTop: 12,
+                      paddingTop: 12,
+                      borderTop: `1px solid ${colors.border}`,
+                    }}
+                  >
+                    <span style={{ fontSize: 14, color: colors.textTertiary }}>
+                      {items.length} {items.length === 1 ? "item" : "items"}
+                    </span>
+                    {total > 0 && (
+                      <span
+                        style={{
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: colors.accent,
+                        }}
+                      >
+                        ${total.toFixed(2)}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
           </div>
         )}
       </div>
@@ -184,11 +182,7 @@ function TripsScreen() {
       </button>
 
       {/* Create Trip Modal */}
-      <BottomSheetModal
-        visible={showModal}
-        onDismiss={() => setShowModal(false)}
-        position="center"
-      >
+      <BottomSheetModal visible={showModal} onDismiss={() => setShowModal(false)} position="center">
         <span
           style={{
             fontSize: 20,

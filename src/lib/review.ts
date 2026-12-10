@@ -28,15 +28,10 @@ export const GRADE_BUTTONS: readonly { key: string; grade: Grade; label: string 
   { key: "4", grade: "easy", label: "Easy" },
 ];
 
-export type ReviewKeyAction =
-  | { type: "reveal" }
-  | { type: "grade"; grade: Grade };
+export type ReviewKeyAction = { type: "reveal" } | { type: "grade"; grade: Grade };
 
 /** Maps a key press to an action. Keys 1 to 4 grade only after the Back shows. */
-export function reviewKeyAction(
-  key: string,
-  revealed: boolean
-): ReviewKeyAction | null {
+export function reviewKeyAction(key: string, revealed: boolean): ReviewKeyAction | null {
   if (!revealed) {
     return key === " " || key === "Enter" ? { type: "reveal" } : null;
   }
@@ -61,13 +56,20 @@ export function queueTags(queue: ReviewQueue): string[] {
 
 /** Splits a text of Tags that the user types, with commas, into a list of Tags. */
 export function parseTagInput(text: string): string[] {
-  return [...new Set(text.split(",").map((tag) => tag.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      text
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+    ),
+  ];
 }
 
 /** Puts the Choices in a random order and moves the index of the correct Choice with them. */
 export function shuffleChoices(
   { choices, answerIndex }: Pick<MultipleChoice, "choices" | "answerIndex">,
-  random: () => number = Math.random
+  random: () => number = Math.random,
 ): { choices: string[]; answerIndex: number } {
   const order = choices.map((_, index) => index);
   for (let i = order.length - 1; i > 0; i--) {
@@ -94,13 +96,11 @@ export type MultipleChoiceKeyAction =
 export function multipleChoiceKeyAction(
   key: string,
   answered: boolean,
-  choiceCount: number
+  choiceCount: number,
 ): MultipleChoiceKeyAction | null {
   if (!answered) {
     const index = Number(key) - 1;
-    return Number.isInteger(index) && index >= 0 && index < choiceCount
-      ? { type: "pick", index }
-      : null;
+    return Number.isInteger(index) && index >= 0 && index < choiceCount ? { type: "pick", index } : null;
   }
   if (key === "Enter" || key === " ") return { type: "confirm" };
   const button = GRADE_BUTTONS.find((entry) => entry.key === key);
@@ -111,12 +111,14 @@ export function multipleChoiceKeyAction(
 export function isTypingTarget(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
   );
 }
 
 /** Splits a text with one Choice on each line into a list of Choices. */
 export function parseChoiceLines(text: string): string[] {
-  return text.split("\n").map((line) => line.trim()).filter(Boolean);
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 }

@@ -22,13 +22,10 @@ export const usageKindValidator = v.union(
   v.literal(UsageKind.Tagging),
   v.literal(UsageKind.Vision),
   v.literal(UsageKind.FactProposals),
-  v.literal(UsageKind.FactTagging)
+  v.literal(UsageKind.FactTagging),
 );
 
-export const REVIEW_USAGE_KINDS: readonly UsageKind[] = [
-  UsageKind.FactProposals,
-  UsageKind.FactTagging,
-];
+export const REVIEW_USAGE_KINDS: readonly UsageKind[] = [UsageKind.FactProposals, UsageKind.FactTagging];
 
 /** A search question is cut to this length before the app stores it. */
 export const MAX_STORED_QUESTION_LENGTH = 200;

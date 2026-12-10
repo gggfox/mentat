@@ -6,11 +6,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
 import { api } from "../../../convex/_generated/api";
-import {
-  DIAGRAM_TITLE,
-  MENTAT_FILE_SCHEME,
-  parseMentatFileLink,
-} from "../../../convex/library/editorFile";
+import { DIAGRAM_TITLE, MENTAT_FILE_SCHEME, parseMentatFileLink } from "../../../convex/library/editorFile";
 import "./editor.css";
 
 function MentatImage({ src, alt, title }: React.ImgHTMLAttributes<HTMLImageElement>) {

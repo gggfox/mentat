@@ -34,18 +34,12 @@ const HEADING_LINE = /^#{1,6}\s+(.*)$/;
 const SENTENCE_END = /(?<=[.!?])\s+/;
 
 /** Gets an approximate token count. It is good enough to size Chunks. */
-export function countTokens(
-  text: string,
-  config: ChunkerConfig = CHUNKER_CONFIG
-): number {
+export function countTokens(text: string, config: ChunkerConfig = CHUNKER_CONFIG): number {
   return Math.ceil(text.length / config.charsPerToken);
 }
 
 /** Divides a full Document text into Sections, each with its Chunks. Empty Sections are removed. */
-export function chunkDocument(
-  text: string,
-  config: ChunkerConfig = CHUNKER_CONFIG
-): Section[] {
+export function chunkDocument(text: string, config: ChunkerConfig = CHUNKER_CONFIG): Section[] {
   const sections: Section[] = [];
   for (const raw of splitSections(text)) {
     const chunks = chunkText(raw.body, config);
@@ -56,9 +50,7 @@ export function chunkDocument(
 }
 
 /** Splits the text at each heading line. */
-export function splitSections(
-  text: string
-): { heading: string; body: string }[] {
+export function splitSections(text: string): { heading: string; body: string }[] {
   const sections: { heading: string; body: string }[] = [];
   let heading = "";
   let lines: string[] = [];
@@ -86,10 +78,7 @@ export function splitSections(
  * Divides the text of one Section into Chunks of approximately `targetTokens`.
  * Each Chunk after the first starts with the last pieces of the Chunk before it.
  */
-export function chunkText(
-  text: string,
-  config: ChunkerConfig = CHUNKER_CONFIG
-): string[] {
+export function chunkText(text: string, config: ChunkerConfig = CHUNKER_CONFIG): string[] {
   const pieces = splitPieces(text, config);
   const overlapTokens = Math.floor(config.targetTokens * config.overlapRatio);
   const chunks: string[] = [];
@@ -144,11 +133,7 @@ function splitPieces(text: string, config: ChunkerConfig): string[] {
 }
 
 /** Gets the last pieces whose token total is not more than `overlapTokens`. */
-function overlapTail(
-  pieces: string[],
-  overlapTokens: number,
-  config: ChunkerConfig
-): string[] {
+function overlapTail(pieces: string[], overlapTokens: number, config: ChunkerConfig): string[] {
   const tail: string[] = [];
   let tokens = 0;
   for (let i = pieces.length - 1; i >= 0; i--) {
@@ -168,11 +153,7 @@ function joinPieces(pieces: string[]): string {
  * Makes the text that goes to the embedding model.
  * It starts with the Document title and the Section heading, so a Chunk keeps its context.
  */
-export function embeddingInput(
-  documentTitle: string,
-  sectionHeading: string,
-  chunkText: string
-): string {
+export function embeddingInput(documentTitle: string, sectionHeading: string, chunkText: string): string {
   return [documentTitle, sectionHeading, chunkText]
     .map((part) => part.trim())
     .filter(Boolean)

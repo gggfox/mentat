@@ -9,13 +9,7 @@ export const EditorFileError = {
   LimitReached: `Your images use the ${EDITOR_FILE_LIMITS.maxBytesPerUser / (1024 * 1024)} MB limit. Delete images before you add more.`,
 } as const;
 
-const IMAGE_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-  "image/svg+xml",
-]);
+const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml"]);
 
 export function isEditorImage(contentType: string | undefined): boolean {
   return IMAGE_TYPES.has(contentType?.split(";")[0].trim().toLowerCase() ?? "");

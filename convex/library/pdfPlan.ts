@@ -25,8 +25,7 @@ export const PDF_LIMITS = {
   minTextPageRatio: 0.1,
 } as const;
 
-export const SCANNED_PDF_ERROR =
-  "This is a scanned PDF. It has no text that the app can read.";
+export const SCANNED_PDF_ERROR = "This is a scanned PDF. It has no text that the app can read.";
 
 /** One Section of a PDF. The page numbers start at 0 and include the last page. */
 export type SectionPlan = {
@@ -49,10 +48,7 @@ const MAX_HEADING_LENGTH = 200;
  * Makes the Sections of a PDF. Each chapter is one Section, and a long chapter is divided into parts.
  * A PDF with fewer than 2 chapters, or with too many chapters, gets Sections of a fixed number of pages.
  */
-export function planSections(
-  outline: readonly OutlineEntry[],
-  pageCount: number
-): SectionPlan[] {
+export function planSections(outline: readonly OutlineEntry[], pageCount: number): SectionPlan[] {
   const chapters = cleanOutline(outline, pageCount);
   const base =
     chapters.length >= 2 && chapters.length <= PDF_LIMITS.maxOutlineEntries
@@ -61,29 +57,18 @@ export function planSections(
   return base.flatMap(divideLongSection);
 }
 
-function cleanOutline(
-  outline: readonly OutlineEntry[],
-  pageCount: number
-): OutlineEntry[] {
+function cleanOutline(outline: readonly OutlineEntry[], pageCount: number): OutlineEntry[] {
   const sorted = outline
     .map((entry) => ({
       title: cleanHeading(entry.title),
       startPage: entry.startPage,
     }))
-    .filter(
-      (entry) =>
-        entry.title && entry.startPage >= 0 && entry.startPage < pageCount
-    )
+    .filter((entry) => entry.title && entry.startPage >= 0 && entry.startPage < pageCount)
     .sort((a, b) => a.startPage - b.startPage);
-  return sorted.filter(
-    (entry, i) => i === 0 || entry.startPage !== sorted[i - 1].startPage
-  );
+  return sorted.filter((entry, i) => i === 0 || entry.startPage !== sorted[i - 1].startPage);
 }
 
-function chaptersToSections(
-  chapters: readonly OutlineEntry[],
-  pageCount: number
-): SectionPlan[] {
+function chaptersToSections(chapters: readonly OutlineEntry[], pageCount: number): SectionPlan[] {
   const sections: SectionPlan[] = [];
   if (chapters[0].startPage > 0) {
     sections.push({
@@ -151,10 +136,7 @@ export function cleanPageText(raw: string): string {
 }
 
 /** Joins the pages into one text. Each Section starts with a "## Heading" line. */
-export function buildDocumentText(
-  sections: readonly SectionPlan[],
-  pages: readonly string[]
-): string {
+export function buildDocumentText(sections: readonly SectionPlan[], pages: readonly string[]): string {
   return sections
     .map((section) => {
       const body = pages
@@ -167,13 +149,13 @@ export function buildDocumentText(
 }
 
 export function isScanned(textPages: number, pageCount: number): boolean {
-  return (
-    textPages === 0 ||
-    textPages < Math.ceil(pageCount * PDF_LIMITS.minTextPageRatio)
-  );
+  return textPages === 0 || textPages < Math.ceil(pageCount * PDF_LIMITS.minTextPageRatio);
 }
 
 export function titleFromFileName(fileName: string): string {
-  const name = fileName.replace(/^.*[\\/]/, "").replace(/\.pdf$/i, "").trim();
+  const name = fileName
+    .replace(/^.*[\\/]/, "")
+    .replace(/\.pdf$/i, "")
+    .trim();
   return name.slice(0, 500) || "PDF";
 }

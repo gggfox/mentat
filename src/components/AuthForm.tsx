@@ -31,11 +31,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
       password: "",
     },
     onSubmit: async ({ value }) => {
-      await onSubmit(
-        mode === "sign-up"
-          ? value
-          : { email: value.email, password: value.password },
-      );
+      await onSubmit(mode === "sign-up" ? value : { email: value.email, password: value.password });
     },
   });
 
@@ -121,8 +117,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
         validators={{
           onBlur: ({ value }) => {
             if (value.length === 0) return "Password is required";
-            if (mode === "sign-up" && value.length < 8)
-              return "Password must be at least 8 characters";
+            if (mode === "sign-up" && value.length < 8) return "Password must be at least 8 characters";
             return undefined;
           },
         }}
@@ -142,9 +137,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
               required
               minLength={mode === "sign-up" ? 8 : undefined}
               fieldStyle={{
-                marginBottom: field.state.meta.errors.length
-                  ? 4
-                  : passwordBottomMargin,
+                marginBottom: field.state.meta.errors.length ? 4 : passwordBottomMargin,
               }}
             />
             {field.state.meta.errors.length > 0 && (
@@ -159,9 +152,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
       {mode === "sign-in" && (
         <div style={{ textAlign: "right", marginBottom: 16 }}>
           <Link to="/forgot-password" className="auth-footer">
-            <span style={{ fontSize: 13, fontWeight: 500 }}>
-              Forgot password?
-            </span>
+            <span style={{ fontSize: 13, fontWeight: 500 }}>Forgot password?</span>
           </Link>
         </div>
       )}

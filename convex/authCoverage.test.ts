@@ -4,10 +4,7 @@ import { convexTest } from "convex-test";
 import { makeFunctionReference } from "convex/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorMessage } from "./lib";
-import {
-  PUBLIC_FUNCTION_ALLOWLIST,
-  PUBLIC_ROUTE_ALLOWLIST,
-} from "./publicAllowlist";
+import { PUBLIC_FUNCTION_ALLOWLIST, PUBLIC_ROUTE_ALLOWLIST } from "./publicAllowlist";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -54,10 +51,7 @@ type ValidatorJson = {
   value?: unknown;
 };
 
-type ObjectFieldsJson = Record<
-  string,
-  { fieldType: ValidatorJson; optional: boolean }
->;
+type ObjectFieldsJson = Record<string, { fieldType: ValidatorJson; optional: boolean }>;
 
 function sampleValue(validator: ValidatorJson): unknown {
   switch (validator.type) {
@@ -87,7 +81,7 @@ function sampleValue(validator: ValidatorJson): unknown {
       return Object.fromEntries(
         Object.entries(validator.value as ObjectFieldsJson)
           .filter(([, field]) => !field.optional)
-          .map(([key, field]) => [key, sampleValue(field.fieldType)])
+          .map(([key, field]) => [key, sampleValue(field.fieldType)]),
       );
     default:
       throw new Error(`No sample value for validator type ${validator.type}`);
@@ -96,9 +90,7 @@ function sampleValue(validator: ValidatorJson): unknown {
 
 function sampleArgs(fn: PublicFunction): Record<string, unknown> {
   const validator = JSON.parse(fn.exportArgs()) as ValidatorJson;
-  return validator.type === "any"
-    ? {}
-    : (sampleValue(validator) as Record<string, unknown>);
+  return validator.type === "any" ? {} : (sampleValue(validator) as Record<string, unknown>);
 }
 
 function kindOf(value: Record<string, unknown>): Kind | null {
@@ -129,16 +121,9 @@ async function listPublicFunctions(): Promise<PublicFunction[]> {
   return found.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-type Caller = Pick<
-  ReturnType<typeof convexTest>,
-  "query" | "mutation" | "action"
->;
+type Caller = Pick<ReturnType<typeof convexTest>, "query" | "mutation" | "action">;
 
-function call(
-  t: Caller,
-  fn: PublicFunction,
-  args: Record<string, unknown>
-): Promise<unknown> {
+function call(t: Caller, fn: PublicFunction, args: Record<string, unknown>): Promise<unknown> {
   switch (fn.kind) {
     case "query":
       return t.query(makeFunctionReference<"query">(fn.name), args);
@@ -164,7 +149,7 @@ beforeEach(() => {
     "fetch",
     vi.fn(async () => {
       throw new Error("A function called fetch before its auth check");
-    })
+    }),
   );
 });
 afterEach(() => {

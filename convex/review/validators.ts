@@ -14,7 +14,7 @@ export const gradeValidator = v.union(
   v.literal(Grade.Again),
   v.literal(Grade.Hard),
   v.literal(Grade.Good),
-  v.literal(Grade.Easy)
+  v.literal(Grade.Easy),
 );
 
 export const ScheduleState = {
@@ -28,17 +28,13 @@ export const scheduleStateValidator = v.union(
   v.literal(ScheduleState.New),
   v.literal(ScheduleState.Learning),
   v.literal(ScheduleState.Review),
-  v.literal(ScheduleState.Relearning)
+  v.literal(ScheduleState.Relearning),
 );
 
 /** The FSRS schedule of one Card, as ts-fsrs makes it, with times in milliseconds. */
 export const scheduleValidator = v.object({
   state: scheduleStateValidator,
-  scheduleStatus: v.union(
-    v.literal("new"),
-    v.literal("learning"),
-    v.literal("review")
-  ),
+  scheduleStatus: v.union(v.literal("new"), v.literal("learning"), v.literal("review")),
   dueAt: v.number(),
   lastReviewAt: v.union(v.number(), v.null()),
   stability: v.number(),

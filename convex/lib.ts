@@ -14,10 +14,7 @@ export const Role = {
 
 export type Role = (typeof Role)[keyof typeof Role];
 
-export const roleValidator = v.union(
-  v.literal(Role.Admin),
-  v.literal(Role.Member)
-);
+export const roleValidator = v.union(v.literal(Role.Admin), v.literal(Role.Member));
 
 export const ErrorMessage = {
   NotAuthenticated: "Not authenticated",
@@ -57,19 +54,14 @@ export const ErrorMessage = {
 
 export type ErrorMessage = (typeof ErrorMessage)[keyof typeof ErrorMessage];
 
-export async function requireUser(
-  ctx: QueryCtx | MutationCtx
-): Promise<string> {
+export async function requireUser(ctx: QueryCtx | MutationCtx): Promise<string> {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) throw new Error(ErrorMessage.NotAuthenticated);
   return identity.subject;
 }
 
 /** Gets the Role of a user. A user with no Role is a member. */
-export async function getRole(
-  ctx: QueryCtx | MutationCtx,
-  userId: string
-): Promise<Role> {
+export async function getRole(ctx: QueryCtx | MutationCtx, userId: string): Promise<Role> {
   const userRole = await ctx.db
     .query("userRoles")
     .withIndex("by_userId", (q) => q.eq("userId", userId))
@@ -78,16 +70,11 @@ export async function getRole(
 }
 
 /** Refuses a user who is not an admin. Use it for the features that cost money. */
-export async function requireAdmin(
-  ctx: QueryCtx | MutationCtx
-): Promise<string> {
+export async function requireAdmin(ctx: QueryCtx | MutationCtx): Promise<string> {
   return await requireAdminRole(ctx, await requireUser(ctx));
 }
 
-export async function requireAdminRole(
-  ctx: QueryCtx | MutationCtx,
-  userId: string
-): Promise<string> {
+export async function requireAdminRole(ctx: QueryCtx | MutationCtx, userId: string): Promise<string> {
   const role = await getRole(ctx, userId);
   if (role !== Role.Admin) throw new Error(ErrorMessage.NotAuthorized);
   return userId;

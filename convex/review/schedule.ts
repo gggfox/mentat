@@ -33,7 +33,7 @@ const fsrs = defineScheduler({ model: FSRS7Model, chrono: dateChrono })
     schedulerScheduledDaysMiddleware,
     schedulerLearningStepsMiddleware,
     schedulerMaximumIntervalMiddleware,
-    schedulerMonotonicIntervalMiddleware
+    schedulerMonotonicIntervalMiddleware,
   )
   .create({
     config: {
@@ -72,8 +72,7 @@ function fromStored(schedule: Schedule, cardId: string): SchedulerCard {
     ...schedule,
     cardId,
     dueAt: new Date(schedule.dueAt),
-    lastReviewAt:
-      schedule.lastReviewAt === null ? null : new Date(schedule.lastReviewAt),
+    lastReviewAt: schedule.lastReviewAt === null ? null : new Date(schedule.lastReviewAt),
   };
 }
 
@@ -83,12 +82,7 @@ export async function newSchedule(now: number): Promise<Schedule> {
 }
 
 /** The schedule after a Review with this grade. */
-export async function gradeSchedule(
-  schedule: Schedule,
-  cardId: string,
-  grade: Grade,
-  now: number
-): Promise<Schedule> {
+export async function gradeSchedule(schedule: Schedule, cardId: string, grade: Grade, now: number): Promise<Schedule> {
   const result = fsrs.review({
     card: fromStored(schedule, cardId),
     grade: RATING_BY_GRADE[grade],
@@ -98,10 +92,6 @@ export async function gradeSchedule(
 }
 
 /** The schedule of a Card that starts again as new. */
-export async function resetSchedule(
-  schedule: Schedule,
-  cardId: string,
-  now: number
-): Promise<Schedule> {
+export async function resetSchedule(schedule: Schedule, cardId: string, now: number): Promise<Schedule> {
   return toStored(fsrs.forget({ card: fromStored(schedule, cardId), now: new Date(now) }));
 }

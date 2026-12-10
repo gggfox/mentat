@@ -57,7 +57,7 @@ function getCards(t: TestConvex, factId: Id<"facts">) {
     ctx.db
       .query("cards")
       .withIndex("by_factId", (q) => q.eq("factId", factId))
-      .collect()
+      .collect(),
   );
 }
 
@@ -66,7 +66,7 @@ function getReviews(t: TestConvex, cardId: Id<"cards">) {
     ctx.db
       .query("reviews")
       .withIndex("by_cardId", (q) => q.eq("cardId", cardId))
-      .collect()
+      .collect(),
   );
 }
 
@@ -103,10 +103,7 @@ describe("facts.create", () => {
     });
 
     const cards = await getCards(t, factId);
-    expect(cards.map((card) => card.direction).sort()).toEqual([
-      "backToFront",
-      "frontToBack",
-    ]);
+    expect(cards.map((card) => card.direction).sort()).toEqual(["backToFront", "frontToBack"]);
   });
 
   it("trims the fields and saves the Tags as Tag links in order", async () => {
@@ -140,7 +137,7 @@ describe("facts.create", () => {
       user.mutation(api.facts.create, {
         ...basicFact,
         back: "x".repeat(MAX_FIELD_LENGTH),
-      })
+      }),
     ).resolves.toBeDefined();
   });
 
@@ -158,9 +155,7 @@ describe("facts.create", () => {
   ])("refuses %s", async (_name, change, error) => {
     const { t, user } = setup();
 
-    await expect(
-      user.mutation(api.facts.create, { ...basicFact, ...change })
-    ).rejects.toThrow(error);
+    await expect(user.mutation(api.facts.create, { ...basicFact, ...change })).rejects.toThrow(error);
 
     expect(await t.run((ctx) => ctx.db.query("facts").collect())).toEqual([]);
     expect(await t.run((ctx) => ctx.db.query("tags").collect())).toEqual([]);
@@ -175,7 +170,7 @@ describe("facts.create", () => {
         cleanUrl: "https://example.com",
         kind: "webPage",
         status: DocumentStatus.Ready,
-      })
+      }),
     );
 
     const factId = await user.mutation(api.facts.create, {
@@ -197,7 +192,7 @@ describe("facts.create", () => {
         cleanUrl: "https://example.com",
         kind: "webPage",
         status: DocumentStatus.Ready,
-      })
+      }),
     );
 
     await expect(
@@ -205,7 +200,7 @@ describe("facts.create", () => {
         ...basicFact,
         documentId,
         quote: "x".repeat(MAX_FIELD_LENGTH + 1),
-      })
+      }),
     ).rejects.toThrow(FactError.FieldTooLong);
   });
 
@@ -218,20 +213,18 @@ describe("facts.create", () => {
         cleanUrl: "https://example.com",
         kind: "webPage",
         status: DocumentStatus.Ready,
-      })
+      }),
     );
 
-    await expect(
-      user.mutation(api.facts.create, { ...basicFact, documentId })
-    ).rejects.toThrow(ErrorMessage.DocumentNotFound);
+    await expect(user.mutation(api.facts.create, { ...basicFact, documentId })).rejects.toThrow(
+      ErrorMessage.DocumentNotFound,
+    );
   });
 
   it("refuses a user who is not signed in", async () => {
     const { t } = setup();
 
-    await expect(t.mutation(api.facts.create, basicFact)).rejects.toThrow(
-      ErrorMessage.NotAuthenticated
-    );
+    await expect(t.mutation(api.facts.create, basicFact)).rejects.toThrow(ErrorMessage.NotAuthenticated);
   });
 });
 
@@ -306,18 +299,18 @@ describe("facts.update", () => {
     const { user, otherUser } = setup();
     const factId = await user.mutation(api.facts.create, basicFact);
 
-    await expect(
-      otherUser.mutation(api.facts.update, { id: factId, ...basicFact })
-    ).rejects.toThrow(ErrorMessage.FactNotFound);
+    await expect(otherUser.mutation(api.facts.update, { id: factId, ...basicFact })).rejects.toThrow(
+      ErrorMessage.FactNotFound,
+    );
   });
 
   it("refuses a change that breaks a limit", async () => {
     const { user } = setup();
     const factId = await user.mutation(api.facts.create, basicFact);
 
-    await expect(
-      user.mutation(api.facts.update, { id: factId, ...basicFact, tags: [] })
-    ).rejects.toThrow(TagError.TooFewTags);
+    await expect(user.mutation(api.facts.update, { id: factId, ...basicFact, tags: [] })).rejects.toThrow(
+      TagError.TooFewTags,
+    );
   });
 });
 
@@ -347,9 +340,7 @@ describe("facts.remove", () => {
     const { user, otherUser } = setup();
     const factId = await user.mutation(api.facts.create, basicFact);
 
-    await expect(
-      otherUser.mutation(api.facts.remove, { id: factId })
-    ).rejects.toThrow(ErrorMessage.FactNotFound);
+    await expect(otherUser.mutation(api.facts.remove, { id: factId })).rejects.toThrow(ErrorMessage.FactNotFound);
   });
 });
 
@@ -397,33 +388,31 @@ describe("Multiple choice Facts", () => {
     const { user } = setup();
     const { choices: _choices, ...withoutChoices } = multipleChoiceFact;
 
-    await expect(user.mutation(api.facts.create, withoutChoices)).rejects.toThrow(
-      FactError.ChoiceCount
+    await expect(user.mutation(api.facts.create, withoutChoices)).rejects.toThrow(FactError.ChoiceCount);
+    await expect(user.mutation(api.facts.create, { ...multipleChoiceFact, choices: ["A", " "] })).rejects.toThrow(
+      FactError.EmptyChoice,
     );
-    await expect(
-      user.mutation(api.facts.create, { ...multipleChoiceFact, choices: ["A", " "] })
-    ).rejects.toThrow(FactError.EmptyChoice);
-    await expect(
-      user.mutation(api.facts.create, { ...multipleChoiceFact, choices: ["A", " A "] })
-    ).rejects.toThrow(FactError.DuplicateChoice);
+    await expect(user.mutation(api.facts.create, { ...multipleChoiceFact, choices: ["A", " A "] })).rejects.toThrow(
+      FactError.DuplicateChoice,
+    );
   });
 
   it("refuses an Answer that is not the index of a Choice", async () => {
     const { user } = setup();
 
     for (const answerIndex of [-1, 3, 1.5, undefined]) {
-      await expect(
-        user.mutation(api.facts.create, { ...multipleChoiceFact, answerIndex })
-      ).rejects.toThrow(FactError.AnswerOutOfRange);
+      await expect(user.mutation(api.facts.create, { ...multipleChoiceFact, answerIndex })).rejects.toThrow(
+        FactError.AnswerOutOfRange,
+      );
     }
   });
 
   it("refuses Choices on a Basic Fact", async () => {
     const { user } = setup();
 
-    await expect(
-      user.mutation(api.facts.create, { ...basicFact, choices: ["A", "B"] })
-    ).rejects.toThrow(FactError.ChoicesOnWrongType);
+    await expect(user.mutation(api.facts.create, { ...basicFact, choices: ["A", "B"] })).rejects.toThrow(
+      FactError.ChoicesOnWrongType,
+    );
   });
 
   it("refuses a Choice that is too long", async () => {
@@ -434,7 +423,7 @@ describe("Multiple choice Facts", () => {
         ...multipleChoiceFact,
         choices: ["A", "x".repeat(MAX_FIELD_LENGTH + 1)],
         answerIndex: 0,
-      })
+      }),
     ).rejects.toThrow(FactError.FieldTooLong);
   });
 

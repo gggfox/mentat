@@ -31,7 +31,7 @@ export function HabitListPanel({
 
   const filteredHabits = useMemo(
     () => habits.filter((h) => (showArchived ? h.archived : !h.archived)),
-    [habits, showArchived]
+    [habits, showArchived],
   );
 
   return (
@@ -44,9 +44,7 @@ export function HabitListPanel({
           marginBottom: 12,
         }}
       >
-        <h3 style={{ fontSize: 14, fontWeight: 700, color: colors.text }}>
-          {showArchived ? "Archived" : "Habits"}
-        </h3>
+        <h3 style={{ fontSize: 14, fontWeight: 700, color: colors.text }}>{showArchived ? "Archived" : "Habits"}</h3>
         <div style={{ display: "flex", gap: 6 }}>
           <Button variant="outline" size="xs" onClick={onToggleArchived}>
             {showArchived ? "Active" : "Archived"}
@@ -72,9 +70,7 @@ export function HabitListPanel({
 
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         {filteredHabits.map((habit) => {
-          const habitEntries = entries.filter(
-            (e) => e.habitId === habit.localId
-          );
+          const habitEntries = entries.filter((e) => e.habitId === habit.localId);
           const stats = getHabitStats(habitEntries, habit);
           const isSelected = selectedHabitId === habit.localId;
 
@@ -84,10 +80,7 @@ export function HabitListPanel({
               className={`habit-list-item${isSelected ? " active" : ""}`}
               onClick={() => onSelect(habit.localId)}
             >
-              <div
-                className="habit-color-dot"
-                style={{ background: habit.color }}
-              />
+              <div className="habit-color-dot" style={{ background: habit.color }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div
                   style={{
@@ -114,18 +107,17 @@ export function HabitListPanel({
                       {stats.currentStreak}d
                     </span>
                   )}
-                  {habit.type === "progress" &&
-                    stats.progressPercent !== undefined && (
-                      <span
-                        style={{
-                          fontSize: 12,
-                          color: colors.textSecondary,
-                          fontWeight: 600,
-                        }}
-                      >
-                        {Math.round(stats.progressPercent * 100)}%
-                      </span>
-                    )}
+                  {habit.type === "progress" && stats.progressPercent !== undefined && (
+                    <span
+                      style={{
+                        fontSize: 12,
+                        color: colors.textSecondary,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {Math.round(stats.progressPercent * 100)}%
+                    </span>
+                  )}
                   <span
                     style={{
                       fontSize: 11,
@@ -138,16 +130,8 @@ export function HabitListPanel({
               </div>
 
               {!showArchived && (
-                <div
-                  style={{ display: "flex", gap: 2 }}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <IconButton
-                    icon={Pencil}
-                    label="Edit habit"
-                    size={14}
-                    onClick={() => onEdit(habit)}
-                  />
+                <div style={{ display: "flex", gap: 2 }} onClick={(e) => e.stopPropagation()}>
+                  <IconButton icon={Pencil} label="Edit habit" size={14} onClick={() => onEdit(habit)} />
                   <IconButton
                     icon={Archive}
                     label="Archive habit"

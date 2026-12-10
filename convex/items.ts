@@ -23,9 +23,7 @@ export const search = query({
       .collect();
     const lower = query.toLowerCase();
     return all.filter(
-      (item) =>
-        item.name.toLowerCase().includes(lower) ||
-        item.category?.toLowerCase().includes(lower)
+      (item) => item.name.toLowerCase().includes(lower) || item.category?.toLowerCase().includes(lower),
     );
   },
 });

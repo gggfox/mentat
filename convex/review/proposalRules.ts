@@ -27,7 +27,7 @@ export const proposalStatusValidator = v.union(
   v.literal(ProposalStatus.Open),
   v.literal(ProposalStatus.Accepted),
   v.literal(ProposalStatus.Rejected),
-  v.literal(ProposalStatus.Flagged)
+  v.literal(ProposalStatus.Flagged),
 );
 
 export const RunStatus = {
@@ -41,5 +41,5 @@ export type RunStatus = (typeof RunStatus)[keyof typeof RunStatus];
 export const runStatusValidator = v.union(
   v.literal(RunStatus.Running),
   v.literal(RunStatus.Done),
-  v.literal(RunStatus.Failed)
+  v.literal(RunStatus.Failed),
 );

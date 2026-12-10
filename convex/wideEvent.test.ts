@@ -5,14 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./_generated/api";
 import { ErrorMessage, Role } from "./lib";
 import schema from "./schema";
-import {
-  addModelUsage,
-  enrich,
-  recordError,
-  safeMessage,
-  type WideEvent,
-  withWideEvent,
-} from "./wideEvent";
+import { addModelUsage, enrich, recordError, safeMessage, type WideEvent, withWideEvent } from "./wideEvent";
 
 const modules = import.meta.glob("./**/*.ts");
 
@@ -63,7 +56,7 @@ describe("withWideEvent", () => {
     await expect(
       withWideEvent(unit, async () => {
         throw new Error("Fetch of https://example.com/a?token=x failed");
-      })
+      }),
     ).rejects.toThrow("Fetch of");
 
     expect(lines).toHaveLength(1);
@@ -78,7 +71,7 @@ describe("withWideEvent", () => {
     await expect(
       withWideEvent(unit, async () => {
         throw new Error(ErrorMessage.DocumentNotFound);
-      })
+      }),
     ).rejects.toThrow();
     expect(lines[0].event.outcome).toBe("client_error");
   });

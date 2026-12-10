@@ -5,11 +5,7 @@ import { GraduationCap, Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "luci
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import {
-  DocumentKind,
-  DocumentStatus,
-  ProgressStage,
-} from "../../../convex/library/document";
+import { DocumentKind, DocumentStatus, ProgressStage } from "../../../convex/library/document";
 import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
@@ -78,13 +74,7 @@ export function DocumentRow({
             {title}
           </span>
         ) : (
-          <a
-            className="library-row-title"
-            href={document.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            title={title}
-          >
+          <a className="library-row-title" href={document.url} target="_blank" rel="noreferrer noopener" title={title}>
             {title}
           </a>
         )}
@@ -146,9 +136,7 @@ export function DocumentRow({
         {showProposals && <FactProposals documentId={document._id} />}
         {document.status === DocumentStatus.Failed && (
           <div className="library-row-error">
-            <span style={{ flex: 1 }}>
-              {document.error ?? "The extraction failed."}
-            </span>
+            <span style={{ flex: 1 }}>{document.error ?? "The extraction failed."}</span>
             <Button variant="link" size="sm" icon={RotateCw} onClick={onRetry}>
               Retry
             </Button>

@@ -18,7 +18,7 @@ export const documentKindValidator = v.union(
   v.literal(DocumentKind.Pdf),
   v.literal(DocumentKind.Picture),
   v.literal(DocumentKind.YouTube),
-  v.literal(DocumentKind.Written)
+  v.literal(DocumentKind.Written),
 );
 
 /**
@@ -33,13 +33,12 @@ export const DocumentStatus = {
   Failed: "failed",
 } as const;
 
-export type DocumentStatus =
-  (typeof DocumentStatus)[keyof typeof DocumentStatus];
+export type DocumentStatus = (typeof DocumentStatus)[keyof typeof DocumentStatus];
 
 export const documentStatusValidator = v.union(
   v.literal(DocumentStatus.Pending),
   v.literal(DocumentStatus.Ready),
-  v.literal(DocumentStatus.Failed)
+  v.literal(DocumentStatus.Failed),
 );
 
 /** The maximum length of the note that the user adds to a Document. */
@@ -60,7 +59,7 @@ export const progressValidator = v.object({
   stage: v.union(
     v.literal(ProgressStage.Reading),
     v.literal(ProgressStage.Extracting),
-    v.literal(ProgressStage.Embedding)
+    v.literal(ProgressStage.Embedding),
   ),
   done: v.number(),
   total: v.number(),

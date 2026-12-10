@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  CHUNKER_CONFIG,
-  chunkDocument,
-  chunkText,
-  countTokens,
-  embeddingInput,
-  splitSections,
-} from "./chunker";
+import { CHUNKER_CONFIG, chunkDocument, chunkText, countTokens, embeddingInput, splitSections } from "./chunker";
 
 /** A small config, so that the tests can use short texts. 1 token = 1 character. */
 const SMALL = { targetTokens: 100, overlapRatio: 0.2, charsPerToken: 1 };
@@ -18,9 +11,7 @@ function paragraph(letter: string, length: number): string {
 
 describe("splitSections", () => {
   it("splits the text at each heading and removes the # marks", () => {
-    const sections = splitSections(
-      "Intro text\n\n# First\n\nOne\n\n## Second\n\nTwo"
-    );
+    const sections = splitSections("Intro text\n\n# First\n\nOne\n\n## Second\n\nTwo");
     expect(sections).toEqual([
       { heading: "", body: "Intro text" },
       { heading: "First", body: "One" },
@@ -29,15 +20,11 @@ describe("splitSections", () => {
   });
 
   it("removes a heading that has no text below it", () => {
-    expect(splitSections("# Empty\n\n# Full\n\nText")).toEqual([
-      { heading: "Full", body: "Text" },
-    ]);
+    expect(splitSections("# Empty\n\n# Full\n\nText")).toEqual([{ heading: "Full", body: "Text" }]);
   });
 
   it("does not read a # inside a line as a heading", () => {
-    expect(splitSections("Issue #6 is open")).toEqual([
-      { heading: "", body: "Issue #6 is open" },
-    ]);
+    expect(splitSections("Issue #6 is open")).toEqual([{ heading: "", body: "Issue #6 is open" }]);
   });
 });
 
@@ -57,10 +44,7 @@ describe("chunkText", () => {
     const b = paragraph("b", 15);
     const c = paragraph("c", 70);
     // The overlap is 20 tokens, so "b" (15) goes into the second Chunk too.
-    expect(chunkText(`${a}\n\n${b}\n\n${c}`, SMALL)).toEqual([
-      `${a}\n\n${b}`,
-      `${b}\n\n${c}`,
-    ]);
+    expect(chunkText(`${a}\n\n${b}\n\n${c}`, SMALL)).toEqual([`${a}\n\n${b}`, `${b}\n\n${c}`]);
   });
 
   it("splits a long paragraph into sentences", () => {
@@ -76,11 +60,7 @@ describe("chunkText", () => {
 
   it("cuts a sentence that is longer than the target", () => {
     const chunks = chunkText(paragraph("z", 250), SMALL);
-    expect(chunks).toEqual([
-      paragraph("z", 100),
-      paragraph("z", 100),
-      paragraph("z", 50),
-    ]);
+    expect(chunks).toEqual([paragraph("z", 100), paragraph("z", 100), paragraph("z", 50)]);
   });
 
   it("returns no Chunks for empty text", () => {
@@ -110,9 +90,7 @@ describe("chunkDocument", () => {
 
 describe("embeddingInput", () => {
   it("starts with the Document title and the Section heading", () => {
-    expect(embeddingInput("A book", "Chapter 1", "The text")).toBe(
-      "A book\n\nChapter 1\n\nThe text"
-    );
+    expect(embeddingInput("A book", "Chapter 1", "The text")).toBe("A book\n\nChapter 1\n\nThe text");
   });
 
   it("leaves out an empty heading", () => {

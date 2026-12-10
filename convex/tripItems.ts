@@ -18,7 +18,7 @@ export const getAll = query({
           tripLocalId: trip?.localId ?? undefined,
           itemLocalId: item?.localId ?? undefined,
         };
-      })
+      }),
     );
     return enriched;
   },
@@ -42,7 +42,7 @@ export const getByTrip = query({
       tripItems.map(async (ti) => {
         const item = await ctx.db.get(ti.itemId);
         return { ...ti, item };
-      })
+      }),
     );
 
     return enriched;
@@ -136,9 +136,7 @@ export const priceHistory = query({
       .withIndex("by_itemId", (q) => q.eq("itemId", itemId))
       .collect();
 
-    const withPrice = entries.filter(
-      (e) => e.userId === userId && e.price !== undefined
-    );
+    const withPrice = entries.filter((e) => e.userId === userId && e.price !== undefined);
 
     const enriched = await Promise.all(
       withPrice.map(async (entry) => {
@@ -149,7 +147,7 @@ export const priceHistory = query({
           date: trip?.createdAt ?? 0,
           tripName: trip?.name ?? "Unknown",
         };
-      })
+      }),
     );
 
     return enriched.sort((a, b) => b.date - a.date);

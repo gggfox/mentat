@@ -8,12 +8,7 @@ interface EmptyStateProps {
   iconSize?: number;
 }
 
-export function EmptyState({
-  icon: Icon,
-  title,
-  subtitle,
-  iconSize = 72,
-}: Readonly<EmptyStateProps>) {
+export function EmptyState({ icon: Icon, title, subtitle, iconSize = 72 }: Readonly<EmptyStateProps>) {
   const { colors } = useTheme();
 
   return (

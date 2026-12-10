@@ -3,10 +3,7 @@ import { MAX_TAG_LENGTH, mergeTagList, parseTagNames, tagKey, TagError } from ".
 
 describe("parseTagNames", () => {
   it("cleans spaces and control characters and keeps the order", () => {
-    expect(parseTagNames(["  AI  agents ", "rag\u0000search"])).toEqual([
-      "AI agents",
-      "rag search",
-    ]);
+    expect(parseTagNames(["  AI  agents ", "rag\u0000search"])).toEqual(["AI agents", "rag search"]);
   });
 
   it("refuses zero Tags and an empty Tag", () => {
@@ -15,9 +12,7 @@ describe("parseTagNames", () => {
   });
 
   it("refuses more than five Tags", () => {
-    expect(() => parseTagNames(["a", "b", "c", "d", "e", "f"])).toThrow(
-      TagError.TooManyTags
-    );
+    expect(() => parseTagNames(["a", "b", "c", "d", "e", "f"])).toThrow(TagError.TooManyTags);
   });
 
   it("refuses a repeated Tag, also with a different case", () => {
@@ -25,9 +20,7 @@ describe("parseTagNames", () => {
   });
 
   it("refuses a long Tag", () => {
-    expect(() => parseTagNames(["x".repeat(MAX_TAG_LENGTH + 1)])).toThrow(
-      TagError.TagTooLong
-    );
+    expect(() => parseTagNames(["x".repeat(MAX_TAG_LENGTH + 1)])).toThrow(TagError.TagTooLong);
   });
 });
 
