@@ -96,7 +96,9 @@ export function chunkText(text: string, config: ChunkerConfig = CHUNKER_CONFIG):
       carried = current.length;
       // The overlap must not push the next piece over the target.
       while (current.length > 0 && currentTokens + tokens > config.targetTokens) {
-        currentTokens -= countTokens(current.shift()!, config);
+        const head = current.shift();
+        if (head === undefined) break;
+        currentTokens -= countTokens(head, config);
         carried -= 1;
       }
     }

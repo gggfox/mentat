@@ -18,7 +18,7 @@ export function calculateCurrentStreak(entries: HabitEntry[]): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   let streak = 0;
-  let cursor = new Date(today);
+  const cursor = new Date(today);
 
   const todayKey = toDateStr(cursor);
   if (!completed.has(todayKey)) {
@@ -88,7 +88,7 @@ export function getEntriesByYear(entries: HabitEntry[], year: number): HabitEntr
 }
 
 export function getIntensityLevel(entry: HabitEntry | undefined, habit: Habit): 0 | 1 | 2 | 3 | 4 {
-  if (!entry || !entry.completed) return 0;
+  if (!entry?.completed) return 0;
 
   if (habit.type === "daily") {
     return 4;
@@ -197,7 +197,7 @@ export function getWeekDates(referenceDate: Date): string[] {
 }
 
 export function formatDate(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00");
+  const d = new Date(`${dateStr}T00:00:00`);
   return d.toLocaleDateString(undefined, {
     weekday: "short",
     month: "short",

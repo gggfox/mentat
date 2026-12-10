@@ -35,6 +35,7 @@ export function SegmentedControl<T extends string = string>({
         const Icon = option.icon;
         return (
           <button
+            type="button"
             key={option.value}
             onClick={() => onChange(option.value)}
             style={{

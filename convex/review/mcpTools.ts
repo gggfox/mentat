@@ -4,7 +4,7 @@ import { DEFAULT_SEARCH_FACTS, MAX_SEARCH_FACTS } from "../facts";
 import { MAX_DUE_CARDS } from "../cards";
 import { defineTool, type McpTool } from "../mcpTool";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "../library/tag";
-import { FactError, FactType, MAX_CHOICES, MAX_FIELD_LENGTH, MIN_CHOICES } from "./fact";
+import { FactType, MAX_CHOICES, MAX_FIELD_LENGTH, MIN_CHOICES } from "./fact";
 
 const SearchError = { NoCriteria: "Give text or a Tag" } as const;
 

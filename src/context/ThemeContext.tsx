@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import type React from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { safeSetItem } from "@/lib/safeStorage";
 import { Colors, type ThemeColors } from "@/constants/Colors";
 

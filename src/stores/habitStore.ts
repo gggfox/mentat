@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import type { Id } from "../../convex/_generated/dataModel";
 import { mutationFailed } from "@/lib/notice";
 import { generateId } from "@/utils/generateId";
 import type { Habit, HabitEntry, HabitType } from "@/types/habit";

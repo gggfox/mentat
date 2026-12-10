@@ -71,7 +71,7 @@ export function HabitFormModal({ visible, onDismiss, editHabit }: Readonly<Habit
       name: trimmed,
       color,
       type,
-      totalSteps: type === "progress" && !isNaN(steps) && steps > 0 ? steps : undefined,
+      totalSteps: type === "progress" && !Number.isNaN(steps) && steps > 0 ? steps : undefined,
       targetDate: targetDate || undefined,
     };
 
@@ -127,6 +127,7 @@ export function HabitFormModal({ visible, onDismiss, editHabit }: Readonly<Habit
           <div className="color-picker-grid">
             {PRESET_COLORS.map((c) => (
               <button
+                type="button"
                 key={c}
                 className={`color-picker-swatch${c === color ? " selected" : ""}`}
                 style={{ background: c }}

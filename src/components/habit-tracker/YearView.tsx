@@ -55,7 +55,7 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
     for (const cell of cells) {
       const month = parseInt(cell.date.slice(5, 7), 10);
       if (month !== lastMonth) {
-        const d = new Date(cell.date + "T00:00:00");
+        const d = new Date(`${cell.date}T00:00:00`);
         labels.push({
           label: d.toLocaleString(undefined, { month: "short" }),
           week: cell.week,

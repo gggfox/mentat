@@ -68,6 +68,8 @@ function TripDetailScreen() {
           return (a.price ?? Infinity) - (b.price ?? Infinity);
         case "price-desc":
           return (b.price ?? -Infinity) - (a.price ?? -Infinity);
+        default:
+          return 0;
       }
     });
   }, [tripItems, sortOption]);
@@ -110,6 +112,7 @@ function TripDetailScreen() {
           }
         >
           <button
+            type="button"
             onClick={() => handleStatusChange(trip.status === "completed" ? "planning" : "completed")}
             style={{
               display: "flex",
@@ -148,6 +151,7 @@ function TripDetailScreen() {
               <div className="sort-bar">
                 {SORT_OPTIONS.map((opt) => (
                   <button
+                    type="button"
                     key={opt.value}
                     className={`sort-pill${sortOption === opt.value ? " active" : ""}`}
                     onClick={() => setSortOption(sortOption === opt.value ? null : opt.value)}

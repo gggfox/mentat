@@ -64,6 +64,7 @@ export function DayDetailPanel({ visible, onDismiss, date }: Readonly<DayDetailP
               }}
             >
               <button
+                type="button"
                 onClick={() => toggleEntry(habit.localId, date)}
                 style={{
                   width: 28,
@@ -105,7 +106,7 @@ export function DayDetailPanel({ visible, onDismiss, date }: Readonly<DayDetailP
                   value={entry?.value ?? ""}
                   onChange={(e) => {
                     const val = parseInt(e.target.value, 10);
-                    if (!isNaN(val) && val > 0) {
+                    if (!Number.isNaN(val) && val > 0) {
                       setEntryValue(habit.localId, date, val);
                     }
                   }}

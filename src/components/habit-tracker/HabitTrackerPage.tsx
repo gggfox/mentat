@@ -164,6 +164,7 @@ export function HabitTrackerPage() {
               >
                 {activeHabits.map((h) => (
                   <button
+                    type="button"
                     key={h.localId}
                     onClick={() => handleSelect(h.localId)}
                     style={{
@@ -184,6 +185,7 @@ export function HabitTrackerPage() {
                   </button>
                 ))}
                 <button
+                  type="button"
                   onClick={handleAdd}
                   style={{
                     padding: "6px 14px",

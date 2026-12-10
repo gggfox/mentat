@@ -55,6 +55,7 @@ export function TripItemCard({
       }}
     >
       <button
+        type="button"
         onClick={(e) => {
           e.stopPropagation();
           onToggleChecked(ti.localId);
@@ -196,7 +197,7 @@ function PriceCell({
 
   return (
     <div style={{ textAlign: "right" }}>
-      <button onClick={() => onEditStart(tripItemId, price)}>
+      <button type="button" onClick={() => onEditStart(tripItemId, price)}>
         {price !== undefined ? (
           <div style={{ textAlign: "right" }}>
             <span
@@ -233,7 +234,7 @@ function PriceCell({
           <span
             style={{
               display: "inline-block",
-              background: colors.accent + "18",
+              background: `${colors.accent}18`,
               padding: "6px 12px",
               borderRadius: 8,
               fontSize: 13,

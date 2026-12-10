@@ -125,6 +125,7 @@ export function AddItemModal({
 
           {/* Create new */}
           <button
+            type="button"
             onClick={() => {
               setShowNewItemForm(true);
               setNewItemName(searchQuery);
@@ -134,7 +135,7 @@ export function AddItemModal({
               alignItems: "center",
               width: "100%",
               padding: 14,
-              background: colors.accent + "10",
+              background: `${colors.accent}10`,
               borderRadius: 10,
               border: `1px dashed ${colors.accent}30`,
               marginBottom: 16,
@@ -153,6 +154,7 @@ export function AddItemModal({
             const lastPr = getLastPrice(item.localId);
             return (
               <button
+                type="button"
                 key={item.localId}
                 onClick={() => handleAddExisting(item)}
                 style={{

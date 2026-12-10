@@ -44,7 +44,7 @@ export function WeekView({ habit, weekStart, onPrev, onNext }: Readonly<WeekView
 
       <div className="week-cards">
         {dates.map((dateStr) => {
-          const d = new Date(dateStr + "T00:00:00");
+          const d = new Date(`${dateStr}T00:00:00`);
           const entry = entryMap.get(dateStr);
           const isToday = dateStr === today;
           const completed = !!entry?.completed;
@@ -81,7 +81,7 @@ export function WeekView({ habit, weekStart, onPrev, onNext }: Readonly<WeekView
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) => {
                     const val = parseInt(e.target.value, 10);
-                    if (!isNaN(val) && val > 0) {
+                    if (!Number.isNaN(val) && val > 0) {
                       setEntryValue(habit.localId, dateStr, val);
                     }
                   }}

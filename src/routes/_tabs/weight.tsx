@@ -291,7 +291,7 @@ function WeightScreen() {
                         width: 40,
                         height: 40,
                         borderRadius: 20,
-                        background: colors.accent + "18",
+                        background: `${colors.accent}18`,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

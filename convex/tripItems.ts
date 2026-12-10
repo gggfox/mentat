@@ -136,13 +136,15 @@ export const priceHistory = query({
       .withIndex("by_itemId", (q) => q.eq("itemId", itemId))
       .collect();
 
-    const withPrice = entries.filter((e) => e.userId === userId && e.price !== undefined);
+    const withPrice = entries.flatMap((e) =>
+      e.userId === userId && e.price !== undefined ? [{ ...e, price: e.price }] : [],
+    );
 
     const enriched = await Promise.all(
       withPrice.map(async (entry) => {
         const trip = await ctx.db.get(entry.tripId);
         return {
-          price: entry.price!,
+          price: entry.price,
           quantity: entry.quantity,
           date: trip?.createdAt ?? 0,
           tripName: trip?.name ?? "Unknown",

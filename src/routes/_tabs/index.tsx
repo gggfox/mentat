@@ -132,7 +132,7 @@ function TripsScreen() {
                         display: "inline-flex",
                         alignItems: "center",
                         gap: 4,
-                        background: status.color + "18",
+                        background: `${status.color}18`,
                         padding: "5px 10px",
                         borderRadius: 20,
                         fontSize: 12,
@@ -177,7 +177,7 @@ function TripsScreen() {
       </div>
 
       {/* FAB */}
-      <button className="fab" aria-label="New trip" onClick={() => setShowModal(true)}>
+      <button type="button" className="fab" aria-label="New trip" onClick={() => setShowModal(true)}>
         <Plus size={28} color={colors.iconOnAccent} />
       </button>
 

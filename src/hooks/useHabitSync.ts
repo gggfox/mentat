@@ -80,6 +80,7 @@ export function useHabitSync() {
     }
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a change in the Convex data must push the unsynced rows again.
   useEffect(() => {
     if (!isHydrated || !session) return;
     pushUnsynced();
