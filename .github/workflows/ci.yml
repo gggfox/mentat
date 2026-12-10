@@ -44,6 +44,40 @@ jobs:
       - name: Tests and coverage floor
         run: pnpm run test:coverage
 
+  generated:
+    name: Convex generated code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Anonymous mode runs a local Convex backend. It needs no deploy secret.
+      - name: Regenerate convex/_generated
+        run: pnpm exec convex dev --once
+        env:
+          CI: "true"
+          CONVEX_AGENT_MODE: anonymous
+
+      - name: Fail when convex/_generated is stale
+        run: |
+          if [ -n "$(git status --porcelain -- convex/_generated)" ]; then
+            git diff -- convex/_generated
+            echo "::error title=Stale convex/_generated::Run 'pnpm exec convex dev --once' and commit convex/_generated."
+            exit 1
+          fi
+
   audit:
     name: Audit dependencies
     runs-on: ubuntu-latest
