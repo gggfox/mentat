@@ -1,4 +1,8 @@
 [
+  "**",
+  "**/*.css",
+  "**/*.test.ts",
+  "**/*.test.tsx",
   "convex/auth.ts",
   "convex/authCoverage.test.ts",
   "convex/authRateLimit.test.ts",
@@ -67,5 +71,6 @@
   "src/stores/habitStore.ts",
   "src/utils/generateId.ts",
   "src/utils/habitUtils.ts",
+  "tests/**",
   "vite.config.ts"
 ]

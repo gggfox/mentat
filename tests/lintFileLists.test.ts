@@ -13,7 +13,7 @@ function listedFiles(): string[] {
     .replace(/,(\s*[\]}])/g, "$1");
   const config: Config = JSON.parse(text);
   const paths = config.overrides.flatMap((o) => o.includes ?? []).map((p) => p.replace(/^!/, ""));
-  return [...new Set(paths.filter((p) => /\.(ts|tsx)$/.test(p) && !p.includes("*")))].sort();
+  return [...new Set(paths)].sort();
 }
 
 describe("lint file lists", () => {
@@ -25,6 +25,7 @@ describe("lint file lists", () => {
   test("the baseline lists only files that exist", () => {
     const baseline: string[] = JSON.parse(readFileSync(BASELINE, "utf8"));
     const missing = baseline.filter((file) => {
+      if (file.includes("*")) return false;
       try {
         readFileSync(join(ROOT, file));
         return false;
