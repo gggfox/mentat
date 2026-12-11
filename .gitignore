@@ -38,3 +38,9 @@ coverage/
 
 # Convex local backend
 .convex/
+
+# Playwright MCP tool output
+.playwright-mcp/
+
+# pnpm is the only package manager
+package-lock.json

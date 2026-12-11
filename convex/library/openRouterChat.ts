@@ -32,9 +32,7 @@ export type ChatRequest = {
 };
 
 const responseSchema = z.object({
-  choices: z
-    .array(z.object({ message: z.object({ content: z.string().nullish() }) }))
-    .min(1),
+  choices: z.array(z.object({ message: z.object({ content: z.string().nullish() }) })).min(1),
   usage: z
     .object({
       prompt_tokens: z.number().optional(),
@@ -47,8 +45,7 @@ const responseSchema = z.object({
 
 export function estimateCostUsd(model: ChatModel, inputTokens: number, outputTokens: number): number {
   return (
-    (inputTokens * model.priceUsdPerMillionInputTokens +
-      outputTokens * model.priceUsdPerMillionOutputTokens) /
+    (inputTokens * model.priceUsdPerMillionInputTokens + outputTokens * model.priceUsdPerMillionOutputTokens) /
     1_000_000
   );
 }
@@ -82,20 +79,26 @@ export type DataBlockSpec = { name: string; maxBytes: number };
 /** The tokens that a provider can add to a request: the role markers and the answer schema. */
 export const REQUEST_OVERHEAD_TOKENS = 1000;
 
-export function dataBlocks(blocks: readonly (DataBlockSpec & { text: string })[], blockNames: readonly string[]): string {
+export function dataBlocks(
+  blocks: readonly (DataBlockSpec & { text: string })[],
+  blockNames: readonly string[],
+): string {
   return blocks.map((block) => dataBlock(block.name, block.text, block.maxBytes, blockNames)).join("\n\n");
 }
 
 /** The highest input token count of a system prompt and a user message made with `dataBlocks`. */
 export function maxInputTokens(systemPrompt: string, blocks: readonly DataBlockSpec[]): number {
-  const frames = blocks.reduce((sum, block) => sum + block.maxBytes + utf8Length(`<${block.name}>\n\n</${block.name}>`), 0);
+  const frames = blocks.reduce(
+    (sum, block) => sum + block.maxBytes + utf8Length(`<${block.name}>\n\n</${block.name}>`),
+    0,
+  );
   const separators = 2 * Math.max(0, blocks.length - 1);
   return (utf8Length(systemPrompt) + frames + separators) * MAX_TOKENS_PER_BYTE + REQUEST_OVERHEAD_TOKENS;
 }
 
 export async function callChatModel(
   request: ChatRequest,
-  apiKey: string
+  apiKey: string,
 ): Promise<{ content: string; usage: ChatUsage }> {
   const started = Date.now();
   const response = await fetch(OPENROUTER_CHAT_URL, {
@@ -120,9 +123,7 @@ export async function callChatModel(
 
   const json: unknown = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = z
-      .object({ error: z.object({ message: z.string() }) })
-      .safeParse(json);
+    const message = z.object({ error: z.object({ message: z.string() }) }).safeParse(json);
     const cause = message.success ? message.data.error.message : `HTTP status ${response.status}`;
     throw new Error(`The ${request.label} call failed: ${cause}`);
   }

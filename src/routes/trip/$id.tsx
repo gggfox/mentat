@@ -52,10 +52,7 @@ function TripDetailScreen() {
     toggleTripItemChecked,
   } = useTripDetail(id);
 
-  const existingItemIds = useMemo(
-    () => new Set(tripItems.map((ti) => ti.itemId)),
-    [tripItems]
-  );
+  const existingItemIds = useMemo(() => new Set(tripItems.map((ti) => ti.itemId)), [tripItems]);
 
   const [sortOption, setSortOption] = useState<SortOption | null>(null);
 
@@ -71,6 +68,8 @@ function TripDetailScreen() {
           return (a.price ?? Infinity) - (b.price ?? Infinity);
         case "price-desc":
           return (b.price ?? -Infinity) - (a.price ?? -Infinity);
+        default:
+          return 0;
       }
     });
   }, [tripItems, sortOption]);
@@ -88,14 +87,8 @@ function TripDetailScreen() {
             background: colors.background,
           }}
         >
-          <p style={{ fontSize: 18, color: colors.textSecondary }}>
-            Trip not found
-          </p>
-          <Button
-            variant="link"
-            onClick={() => navigate({ to: "/" })}
-            style={{ marginTop: 16 }}
-          >
+          <p style={{ fontSize: 18, color: colors.textSecondary }}>Trip not found</p>
+          <Button variant="link" onClick={() => navigate({ to: "/" })} style={{ marginTop: 16 }}>
             Go Back
           </Button>
         </div>
@@ -119,35 +112,25 @@ function TripDetailScreen() {
           }
         >
           <button
-            onClick={() =>
-              handleStatusChange(
-                trip.status === "completed" ? "planning" : "completed"
-              )
-            }
+            type="button"
+            onClick={() => handleStatusChange(trip.status === "completed" ? "planning" : "completed")}
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               padding: "8px 16px",
               borderRadius: 10,
-              background:
-                trip.status === "completed" ? "#22c55e20" : "transparent",
+              background: trip.status === "completed" ? "#22c55e20" : "transparent",
               border: `1px solid ${trip.status === "completed" ? "#22c55e" : colors.border}`,
               gap: 6,
             }}
           >
-            <CheckCircle2
-              size={16}
-              color={
-                trip.status === "completed" ? "#22c55e" : colors.disabled
-              }
-            />
+            <CheckCircle2 size={16} color={trip.status === "completed" ? "#22c55e" : colors.disabled} />
             <span
               style={{
                 fontSize: 13,
                 fontWeight: 700,
-                color:
-                  trip.status === "completed" ? "#22c55e" : colors.disabled,
+                color: trip.status === "completed" ? "#22c55e" : colors.disabled,
               }}
             >
               Completed
@@ -155,10 +138,7 @@ function TripDetailScreen() {
           </button>
         </ScreenHeader>
 
-        <div
-          className="scroll-area"
-          style={{ padding: 16, paddingBottom: 160 }}
-        >
+        <div className="scroll-area" style={{ padding: 16, paddingBottom: 160 }}>
           {tripItems.length === 0 ? (
             <EmptyState
               icon={ShoppingBag}
@@ -171,13 +151,10 @@ function TripDetailScreen() {
               <div className="sort-bar">
                 {SORT_OPTIONS.map((opt) => (
                   <button
+                    type="button"
                     key={opt.value}
                     className={`sort-pill${sortOption === opt.value ? " active" : ""}`}
-                    onClick={() =>
-                      setSortOption(
-                        sortOption === opt.value ? null : opt.value
-                      )
-                    }
+                    onClick={() => setSortOption(sortOption === opt.value ? null : opt.value)}
                   >
                     {opt.label}
                   </button>
@@ -190,18 +167,12 @@ function TripDetailScreen() {
                     key={ti.localId}
                     tripItem={ti}
                     tripStatus={trip.status}
-                    lastPrice={
-                      ti.item ? getLastPrice(ti.item.localId) : undefined
-                    }
+                    lastPrice={ti.item ? getLastPrice(ti.item.localId) : undefined}
                     editingPriceId={editingPriceId}
                     editingPriceValue={editingPriceValue}
                     onEditPriceStart={(localId, currentPrice) => {
                       setEditingPriceId(localId);
-                      setEditingPriceValue(
-                        currentPrice !== undefined
-                          ? currentPrice.toString()
-                          : ""
-                      );
+                      setEditingPriceValue(currentPrice !== undefined ? currentPrice.toString() : "");
                     }}
                     onEditPriceChange={setEditingPriceValue}
                     onPriceSave={handlePriceSave}
@@ -236,11 +207,7 @@ function TripDetailScreen() {
           onCreateAndAddItem={handleCreateAndAddItem}
         />
 
-        <EditItemModal
-          editing={editingContext}
-          onDismiss={() => setEditingContext(null)}
-          onSave={handleEditSave}
-        />
+        <EditItemModal editing={editingContext} onDismiss={() => setEditingContext(null)} onSave={handleEditSave} />
       </div>
     </AuthGuard>
   );

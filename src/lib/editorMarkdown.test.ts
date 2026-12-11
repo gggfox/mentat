@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  appendDiagram,
-  diagramMarkdown,
-  findDiagrams,
-  replaceDiagram,
-} from "./editorMarkdown";
+import { appendDiagram, diagramMarkdown, findDiagrams, replaceDiagram } from "./editorMarkdown";
 
 const NOTE = 'Text\n\n![Flow](mentat-file:abc "excalidraw")\n\n![Photo](mentat-file:def)';
 

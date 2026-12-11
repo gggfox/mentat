@@ -7,12 +7,7 @@ import type { Id } from "./_generated/dataModel";
 import { ErrorMessage, Role } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { UsageKind } from "./library/usage";
-import {
-  MAX_PROPOSALS_PER_RUN,
-  ProposalStatus,
-  REVIEW_DAILY_BUDGET_USD,
-  RunStatus,
-} from "./review/proposalRules";
+import { MAX_PROPOSALS_PER_RUN, ProposalStatus, REVIEW_DAILY_BUDGET_USD, RunStatus } from "./review/proposalRules";
 import { FACT_TAG_MODEL, maxRunCostUsd, PROPOSAL_MODEL } from "./review/proposals";
 import schema from "./schema";
 
@@ -58,9 +53,9 @@ beforeEach(() => {
             total_tokens: 1100,
             cost: isProposal ? 0.01 : 0.001,
           },
-        })
+        }),
       );
-    })
+    }),
   );
 });
 afterEach(() => {
@@ -107,7 +102,7 @@ async function addSpend(t: Test, costUsd: number, kind: UsageKind = UsageKind.Fa
       embedMs: 0,
       totalMs: 0,
       chunkCount: 0,
-    })
+    }),
   );
 }
 
@@ -123,9 +118,7 @@ describe("factProposals.make", () => {
   it("refuses a member, because the LLM costs money", async () => {
     const { t, member } = await setup();
     const documentId = await insertDocument(t);
-    await expect(member.mutation(api.factProposals.make, { documentId })).rejects.toThrow(
-      ErrorMessage.NotAuthorized
-    );
+    await expect(member.mutation(api.factProposals.make, { documentId })).rejects.toThrow(ErrorMessage.NotAuthorized);
   });
 
   it("saves at most four proposals of one run and records a Usage event", async () => {
@@ -141,7 +134,7 @@ describe("factProposals.make", () => {
     expect(requests[0].model).toBe(PROPOSAL_MODEL.model);
     expect(requests[0]).not.toHaveProperty("temperature");
     expect(await usageEvents(t)).toContainEqual(
-      expect.objectContaining({ kind: UsageKind.FactProposals, documentId, costUsd: 0.01 })
+      expect.objectContaining({ kind: UsageKind.FactProposals, documentId, costUsd: 0.01 }),
     );
   });
 
@@ -182,10 +175,7 @@ describe("factProposals.make", () => {
     const { proposals } = await admin.query(api.factProposals.forDocument, { documentId });
     expect(proposals[0].tags).toEqual(["consensus", "raft"]);
     expect(requests.map((r) => r.model)).toEqual([PROPOSAL_MODEL.model, FACT_TAG_MODEL.model]);
-    expect((await usageEvents(t)).map((e) => e.kind)).toEqual([
-      UsageKind.FactProposals,
-      UsageKind.FactTagging,
-    ]);
+    expect((await usageEvents(t)).map((e) => e.kind)).toEqual([UsageKind.FactProposals, UsageKind.FactTagging]);
   });
 
   it.each([
@@ -224,7 +214,7 @@ describe("factProposals.make", () => {
     const documentId = await insertDocument(t);
     await admin.mutation(api.factProposals.make, { documentId });
     await expect(admin.mutation(api.factProposals.make, { documentId })).rejects.toThrow(
-      ErrorMessage.ProposalRunInProgress
+      ErrorMessage.ProposalRunInProgress,
     );
   });
 });
@@ -236,7 +226,7 @@ describe("the daily review budget", () => {
     await addSpend(t, REVIEW_DAILY_BUDGET_USD - maxRunCostUsd() / 2);
 
     await expect(admin.mutation(api.factProposals.make, { documentId })).rejects.toThrow(
-      ErrorMessage.ReviewBudgetUsedUp
+      ErrorMessage.ReviewBudgetUsedUp,
     );
     const { budget } = await admin.query(api.factProposals.forDocument, { documentId });
     expect(budget.canRun).toBe(false);
@@ -264,7 +254,7 @@ describe("the daily review budget", () => {
 
     await admin.mutation(api.factProposals.make, { documentId: first });
     await expect(admin.mutation(api.factProposals.make, { documentId: second })).rejects.toThrow(
-      ErrorMessage.ReviewBudgetUsedUp
+      ErrorMessage.ReviewBudgetUsedUp,
     );
   });
 
@@ -299,22 +289,22 @@ describe("accept, reject and flag", () => {
 
     const fact = await t.run((ctx) => ctx.db.get(factId));
     expect(fact).toEqual(
-      expect.objectContaining({ front: "Edited front", back: "Edited back", documentId, quote: proposal.quote })
+      expect.objectContaining({ front: "Edited front", back: "Edited back", documentId, quote: proposal.quote }),
     );
     const stored = await t.run((ctx) => ctx.db.get(proposal._id));
     expect(stored).toEqual(
-      expect.objectContaining({ status: ProposalStatus.Accepted, factId, front: "What is a quorum?" })
+      expect.objectContaining({ status: ProposalStatus.Accepted, factId, front: "What is a quorum?" }),
     );
     expect(await t.run((ctx) => ctx.db.query("cards").collect())).toHaveLength(1);
     await expect(
-      admin.mutation(api.factProposals.accept, { id: proposal._id, front: "a", back: "b", tags: ["x"] })
+      admin.mutation(api.factProposals.accept, { id: proposal._id, front: "a", back: "b", tags: ["x"] }),
     ).rejects.toThrow(ErrorMessage.ProposalNotOpen);
   });
 
   it("keeps a Flagged proposal with its reason, also after the Document is deleted", async () => {
     const { t, admin, documentId, proposal } = await oneProposal();
     await expect(admin.mutation(api.factProposals.flag, { id: proposal._id, reason: "  " })).rejects.toThrow(
-      ErrorMessage.FlagReasonRequired
+      ErrorMessage.FlagReasonRequired,
     );
 
     await admin.mutation(api.factProposals.flag, { id: proposal._id, reason: "Hallucination" });

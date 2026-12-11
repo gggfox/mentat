@@ -8,12 +8,7 @@ interface ScreenHeaderProps {
   children?: React.ReactNode;
 }
 
-export function ScreenHeader({
-  title,
-  subtitle,
-  left,
-  children,
-}: Readonly<ScreenHeaderProps>) {
+export function ScreenHeader({ title, subtitle, left, children }: Readonly<ScreenHeaderProps>) {
   const { colors } = useTheme();
 
   return (

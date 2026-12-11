@@ -1,12 +1,6 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import {
-  internalQuery,
-  mutation,
-  query,
-  type MutationCtx,
-  type QueryCtx,
-} from "./_generated/server";
+import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import { CardDirection } from "./review/fact";
 import { toFactView } from "./facts";
@@ -20,11 +14,7 @@ const MAX_DAY_LENGTH_MS = 25 * 60 * 60 * 1000;
 
 type State = (typeof ScheduleState)[keyof typeof ScheduleState];
 
-async function getOwnCard(
-  ctx: QueryCtx | MutationCtx,
-  userId: string,
-  id: Id<"cards">
-): Promise<Doc<"cards">> {
+async function getOwnCard(ctx: QueryCtx | MutationCtx, userId: string, id: Id<"cards">): Promise<Doc<"cards">> {
   const card = await ctx.db.get(id);
   if (card?.userId !== userId) throw new Error(ErrorMessage.CardNotFound);
   return card;
@@ -83,22 +73,12 @@ export const reset = mutation({
   },
 });
 
-function queueCards(
-  ctx: QueryCtx,
-  userId: string,
-  state: State,
-  now: number,
-  limit: number
-) {
+function queueCards(ctx: QueryCtx, userId: string, state: State, now: number, limit: number) {
   if (limit <= 0) return Promise.resolve([]);
   return ctx.db
     .query("cards")
     .withIndex("by_userId_and_paused_and_state_and_dueAt", (q) =>
-      q
-        .eq("userId", userId)
-        .eq("paused", false)
-        .eq("schedule.state", state)
-        .lte("schedule.dueAt", now)
+      q.eq("userId", userId).eq("paused", false).eq("schedule.state", state).lte("schedule.dueAt", now),
     )
     .take(limit);
 }
@@ -111,9 +91,7 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
 
   const reviewsToday = await ctx.db
     .query("reviews")
-    .withIndex("by_userId_and_reviewedAt", (q) =>
-      q.eq("userId", userId).gte("reviewedAt", dayStart)
-    )
+    .withIndex("by_userId_and_reviewedAt", (q) => q.eq("userId", userId).gte("reviewedAt", dayStart))
     .collect();
   const startedNew = new Set<Id<"cards">>();
   for (const review of reviewsToday) {
@@ -124,20 +102,14 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
     if (!startedNew.has(review.cardId)) startedDue.add(review.cardId);
   }
 
-  const newCards = await queueCards(
-    ctx,
-    userId,
-    ScheduleState.New,
-    now,
-    NEW_CARDS_PER_DAY - startedNew.size
-  );
+  const newCards = await queueCards(ctx, userId, ScheduleState.New, now, NEW_CARDS_PER_DAY - startedNew.size);
 
   const candidateLimit = DUE_CARDS_PER_DAY + NEW_CARDS_PER_DAY;
   const candidates = (
     await Promise.all(
-      [ScheduleState.Learning, ScheduleState.Review, ScheduleState.Relearning].map(
-        (state) => queueCards(ctx, userId, state, now, candidateLimit)
-      )
+      [ScheduleState.Learning, ScheduleState.Review, ScheduleState.Relearning].map((state) =>
+        queueCards(ctx, userId, state, now, candidateLimit),
+      ),
     )
   )
     .flat()
@@ -200,8 +172,7 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
  */
 export const due = query({
   args: { dayStart: v.number() },
-  handler: async (ctx, { dayStart }) =>
-    await loadQueue(ctx, await requireUser(ctx), dayStart),
+  handler: async (ctx, { dayStart }) => await loadQueue(ctx, await requireUser(ctx), dayStart),
 });
 
 export const MAX_DUE_CARDS = 100;
@@ -224,7 +195,7 @@ export const listDueForUser = internalQuery({
           answer: card.answer,
           fact: fact ? await toFactView(ctx, fact) : null,
         };
-      })
+      }),
     );
   },
 });

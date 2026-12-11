@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  buildTagMessages,
-  callTagModel,
-  estimateTagCostUsd,
-  parseTagSelection,
-  TAG_MODEL_CONFIG,
-} from "./selectTags";
+import { buildTagMessages, callTagModel, estimateTagCostUsd, parseTagSelection, TAG_MODEL_CONFIG } from "./selectTags";
 import { TagError } from "./tag";
 
 afterEach(() => {
@@ -19,20 +13,14 @@ describe("parseTagSelection", () => {
 
   it("refuses zero Tags, more than five Tags, and a repeated Tag", () => {
     expect(() => parseTagSelection('{"tags":[]}')).toThrow(TagError.TooFewTags);
-    expect(() => parseTagSelection('{"tags":["a","b","c","d","e","f"]}')).toThrow(
-      TagError.TooManyTags
-    );
-    expect(() => parseTagSelection('{"tags":["rag","Rag"]}')).toThrow(
-      TagError.RepeatedTag
-    );
+    expect(() => parseTagSelection('{"tags":["a","b","c","d","e","f"]}')).toThrow(TagError.TooManyTags);
+    expect(() => parseTagSelection('{"tags":["rag","Rag"]}')).toThrow(TagError.RepeatedTag);
   });
 
   it("refuses an answer that is not JSON or does not match the schema", () => {
     expect(() => parseTagSelection("rag, search")).toThrow("not valid JSON");
     expect(() => parseTagSelection('{"labels":["rag"]}')).toThrow("schema");
-    expect(() => parseTagSelection(`{"tags":[${'"x",'.repeat(20)}"y"]}`)).toThrow(
-      "schema"
-    );
+    expect(() => parseTagSelection(`{"tags":[${'"x",'.repeat(20)}"y"]}`)).toThrow("schema");
   });
 });
 
@@ -67,15 +55,12 @@ describe("callTagModel", () => {
           JSON.stringify({
             choices: [{ message: { content: '{"tags":["rag"]}' } }],
             usage: { prompt_tokens: 100, completion_tokens: 10, total_tokens: 110 },
-          })
-        )
+          }),
+        ),
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await callTagModel(
-      { title: "T", text: "Text", existingTags: [] },
-      "key"
-    );
+    const result = await callTagModel({ title: "T", text: "Text", existingTags: [] }, "key");
 
     const [url, init] = fetchMock.mock.calls[0];
     const body = JSON.parse(init.body as string);
@@ -101,9 +86,9 @@ describe("callTagModel", () => {
             JSON.stringify({
               choices: [{ message: { content: "{}" } }],
               usage: { total_tokens: 5, cost: 0.001 },
-            })
-          )
-      )
+            }),
+          ),
+      ),
     );
     const { usage } = await callTagModel({ title: "", text: "", existingTags: [] }, "k");
     expect(usage).toMatchObject({ costUsd: 0.001, costIsEstimate: false });
@@ -116,11 +101,9 @@ describe("callTagModel", () => {
         async () =>
           new Response(JSON.stringify({ error: { message: "No credit" } }), {
             status: 402,
-          })
-      )
+          }),
+      ),
     );
-    await expect(
-      callTagModel({ title: "", text: "", existingTags: [] }, "k")
-    ).rejects.toThrow("No credit");
+    await expect(callTagModel({ title: "", text: "", existingTags: [] }, "k")).rejects.toThrow("No credit");
   });
 });

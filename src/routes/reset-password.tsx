@@ -12,11 +12,7 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function SuccessMessage() {
-  return (
-    <div className="auth-success">
-      You can now sign in with your new password.
-    </div>
-  );
+  return <div className="auth-success">You can now sign in with your new password.</div>;
 }
 
 function InvalidTokenMessage() {
@@ -32,9 +28,7 @@ function ResetPasswordPage() {
   const { token, error: urlError } = Route.useSearch();
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState(
-    urlError === "INVALID_TOKEN" ? "This reset link is invalid or has expired." : "",
-  );
+  const [error, setError] = useState(urlError === "INVALID_TOKEN" ? "This reset link is invalid or has expired." : "");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -113,22 +107,21 @@ function ResetPasswordPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1 className="auth-title">
-          {success ? "Password reset" : "Set new password"}
-        </h1>
+        <h1 className="auth-title">{success ? "Password reset" : "Set new password"}</h1>
         <p className="auth-subtitle">
-          {success
-            ? "Your password has been updated. Redirecting..."
-            : "Enter your new password below"}
+          {success ? "Your password has been updated. Redirecting..." : "Enter your new password below"}
         </p>
 
-        {error && <div className="auth-error" role="alert">{error}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
+          </div>
+        )}
 
         {renderBody()}
 
         <p className="auth-footer">
-          Back to{" "}
-          <Link to="/sign-in">Sign in</Link>
+          Back to <Link to="/sign-in">Sign in</Link>
         </p>
       </div>
     </div>

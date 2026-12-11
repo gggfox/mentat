@@ -34,29 +34,23 @@ type PlayerResponse = {
   };
 };
 
-export async function fetchYoutubeTranscript(
-  videoId: string
-): Promise<YoutubeTranscript> {
+export async function fetchYoutubeTranscript(videoId: string): Promise<YoutubeTranscript> {
   const player = JSON.parse(
-    await fetchLimited(
-      PLAYER_URL,
-      YOUTUBE_CONFIG.maxPlayerBytes,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "User-Agent": USER_AGENT },
-        body: JSON.stringify({
-          context: {
-            client: {
-              clientName: "ANDROID",
-              clientVersion: CLIENT_VERSION,
-              androidSdkVersion: 34,
-              hl: PREFERRED_LANGUAGE,
-            },
+    await fetchLimited(PLAYER_URL, YOUTUBE_CONFIG.maxPlayerBytes, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": USER_AGENT },
+      body: JSON.stringify({
+        context: {
+          client: {
+            clientName: "ANDROID",
+            clientVersion: CLIENT_VERSION,
+            androidSdkVersion: 34,
+            hl: PREFERRED_LANGUAGE,
           },
-          videoId,
-        }),
-      }
-    )
+        },
+        videoId,
+      }),
+    }),
   ) as PlayerResponse;
 
   const status = player.playabilityStatus?.status;
@@ -64,16 +58,12 @@ export async function fetchYoutubeTranscript(
     const reason = player.playabilityStatus?.reason;
     throw new Error(`YouTube does not give this video. ${reason ?? status}`);
   }
-  const track = pickTrack(
-    player.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? []
-  );
+  const track = pickTrack(player.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? []);
   if (!track) throw new Error("The video has no transcript.");
 
-  const xml = await fetchLimited(
-    track.baseUrl,
-    YOUTUBE_CONFIG.maxCaptionBytes,
-    { headers: { "User-Agent": USER_AGENT } }
-  );
+  const xml = await fetchLimited(track.baseUrl, YOUTUBE_CONFIG.maxCaptionBytes, {
+    headers: { "User-Agent": USER_AGENT },
+  });
   const cues = parseCaptionXml(xml);
   if (cues.length === 0) throw new Error("The video has no transcript.");
 
@@ -85,11 +75,7 @@ export async function fetchYoutubeTranscript(
   };
 }
 
-async function fetchLimited(
-  url: string,
-  maxBytes: number,
-  init: RequestInit
-): Promise<string> {
+async function fetchLimited(url: string, maxBytes: number, init: RequestInit): Promise<string> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -98,9 +84,7 @@ async function fetchLimited(
     });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
-      throw new Error(
-        `YouTube did not answer in ${YOUTUBE_CONFIG.fetchTimeoutMs / 1000} seconds.`
-      );
+      throw new Error(`YouTube did not answer in ${YOUTUBE_CONFIG.fetchTimeoutMs / 1000} seconds.`);
     }
     const cause = error instanceof Error ? error.message : String(error);
     throw new Error(`The app could not connect to YouTube: ${cause}`);
@@ -126,17 +110,13 @@ async function fetchLimited(
     parts.push(value);
   }
   const decoder = new TextDecoder();
-  return (
-    parts.map((part) => decoder.decode(part, { stream: true })).join("") +
-    decoder.decode()
-  );
+  return parts.map((part) => decoder.decode(part, { stream: true })).join("") + decoder.decode();
 }
 
 export function pickTrack(tracks: CaptionTrack[]): CaptionTrack | null {
   const usable = tracks.filter((track) => track.baseUrl);
   const rank = (track: CaptionTrack) =>
-    (track.kind === "asr" ? 2 : 0) +
-    (track.languageCode?.startsWith(PREFERRED_LANGUAGE) ? 0 : 1);
+    (track.kind === "asr" ? 2 : 0) + (track.languageCode?.startsWith(PREFERRED_LANGUAGE) ? 0 : 1);
   return [...usable].sort((a, b) => rank(a) - rank(b))[0] ?? null;
 }
 
@@ -152,13 +132,8 @@ const ENTITIES: Record<string, string> = {
 function decodeEntities(text: string): string {
   return text.replace(/&(#x?[0-9a-fA-F]+|[a-z]+);/g, (whole, body: string) => {
     if (body.startsWith("#")) {
-      const code =
-        body[1] === "x" || body[1] === "X"
-          ? parseInt(body.slice(2), 16)
-          : parseInt(body.slice(1), 10);
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
-        ? String.fromCodePoint(code)
-        : whole;
+      const code = body[1] === "x" || body[1] === "X" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     }
     return ENTITIES[body] ?? whole;
   });
@@ -184,14 +159,12 @@ export function parseChapters(description: string): Chapter[] {
   for (const line of description.split("\n")) {
     const match = CHAPTER_LINE.exec(line);
     if (!match) continue;
-    const startSeconds =
-      Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+    const startSeconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
     const last = chapters[chapters.length - 1];
     if (last && startSeconds <= last.startSeconds) break;
     chapters.push({ startSeconds, title: match[4].slice(0, 200) });
   }
-  const valid =
-    chapters.length >= YOUTUBE_CONFIG.minChapters && chapters[0].startSeconds === 0;
+  const valid = chapters.length >= YOUTUBE_CONFIG.minChapters && chapters[0].startSeconds === 0;
   return valid ? chapters : [];
 }
 
@@ -234,9 +207,7 @@ export function buildTranscriptText(cues: Cue[], chapters: Chapter[]): string {
   const blocks: string[] = [];
   for (const section of sections) {
     const inSection = cues.filter(
-      (cue) =>
-        cue.startSeconds >= section.startSeconds &&
-        cue.startSeconds < section.endSeconds
+      (cue) => cue.startSeconds >= section.startSeconds && cue.startSeconds < section.endSeconds,
     );
     if (inSection.length === 0) continue;
     blocks.push(`## ${section.heading}`, ...paragraphs(inSection));
@@ -278,8 +249,7 @@ export function stripTimeMarkers(chunkText: string): {
     .map((paragraph) => {
       const match = TIME_MARKER.exec(paragraph);
       if (!match) return paragraph;
-      startSeconds ??=
-        Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+      startSeconds ??= Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
       return paragraph.slice(match[0].length);
     })
     .join("\n\n");

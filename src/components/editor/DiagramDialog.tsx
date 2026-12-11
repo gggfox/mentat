@@ -27,10 +27,7 @@ export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: 
   const [alt, setAlt] = useState(diagram?.alt.replace(/\|\d+\.\d{2}$/, "") ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const initialData = useMemo(
-    () => (diagram ? loadScene(diagram, resolveUrl) : null),
-    [diagram, resolveUrl]
-  );
+  const initialData = useMemo(() => (diagram ? loadScene(diagram, resolveUrl) : null), [diagram, resolveUrl]);
 
   const handleSave = async () => {
     if (!excalidraw) return;
@@ -72,7 +69,11 @@ export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: 
           Save
         </Button>
       </div>
-      {error && <p className="diagram-dialog-error" role="alert">{error}</p>}
+      {error && (
+        <p className="diagram-dialog-error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="diagram-dialog-canvas">
         <Excalidraw
           excalidrawAPI={setExcalidraw}

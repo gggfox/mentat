@@ -73,7 +73,7 @@ describe("reviews.streak", () => {
         grade: Grade.Good,
         reviewedAt: NOW,
         stateBefore: ScheduleState.New,
-      })
+      }),
     );
     const user = t.withIdentity({ subject: "user" });
     expect(await user.query(api.reviews.streak, { tzOffsetMinutes: 0 })).toBe(0);

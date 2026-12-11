@@ -14,8 +14,7 @@ type FieldProps = {
   fieldStyle?: React.CSSProperties;
 };
 
-type InputProps = React.InputHTMLAttributes<HTMLInputElement> &
-  FieldProps & { ref?: React.Ref<HTMLInputElement> };
+type InputProps = React.InputHTMLAttributes<HTMLInputElement> & FieldProps & { ref?: React.Ref<HTMLInputElement> };
 
 /** A one-line text box in the app style. */
 export function Input({
@@ -33,7 +32,7 @@ export function Input({
         leading != null && "has-leading",
         trailing != null && "has-trailing",
         invalid && "invalid",
-        fieldClassName
+        fieldClassName,
       )}
       style={fieldStyle}
     >
@@ -50,17 +49,9 @@ type TextAreaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement> &
   };
 
 /** A text box for more than one line, in the app style. */
-export function TextArea({
-  invalid = false,
-  fieldClassName,
-  fieldStyle,
-  ...rest
-}: Readonly<TextAreaProps>) {
+export function TextArea({ invalid = false, fieldClassName, fieldStyle, ...rest }: Readonly<TextAreaProps>) {
   return (
-    <div
-      className={cx("ui-field", invalid && "invalid", fieldClassName)}
-      style={fieldStyle}
-    >
+    <div className={cx("ui-field", invalid && "invalid", fieldClassName)} style={fieldStyle}>
       <textarea aria-invalid={invalid || undefined} {...rest} />
     </div>
   );

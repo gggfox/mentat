@@ -3,12 +3,7 @@ import { Pause, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { MarkdownView } from "@/components/editor/MarkdownView";
 import { MultipleChoiceBody } from "./MultipleChoiceBody";
-import {
-  GRADE_BUTTONS,
-  isTypingTarget,
-  reviewKeyAction,
-  type QueueCard,
-} from "@/lib/review";
+import { GRADE_BUTTONS, isTypingTarget, reviewKeyAction, type QueueCard } from "@/lib/review";
 import type { Grade } from "../../../convex/review/validators";
 
 type CardViewProps = {
@@ -81,23 +76,11 @@ function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
 }
 
 /** One Card. The Back shows after a tap or a key press. Render it with `key={cardId}`. */
-export function CardView({
-  card,
-  busy,
-  onGrade,
-  onPause,
-  onReset,
-  onDeleteFact,
-}: Readonly<CardViewProps>) {
+export function CardView({ card, busy, onGrade, onPause, onReset, onDeleteFact }: Readonly<CardViewProps>) {
   return (
     <div className="review-card">
       {card.multipleChoice ? (
-        <MultipleChoiceBody
-          card={card}
-          multipleChoice={card.multipleChoice}
-          busy={busy}
-          onGrade={onGrade}
-        />
+        <MultipleChoiceBody card={card} multipleChoice={card.multipleChoice} busy={busy} onGrade={onGrade} />
       ) : (
         <BasicBody card={card} busy={busy} onGrade={onGrade} />
       )}

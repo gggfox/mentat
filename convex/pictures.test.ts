@@ -51,9 +51,7 @@ describe("pictures.save", () => {
 
   it("deletes a file with a type that is not allowed", async () => {
     const { t, admin } = await setup();
-    const storageId = await t.run((ctx) =>
-      ctx.storage.store(new Blob(["x"], { type: "application/pdf" }))
-    );
+    const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["x"], { type: "application/pdf" })));
     const result = await admin.mutation(api.pictures.save, { storageId });
     expect(result.error).toContain("PNG");
     expect(await t.run((ctx) => ctx.storage.getUrl(storageId))).toBeNull();
@@ -61,9 +59,7 @@ describe("pictures.save", () => {
 
   it("deletes a file that is too large", async () => {
     const { t, admin } = await setup();
-    const storageId = await t.run((ctx) =>
-      ctx.storage.store(png(PICTURE_CONFIG.maxImageBytes + 1))
-    );
+    const storageId = await t.run((ctx) => ctx.storage.store(png(PICTURE_CONFIG.maxImageBytes + 1)));
     const result = await admin.mutation(api.pictures.save, { storageId });
     expect(result.error).toContain("5 MB");
     expect(await t.run((ctx) => ctx.storage.getUrl(storageId))).toBeNull();
@@ -72,9 +68,7 @@ describe("pictures.save", () => {
   it("refuses a member", async () => {
     const { t } = await setup();
     const storageId = await t.run((ctx) => ctx.storage.store(png()));
-    await expect(
-      t.withIdentity({ subject: "member" }).mutation(api.pictures.save, { storageId })
-    ).rejects.toThrow();
+    await expect(t.withIdentity({ subject: "member" }).mutation(api.pictures.save, { storageId })).rejects.toThrow();
   });
 });
 
@@ -110,16 +104,17 @@ describe("picturesDescribe.describe", () => {
     const storageId = await t.run((ctx) => ctx.storage.store(png()));
     const { documentId } = await admin.mutation(api.pictures.save, { storageId });
     if (!documentId) throw new Error("no Document");
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json(answer)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(answer)),
+    );
 
     await t.action(internal.picturesDescribe.describe, { documentId });
 
     const document = await t.run((ctx) => ctx.db.get(documentId));
     expect(document?.title).toBe("Flow");
     expect(document?.textFileId).toBeDefined();
-    const text = await t.run(async (ctx) =>
-      (await ctx.storage.get(document!.textFileId!))?.text()
-    );
+    const text = await t.run(async (ctx) => (await ctx.storage.get(document!.textFileId!))?.text());
     expect(text).toContain("Box A points to box B.");
     const events = await t.run((ctx) => ctx.db.query("usageEvents").collect());
     expect(events).toHaveLength(1);
@@ -143,8 +138,8 @@ describe("picturesDescribe.describe", () => {
       vi.fn(async (url: string) =>
         url.includes("openrouter")
           ? Response.json(answer)
-          : new Response(new Uint8Array(3), { headers: { "content-type": "image/png" } })
-      )
+          : new Response(new Uint8Array(3), { headers: { "content-type": "image/png" } }),
+      ),
     );
 
     await t.action(internal.picturesDescribe.describe, { documentId });
@@ -159,9 +154,7 @@ describe("picturesDescribe.describe", () => {
     const { documentId } = await admin.mutation(api.documents.save, {
       url: "https://example.com/a.png",
     });
-    const fetchMock = vi.fn(
-      async () => new Response("<html>", { headers: { "content-type": "text/html" } })
-    );
+    const fetchMock = vi.fn(async () => new Response("<html>", { headers: { "content-type": "text/html" } }));
     vi.stubGlobal("fetch", fetchMock);
 
     await t.action(internal.picturesDescribe.describe, { documentId });

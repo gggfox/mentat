@@ -15,10 +15,7 @@ export function defineTool<Shape extends z.ZodRawShape>(tool: {
   name: string;
   description: string;
   inputSchema: Shape;
-  run: (
-    args: z.infer<z.ZodObject<Shape>>,
-    context: McpToolContext
-  ) => Promise<unknown>;
+  run: (args: z.infer<z.ZodObject<Shape>>, context: McpToolContext) => Promise<unknown>;
 }): McpTool {
   return {
     name: tool.name,
@@ -33,12 +30,10 @@ export function defineTool<Shape extends z.ZodRawShape>(tool: {
           content: [
             {
               type: "text",
-              text: JSON.stringify(
-                await tool.run(schema.parse(args), context)
-              ),
+              text: JSON.stringify(await tool.run(schema.parse(args), context)),
             },
           ],
-        })
+        }),
       );
     },
   };

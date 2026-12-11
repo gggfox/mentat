@@ -16,7 +16,8 @@ const ALLOWED = new Set([
   "tests/envReads.test.ts",
 ]);
 
-const ENV_READ = /\bprocess\s*(\.\s*env\b|\[\s*["'`]env["'`]\s*\])|\bimport\.meta\.env\b|\{[^}]*\benv\b[^}]*\}\s*=\s*process\b/;
+const ENV_READ =
+  /\bprocess\s*(\.\s*env\b|\[\s*["'`]env["'`]\s*\])|\bimport\.meta\.env\b|\{[^}]*\benv\b[^}]*\}\s*=\s*process\b/;
 
 function codeFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

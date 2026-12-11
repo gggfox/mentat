@@ -34,7 +34,7 @@ export const select = internalAction({
           text: (await blob.text()).slice(0, TAG_MODEL_CONFIG.maxTextLength),
           existingTags: document.existingTags,
         },
-        openRouterKey()
+        openRouterKey(),
       );
       await ctx.runMutation(internal.usage.record, {
         userId: document.userId,
@@ -70,10 +70,7 @@ export const getForTagging = internalQuery({
     const document = await ctx.db.get(documentId);
     if (!document?.textFileId) return null;
     if ((await getRole(ctx, document.userId)) !== Role.Admin) return null;
-    const [tags, existing] = await Promise.all([
-      getDocumentTags(ctx, documentId),
-      listUserTags(ctx, document.userId),
-    ]);
+    const [tags, existing] = await Promise.all([getDocumentTags(ctx, documentId), listUserTags(ctx, document.userId)]);
     return {
       userId: document.userId,
       title: document.title ?? document.url,

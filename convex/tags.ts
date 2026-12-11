@@ -16,10 +16,7 @@ import {
 export type TagSummary = { _id: Id<"tags">; name: string };
 
 /** Gets the Tags of a Document in order, the most relevant Tag first. */
-export async function getDocumentTags(
-  ctx: QueryCtx,
-  documentId: Id<"documents">
-): Promise<TagSummary[]> {
+export async function getDocumentTags(ctx: QueryCtx, documentId: Id<"documents">): Promise<TagSummary[]> {
   const links = await ctx.db
     .query("documentTags")
     .withIndex("by_documentId_and_position", (q) => q.eq("documentId", documentId))
@@ -36,7 +33,7 @@ async function writeDocumentTags(
   ctx: MutationCtx,
   userId: string,
   documentId: Id<"documents">,
-  tagIds: readonly Id<"tags">[]
+  tagIds: readonly Id<"tags">[],
 ): Promise<void> {
   await deleteDocumentTags(ctx, documentId);
   for (const [position, tagId] of tagIds.entries()) {
@@ -45,10 +42,7 @@ async function writeDocumentTags(
 }
 
 /** Removes all Tags from a Document. The Tags stay in the Tag list of the user. */
-export async function deleteDocumentTags(
-  ctx: MutationCtx,
-  documentId: Id<"documents">
-): Promise<void> {
+export async function deleteDocumentTags(ctx: MutationCtx, documentId: Id<"documents">): Promise<void> {
   const links = await ctx.db
     .query("documentTags")
     .withIndex("by_documentId_and_position", (q) => q.eq("documentId", documentId))
@@ -57,10 +51,7 @@ export async function deleteDocumentTags(
 }
 
 /** Gets the Tag names of a Fact in order, the most relevant Tag first. */
-export async function getFactTagNames(
-  ctx: QueryCtx,
-  factId: Id<"facts">
-): Promise<string[]> {
+export async function getFactTagNames(ctx: QueryCtx, factId: Id<"facts">): Promise<string[]> {
   const links = await ctx.db
     .query("factTags")
     .withIndex("by_factId_and_position", (q) => q.eq("factId", factId))
@@ -85,7 +76,7 @@ async function writeFactTags(
   ctx: MutationCtx,
   userId: string,
   factId: Id<"facts">,
-  tagIds: readonly Id<"tags">[]
+  tagIds: readonly Id<"tags">[],
 ): Promise<void> {
   await deleteFactTags(ctx, factId);
   for (const [position, tagId] of tagIds.entries()) {
@@ -105,17 +96,13 @@ export async function setFactTagNames(
   ctx: MutationCtx,
   userId: string,
   factId: Id<"facts">,
-  names: readonly string[]
+  names: readonly string[],
 ): Promise<void> {
   const tagIds = await getOrCreateTagIds(ctx, userId, parseTagNames(names));
   await writeFactTags(ctx, userId, factId, tagIds);
 }
 
-async function getOrCreateTagIds(
-  ctx: MutationCtx,
-  userId: string,
-  names: readonly string[]
-): Promise<Id<"tags">[]> {
+async function getOrCreateTagIds(ctx: MutationCtx, userId: string, names: readonly string[]): Promise<Id<"tags">[]> {
   const tagIds: Id<"tags">[] = [];
   for (const name of names) {
     const key = tagKey(name);
@@ -135,10 +122,7 @@ async function getOrCreateTagIds(
 }
 
 /** Gets the Tags of a user, in the order of their keys. */
-export async function listUserTags(
-  ctx: QueryCtx,
-  userId: string
-): Promise<TagSummary[]> {
+export async function listUserTags(ctx: QueryCtx, userId: string): Promise<TagSummary[]> {
   const tags = await ctx.db
     .query("tags")
     .withIndex("by_userId_and_key", (q) => q.eq("userId", userId))
@@ -155,7 +139,7 @@ export async function setDocumentTagNames(
   ctx: MutationCtx,
   userId: string,
   documentId: Id<"documents">,
-  names: readonly string[]
+  names: readonly string[],
 ): Promise<{ before: string[]; after: string[] }> {
   const parsed = parseTagNames(names);
   const before = (await getDocumentTags(ctx, documentId)).map((tag) => tag.name);
@@ -217,12 +201,7 @@ export const merge = mutation({
 
       for (const link of links) {
         const tagIds = (await getDocumentTags(ctx, link.documentId)).map((tag) => tag._id);
-        await writeDocumentTags(
-          ctx,
-          userId,
-          link.documentId,
-          mergeTagList(tagIds, from, into)
-        );
+        await writeDocumentTags(ctx, userId, link.documentId, mergeTagList(tagIds, from, into));
       }
       for (const link of factLinks) {
         const tagIds = await getFactTagIds(ctx, link.factId);

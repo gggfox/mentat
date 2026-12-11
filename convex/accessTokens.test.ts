@@ -3,11 +3,7 @@
 import { convexTest } from "convex-test";
 import { describe, expect, it } from "vitest";
 import { api, internal } from "./_generated/api";
-import {
-  ACCESS_TOKEN_CONFIG,
-  generateAccessToken,
-  hashAccessToken,
-} from "./accessTokens";
+import { ACCESS_TOKEN_CONFIG, generateAccessToken, hashAccessToken } from "./accessTokens";
 import { ErrorMessage, Role } from "./lib";
 import schema from "./schema";
 
@@ -61,16 +57,16 @@ describe("accessTokens.create", () => {
 
   it("refuses a member", async () => {
     const { member } = await setup();
-    await expect(
-      member.action(api.accessTokens.create, { name: "Laptop" })
-    ).rejects.toThrow(ErrorMessage.NotAuthorized);
+    await expect(member.action(api.accessTokens.create, { name: "Laptop" })).rejects.toThrow(
+      ErrorMessage.NotAuthorized,
+    );
   });
 
   it("refuses an empty name", async () => {
     const { admin } = await setup();
-    await expect(
-      admin.action(api.accessTokens.create, { name: "   " })
-    ).rejects.toThrow(ErrorMessage.AccessTokenNameRequired);
+    await expect(admin.action(api.accessTokens.create, { name: "   " })).rejects.toThrow(
+      ErrorMessage.AccessTokenNameRequired,
+    );
   });
 
   it("refuses more than the maximum count of tokens", async () => {
@@ -78,9 +74,9 @@ describe("accessTokens.create", () => {
     for (let i = 0; i < ACCESS_TOKEN_CONFIG.maxPerUser; i++) {
       await admin.action(api.accessTokens.create, { name: `Token ${i}` });
     }
-    await expect(
-      admin.action(api.accessTokens.create, { name: "One more" })
-    ).rejects.toThrow(ErrorMessage.TooManyAccessTokens);
+    await expect(admin.action(api.accessTokens.create, { name: "One more" })).rejects.toThrow(
+      ErrorMessage.TooManyAccessTokens,
+    );
   });
 });
 
@@ -125,9 +121,7 @@ describe("accessTokens.revoke", () => {
     const { id } = await otherAdmin.action(api.accessTokens.create, {
       name: "Theirs",
     });
-    await expect(
-      admin.mutation(api.accessTokens.revoke, { id })
-    ).rejects.toThrow(ErrorMessage.AccessTokenNotFound);
+    await expect(admin.mutation(api.accessTokens.revoke, { id })).rejects.toThrow(ErrorMessage.AccessTokenNotFound);
   });
 });
 

@@ -21,8 +21,8 @@ describe("PDF reading", () => {
         [
           { title: "Start", page: 0 },
           { title: "Middle", page: 2 },
-        ]
-      )
+        ],
+      ),
     );
     expect(await readOutline(pdf)).toEqual([
       { title: "Start", startPage: 0 },
@@ -36,8 +36,6 @@ describe("PDF reading", () => {
   });
 
   it("refuses a file that is not a PDF", async () => {
-    await expect(openPdf(new TextEncoder().encode("hello world"))).rejects.toThrow(
-      "not a PDF"
-    );
+    await expect(openPdf(new TextEncoder().encode("hello world"))).rejects.toThrow("not a PDF");
   });
 });

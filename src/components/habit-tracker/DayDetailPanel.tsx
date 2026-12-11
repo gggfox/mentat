@@ -12,25 +12,15 @@ interface DayDetailPanelProps {
   date: string;
 }
 
-export function DayDetailPanel({
-  visible,
-  onDismiss,
-  date,
-}: Readonly<DayDetailPanelProps>) {
+export function DayDetailPanel({ visible, onDismiss, date }: Readonly<DayDetailPanelProps>) {
   const { colors } = useTheme();
   const allHabits = useHabitStore((s) => s.habits);
   const allEntries = useHabitStore((s) => s.entries);
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
   const setEntryValue = useHabitStore((s) => s.setEntryValue);
 
-  const habits = useMemo(
-    () => allHabits.filter((h) => !h.archived),
-    [allHabits]
-  );
-  const entries = useMemo(
-    () => allEntries.filter((e) => e.date === date),
-    [allEntries, date]
-  );
+  const habits = useMemo(() => allHabits.filter((h) => !h.archived), [allHabits]);
+  const entries = useMemo(() => allEntries.filter((e) => e.date === date), [allEntries, date]);
 
   return (
     <BottomSheetModal visible={visible} onDismiss={onDismiss} position="center">
@@ -54,11 +44,7 @@ export function DayDetailPanel({
         <IconButton icon={X} label="Close" size={20} onClick={onDismiss} />
       </div>
 
-      {habits.length === 0 && (
-        <p style={{ color: colors.textSecondary, fontSize: 14 }}>
-          No habits to show
-        </p>
-      )}
+      {habits.length === 0 && <p style={{ color: colors.textSecondary, fontSize: 14 }}>No habits to show</p>}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {habits.map((habit) => {
@@ -78,6 +64,7 @@ export function DayDetailPanel({
               }}
             >
               <button
+                type="button"
                 onClick={() => toggleEntry(habit.localId, date)}
                 style={{
                   width: 28,
@@ -92,9 +79,7 @@ export function DayDetailPanel({
                 }}
                 aria-label={`Toggle ${habit.name}`}
               >
-                {completed && (
-                  <Check size={16} color={colors.iconOnAccent} />
-                )}
+                {completed && <Check size={16} color={colors.iconOnAccent} />}
               </button>
 
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -121,7 +106,7 @@ export function DayDetailPanel({
                   value={entry?.value ?? ""}
                   onChange={(e) => {
                     const val = parseInt(e.target.value, 10);
-                    if (!isNaN(val) && val > 0) {
+                    if (!Number.isNaN(val) && val > 0) {
                       setEntryValue(habit.localId, date, val);
                     }
                   }}

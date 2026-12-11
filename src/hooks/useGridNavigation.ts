@@ -7,12 +7,7 @@ interface UseGridNavigationOptions {
   enabled?: boolean;
 }
 
-export function useGridNavigation({
-  rows,
-  cols,
-  onSelect,
-  enabled = true,
-}: UseGridNavigationOptions) {
+export function useGridNavigation({ rows, cols, onSelect, enabled = true }: UseGridNavigationOptions) {
   const [focusedRow, setFocusedRow] = useState(-1);
   const [focusedCol, setFocusedCol] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -25,9 +20,7 @@ export function useGridNavigation({
       let c = focusedCol;
 
       if (r < 0 || c < 0) {
-        if (
-          ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
-        ) {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
           setFocusedRow(0);
           setFocusedCol(0);
           e.preventDefault();
@@ -71,7 +64,7 @@ export function useGridNavigation({
       setFocusedRow(r);
       setFocusedCol(c);
     },
-    [enabled, rows, cols, focusedRow, focusedCol, onSelect]
+    [enabled, rows, cols, focusedRow, focusedCol, onSelect],
   );
 
   useEffect(() => {
@@ -92,7 +85,6 @@ export function useGridNavigation({
     focusedCol,
     containerRef,
     resetFocus,
-    isFocused: (row: number, col: number) =>
-      row === focusedRow && col === focusedCol,
+    isFocused: (row: number, col: number) => row === focusedRow && col === focusedCol,
   };
 }

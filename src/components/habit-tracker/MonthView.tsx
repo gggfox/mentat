@@ -3,11 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import { IconButton } from "@/components/ui";
 import { useHabitStore } from "@/stores/habitStore";
-import {
-  generateMonthGrid,
-  todayStr,
-  formatMonthYear,
-} from "@/utils/habitUtils";
+import { generateMonthGrid, todayStr, formatMonthYear } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
 
 interface MonthViewProps {
@@ -20,13 +16,7 @@ interface MonthViewProps {
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function MonthView({
-  habit,
-  year,
-  month,
-  onPrev,
-  onNext,
-}: Readonly<MonthViewProps>) {
+export function MonthView({ habit, year, month, onPrev, onNext }: Readonly<MonthViewProps>) {
   const { colors } = useTheme();
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
   const allEntries = useHabitStore((s) => s.entries);
@@ -45,23 +35,9 @@ export function MonthView({
   return (
     <div>
       <div className="month-header-nav">
-        <IconButton
-          icon={ChevronLeft}
-          label="Previous month"
-          size={20}
-          tone="strong"
-          onClick={onPrev}
-        />
-        <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>
-          {formatMonthYear(year, month)}
-        </span>
-        <IconButton
-          icon={ChevronRight}
-          label="Next month"
-          size={20}
-          tone="strong"
-          onClick={onNext}
-        />
+        <IconButton icon={ChevronLeft} label="Previous month" size={20} tone="strong" onClick={onPrev} />
+        <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>{formatMonthYear(year, month)}</span>
+        <IconButton icon={ChevronRight} label="Next month" size={20} tone="strong" onClick={onNext} />
       </div>
 
       <div className="month-grid">
@@ -91,10 +67,7 @@ export function MonthView({
             >
               <span>{dayNum}</span>
               {entry?.completed && cell.isCurrentMonth && (
-                <div
-                  className="completion-dot"
-                  style={{ background: habit.color }}
-                />
+                <div className="completion-dot" style={{ background: habit.color }} />
               )}
               {habit.type === "progress" && entry?.value && cell.isCurrentMonth && (
                 <span

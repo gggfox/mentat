@@ -3,18 +3,8 @@ import { internal } from "./_generated/api";
 
 const crons = cronJobs();
 
-crons.interval(
-  "delete unused PDF uploads",
-  { hours: 1 },
-  internal.documentsPdf.deleteUnusedUploads,
-  {}
-);
+crons.interval("delete unused PDF uploads", { hours: 1 }, internal.documentsPdf.deleteUnusedUploads, {});
 
-crons.interval(
-  "delete unused editor files",
-  { hours: 24 },
-  internal.editorFiles.deleteUnused,
-  {}
-);
+crons.interval("delete unused editor files", { hours: 24 }, internal.editorFiles.deleteUnused, {});
 
 export default crons;

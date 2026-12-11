@@ -59,10 +59,7 @@ describe("fetchPreview", () => {
   });
 
   it("returns null when a redirect leaves the platform", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(htmlResponse(HTML, "https://evil.example/x"))
-    );
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(htmlResponse(HTML, "https://evil.example/x")));
     expect(await fetchPreview("https://www.tiktok.com/a")).toBeNull();
   });
 
@@ -76,9 +73,9 @@ describe("fetchPreview", () => {
 
 describe("previewText", () => {
   it("joins the note and the preview data", () => {
-    expect(
-      previewText("Why I save", { title: "T", description: "D", image: "https://i/x.jpg" })
-    ).toBe("Why I save\n\nTitle: T\n\nDescription: D\n\nPicture: https://i/x.jpg");
+    expect(previewText("Why I save", { title: "T", description: "D", image: "https://i/x.jpg" })).toBe(
+      "Why I save\n\nTitle: T\n\nDescription: D\n\nPicture: https://i/x.jpg",
+    );
   });
 
   it("returns the note alone when the preview is missing", () => {

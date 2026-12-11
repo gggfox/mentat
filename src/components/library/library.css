@@ -79,7 +79,9 @@
   gap: 12px;
   padding: 14px;
   border-top: 1px solid var(--color-border);
-  transition: background 0.15s, box-shadow 0.3s;
+  transition:
+    background 0.15s,
+    box-shadow 0.3s;
 }
 
 .library-row:first-child {
@@ -238,7 +240,6 @@
 .library-empty p + p {
   margin-top: 6px;
 }
-
 
 /* ------------------------------------------------------------------ */
 /* Usage panel: embedding cost and time of indexing runs and searches  */
@@ -463,11 +464,21 @@
     padding-bottom: 6px;
   }
 
-  .library-usage-table td:nth-of-type(1)::before { content: "When"; }
-  .library-usage-table td:nth-of-type(2)::before { content: "Tokens"; }
-  .library-usage-table td:nth-of-type(3)::before { content: "Cost"; }
-  .library-usage-table td:nth-of-type(4)::before { content: "Time"; }
-  .library-usage-table td:nth-of-type(5)::before { content: "Chunks"; }
+  .library-usage-table td:nth-of-type(1)::before {
+    content: "When";
+  }
+  .library-usage-table td:nth-of-type(2)::before {
+    content: "Tokens";
+  }
+  .library-usage-table td:nth-of-type(3)::before {
+    content: "Cost";
+  }
+  .library-usage-table td:nth-of-type(4)::before {
+    content: "Time";
+  }
+  .library-usage-table td:nth-of-type(5)::before {
+    content: "Chunks";
+  }
 
   .library-usage-table td::before {
     color: var(--color-text-secondary);

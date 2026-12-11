@@ -13,9 +13,7 @@ import {
 } from "./library/editorFile";
 import { enrich, withWideEvent } from "./wideEvent";
 
-export type RegisterEditorFileResult =
-  | { rejected: false; src: string }
-  | { rejected: true; reason: string };
+export type RegisterEditorFileResult = { rejected: false; src: string } | { rejected: true; reason: string };
 
 export const generateUploadUrl = mutation({
   args: {},

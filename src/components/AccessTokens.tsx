@@ -58,8 +58,7 @@ export function AccessTokens() {
         Access tokens
       </p>
       <p style={{ ...muted, marginBottom: 12 }}>
-        A token lets Claude search and fill your Library through the MCP
-        server.
+        A token lets Claude search and fill your Library through the MCP server.
       </p>
 
       <form onSubmit={handleCreate} style={{ display: "flex", gap: 8 }}>
@@ -71,12 +70,7 @@ export function AccessTokens() {
           onChange={(event) => setName(event.target.value)}
           fieldStyle={{ flex: 1 }}
         />
-        <Button
-          type="submit"
-          icon={Plus}
-          loading={creating}
-          disabled={!name.trim()}
-        >
+        <Button type="submit" icon={Plus} loading={creating} disabled={!name.trim()}>
           Create
         </Button>
       </form>
@@ -109,18 +103,9 @@ export function AccessTokens() {
               fieldStyle={{ flex: 1 }}
               style={{ fontFamily: "monospace" }}
             />
-            <IconButton
-              icon={Copy}
-              label="Copy the token"
-              onClick={() => navigator.clipboard.writeText(newToken)}
-            />
+            <IconButton icon={Copy} label="Copy the token" onClick={() => navigator.clipboard.writeText(newToken)} />
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setNewToken(null)}
-            style={{ marginTop: 8 }}
-          >
+          <Button variant="ghost" size="sm" onClick={() => setNewToken(null)} style={{ marginTop: 8 }}>
             Done
           </Button>
         </div>
@@ -141,15 +126,10 @@ export function AccessTokens() {
             >
               <KeyRound size={18} color={colors.textSecondary} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ color: colors.text, fontWeight: 600 }}>
-                  {token.name}
-                </div>
+                <div style={{ color: colors.text, fontWeight: 600 }}>{token.name}</div>
                 <div style={muted}>
-                  <code>{token.prefix}…</code> · created{" "}
-                  {DATE.format(token._creationTime)} ·{" "}
-                  {token.lastUsedAt
-                    ? `last used ${DATE.format(token.lastUsedAt)}`
-                    : "never used"}
+                  <code>{token.prefix}…</code> · created {DATE.format(token._creationTime)} ·{" "}
+                  {token.lastUsedAt ? `last used ${DATE.format(token.lastUsedAt)}` : "never used"}
                 </div>
               </div>
               <IconButton

@@ -1,10 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { User, Sun, Moon, Monitor, LogOut, Loader2 } from "lucide-react";
 import { useTheme, type ThemeMode } from "@/context/ThemeContext";
-import {
-  SegmentedControl,
-  type SegmentOption,
-} from "@/components/SegmentedControl";
+import { SegmentedControl, type SegmentOption } from "@/components/SegmentedControl";
 import { authClient } from "@/lib/auth-client";
 import { useGroceryStore } from "@/stores/groceryStore";
 import { Role, useRole } from "@/hooks/useRole";
@@ -71,23 +68,11 @@ function ProfileScreen() {
         <User size={50} color={colors.iconOnAccent} />
       </div>
 
-      {isPending && (
-        <Loader2
-          size={28}
-          className="spin"
-          color={colors.accent}
-          role="status"
-          aria-label="Loading"
-        />
-      )}
+      {isPending && <Loader2 size={28} className="spin" color={colors.accent} role="status" aria-label="Loading" />}
 
       {!isPending && session?.user && (
         <>
-          <span
-            style={{ fontSize: 22, fontWeight: 700, color: colors.text }}
-          >
-            {session.user.name}
-          </span>
+          <span style={{ fontSize: 22, fontWeight: 700, color: colors.text }}>{session.user.name}</span>
           <p
             style={{
               fontSize: 15,
@@ -126,11 +111,7 @@ function ProfileScreen() {
 
       {!isPending && !session?.user && (
         <>
-          <span
-            style={{ fontSize: 22, fontWeight: 700, color: colors.text }}
-          >
-            Guest User
-          </span>
+          <span style={{ fontSize: 22, fontWeight: 700, color: colors.text }}>Guest User</span>
           <p
             style={{
               fontSize: 16,
@@ -173,11 +154,7 @@ function ProfileScreen() {
         >
           Appearance
         </p>
-        <SegmentedControl
-          options={themeModes}
-          value={mode}
-          onChange={setMode}
-        />
+        <SegmentedControl options={themeModes} value={mode} onChange={setMode} />
       </div>
 
       {role === Role.Admin && <AccessTokens />}

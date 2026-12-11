@@ -1,12 +1,7 @@
 import { useMemo, useState, useCallback } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { useHabitStore } from "@/stores/habitStore";
-import {
-  generateYearGrid,
-  getIntensityLevel,
-  todayStr,
-  formatDate,
-} from "@/utils/habitUtils";
+import { generateYearGrid, getIntensityLevel, todayStr, formatDate } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
 
 interface YearViewProps {
@@ -60,7 +55,7 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
     for (const cell of cells) {
       const month = parseInt(cell.date.slice(5, 7), 10);
       if (month !== lastMonth) {
-        const d = new Date(cell.date + "T00:00:00");
+        const d = new Date(`${cell.date}T00:00:00`);
         labels.push({
           label: d.toLocaleString(undefined, { month: "short" }),
           week: cell.week,
@@ -71,18 +66,15 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
     return labels;
   }, [cells]);
 
-  const handleMouseEnter = useCallback(
-    (e: React.MouseEvent, date: string, completed: boolean) => {
-      const rect = (e.target as HTMLElement).getBoundingClientRect();
-      setTooltip({
-        x: rect.left + rect.width / 2,
-        y: rect.top - 8,
-        date,
-        completed,
-      });
-    },
-    []
-  );
+  const handleMouseEnter = useCallback((e: React.MouseEvent, date: string, completed: boolean) => {
+    const rect = (e.target as HTMLElement).getBoundingClientRect();
+    setTooltip({
+      x: rect.left + rect.width / 2,
+      y: rect.top - 8,
+      date,
+      completed,
+    });
+  }, []);
 
   const handleMouseLeave = useCallback(() => setTooltip(null), []);
 
@@ -111,10 +103,7 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
         </div>
 
         <div className="year-grid-wrapper" style={{ flex: 1 }}>
-          <div
-            className="year-grid"
-            style={{ gridTemplateColumns: `repeat(${totalWeeks}, 14px)` }}
-          >
+          <div className="year-grid" style={{ gridTemplateColumns: `repeat(${totalWeeks}, 14px)` }}>
             {cells.map((cell) => {
               const entry = entryMap.get(cell.date);
               const level = getIntensityLevel(entry, habit);
@@ -127,18 +116,13 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
                   style={{
                     gridRow: cell.dayOfWeek + 1,
                     gridColumn: cell.week + 1,
-                    background:
-                      level > 0
-                        ? getIntensityColor(habit, level)
-                        : colors.border,
+                    background: level > 0 ? getIntensityColor(habit, level) : colors.border,
                   }}
                   tabIndex={0}
                   role="button"
                   aria-label={`${formatDate(cell.date)}${entry?.completed ? " - completed" : ""}`}
                   onClick={() => toggleEntry(habit.localId, cell.date)}
-                  onMouseEnter={(e) =>
-                    handleMouseEnter(e, cell.date, !!entry?.completed)
-                  }
+                  onMouseEnter={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
                   onMouseLeave={handleMouseLeave}
                 />
               );
@@ -157,9 +141,7 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
           }}
         >
           <div style={{ fontWeight: 600 }}>{formatDate(tooltip.date)}</div>
-          <div style={{ color: colors.textSecondary }}>
-            {tooltip.completed ? "Completed" : "Not completed"}
-          </div>
+          <div style={{ color: colors.textSecondary }}>{tooltip.completed ? "Completed" : "Not completed"}</div>
         </div>
       )}
     </div>

@@ -31,7 +31,7 @@ beforeEach(() => {
         return new Response(
           JSON.stringify({
             choices: [{ message: { content: '{"tags":["foxes"]}' } }],
-          })
+          }),
         );
       }
       embeddingInputs.push(body.input?.length ?? 0);
@@ -42,9 +42,9 @@ beforeEach(() => {
             embedding: new Array<number>(EMBEDDING_CONFIG.dimensions).fill(0.1),
           })),
           usage: { prompt_tokens: 10, cost: 0.001 },
-        })
+        }),
       );
-    })
+    }),
   );
 });
 afterEach(() => {
@@ -61,14 +61,8 @@ async function setup() {
 
 type Setup = Awaited<ReturnType<typeof setup>>;
 
-async function upload(
-  { t, admin }: Setup,
-  bytes: Uint8Array,
-  fileName = "book.pdf"
-) {
-  const storageId = await t.run((ctx) =>
-    ctx.storage.store(new Blob([bytes], { type: "application/pdf" }))
-  );
+async function upload({ t, admin }: Setup, bytes: Uint8Array, fileName = "book.pdf") {
+  const storageId = await t.run((ctx) => ctx.storage.store(new Blob([bytes], { type: "application/pdf" })));
   return await admin.mutation(api.documentsPdf.register, { storageId, fileName });
 }
 
@@ -107,7 +101,7 @@ describe("PDF upload", () => {
       buildPdf(pages, [
         { title: "Intro", page: 0 },
         { title: "Main", page: 5 },
-      ])
+      ]),
     );
     expect(result.duplicate).toBe(false);
 
@@ -172,9 +166,7 @@ describe("PDF upload", () => {
     const s = await setup();
     const result = await upload(s, new Uint8Array(PDF_LIMITS.maxFileBytes + 1));
     expect(result).toEqual({ rejected: true, reason: expect.stringContaining("larger than") });
-    const files = await s.t.run(
-      async (ctx) => (await ctx.db.system.query("_storage").collect()).length
-    );
+    const files = await s.t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).length);
     expect(files).toBe(0);
   });
 
@@ -215,9 +207,7 @@ describe("documentsPdf.deleteUnusedUploads", () => {
   }
 
   async function fileIds({ t }: Setup) {
-    return t.run(async (ctx) =>
-      (await ctx.db.system.query("_storage").collect()).map((file) => file._id)
-    );
+    return t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).map((file) => file._id));
   }
 
   function sweep({ t }: Setup) {

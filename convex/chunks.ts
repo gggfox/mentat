@@ -59,15 +59,12 @@ export async function searchLibrary(
   userId: string,
   rawQuestion: string,
   rawLimit: number | undefined,
-  tagNames: readonly string[] = []
+  tagNames: readonly string[] = [],
 ): Promise<SearchResult[]> {
   const started = Date.now();
   const question = rawQuestion.trim().slice(0, MAX_QUESTION_LENGTH);
   if (!question) return [];
-  const limit = Math.min(
-    Math.max(Math.floor(rawLimit ?? DEFAULT_SEARCH_LIMIT), 1),
-    MAX_SEARCH_LIMIT
-  );
+  const limit = Math.min(Math.max(Math.floor(rawLimit ?? DEFAULT_SEARCH_LIMIT), 1), MAX_SEARCH_LIMIT);
 
   const {
     vectors: [vector],
@@ -107,7 +104,7 @@ export async function searchLibrary(
 
 function resultLink(
   document: { url: string; cleanUrl: string; kind: DocumentKind },
-  startSeconds: number | undefined
+  startSeconds: number | undefined,
 ): string {
   if (document.kind !== DocumentKind.YouTube || startSeconds === undefined) {
     return document.url;
@@ -140,19 +137,14 @@ export const getSearchResults = internalQuery({
       // A Chunk can go away between the vector search and this query.
       const chunk = await ctx.db.get(match.id);
       if (chunk?.userId !== userId) continue;
-      const [document, section] = await Promise.all([
-        ctx.db.get(chunk.documentId),
-        ctx.db.get(chunk.sectionId),
-      ]);
+      const [document, section] = await Promise.all([ctx.db.get(chunk.documentId), ctx.db.get(chunk.sectionId)]);
       if (!document || !section) continue;
       if (!(await hasAllTags(ctx, document._id, filterTagIds))) continue;
       results.push({
         chunkId: chunk._id,
         documentId: document._id,
         documentTitle: document.title ?? document.url,
-        url: document.imageFileId
-          ? await pictureUrl(ctx, document)
-          : resultLink(document, chunk.startSeconds),
+        url: document.imageFileId ? await pictureUrl(ctx, document) : resultLink(document, chunk.startSeconds),
         sectionHeading: section.heading,
         text: chunk.text,
         startSeconds: chunk.startSeconds,
@@ -164,11 +156,7 @@ export const getSearchResults = internalQuery({
 });
 
 /** Gets the Tag IDs for Tag keys of one user. It returns null when a Tag does not exist. */
-async function findTagIds(
-  ctx: QueryCtx,
-  userId: string,
-  tagKeys: readonly string[]
-): Promise<Id<"tags">[] | null> {
+async function findTagIds(ctx: QueryCtx, userId: string, tagKeys: readonly string[]): Promise<Id<"tags">[] | null> {
   const ids: Id<"tags">[] = [];
   for (const key of tagKeys) {
     const tag = await ctx.db
@@ -181,11 +169,7 @@ async function findTagIds(
   return ids;
 }
 
-async function hasAllTags(
-  ctx: QueryCtx,
-  documentId: Id<"documents">,
-  tagIds: readonly Id<"tags">[]
-): Promise<boolean> {
+async function hasAllTags(ctx: QueryCtx, documentId: Id<"documents">, tagIds: readonly Id<"tags">[]): Promise<boolean> {
   if (tagIds.length === 0) return true;
   const links = await ctx.db
     .query("documentTags")
@@ -195,10 +179,7 @@ async function hasAllTags(
 }
 
 /** Deletes all Sections and Chunks of a Document. */
-export async function deleteSectionsAndChunks(
-  ctx: MutationCtx,
-  documentId: Id<"documents">
-): Promise<void> {
+export async function deleteSectionsAndChunks(ctx: MutationCtx, documentId: Id<"documents">): Promise<void> {
   const chunks = await ctx.db
     .query("chunks")
     .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
@@ -250,7 +231,7 @@ export const replaceSections = internalMutation({
           documentId,
           heading,
           order,
-        })
+        }),
       );
     }
     return sectionIds;
@@ -268,7 +249,7 @@ export const insertChunks = internalMutation({
         order: v.number(),
         startSeconds: v.optional(v.number()),
         embedding: v.array(v.float64()),
-      })
+      }),
     ),
   },
   handler: async (ctx, { documentId, chunks }) => {

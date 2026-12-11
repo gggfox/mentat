@@ -3,10 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { cx } from "./cx";
 import "./ui.css";
 
-type IconButtonProps = Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
-  "children" | "aria-label"
-> & {
+type IconButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> & {
   icon: LucideIcon;
   /** The accessible name. A screen reader says it, because the button has no text. */
   label: string;

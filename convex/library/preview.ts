@@ -18,9 +18,7 @@ const MAX_FIELD_LENGTH = 1000;
 export function parsePreview(html: string, baseUrl: string): Preview {
   const { document } = parseHTML(html);
   const meta = (name: string): string | undefined => {
-    const element = document.querySelector(
-      `meta[property="${name}"], meta[name="${name}"]`
-    );
+    const element = document.querySelector(`meta[property="${name}"], meta[name="${name}"]`);
     const content = element?.getAttribute("content")?.replaceAll(/\s+/g, " ").trim();
     return content ? content.slice(0, MAX_FIELD_LENGTH) : undefined;
   };
@@ -39,9 +37,7 @@ function absoluteHttpUrl(link: string | undefined, baseUrl: string) {
   if (!link) return undefined;
   try {
     const url = new URL(link, baseUrl);
-    return url.protocol === "https:" || url.protocol === "http:"
-      ? url.toString()
-      : undefined;
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
   } catch {
     return undefined;
   }
@@ -68,9 +64,7 @@ export async function fetchPreview(link: string): Promise<Preview | null> {
     if (!contentType.includes("html")) return null;
     const html = await readLimited(response, PREVIEW_MAX_BYTES);
     const preview = parsePreview(html, response.url || link);
-    return preview.title || preview.description || preview.image
-      ? preview
-      : null;
+    return preview.title || preview.description || preview.image ? preview : null;
   } catch {
     return null;
   }

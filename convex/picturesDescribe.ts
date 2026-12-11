@@ -36,9 +36,7 @@ export const describe = internalAction({
         };
       } else {
         image = await fetchPicture(document.cleanUrl);
-        const imageFileId = await ctx.storage.store(
-          new Blob([image.bytes as BlobPart], { type: image.contentType })
-        );
+        const imageFileId = await ctx.storage.store(new Blob([image.bytes as BlobPart], { type: image.contentType }));
         await ctx.runMutation(internal.pictures.setOriginal, { documentId, imageFileId });
       }
 
@@ -59,7 +57,7 @@ export const describe = internalAction({
 
       const description = parsePictureDescription(content);
       const textFileId = await ctx.storage.store(
-        new Blob([pictureText(description)], { type: "text/plain; charset=utf-8" })
+        new Blob([pictureText(description)], { type: "text/plain; charset=utf-8" }),
       );
       await ctx.runMutation(internal.documents.finishExtraction, {
         documentId,
@@ -75,9 +73,7 @@ export const describe = internalAction({
   },
 });
 
-async function fetchPicture(
-  url: string
-): Promise<{ bytes: Uint8Array; contentType: string }> {
+async function fetchPicture(url: string): Promise<{ bytes: Uint8Array; contentType: string }> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -89,9 +85,7 @@ async function fetchPicture(
       },
     });
   } catch (error) {
-    throw new Error(
-      `The app could not get the picture: ${error instanceof Error ? error.message : String(error)}`
-    );
+    throw new Error(`The app could not get the picture: ${error instanceof Error ? error.message : String(error)}`);
   }
   if (!response.ok) {
     throw new Error(`The site sent HTTP status ${response.status}.`);

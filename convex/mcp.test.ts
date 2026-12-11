@@ -39,9 +39,9 @@ beforeEach(() => {
             embedding: fakeVector(text),
           })),
           usage: { prompt_tokens: 3, cost: 0.000001 },
-        })
+        }),
       );
-    })
+    }),
   );
 });
 afterEach(() => {
@@ -64,18 +64,12 @@ async function setup() {
 }
 
 async function createToken(t: Test, userId: string): Promise<string> {
-  const { token } = await t
-    .withIdentity({ subject: userId })
-    .action(api.accessTokens.create, { name: "Test" });
+  const { token } = await t.withIdentity({ subject: userId }).action(api.accessTokens.create, { name: "Test" });
   return token;
 }
 
 /** Saves a Document with a text and indexes it, as after a good extraction. */
-async function indexedDocument(
-  t: Test,
-  userId: string,
-  text: string
-): Promise<Id<"documents">> {
+async function indexedDocument(t: Test, userId: string, text: string): Promise<Id<"documents">> {
   const documentId = await t.run(async (ctx) => {
     const textFileId = await ctx.storage.store(new Blob([text]));
     return await ctx.db.insert("documents", {
@@ -92,12 +86,7 @@ async function indexedDocument(
   return documentId;
 }
 
-async function tagDocument(
-  t: Test,
-  userId: string,
-  documentId: Id<"documents">,
-  names: string[]
-): Promise<void> {
+async function tagDocument(t: Test, userId: string, documentId: Id<"documents">, names: string[]): Promise<void> {
   await t.run(async (ctx) => {
     for (const [position, name] of names.entries()) {
       const key = name.toLowerCase();
@@ -113,11 +102,7 @@ async function tagDocument(
 
 const PETS_TEXT = "# Cats\n\nAll about cats.\n\n# Dogs\n\nAll about dogs.";
 
-async function post(
-  t: Test,
-  token: string | null,
-  body: unknown
-): Promise<Response> {
+async function post(t: Test, token: string | null, body: unknown): Promise<Response> {
   return await t.fetch("/mcp", {
     method: "POST",
     headers: {
@@ -131,12 +116,7 @@ async function post(
 
 type ToolResult = { isError?: boolean; content: { text: string }[] };
 
-async function callTool(
-  t: Test,
-  token: string,
-  name: string,
-  args: Record<string, unknown>
-): Promise<ToolResult> {
+async function callTool(t: Test, token: string, name: string, args: Record<string, unknown>): Promise<ToolResult> {
   const response = await post(t, token, {
     jsonrpc: "2.0",
     id: 1,
@@ -148,12 +128,7 @@ async function callTool(
   return result;
 }
 
-async function callToolJson<T>(
-  t: Test,
-  token: string,
-  name: string,
-  args: Record<string, unknown>
-): Promise<T> {
+async function callToolJson<T>(t: Test, token: string, name: string, args: Record<string, unknown>): Promise<T> {
   const result = await callTool(t, token, name, args);
   expect(result.isError, result.content[0]?.text).toBeFalsy();
   return JSON.parse(result.content[0].text) as T;
@@ -223,12 +198,7 @@ describe("the search tool", () => {
     const { t, adminToken } = await setup();
     const documentId = await indexedDocument(t, ADMIN, PETS_TEXT);
 
-    const results = await callToolJson<Record<string, unknown>[]>(
-      t,
-      adminToken,
-      "search",
-      { query: "cats", limit: 1 }
-    );
+    const results = await callToolJson<Record<string, unknown>[]>(t, adminToken, "search", { query: "cats", limit: 1 });
 
     expect(results).toEqual([
       expect.objectContaining({
@@ -398,12 +368,7 @@ describe("the list_tags tool", () => {
     const tags = await callToolJson<{ name: string }[]>(t, adminToken, "list_tags", {});
     expect(tags.map((tag) => tag.name)).toEqual(["Animals", "Zoo"]);
 
-    const others = await callToolJson<{ name: string }[]>(
-      t,
-      otherAdminToken,
-      "list_tags",
-      {}
-    );
+    const others = await callToolJson<{ name: string }[]>(t, otherAdminToken, "list_tags", {});
     expect(others.map((tag) => tag.name)).toEqual(["Secret"]);
   });
 
@@ -417,25 +382,18 @@ describe("the save tool", () => {
   it("saves a new link, then flags the same link as a duplicate", async () => {
     const { t, adminToken } = await setup();
 
-    const first = await callToolJson<{ documentId: string; duplicate: boolean }>(
-      t,
-      adminToken,
-      "save",
-      { link: "https://example.com/article?utm_source=x", note: "Read later" }
-    );
-    const second = await callToolJson<{ documentId: string; duplicate: boolean }>(
-      t,
-      adminToken,
-      "save",
-      { link: "https://example.com/article" }
-    );
+    const first = await callToolJson<{ documentId: string; duplicate: boolean }>(t, adminToken, "save", {
+      link: "https://example.com/article?utm_source=x",
+      note: "Read later",
+    });
+    const second = await callToolJson<{ documentId: string; duplicate: boolean }>(t, adminToken, "save", {
+      link: "https://example.com/article",
+    });
 
     expect(first.duplicate).toBe(false);
     expect(second).toEqual({ documentId: first.documentId, duplicate: true });
     const documents = await t.run((ctx) => ctx.db.query("documents").collect());
-    expect(documents).toEqual([
-      expect.objectContaining({ userId: ADMIN, note: "Read later" }),
-    ]);
+    expect(documents).toEqual([expect.objectContaining({ userId: ADMIN, note: "Read later" })]);
   });
 
   it("refuses a link that is not a web link", async () => {
@@ -451,12 +409,7 @@ describe("the get_document tool", () => {
     const { t, adminToken } = await setup();
     const documentId = await indexedDocument(t, ADMIN, PETS_TEXT);
 
-    const document = await callToolJson<Record<string, unknown>>(
-      t,
-      adminToken,
-      "get_document",
-      { id: documentId }
-    );
+    const document = await callToolJson<Record<string, unknown>>(t, adminToken, "get_document", { id: documentId });
 
     expect(document).toMatchObject({
       id: documentId,
@@ -500,12 +453,7 @@ describe("the get_section tool", () => {
     const sections = await t.run((ctx) => ctx.db.query("sections").collect());
     const dogs = sections.find((section) => section.heading === "Dogs");
 
-    const section = await callToolJson<Record<string, unknown>>(
-      t,
-      adminToken,
-      "get_section",
-      { id: dogs?._id }
-    );
+    const section = await callToolJson<Record<string, unknown>>(t, adminToken, "get_section", { id: dogs?._id });
 
     expect(section).toMatchObject({
       heading: "Dogs",
@@ -524,15 +472,10 @@ describe("a token of one user", () => {
       ctx.db
         .query("sections")
         .withIndex("by_documentId", (q) => q.eq("documentId", otherDocumentId))
-        .first()
+        .first(),
     );
 
-    const results = await callToolJson<{ documentId: string }[]>(
-      t,
-      adminToken,
-      "search",
-      { query: "cats" }
-    );
+    const results = await callToolJson<{ documentId: string }[]>(t, adminToken, "search", { query: "cats" });
     expect(results.length).toBeGreaterThan(0);
     expect(results.every((r) => r.documentId !== otherDocumentId)).toBe(true);
 
@@ -548,12 +491,7 @@ describe("a token of one user", () => {
     expect(section.isError).toBe(true);
     expect(section.content[0].text).toContain(ErrorMessage.SectionNotFound);
 
-    const own = await callToolJson<{ id: string }>(
-      t,
-      otherAdminToken,
-      "get_document",
-      { id: otherDocumentId }
-    );
+    const own = await callToolJson<{ id: string }>(t, otherAdminToken, "get_document", { id: otherDocumentId });
     expect(own.id).toBe(otherDocumentId);
   });
 });
@@ -597,10 +535,7 @@ describe("the create_fact tool", () => {
       };
     });
     expect(stored.fact).toMatchObject({ _id: id, userId: ADMIN, front: "Front" });
-    expect(stored.cards.map((card) => card.direction).sort()).toEqual([
-      "backToFront",
-      "frontToBack",
-    ]);
+    expect(stored.cards.map((card) => card.direction).sort()).toEqual(["backToFront", "frontToBack"]);
     expect(stored.links).toHaveLength(2);
   });
 
@@ -775,9 +710,12 @@ describe("the list_due tool", () => {
   it("lists new Cards with their Facts and applies the limit", async () => {
     const { t, adminToken } = await setup();
     await createFact(t, adminToken, { type: "basicReverse", tags: ["pets"] });
-    const all = await callToolJson<
-      { cardId: string; direction: string; prompt: string; fact: FactView }[]
-    >(t, adminToken, "list_due", {});
+    const all = await callToolJson<{ cardId: string; direction: string; prompt: string; fact: FactView }[]>(
+      t,
+      adminToken,
+      "list_due",
+      {},
+    );
     expect(all).toHaveLength(2);
     expect(all[0].fact).toMatchObject({ front: "What is a cat?", tags: ["pets"] });
     const one = await callToolJson<unknown[]>(t, adminToken, "list_due", { limit: 1 });
@@ -795,12 +733,8 @@ describe("the Fact tools and a token of another user", () => {
   it("do not show the Facts of another user", async () => {
     const { t, adminToken, otherAdminToken } = await setup();
     await createFact(t, adminToken, { tags: ["pets"] });
-    expect(
-      await callToolJson<unknown[]>(t, otherAdminToken, "search_facts", { text: "cat" })
-    ).toEqual([]);
-    expect(
-      await callToolJson<unknown[]>(t, otherAdminToken, "search_facts", { tag: "pets" })
-    ).toEqual([]);
+    expect(await callToolJson<unknown[]>(t, otherAdminToken, "search_facts", { text: "cat" })).toEqual([]);
+    expect(await callToolJson<unknown[]>(t, otherAdminToken, "search_facts", { tag: "pets" })).toEqual([]);
     expect(await callToolJson<unknown[]>(t, otherAdminToken, "list_due", {})).toEqual([]);
   });
 });
@@ -822,7 +756,7 @@ describe("the Fact tools with a Multiple choice Fact", () => {
       t,
       adminToken,
       "update_fact",
-      { id }
+      { id },
     );
     expect(fact).toMatchObject({
       type: "multipleChoice",
@@ -842,7 +776,7 @@ describe("the Fact tools with a Multiple choice Fact", () => {
       t,
       adminToken,
       "update_fact",
-      { id, answerIndex: 2 }
+      { id, answerIndex: 2 },
     );
     expect(fact).toMatchObject({ back: "Cow", choices: ["Cat", "Dog", "Cow"], answerIndex: 2 });
   });
@@ -850,12 +784,10 @@ describe("the Fact tools with a Multiple choice Fact", () => {
   it("drops the Choices when the type changes to Basic", async () => {
     const { t, adminToken } = await setup();
     const id = await createFact(t, adminToken, multipleChoice);
-    const fact = await callToolJson<FactView & { choices?: string[] }>(
-      t,
-      adminToken,
-      "update_fact",
-      { id, type: "basic" }
-    );
+    const fact = await callToolJson<FactView & { choices?: string[] }>(t, adminToken, "update_fact", {
+      id,
+      type: "basic",
+    });
     expect(fact).toMatchObject({ type: "basic", back: "Dog" });
     expect(fact.choices).toBeUndefined();
   });

@@ -2,10 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import {
-  MAX_WRITTEN_LENGTH,
-  MAX_WRITTEN_TITLE_LENGTH,
-} from "../../../convex/library/written";
+import { MAX_WRITTEN_LENGTH, MAX_WRITTEN_TITLE_LENGTH } from "../../../convex/library/written";
 import { RichEditor } from "@/components/editor/RichEditor";
 import { Button, Input } from "@/components/ui";
 import { errorMessage } from "./format";

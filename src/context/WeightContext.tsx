@@ -1,12 +1,5 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react";
+import type React from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -85,9 +78,7 @@ function entriesMatch(prev: WeightEntry[], next: WeightEntry[]): boolean {
 // Provider
 // ---------------------------------------------------------------------------
 
-export function WeightProvider({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export function WeightProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [entries, setEntries] = useState<WeightEntry[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -109,13 +100,9 @@ export function WeightProvider({
     if (!isLoaded || !convexEntries) return;
     setEntries((prev) => {
       const convexIds = new Set(convexEntries.map((ce) => ce._id));
-      const merged: WeightEntry[] = prev.filter(
-        (e) => !e._id || convexIds.has(e._id)
-      );
+      const merged: WeightEntry[] = prev.filter((e) => !e._id || convexIds.has(e._id));
       for (const ce of convexEntries) {
-        const idx = merged.findIndex(
-          (e) => e.localId === ce.localId || e._id === ce._id
-        );
+        const idx = merged.findIndex((e) => e.localId === ce.localId || e._id === ce._id);
         const mapped: WeightEntry = {
           _id: ce._id,
           localId: ce.localId ?? ce._id,
@@ -151,24 +138,20 @@ export function WeightProvider({
       }).catch(mutationFailed("save the weight entry"));
       return newEntry;
     },
-    [convexCreate]
+    [convexCreate],
   );
 
   const updateEntry = useCallback(
     (localId: string, weight: number) => {
-      const next = entriesRef.current.map((e) =>
-        e.localId === localId ? { ...e, weight } : e
-      );
+      const next = entriesRef.current.map((e) => (e.localId === localId ? { ...e, weight } : e));
       setEntries(next);
       saveToStorage(next);
       const entry = entriesRef.current.find((e) => e.localId === localId);
       if (entry?._id) {
-        convexUpdate({ id: entry._id, weight }).catch(
-          mutationFailed("update the weight entry")
-        );
+        convexUpdate({ id: entry._id, weight }).catch(mutationFailed("update the weight entry"));
       }
     },
-    [convexUpdate]
+    [convexUpdate],
   );
 
   const removeEntry = useCallback(
@@ -178,26 +161,20 @@ export function WeightProvider({
       setEntries(next);
       saveToStorage(next);
       if (entry?._id) {
-        convexRemove({ id: entry._id }).catch(
-          mutationFailed("remove the weight entry")
-        );
+        convexRemove({ id: entry._id }).catch(mutationFailed("remove the weight entry"));
       }
     },
-    [convexRemove]
+    [convexRemove],
   );
 
   const value = useMemo(
     () => ({ entries, addEntry, updateEntry, removeEntry, isLoaded }),
-    [entries, addEntry, updateEntry, removeEntry, isLoaded]
+    [entries, addEntry, updateEntry, removeEntry, isLoaded],
   );
 
   if (!isLoaded) return null;
 
-  return (
-    <WeightContext.Provider value={value}>
-      {children}
-    </WeightContext.Provider>
-  );
+  return <WeightContext.Provider value={value}>{children}</WeightContext.Provider>;
 }
 
 // ---------------------------------------------------------------------------

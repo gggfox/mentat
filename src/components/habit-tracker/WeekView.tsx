@@ -13,12 +13,7 @@ interface WeekViewProps {
   onNext: () => void;
 }
 
-export function WeekView({
-  habit,
-  weekStart,
-  onPrev,
-  onNext,
-}: Readonly<WeekViewProps>) {
+export function WeekView({ habit, weekStart, onPrev, onNext }: Readonly<WeekViewProps>) {
   const { colors } = useTheme();
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
   const setEntryValue = useHabitStore((s) => s.setEntryValue);
@@ -42,28 +37,14 @@ export function WeekView({
   return (
     <div>
       <div className="week-header-nav">
-        <IconButton
-          icon={ChevronLeft}
-          label="Previous week"
-          size={20}
-          tone="strong"
-          onClick={onPrev}
-        />
-        <span style={{ fontSize: 16, fontWeight: 700, color: colors.text }}>
-          {rangeLabel}
-        </span>
-        <IconButton
-          icon={ChevronRight}
-          label="Next week"
-          size={20}
-          tone="strong"
-          onClick={onNext}
-        />
+        <IconButton icon={ChevronLeft} label="Previous week" size={20} tone="strong" onClick={onPrev} />
+        <span style={{ fontSize: 16, fontWeight: 700, color: colors.text }}>{rangeLabel}</span>
+        <IconButton icon={ChevronRight} label="Next week" size={20} tone="strong" onClick={onNext} />
       </div>
 
       <div className="week-cards">
         {dates.map((dateStr) => {
-          const d = new Date(dateStr + "T00:00:00");
+          const d = new Date(`${dateStr}T00:00:00`);
           const entry = entryMap.get(dateStr);
           const isToday = dateStr === today;
           const completed = !!entry?.completed;
@@ -77,9 +58,7 @@ export function WeekView({
               aria-label={`${d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${completed ? " - completed" : ""}`}
               onClick={() => toggleEntry(habit.localId, dateStr)}
             >
-              <span className="day-name">
-                {d.toLocaleDateString(undefined, { weekday: "short" })}
-              </span>
+              <span className="day-name">{d.toLocaleDateString(undefined, { weekday: "short" })}</span>
               <span className="day-number">{d.getDate()}</span>
 
               <div
@@ -89,9 +68,7 @@ export function WeekView({
                   borderColor: completed ? habit.color : colors.border,
                 }}
               >
-                {completed && (
-                  <Check size={18} color={colors.iconOnAccent} />
-                )}
+                {completed && <Check size={18} color={colors.iconOnAccent} />}
               </div>
 
               {habit.type === "progress" && (
@@ -104,7 +81,7 @@ export function WeekView({
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) => {
                     const val = parseInt(e.target.value, 10);
-                    if (!isNaN(val) && val > 0) {
+                    if (!Number.isNaN(val) && val > 0) {
                       setEntryValue(habit.localId, dateStr, val);
                     }
                   }}

@@ -29,7 +29,7 @@ export function useEditorFiles(): EditorFiles {
       if (result.rejected) throw new Error(result.reason);
       return result.src;
     },
-    [generateUploadUrl, register]
+    [generateUploadUrl, register],
   );
 
   const resolveUrl = useCallback(
@@ -38,7 +38,7 @@ export function useEditorFiles(): EditorFiles {
       if (!storageId) return src;
       return (await convex.query(api.editorFiles.url, { storageId })) ?? "";
     },
-    [convex]
+    [convex],
   );
 
   return { upload, resolveUrl };

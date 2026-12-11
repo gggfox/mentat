@@ -90,7 +90,7 @@ export function buildProposalMessages(input: ProposalInput): ChatMessage[] {
           { ...title, text: input.title },
           { ...document, text: input.text },
         ],
-        PROPOSAL_BLOCK_NAMES
+        PROPOSAL_BLOCK_NAMES,
       ),
     },
   ];
@@ -103,7 +103,7 @@ const answerSchema = z.object({
         front: z.string().max(PROPOSAL_CONFIG.maxFrontLength * 2),
         back: z.string().max(PROPOSAL_CONFIG.maxBackLength * 2),
         quote: z.string().max(PROPOSAL_CONFIG.maxQuoteLength * 2),
-      })
+      }),
     )
     .max(MAX_PROPOSALS_PER_RUN * 2),
 });
@@ -121,7 +121,7 @@ function normalize(text: string): string {
 export function parseProposals(
   content: string,
   documentText: string,
-  earlierFronts: readonly string[]
+  earlierFronts: readonly string[],
 ): ParsedProposal[] {
   let json: unknown;
   try {

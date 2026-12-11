@@ -15,10 +15,12 @@ const IMAGE_LINK = /!\[([^\]]*)\]\(mentat-file:[^\s)]+(?:\s+"([^"]*)")?\)/g;
 
 /** Makes the text that the indexing reads from the Markdown of a written Document. */
 export function writtenIndexText(body: string): string {
-  return body.replace(IMAGE_LINK, (_match, alt: string, title?: string) => {
-    const label = title === DIAGRAM_TITLE ? "Diagram" : "Image";
-    return alt.trim() ? `${label}: ${alt.trim()}` : "";
-  }).trim();
+  return body
+    .replace(IMAGE_LINK, (_match, alt: string, title?: string) => {
+      const label = title === DIAGRAM_TITLE ? "Diagram" : "Image";
+      return alt.trim() ? `${label}: ${alt.trim()}` : "";
+    })
+    .trim();
 }
 
 export function parseWrittenFields(input: { title: string; body: string }) {

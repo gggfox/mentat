@@ -12,12 +12,7 @@ export const PICTURE_CONFIG = {
   priceUsdPerMillionOutputTokens: 1.6,
 } as const;
 
-export const ALLOWED_IMAGE_TYPES = [
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-] as const;
+export const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
 
 const EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif"];
 
@@ -91,9 +86,7 @@ const descriptionSchema = z.object({
 });
 
 const responseSchema = z.object({
-  choices: z
-    .array(z.object({ message: z.object({ content: z.string().nullish() }) }))
-    .min(1),
+  choices: z.array(z.object({ message: z.object({ content: z.string().nullish() }) })).min(1),
   usage: z
     .object({
       prompt_tokens: z.number().optional(),
@@ -167,7 +160,7 @@ function toBase64(bytes: Uint8Array): string {
  */
 export async function callVisionModel(
   image: { bytes: Uint8Array; contentType: string },
-  apiKey: string
+  apiKey: string,
 ): Promise<{ content: string; usage: PictureUsage }> {
   if (image.bytes.length > PICTURE_CONFIG.maxImageBytes) {
     throw new Error("The picture is too large.");
@@ -196,9 +189,7 @@ export async function callVisionModel(
 
   const json: unknown = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = z
-      .object({ error: z.object({ message: z.string() }) })
-      .safeParse(json);
+    const message = z.object({ error: z.object({ message: z.string() }) }).safeParse(json);
     const cause = message.success ? message.data.error.message : `HTTP status ${response.status}`;
     throw new Error(`The picture description call failed: ${cause}`);
   }

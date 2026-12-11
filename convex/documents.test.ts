@@ -62,9 +62,7 @@ describe("documents.save", () => {
 
     await admin.mutation(api.documents.save, { url: "https://example.com/a" });
 
-    const jobs = await t.run((ctx) =>
-      ctx.db.system.query("_scheduled_functions").collect()
-    );
+    const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.map((job) => job.name)).toEqual(["documentsExtract:extract"]);
   });
 
@@ -79,9 +77,7 @@ describe("documents.save", () => {
     });
 
     expect(second).toEqual({ documentId: first.documentId, duplicate: true });
-    const count = await t.run(
-      async (ctx) => (await ctx.db.query("documents").collect()).length
-    );
+    const count = await t.run(async (ctx) => (await ctx.db.query("documents").collect()).length);
     expect(count).toBe(1);
   });
 
@@ -117,14 +113,14 @@ describe("documents.save", () => {
   it("needs a note for a link on a blocked platform", async () => {
     const { admin } = await setup();
 
-    await expect(
-      admin.mutation(api.documents.save, { url: "https://www.tiktok.com/@a/video/1" })
-    ).rejects.toThrow(ErrorMessage.NoteRequired);
+    await expect(admin.mutation(api.documents.save, { url: "https://www.tiktok.com/@a/video/1" })).rejects.toThrow(
+      ErrorMessage.NoteRequired,
+    );
     await expect(
       admin.mutation(api.documents.save, {
         url: "https://www.tiktok.com/@a/video/1",
         note: "   ",
-      })
+      }),
     ).rejects.toThrow(ErrorMessage.NoteRequired);
   });
 
@@ -159,25 +155,25 @@ describe("documents.save", () => {
   it("refuses a text that is not a web link", async () => {
     const { admin } = await setup();
 
-    await expect(
-      admin.mutation(api.documents.save, { url: "ftp://example.com" })
-    ).rejects.toThrow(ErrorMessage.InvalidLink);
+    await expect(admin.mutation(api.documents.save, { url: "ftp://example.com" })).rejects.toThrow(
+      ErrorMessage.InvalidLink,
+    );
   });
 
   it("refuses a member", async () => {
     const { member } = await setup();
 
-    await expect(
-      member.mutation(api.documents.save, { url: "https://example.com/a" })
-    ).rejects.toThrow(ErrorMessage.NotAuthorized);
+    await expect(member.mutation(api.documents.save, { url: "https://example.com/a" })).rejects.toThrow(
+      ErrorMessage.NotAuthorized,
+    );
   });
 
   it("refuses a user who is not signed in", async () => {
     const { t } = await setup();
 
-    await expect(
-      t.mutation(api.documents.save, { url: "https://example.com/a" })
-    ).rejects.toThrow(ErrorMessage.NotAuthenticated);
+    await expect(t.mutation(api.documents.save, { url: "https://example.com/a" })).rejects.toThrow(
+      ErrorMessage.NotAuthenticated,
+    );
   });
 });
 
@@ -193,24 +189,17 @@ describe("documents.list", () => {
 
     const documents = await admin.query(api.documents.list, {});
 
-    expect(documents.map((document) => document.url)).toEqual([
-      "https://example.com/2",
-      "https://example.com/1",
-    ]);
+    expect(documents.map((document) => document.url)).toEqual(["https://example.com/2", "https://example.com/1"]);
   });
 
   it("refuses a member", async () => {
     const { member } = await setup();
 
-    await expect(member.query(api.documents.list, {})).rejects.toThrow(
-      ErrorMessage.NotAuthorized
-    );
+    await expect(member.query(api.documents.list, {})).rejects.toThrow(ErrorMessage.NotAuthorized);
   });
 });
 
-async function saveDocument(
-  admin: Awaited<ReturnType<typeof setup>>["admin"]
-): Promise<Id<"documents">> {
+async function saveDocument(admin: Awaited<ReturnType<typeof setup>>["admin"]): Promise<Id<"documents">> {
   const { documentId } = await admin.mutation(api.documents.save, {
     url: "https://example.com/a",
   });
@@ -221,9 +210,7 @@ describe("extraction results", () => {
   it("records the title and text file, and schedules the indexing", async () => {
     const { t, admin } = await setup();
     const documentId = await saveDocument(admin);
-    const textFileId = await t.run((ctx) =>
-      ctx.storage.store(new Blob(["The text"]))
-    );
+    const textFileId = await t.run((ctx) => ctx.storage.store(new Blob(["The text"])));
 
     await t.mutation(internal.documents.finishExtraction, {
       documentId,
@@ -237,9 +224,7 @@ describe("extraction results", () => {
       title: "A title",
       textFileId,
     });
-    const jobs = await t.run((ctx) =>
-      ctx.db.system.query("_scheduled_functions").collect()
-    );
+    const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.map((job) => job.name)).toContain("documentsIndex:index");
   });
 
@@ -247,9 +232,7 @@ describe("extraction results", () => {
     const { t, admin } = await setup();
     const documentId = await saveDocument(admin);
     await admin.mutation(api.documents.remove, { id: documentId });
-    const textFileId = await t.run((ctx) =>
-      ctx.storage.store(new Blob(["The text"]))
-    );
+    const textFileId = await t.run((ctx) => ctx.storage.store(new Blob(["The text"])));
 
     await t.mutation(internal.documents.finishExtraction, {
       documentId,
@@ -292,9 +275,7 @@ describe("documents.retry", () => {
     const document = await t.run((ctx) => ctx.db.get(documentId));
     expect(document?.status).toBe(DocumentStatus.Pending);
     expect(document?.error).toBeUndefined();
-    const jobs = await t.run((ctx) =>
-      ctx.db.system.query("_scheduled_functions").collect()
-    );
+    const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs).toHaveLength(2);
   });
 
@@ -302,9 +283,9 @@ describe("documents.retry", () => {
     const { admin } = await setup();
     const documentId = await saveDocument(admin);
 
-    await expect(
-      admin.mutation(api.documents.retry, { id: documentId })
-    ).rejects.toThrow(ErrorMessage.DocumentNotFailed);
+    await expect(admin.mutation(api.documents.retry, { id: documentId })).rejects.toThrow(
+      ErrorMessage.DocumentNotFailed,
+    );
   });
 });
 
@@ -312,9 +293,7 @@ describe("documents.remove", () => {
   it("deletes the Document and its text file", async () => {
     const { t, admin } = await setup();
     const documentId = await saveDocument(admin);
-    const textFileId = await t.run((ctx) =>
-      ctx.storage.store(new Blob(["The text"]))
-    );
+    const textFileId = await t.run((ctx) => ctx.storage.store(new Blob(["The text"])));
     await t.mutation(internal.documents.finishExtraction, {
       documentId,
       title: "A title",
@@ -333,8 +312,8 @@ describe("documents.remove", () => {
     const { admin, otherAdmin } = await setup();
     const documentId = await saveDocument(admin);
 
-    await expect(
-      otherAdmin.mutation(api.documents.remove, { id: documentId })
-    ).rejects.toThrow(ErrorMessage.DocumentNotFound);
+    await expect(otherAdmin.mutation(api.documents.remove, { id: documentId })).rejects.toThrow(
+      ErrorMessage.DocumentNotFound,
+    );
   });
 });

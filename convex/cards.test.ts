@@ -48,7 +48,7 @@ async function createCard({ t, user }: Test, fact = basicFact) {
     ctx.db
       .query("cards")
       .withIndex("by_factId", (q) => q.eq("factId", factId))
-      .collect()
+      .collect(),
   );
   return card;
 }
@@ -80,7 +80,7 @@ async function insertDueCards({ t }: Test, count: number) {
           direction: "frontToBack",
           paused: false,
           schedule: { ...reviewSchedule, dueAt: NOW - DAY + i },
-        })
+        }),
       );
     }
     return ids;
@@ -138,9 +138,7 @@ describe("cards.grade", () => {
       grade: "easy",
     });
 
-    const [againReview] = await test.t.run((ctx) =>
-      ctx.db.query("reviews").collect()
-    );
+    const [againReview] = await test.t.run((ctx) => ctx.db.query("reviews").collect());
     expect(afterAgain.dueAt).toBe(againReview.reviewedAt + MINUTE);
     expect(afterEasy.dueAt).toBeGreaterThan(NOW + DAY);
   });
@@ -150,18 +148,18 @@ describe("cards.grade", () => {
     const card = await createCard(test);
     await test.user.mutation(api.cards.pause, { id: card._id });
 
-    await expect(
-      test.user.mutation(api.cards.grade, { id: card._id, grade: "good" })
-    ).rejects.toThrow(ErrorMessage.CardPaused);
+    await expect(test.user.mutation(api.cards.grade, { id: card._id, grade: "good" })).rejects.toThrow(
+      ErrorMessage.CardPaused,
+    );
   });
 
   it("refuses a Card of another user", async () => {
     const test = setup();
     const card = await createCard(test);
 
-    await expect(
-      test.otherUser.mutation(api.cards.grade, { id: card._id, grade: "good" })
-    ).rejects.toThrow(ErrorMessage.CardNotFound);
+    await expect(test.otherUser.mutation(api.cards.grade, { id: card._id, grade: "good" })).rejects.toThrow(
+      ErrorMessage.CardNotFound,
+    );
   });
 });
 
@@ -185,9 +183,7 @@ describe("cards.pause and cards.unpause", () => {
     const test = setup();
     const card = await createCard(test);
 
-    await expect(
-      test.otherUser.mutation(api.cards.pause, { id: card._id })
-    ).rejects.toThrow(ErrorMessage.CardNotFound);
+    await expect(test.otherUser.mutation(api.cards.pause, { id: card._id })).rejects.toThrow(ErrorMessage.CardNotFound);
   });
 });
 
@@ -235,13 +231,11 @@ describe("cards.due", () => {
       dayStart: DAY_START,
     });
 
-    expect(
-      newCards.map(({ direction, prompt, answer }) => ({ direction, prompt, answer }))
-    ).toEqual(
+    expect(newCards.map(({ direction, prompt, answer }) => ({ direction, prompt, answer }))).toEqual(
       expect.arrayContaining([
         { direction: "frontToBack", prompt: "Front", answer: "Back" },
         { direction: "backToFront", prompt: "Back", answer: "Front" },
-      ])
+      ]),
     );
   });
 
@@ -276,9 +270,7 @@ describe("cards.due", () => {
     const after = await test.user.query(api.cards.due, { dayStart: DAY_START });
 
     expect(before.dueCards).toHaveLength(DUE_CARDS_PER_DAY);
-    expect(before.dueCards.map((card) => card.cardId)).toEqual(
-      cardIds.slice(0, DUE_CARDS_PER_DAY)
-    );
+    expect(before.dueCards.map((card) => card.cardId)).toEqual(cardIds.slice(0, DUE_CARDS_PER_DAY));
     expect(after.dueCards).toHaveLength(DUE_CARDS_PER_DAY - 10);
   });
 
@@ -317,8 +309,6 @@ describe("cards.due", () => {
   ])("refuses a day start %s", async (_name, dayStart) => {
     const test = setup();
 
-    await expect(
-      test.user.query(api.cards.due, { dayStart })
-    ).rejects.toThrow(ErrorMessage.InvalidDayStart);
+    await expect(test.user.query(api.cards.due, { dayStart })).rejects.toThrow(ErrorMessage.InvalidDayStart);
   });
 });

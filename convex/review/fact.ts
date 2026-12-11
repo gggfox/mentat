@@ -13,7 +13,7 @@ export type FactType = (typeof FactType)[keyof typeof FactType];
 export const factTypeValidator = v.union(
   v.literal(FactType.Basic),
   v.literal(FactType.BasicReverse),
-  v.literal(FactType.MultipleChoice)
+  v.literal(FactType.MultipleChoice),
 );
 
 /** The side of the Fact that a Card shows first. */
@@ -26,7 +26,7 @@ export type CardDirection = (typeof CardDirection)[keyof typeof CardDirection];
 
 export const cardDirectionValidator = v.union(
   v.literal(CardDirection.FrontToBack),
-  v.literal(CardDirection.BackToFront)
+  v.literal(CardDirection.BackToFront),
 );
 
 const DIRECTIONS_BY_TYPE: Record<FactType, readonly CardDirection[]> = {
@@ -92,12 +92,7 @@ function parseChoices(input: FactFieldsInput<unknown>) {
   }
   if (choices.some((choice) => !choice)) throw new Error(FactError.EmptyChoice);
   if (new Set(choices).size !== choices.length) throw new Error(FactError.DuplicateChoice);
-  if (
-    answerIndex === undefined ||
-    !Number.isInteger(answerIndex) ||
-    answerIndex < 0 ||
-    answerIndex >= choices.length
-  ) {
+  if (answerIndex === undefined || !Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= choices.length) {
     throw new Error(FactError.AnswerOutOfRange);
   }
   return { choices, answerIndex };
@@ -107,9 +102,7 @@ function parseChoices(input: FactFieldsInput<unknown>) {
  * Trims the fields, cleans the Tag names, and refuses a Fact that breaks a limit.
  * A Multiple choice Fact saves the text of the correct Choice as its Back.
  */
-export function parseFactFields<DocumentId>(
-  input: FactFieldsInput<DocumentId>
-): ParsedFactFields<DocumentId> {
+export function parseFactFields<DocumentId>(input: FactFieldsInput<DocumentId>): ParsedFactFields<DocumentId> {
   const front = input.front.trim();
   const quote = input.quote?.trim() || undefined;
   if (!front) throw new Error(FactError.EmptyFront);
@@ -124,11 +117,7 @@ export function parseFactFields<DocumentId>(
     const explanation = input.explanation?.trim() || undefined;
     parsed = { ...base, back: choices[answerIndex], choices, answerIndex, explanation };
   } else {
-    if (
-      input.choices !== undefined ||
-      input.answerIndex !== undefined ||
-      input.explanation !== undefined
-    ) {
+    if (input.choices !== undefined || input.answerIndex !== undefined || input.explanation !== undefined) {
       throw new Error(FactError.ChoicesOnWrongType);
     }
     const back = (input.back ?? "").trim();

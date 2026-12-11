@@ -12,12 +12,7 @@ interface FormFieldProps {
   children: React.ReactNode;
 }
 
-export function FormField({
-  label,
-  required,
-  style,
-  children,
-}: Readonly<FormFieldProps>) {
+export function FormField({ label, required, style, children }: Readonly<FormFieldProps>) {
   const { colors } = useTheme();
 
   return (

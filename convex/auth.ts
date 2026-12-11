@@ -34,12 +34,7 @@ const authRateLimit = {
 const authIpAddress = { ipAddressHeaders: [] as string[] };
 
 export const createAuth = (ctx: GenericCtx<DataModel>) => {
-  const env = convexEnv(
-    "SITE_URL",
-    "BETTER_AUTH_SECRET",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET"
-  );
+  const env = convexEnv("SITE_URL", "BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET");
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.SITE_URL,
@@ -62,9 +57,7 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
             html: `<p>Click <a href="${url}">here</a> to reset your password. If you didn't request this, you can safely ignore this email.</p>`,
           });
           enrich({
-            email: error
-              ? { sent: false, error_name: error.name }
-              : { sent: true, provider_id: data?.id ?? "" },
+            email: error ? { sent: false, error_name: error.name } : { sent: true, provider_id: data?.id ?? "" },
           });
           if (error) recordError(new Error(`Resend refused the email: ${error.name}`));
         }),

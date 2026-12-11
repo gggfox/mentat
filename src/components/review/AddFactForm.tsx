@@ -112,13 +112,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
           />
         </>
       ) : (
-        <RichEditor
-          value={back}
-          onChange={setBack}
-          label="Back"
-          placeholder="Back"
-          maxLength={MAX_FIELD_LENGTH}
-        />
+        <RichEditor value={back} onChange={setBack} label="Back" placeholder="Back" maxLength={MAX_FIELD_LENGTH} />
       )}
       {documents && documents.length > 0 && (
         <select

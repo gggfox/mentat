@@ -90,14 +90,13 @@ export function enrich(fields: PartialEnrichment): void {
   if (!draft) return;
   for (const [key, value] of Object.entries(fields)) {
     const before: unknown = (draft as Record<string, unknown>)[key];
-    (draft as Record<string, unknown>)[key] =
-      isGroup(before) && isGroup(value) ? { ...before, ...value } : value;
+    (draft as Record<string, unknown>)[key] = isGroup(before) && isGroup(value) ? { ...before, ...value } : value;
   }
 }
 
 export function addModelUsage(
   group: ModelGroup,
-  usage: { model: string; tokens: number; costUsd: number; costIsEstimate: boolean; durationMs: number }
+  usage: { model: string; tokens: number; costUsd: number; costIsEstimate: boolean; durationMs: number },
 ): void {
   const draft = current.getStore();
   if (!draft) return;
@@ -131,7 +130,9 @@ export function recordError(thrown: unknown): void {
 }
 
 export function outcomeOfError(thrown: unknown): Outcome {
-  return thrown instanceof Error && (Object.values(ErrorMessage) as string[]).includes(thrown.message) ? "client_error" : "error";
+  return thrown instanceof Error && (Object.values(ErrorMessage) as string[]).includes(thrown.message)
+    ? "client_error"
+    : "error";
 }
 
 export function outcomeOfStatus(status: number): Outcome {
@@ -149,11 +150,7 @@ function emit(event: WideEvent): void {
 
 export type Unit = { kind: Kind; function: string; auth?: Auth };
 
-export async function withWideEvent<T>(
-  unit: Unit,
-  run: () => Promise<T>,
-  judge?: (result: T) => Outcome
-): Promise<T> {
+export async function withWideEvent<T>(unit: Unit, run: () => Promise<T>, judge?: (result: T) => Outcome): Promise<T> {
   const draft: Draft = {};
   const timestamp = new Date().toISOString();
   const started = Date.now();

@@ -27,10 +27,7 @@ export const extract = internalAction({
   handler: async (ctx, { documentId }) =>
     withWideEvent({ kind: "action", function: "documentsExtract:extract" }, async () => {
       enrich({ document: { id: documentId } });
-      const document = await ctx.runQuery(
-        internal.documents.getForExtraction,
-        { documentId }
-      );
+      const document = await ctx.runQuery(internal.documents.getForExtraction, { documentId });
       if (!document) return enrich({ skipped: "not_pending" });
       enrich({ document: { kind: document.kind } });
 
@@ -43,9 +40,7 @@ export const extract = internalAction({
               : extractWebPage(await fetchPage(document.cleanUrl), document.cleanUrl);
 
         enrich({ document: { text_chars: article.text.length } });
-        const textFileId = await ctx.storage.store(
-          new Blob([article.text], { type: "text/plain; charset=utf-8" })
-        );
+        const textFileId = await ctx.storage.store(new Blob([article.text], { type: "text/plain; charset=utf-8" }));
         await ctx.runMutation(internal.documents.finishExtraction, {
           documentId,
           title: article.title.slice(0, MAX_TITLE_LENGTH),
@@ -67,9 +62,7 @@ export const extract = internalAction({
 
 class PictureLinkError extends Error {}
 
-async function extractYoutube(
-  link: string
-): Promise<{ title: string; text: string }> {
+async function extractYoutube(link: string): Promise<{ title: string; text: string }> {
   const youtube = parseYoutubeLink(link);
   if (!youtube) throw new Error("The link is not a YouTube video.");
   return await fetchYoutubeTranscript(youtube.videoId);
@@ -102,25 +95,19 @@ async function fetchPage(url: string): Promise<string> {
     });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
-      throw new Error(
-        `The site did not answer in ${FETCH_TIMEOUT_MS / 1000} seconds.`
-      );
+      throw new Error(`The site did not answer in ${FETCH_TIMEOUT_MS / 1000} seconds.`);
     }
     throw new Error(`The app could not connect to the site: ${errorText(error)}`);
   }
 
   if (!response.ok) {
-    throw new Error(
-      `The site sent HTTP status ${response.status} ${response.statusText}.`.trim()
-    );
+    throw new Error(`The site sent HTTP status ${response.status} ${response.statusText}.`.trim());
   }
 
   const contentType = response.headers.get("content-type") ?? "";
   if (isImageContentType(contentType)) throw new PictureLinkError();
   if (!HTML_CONTENT_TYPES.some((type) => contentType.includes(type))) {
-    throw new Error(
-      `The link is not a web page. Its content type is "${contentType || "unknown"}".`
-    );
+    throw new Error(`The link is not a web page. Its content type is "${contentType || "unknown"}".`);
   }
 
   const length = Number(response.headers.get("content-length") ?? 0);

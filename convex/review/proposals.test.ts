@@ -16,20 +16,28 @@ describe("parseProposals", () => {
     const facts = [
       { front: "  ", back: "b", quote: "" },
       { front: "Earlier?", back: "b", quote: "" },
-      { front: "Q?", back: "x".repeat(PROPOSAL_CONFIG.maxBackLength + 10), quote: "a QUORUM is a majority of the nodes" },
+      {
+        front: "Q?",
+        back: "x".repeat(PROPOSAL_CONFIG.maxBackLength + 10),
+        quote: "a QUORUM is a majority of the nodes",
+      },
       { front: "q?", back: "b", quote: "" },
       ...["1", "2", "3", "4"].map((n) => ({ front: `Q${n}?`, back: "b", quote: "Not in the text." })),
     ];
     const parsed = parseProposals(JSON.stringify({ facts }), TEXT, ["earlier?"]);
     expect(parsed).toHaveLength(MAX_PROPOSALS_PER_RUN);
     expect(parsed[0]).toEqual(
-      expect.objectContaining({ front: "Q?", quoteFound: true, back: "x".repeat(PROPOSAL_CONFIG.maxBackLength) })
+      expect.objectContaining({ front: "Q?", quoteFound: true, back: "x".repeat(PROPOSAL_CONFIG.maxBackLength) }),
     );
     expect(parsed.slice(1).map((p) => p.quoteFound)).toEqual([false, false, false]);
   });
 
   it("refuses an answer with too many proposals", () => {
-    const facts = Array.from({ length: MAX_PROPOSALS_PER_RUN * 2 + 1 }, (_, i) => ({ front: `${i}`, back: "b", quote: "" }));
+    const facts = Array.from({ length: MAX_PROPOSALS_PER_RUN * 2 + 1 }, (_, i) => ({
+      front: `${i}`,
+      back: "b",
+      quote: "",
+    }));
     expect(() => parseProposals(JSON.stringify({ facts }), TEXT, [])).toThrow("schema");
   });
 });

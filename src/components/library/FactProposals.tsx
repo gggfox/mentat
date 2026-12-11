@@ -158,7 +158,12 @@ function ProposalCard({ proposal }: Readonly<{ proposal: Proposal }>) {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />
-          <Button size="sm" variant="danger" loading={busy} onClick={() => run(() => flag({ id: proposal._id, reason }))}>
+          <Button
+            size="sm"
+            variant="danger"
+            loading={busy}
+            onClick={() => run(() => flag({ id: proposal._id, reason }))}
+          >
             Flag
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setFlagging(false)}>
@@ -178,7 +183,13 @@ function ProposalCard({ proposal }: Readonly<{ proposal: Proposal }>) {
           <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing(!editing)}>
             {editing ? "Preview" : "Edit"}
           </Button>
-          <Button size="sm" variant="ghost" icon={X} disabled={busy} onClick={() => run(() => reject({ id: proposal._id }))}>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={X}
+            disabled={busy}
+            onClick={() => run(() => reject({ id: proposal._id }))}
+          >
             Reject
           </Button>
           <Button size="sm" variant="ghost" icon={Flag} disabled={busy} onClick={() => setFlagging(true)}>

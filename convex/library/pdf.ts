@@ -18,9 +18,7 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
   }
 }
 
-export async function readTitle(
-  pdf: PDFDocumentProxy
-): Promise<string | undefined> {
+export async function readTitle(pdf: PDFDocumentProxy): Promise<string | undefined> {
   try {
     const { info } = await pdf.getMetadata();
     const title = (info as { Title?: unknown } | undefined)?.Title;
@@ -31,9 +29,7 @@ export async function readTitle(
 }
 
 /** Gets the top-level chapters of the PDF with their first page. A PDF with no chapter data gives an empty list. */
-export async function readOutline(
-  pdf: PDFDocumentProxy
-): Promise<OutlineEntry[]> {
+export async function readOutline(pdf: PDFDocumentProxy): Promise<OutlineEntry[]> {
   const outline = await pdf.getOutline().catch(() => null);
   if (!outline) return [];
   const entries: OutlineEntry[] = [];
@@ -44,13 +40,9 @@ export async function readOutline(
   return entries;
 }
 
-async function destinationPage(
-  pdf: PDFDocumentProxy,
-  dest: unknown
-): Promise<number | null> {
+async function destinationPage(pdf: PDFDocumentProxy, dest: unknown): Promise<number | null> {
   try {
-    const resolved =
-      typeof dest === "string" ? await pdf.getDestination(dest) : dest;
+    const resolved = typeof dest === "string" ? await pdf.getDestination(dest) : dest;
     if (!Array.isArray(resolved)) return null;
     const target: unknown = resolved[0];
     if (typeof target === "number") return target;
@@ -64,11 +56,7 @@ async function destinationPage(
 }
 
 /** Gets the cleaned text of the pages from `from` up to, but not including, `to`. Page numbers start at 0. */
-export async function extractPages(
-  pdf: PDFDocumentProxy,
-  from: number,
-  to: number
-): Promise<string[]> {
+export async function extractPages(pdf: PDFDocumentProxy, from: number, to: number): Promise<string[]> {
   const texts: string[] = [];
   for (let index = from; index < to; index++) {
     const page = await pdf.getPage(index + 1);

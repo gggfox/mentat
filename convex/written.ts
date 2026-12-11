@@ -1,12 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import {
-  internalAction,
-  internalQuery,
-  mutation,
-  query,
-} from "./_generated/server";
+import { internalAction, internalQuery, mutation, query } from "./_generated/server";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { DocumentKind, DocumentStatus } from "./library/document";
 import { parseWrittenFields, WrittenError, writtenIndexText } from "./library/written";
@@ -93,9 +88,7 @@ export const storeText = internalAction({
       try {
         const text = writtenIndexText(document.body);
         if (!text) throw new Error("The Document has no text.");
-        const textFileId = await ctx.storage.store(
-          new Blob([text], { type: "text/plain; charset=utf-8" })
-        );
+        const textFileId = await ctx.storage.store(new Blob([text], { type: "text/plain; charset=utf-8" }));
         await ctx.runMutation(internal.documents.finishExtraction, {
           documentId,
           title: document.title,

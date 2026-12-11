@@ -68,7 +68,7 @@ export function buildTagMessages(input: TagModelInput) {
           { ...title, text: input.title },
           { ...document, text: input.text },
         ],
-        TAG_BLOCK_NAMES
+        TAG_BLOCK_NAMES,
       ),
     },
   ];
@@ -104,7 +104,7 @@ export function estimateTagCostUsd(inputTokens: number, outputTokens: number): n
 export async function callTagModel(
   input: TagModelInput,
   apiKey: string,
-  model: ChatModel = TAG_MODEL_CONFIG
+  model: ChatModel = TAG_MODEL_CONFIG,
 ): Promise<{ content: string; usage: TagModelUsage }> {
   return await callChatModel(
     {
@@ -117,6 +117,6 @@ export async function callTagModel(
       group: "tagging",
       label: "Tag selection",
     },
-    apiKey
+    apiKey,
   );
 }

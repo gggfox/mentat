@@ -8,8 +8,6 @@ const SERVER_ENV_SHAPE = {
 
 type ServerEnvName = keyof typeof SERVER_ENV_SHAPE;
 
-export function serverEnv<K extends ServerEnvName>(
-  ...names: K[]
-): EnvOf<typeof SERVER_ENV_SHAPE, K> {
+export function serverEnv<K extends ServerEnvName>(...names: K[]): EnvOf<typeof SERVER_ENV_SHAPE, K> {
   return parseEnv(SERVER_ENV_SHAPE, process.env, names, "Set each one in `.env.local`.");
 }

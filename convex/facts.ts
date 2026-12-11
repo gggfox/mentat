@@ -1,12 +1,6 @@
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import {
-  internalMutation,
-  internalQuery,
-  mutation,
-  type MutationCtx,
-  type QueryCtx,
-} from "./_generated/server";
+import { internalMutation, internalQuery, mutation, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import {
   cardDirectionsFor,
@@ -21,11 +15,7 @@ import { tagKey } from "./library/tag";
 import { newSchedule } from "./review/schedule";
 import { deleteFactTags, getFactTagNames, setFactTagNames } from "./tags";
 
-async function parseFields(
-  ctx: MutationCtx,
-  userId: string,
-  input: FactFieldsInput<Id<"documents">>
-) {
+async function parseFields(ctx: MutationCtx, userId: string, input: FactFieldsInput<Id<"documents">>) {
   const fields = parseFactFields(input);
   if (fields.documentId) {
     const document = await ctx.db.get(fields.documentId);
@@ -36,21 +26,13 @@ async function parseFields(
   return fields;
 }
 
-async function getOwnFact(
-  ctx: MutationCtx,
-  userId: string,
-  id: Id<"facts">
-): Promise<Doc<"facts">> {
+async function getOwnFact(ctx: MutationCtx, userId: string, id: Id<"facts">): Promise<Doc<"facts">> {
   const fact = await ctx.db.get(id);
   if (fact?.userId !== userId) throw new Error(ErrorMessage.FactNotFound);
   return fact;
 }
 
-async function insertCard(
-  ctx: MutationCtx,
-  fact: Pick<Doc<"facts">, "_id" | "userId">,
-  direction: CardDirection
-) {
+async function insertCard(ctx: MutationCtx, fact: Pick<Doc<"facts">, "_id" | "userId">, direction: CardDirection) {
   await ctx.db.insert("cards", {
     userId: fact.userId,
     factId: fact._id,
@@ -79,7 +61,7 @@ async function getCards(ctx: MutationCtx, factId: Id<"facts">) {
 export async function createFact(
   ctx: MutationCtx,
   userId: string,
-  input: FactFieldsInput<Id<"documents">>
+  input: FactFieldsInput<Id<"documents">>,
 ): Promise<Id<"facts">> {
   const { tags, ...fields } = await parseFields(ctx, userId, input);
   const factId = await ctx.db.insert("facts", { userId, ...fields });
@@ -94,7 +76,7 @@ async function updateFact(
   ctx: MutationCtx,
   userId: string,
   id: Id<"facts">,
-  input: FactFieldsInput<Id<"documents">>
+  input: FactFieldsInput<Id<"documents">>,
 ): Promise<void> {
   const fact = await getOwnFact(ctx, userId, id);
   const { tags, ...fields } = await parseFields(ctx, userId, input);
@@ -125,8 +107,7 @@ export const create = mutation({
  */
 export const update = mutation({
   args: { id: v.id("facts"), ...factFieldsValidator },
-  handler: async (ctx, { id, ...args }) =>
-    await updateFact(ctx, await requireUser(ctx), id, args),
+  handler: async (ctx, { id, ...args }) => await updateFact(ctx, await requireUser(ctx), id, args),
 });
 
 const forUserFields = {
@@ -263,11 +244,7 @@ export const searchForUser = internalQuery({
     const needle = text?.trim().toLowerCase();
     const found: Doc<"facts">[] = [];
     for (const fact of await candidateFacts(ctx, userId, tag?.trim())) {
-      if (
-        needle &&
-        !fact.front.toLowerCase().includes(needle) &&
-        !fact.back.toLowerCase().includes(needle)
-      ) {
+      if (needle && !fact.front.toLowerCase().includes(needle) && !fact.back.toLowerCase().includes(needle)) {
         continue;
       }
       found.push(fact);

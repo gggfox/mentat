@@ -51,7 +51,7 @@ export default function CrepeEditor({
       listener.markdownUpdated((_ctx, markdown) => {
         shown.current = markdown;
         latest.current.onChange(markdown);
-      })
+      }),
     );
     let active = true;
     const created = editor.create().then(() => {

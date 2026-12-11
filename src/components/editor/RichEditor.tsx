@@ -3,13 +3,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { PenTool } from "lucide-react";
 import { Button } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import {
-  appendDiagram,
-  diagramMarkdown,
-  type DiagramLink,
-  findDiagrams,
-  replaceDiagram,
-} from "@/lib/editorMarkdown";
+import { appendDiagram, diagramMarkdown, type DiagramLink, findDiagrams, replaceDiagram } from "@/lib/editorMarkdown";
 import { useEditorFiles } from "./useEditorFiles";
 import "./editor.css";
 
@@ -64,7 +58,12 @@ export function RichEditor({ value, onChange, label, placeholder, maxLength }: R
           Add diagram
         </Button>
         {diagrams.map((diagram, index) => (
-          <Button key={`${diagram.storageId}-${index}`} variant="ghost" size="xs" onClick={() => setDialog({ diagram })}>
+          <Button
+            key={`${diagram.storageId}-${index}`}
+            variant="ghost"
+            size="xs"
+            onClick={() => setDialog({ diagram })}
+          >
             Edit diagram {index + 1}
           </Button>
         ))}
@@ -72,7 +71,11 @@ export function RichEditor({ value, onChange, label, placeholder, maxLength }: R
           {value.length.toLocaleString()} / {maxLength.toLocaleString()}
         </span>
       </div>
-      {error && <p className="rich-editor-error" role="alert">{error}</p>}
+      {error && (
+        <p className="rich-editor-error" role="alert">
+          {error}
+        </p>
+      )}
       {dialog && (
         <ClientOnly>
           <Suspense fallback={<div className="diagram-dialog">{loading}</div>}>

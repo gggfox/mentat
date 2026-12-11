@@ -7,10 +7,10 @@ afterEach(() => {
 
 describe("parseConvexEnv", () => {
   it("returns the named variables", () => {
-    const env = parseConvexEnv(
-      { SITE_URL: "http://localhost:3000", OPENROUTER_API_KEY: "key" },
-      ["SITE_URL", "OPENROUTER_API_KEY"]
-    );
+    const env = parseConvexEnv({ SITE_URL: "http://localhost:3000", OPENROUTER_API_KEY: "key" }, [
+      "SITE_URL",
+      "OPENROUTER_API_KEY",
+    ]);
     expect(env).toEqual({ SITE_URL: "http://localhost:3000", OPENROUTER_API_KEY: "key" });
   });
 
@@ -23,7 +23,7 @@ describe("parseConvexEnv", () => {
       ]);
     expect(parse).toThrow(EnvError);
     expect(parse).toThrow(
-      "Bad environment variables: SITE_URL (not valid), RESEND_API_KEY (missing), OPENROUTER_API_KEY (missing)."
+      "Bad environment variables: SITE_URL (not valid), RESEND_API_KEY (missing), OPENROUTER_API_KEY (missing).",
     );
     expect(parse).not.toThrow(/not-a-secret-url/);
   });

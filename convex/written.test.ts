@@ -43,9 +43,9 @@ beforeEach(() => {
             embedding: new Array<number>(EMBEDDING_CONFIG.dimensions).fill(0.1),
           })),
           usage: { prompt_tokens: 10 },
-        })
+        }),
       );
-    })
+    }),
   );
 });
 afterEach(() => {
@@ -89,13 +89,13 @@ describe("written.create", () => {
     const { admin } = await setup();
 
     await expect(admin.mutation(api.written.create, { title: " ", body: "x" })).rejects.toThrow(
-      WrittenError.EmptyTitle
+      WrittenError.EmptyTitle,
     );
     await expect(admin.mutation(api.written.create, { title: "T", body: "  " })).rejects.toThrow(
-      WrittenError.EmptyBody
+      WrittenError.EmptyBody,
     );
     await expect(
-      admin.mutation(api.written.create, { title: "T", body: "x".repeat(MAX_WRITTEN_LENGTH + 1) })
+      admin.mutation(api.written.create, { title: "T", body: "x".repeat(MAX_WRITTEN_LENGTH + 1) }),
     ).rejects.toThrow(WrittenError.TooLong);
   });
 
@@ -103,7 +103,7 @@ describe("written.create", () => {
     const { member } = await setup();
 
     await expect(member.mutation(api.written.create, { title: "T", body: "x" })).rejects.toThrow(
-      ErrorMessage.NotAuthorized
+      ErrorMessage.NotAuthorized,
     );
   });
 });
@@ -119,9 +119,7 @@ describe("written indexing", () => {
       const blob = await ctx.storage.get(document!.textFileId!);
       return await blob!.text();
     });
-    expect(stored).toBe(
-      "Intro text.\n\n## Energy\n\nMass and energy: $E = mc^2$.\n\nDiagram: Mass to energy"
-    );
+    expect(stored).toBe("Intro text.\n\n## Energy\n\nMass and energy: $E = mc^2$.\n\nDiagram: Mass to energy");
 
     await t.action(internal.documentsIndex.index, { documentId });
 
@@ -166,15 +164,15 @@ describe("written indexing", () => {
         cleanUrl: "https://example.com",
         kind: DocumentKind.WebPage,
         status: DocumentStatus.Ready,
-      })
+      }),
     );
 
-    await expect(
-      otherAdmin.mutation(api.written.update, { id: documentId, title: "T", body: "x" })
-    ).rejects.toThrow(ErrorMessage.DocumentNotFound);
+    await expect(otherAdmin.mutation(api.written.update, { id: documentId, title: "T", body: "x" })).rejects.toThrow(
+      ErrorMessage.DocumentNotFound,
+    );
     expect(await otherAdmin.query(api.written.get, { id: documentId })).toBeNull();
-    await expect(
-      admin.mutation(api.written.update, { id: linkId, title: "T", body: "x" })
-    ).rejects.toThrow(WrittenError.NotWritten);
+    await expect(admin.mutation(api.written.update, { id: linkId, title: "T", body: "x" })).rejects.toThrow(
+      WrittenError.NotWritten,
+    );
   });
 });

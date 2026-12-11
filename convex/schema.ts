@@ -1,20 +1,12 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { roleValidator } from "./lib";
-import {
-  documentKindValidator,
-  documentStatusValidator,
-  progressValidator,
-} from "./library/document";
+import { documentKindValidator, documentStatusValidator, progressValidator } from "./library/document";
 import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
 import { proposalStatusValidator, runStatusValidator } from "./review/proposalRules";
-import {
-  gradeValidator,
-  scheduleStateValidator,
-  scheduleValidator,
-} from "./review/validators";
+import { gradeValidator, scheduleStateValidator, scheduleValidator } from "./review/validators";
 
 export default defineSchema({
   userRoles: defineTable({
@@ -67,7 +59,7 @@ export default defineSchema({
         partFileIds: v.array(v.id("_storage")),
         /** The count of pages that have text. */
         textPages: v.number(),
-      })
+      }),
     ),
   })
     .index("by_userId", ["userId"])
@@ -212,12 +204,7 @@ export default defineSchema({
     schedule: scheduleValidator,
   })
     .index("by_factId", ["factId"])
-    .index("by_userId_and_paused_and_state_and_dueAt", [
-      "userId",
-      "paused",
-      "schedule.state",
-      "schedule.dueAt",
-    ]),
+    .index("by_userId_and_paused_and_state_and_dueAt", ["userId", "paused", "schedule.state", "schedule.dueAt"]),
 
   /** A Fact that an LLM proposes from a Document. See GLOSSARY.md. Flagged proposals stay for a later eval set. */
   factProposals: defineTable({

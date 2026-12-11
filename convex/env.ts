@@ -16,7 +16,7 @@ export function parseEnv<S extends Shape, K extends keyof S & string>(
   shape: S,
   source: EnvSource,
   names: readonly K[],
-  hint: string
+  hint: string,
 ): EnvOf<S, K> {
   const values: Record<string, unknown> = {};
   const problems: string[] = [];
@@ -50,7 +50,7 @@ const CONVEX_HINT = "Set each one with `pnpm exec convex env set <NAME> <value>`
 
 export function parseConvexEnv<K extends ConvexEnvName>(
   source: EnvSource,
-  names: readonly K[]
+  names: readonly K[],
 ): EnvOf<typeof CONVEX_ENV_SHAPE, K> {
   return parseEnv(CONVEX_ENV_SHAPE, source, names, CONVEX_HINT);
 }
@@ -59,8 +59,6 @@ export function parseConvexEnv<K extends ConvexEnvName>(
  * Reads the named Convex variables at call time.
  * Convex loads modules before the deployment variables exist, so do not call it at module load.
  */
-export function convexEnv<K extends ConvexEnvName>(
-  ...names: K[]
-): EnvOf<typeof CONVEX_ENV_SHAPE, K> {
+export function convexEnv<K extends ConvexEnvName>(...names: K[]): EnvOf<typeof CONVEX_ENV_SHAPE, K> {
   return parseConvexEnv(typeof process === "undefined" ? {} : process.env, names);
 }

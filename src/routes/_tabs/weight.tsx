@@ -1,15 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PlusCircle, Dumbbell, Scale, Trash2, Check, X } from "lucide-react";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from "recharts";
 import { useTheme } from "@/context/ThemeContext";
 import { useWeight } from "@/context/WeightContext";
 import { isImeComposing } from "@/utils/isImeComposing";
@@ -99,10 +91,8 @@ function WeightScreen() {
   }));
 
   const latestWeight = sortedDesc.length > 0 ? sortedDesc[0].weight : null;
-  const minWeight =
-    entries.length > 0 ? Math.min(...entries.map((e) => e.weight)) : null;
-  const maxWeight =
-    entries.length > 0 ? Math.max(...entries.map((e) => e.weight)) : null;
+  const minWeight = entries.length > 0 ? Math.min(...entries.map((e) => e.weight)) : null;
+  const maxWeight = entries.length > 0 ? Math.max(...entries.map((e) => e.weight)) : null;
 
   return (
     <div className="screen">
@@ -133,11 +123,7 @@ function WeightScreen() {
               fieldStyle={{ flex: 1 }}
               style={{ padding: 14, fontSize: 18, fontWeight: 600 }}
             />
-            <Button
-              onClick={handleLogWeight}
-              disabled={!weightInput.trim()}
-              aria-label="Log weight"
-            >
+            <Button onClick={handleLogWeight} disabled={!weightInput.trim()} aria-label="Log weight">
               <PlusCircle size={24} aria-hidden />
             </Button>
           </div>
@@ -210,11 +196,7 @@ function WeightScreen() {
             </span>
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={chartData}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke={colors.border}
-                  vertical={false}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke={colors.border} vertical={false} />
                 <XAxis
                   dataKey="date"
                   tick={{ fontSize: 11, fill: colors.textSecondary }}
@@ -252,11 +234,7 @@ function WeightScreen() {
         {/* Empty state */}
         {entries.length === 0 && (
           <div style={{ textAlign: "center", paddingTop: 40 }}>
-            <Scale
-              size={80}
-              color={colors.disabled}
-              style={{ margin: "0 auto" }}
-            />
+            <Scale size={80} color={colors.disabled} style={{ margin: "0 auto" }} />
             <p
               style={{
                 fontSize: 20,
@@ -313,7 +291,7 @@ function WeightScreen() {
                         width: 40,
                         height: 40,
                         borderRadius: 20,
-                        background: colors.accent + "18",
+                        background: `${colors.accent}18`,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -346,9 +324,7 @@ function WeightScreen() {
                               outline: "none",
                             }}
                           />
-                          <span style={{ fontSize: 14, color: colors.textSecondary }}>
-                            lbs
-                          </span>
+                          <span style={{ fontSize: 14, color: colors.textSecondary }}>lbs</span>
                         </div>
                       ) : (
                         <span
@@ -398,9 +374,7 @@ function WeightScreen() {
                         icon={Trash2}
                         label="Delete entry"
                         tone="danger"
-                        onClick={() =>
-                          handleDeleteEntry(entry.localId, entry.weight)
-                        }
+                        onClick={() => handleDeleteEntry(entry.localId, entry.weight)}
                       />
                     )}
                   </div>

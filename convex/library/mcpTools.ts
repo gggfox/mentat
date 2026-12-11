@@ -24,7 +24,7 @@ const search = defineTool({
       .max(MAX_TAGS)
       .optional()
       .describe(
-        "Tag names. Returns only Chunks of Documents that have all these Tags. The filter runs after the vector search. Use list_tags to see the Tags."
+        "Tag names. Returns only Chunks of Documents that have all these Tags. The filter runs after the vector search. Use list_tags to see the Tags.",
       ),
     limit: z
       .number()
@@ -32,12 +32,9 @@ const search = defineTool({
       .min(1)
       .max(MAX_SEARCH_LIMIT)
       .optional()
-      .describe(
-        `The maximum count of Chunks. The default is ${DEFAULT_SEARCH_LIMIT}.`
-      ),
+      .describe(`The maximum count of Chunks. The default is ${DEFAULT_SEARCH_LIMIT}.`),
   },
-  run: async ({ query, tags, limit }, { ctx, userId }) =>
-    await searchLibrary(ctx, userId, query, limit, tags),
+  run: async ({ query, tags, limit }, { ctx, userId }) => await searchLibrary(ctx, userId, query, limit, tags),
 });
 
 const listTags = defineTool({
@@ -45,8 +42,7 @@ const listTags = defineTool({
   description:
     "Lists the Tags of the user in alphabetical order. The Tags are the names that the tags argument of search accepts.",
   inputSchema: {},
-  run: async (_args, { ctx, userId }) =>
-    await ctx.runQuery(internal.tags.listForUser, { userId }),
+  run: async (_args, { ctx, userId }) => await ctx.runQuery(internal.tags.listForUser, { userId }),
 });
 
 const save = defineTool({
@@ -55,11 +51,7 @@ const save = defineTool({
     "Saves a web link to the Library. Returns the new Document ID. If the link is already in the Library, returns the old Document ID and duplicate: true.",
   inputSchema: {
     link: z.string().describe("A web link that starts with http or https."),
-    note: z
-      .string()
-      .max(MAX_NOTE_LENGTH)
-      .optional()
-      .describe("A short note about the link."),
+    note: z.string().max(MAX_NOTE_LENGTH).optional().describe("A short note about the link."),
   },
   run: async ({ link, note }, { ctx, userId }) =>
     await ctx.runMutation(internal.documents.saveForUser, {
@@ -115,17 +107,11 @@ const getSection = defineTool({
 async function readSectionText(
   ctx: ActionCtx,
   textFileId: Parameters<ActionCtx["storage"]["get"]>[0],
-  order: number
+  order: number,
 ): Promise<string | null> {
   const blob = await ctx.storage.get(textFileId);
   if (!blob) return null;
   return splitSections(await blob.text())[order]?.body ?? null;
 }
 
-export const libraryTools: McpTool[] = [
-  search,
-  listTags,
-  save,
-  getDocument,
-  getSection,
-];
+export const libraryTools: McpTool[] = [search, listTags, save, getDocument, getSection];

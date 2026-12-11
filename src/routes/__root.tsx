@@ -1,12 +1,6 @@
 /// <reference types="vite/client" />
 import { type ReactNode, useEffect } from "react";
-import {
-  Outlet,
-  createRootRoute,
-  HeadContent,
-  type ErrorComponentProps,
-  Scripts,
-} from "@tanstack/react-router";
+import { Outlet, createRootRoute, HeadContent, type ErrorComponentProps, Scripts } from "@tanstack/react-router";
 import { ConvexReactClient } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
@@ -43,8 +37,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       {
         name: "viewport",
-        content:
-          "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
       },
       { title: "Mentat" },
       { name: "theme-color", content: "#4169E1" },

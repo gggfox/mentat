@@ -35,9 +35,9 @@ beforeEach(() => {
         JSON.stringify({
           choices: [{ message: { content: llmAnswer } }],
           usage: { prompt_tokens: 90, completion_tokens: 10, total_tokens: 100, cost: 0.0002 },
-        })
+        }),
       );
-    })
+    }),
   );
 });
 afterEach(() => {
@@ -62,11 +62,7 @@ async function setup() {
 
 type Test = Awaited<ReturnType<typeof setup>>["t"];
 
-async function insertDocument(
-  t: Test,
-  userId = ADMIN,
-  url = "https://example.com/a"
-): Promise<Id<"documents">> {
+async function insertDocument(t: Test, userId = ADMIN, url = "https://example.com/a"): Promise<Id<"documents">> {
   return await t.run(async (ctx) => {
     const textFileId = await ctx.storage.store(new Blob(["Retrieval with vectors."]));
     return await ctx.db.insert("documents", {
@@ -83,7 +79,7 @@ async function insertDocument(
 
 async function tagNames(
   admin: Awaited<ReturnType<typeof setup>>["admin"],
-  documentId: Id<"documents">
+  documentId: Id<"documents">,
 ): Promise<string[]> {
   const documents = await admin.query(api.documents.list, {});
   return documents.find((d) => d._id === documentId)?.tags.map((tag) => tag.name) ?? [];
@@ -106,7 +102,7 @@ async function tagId(t: Test, name: string): Promise<Id<"tags">> {
     ctx.db
       .query("tags")
       .withIndex("by_userId_and_key", (q) => q.eq("userId", ADMIN).eq("key", name))
-      .unique()
+      .unique(),
   );
   if (!tag) throw new Error(`No Tag ${name}`);
   return tag._id;
@@ -161,27 +157,23 @@ describe("documents.setTags", () => {
     const { t, admin } = await setup();
     const id = await insertDocument(t);
 
-    await expect(admin.mutation(api.documents.setTags, { id, tags: [] })).rejects.toThrow(
-      TagError.TooFewTags
+    await expect(admin.mutation(api.documents.setTags, { id, tags: [] })).rejects.toThrow(TagError.TooFewTags);
+    await expect(admin.mutation(api.documents.setTags, { id, tags: ["a", "b", "c", "d", "e", "f"] })).rejects.toThrow(
+      TagError.TooManyTags,
     );
-    await expect(
-      admin.mutation(api.documents.setTags, { id, tags: ["a", "b", "c", "d", "e", "f"] })
-    ).rejects.toThrow(TagError.TooManyTags);
-    await expect(
-      admin.mutation(api.documents.setTags, { id, tags: ["a", "A"] })
-    ).rejects.toThrow(TagError.RepeatedTag);
+    await expect(admin.mutation(api.documents.setTags, { id, tags: ["a", "A"] })).rejects.toThrow(TagError.RepeatedTag);
   });
 
   it("refuses a member and the Document of another user", async () => {
     const { t, member, otherAdmin } = await setup();
     const id = await insertDocument(t);
 
-    await expect(
-      member.mutation(api.documents.setTags, { id, tags: ["rag"] })
-    ).rejects.toThrow(ErrorMessage.NotAuthorized);
-    await expect(
-      otherAdmin.mutation(api.documents.setTags, { id, tags: ["rag"] })
-    ).rejects.toThrow(ErrorMessage.DocumentNotFound);
+    await expect(member.mutation(api.documents.setTags, { id, tags: ["rag"] })).rejects.toThrow(
+      ErrorMessage.NotAuthorized,
+    );
+    await expect(otherAdmin.mutation(api.documents.setTags, { id, tags: ["rag"] })).rejects.toThrow(
+      ErrorMessage.DocumentNotFound,
+    );
   });
 });
 
@@ -215,10 +207,7 @@ describe("tags.merge", () => {
     });
 
     expect(await tagNames(admin, id)).toEqual(["ml", "large language models"]);
-    expect((await admin.query(api.tags.list, {})).map((tag) => tag.name)).toEqual([
-      "large language models",
-      "ml",
-    ]);
+    expect((await admin.query(api.tags.list, {})).map((tag) => tag.name)).toEqual(["large language models", "ml"]);
   });
 
   it("keeps the new Tag at the better position when a Document has the two Tags", async () => {
@@ -258,12 +247,8 @@ describe("tags.merge", () => {
     const a = await tagId(t, "a");
     const b = await tagId(t, "b");
 
-    await expect(admin.mutation(api.tags.merge, { from: a, into: a })).rejects.toThrow(
-      TagError.MergeIntoSelf
-    );
-    await expect(otherAdmin.mutation(api.tags.merge, { from: a, into: b })).rejects.toThrow(
-      TagError.TagNotFound
-    );
+    await expect(admin.mutation(api.tags.merge, { from: a, into: a })).rejects.toThrow(TagError.MergeIntoSelf);
+    await expect(otherAdmin.mutation(api.tags.merge, { from: a, into: b })).rejects.toThrow(TagError.TagNotFound);
   });
 });
 
@@ -305,9 +290,7 @@ describe("documentsTag.select", () => {
     const id = await insertDocument(t);
     llmAnswer = answer;
 
-    await expect(
-      t.action(internal.documentsTag.select, { documentId: id, replace: false })
-    ).rejects.toThrow(error);
+    await expect(t.action(internal.documentsTag.select, { documentId: id, replace: false })).rejects.toThrow(error);
 
     expect(await tagNames(admin, id)).toEqual([]);
     expect(await t.run((ctx) => ctx.db.query("usageEvents").collect())).toHaveLength(1);
@@ -359,9 +342,7 @@ describe("Tag selection jobs", () => {
     const id = await insertDocument(t);
 
     await admin.mutation(api.documents.suggestTags, { id });
-    await expect(member.mutation(api.documents.suggestTags, { id })).rejects.toThrow(
-      ErrorMessage.NotAuthorized
-    );
+    await expect(member.mutation(api.documents.suggestTags, { id })).rejects.toThrow(ErrorMessage.NotAuthorized);
 
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs).toEqual([

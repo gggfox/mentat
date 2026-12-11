@@ -51,9 +51,7 @@ export const summary = query({
 
     const recent = await Promise.all(
       events.slice(0, RECENT_EVENT_COUNT).map(async (event) => {
-        const document = event.documentId
-          ? await ctx.db.get(event.documentId)
-          : null;
+        const document = event.documentId ? await ctx.db.get(event.documentId) : null;
         return {
           _id: event._id,
           _creationTime: event._creationTime,
@@ -70,7 +68,7 @@ export const summary = query({
           chunkCount: event.chunkCount,
           topScore: event.topScore,
         };
-      })
+      }),
     );
 
     return {
@@ -85,8 +83,7 @@ export const summary = query({
 });
 
 function totals(events: Doc<"usageEvents">[]): UsageTotals {
-  const sum = (pick: (e: Doc<"usageEvents">) => number) =>
-    events.reduce((total, e) => total + pick(e), 0);
+  const sum = (pick: (e: Doc<"usageEvents">) => number) => events.reduce((total, e) => total + pick(e), 0);
   const count = events.length;
   return {
     count,

@@ -20,11 +20,7 @@ export function dayStartOf(day: number, tzOffsetMinutes: number): number {
  * The streak lives on if the latest Review is from today or from yesterday.
  * `reviewTimes` must go from the latest time to the earliest time.
  */
-export function streakLength(
-  reviewTimes: Iterable<number>,
-  now: number,
-  tzOffsetMinutes: number
-): number {
+export function streakLength(reviewTimes: Iterable<number>, now: number, tzOffsetMinutes: number): number {
   const today = dayIndex(now, tzOffsetMinutes);
   let streak = 0;
   let expected = today;

@@ -1,19 +1,5 @@
-import {
-  createFileRoute,
-  Outlet,
-  Link,
-  useMatches,
-  type LinkProps,
-} from "@tanstack/react-router";
-import {
-  BookOpen,
-  List,
-  CalendarCheck,
-  Layers,
-  Scale,
-  User,
-  type LucideIcon,
-} from "lucide-react";
+import { createFileRoute, Outlet, Link, useMatches, type LinkProps } from "@tanstack/react-router";
+import { BookOpen, List, CalendarCheck, Layers, Scale, User, type LucideIcon } from "lucide-react";
 import { AuthGuard } from "@/components/AuthGuard";
 import { Role, useRole } from "@/hooks/useRole";
 
@@ -52,10 +38,7 @@ function TabsLayout() {
         </div>
         <nav className="tab-bar" aria-label="Main">
           {visibleTabs.map((tab) => {
-            const isActive =
-              tab.to === "/"
-                ? currentPath === "/"
-                : currentPath.startsWith(tab.to);
+            const isActive = tab.to === "/" ? currentPath === "/" : currentPath.startsWith(tab.to);
             const Icon = tab.icon;
             return (
               <Link

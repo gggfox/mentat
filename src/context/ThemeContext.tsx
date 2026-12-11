@@ -1,10 +1,5 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
+import type React from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { safeSetItem } from "@/lib/safeStorage";
 import { Colors, type ThemeColors } from "@/constants/Colors";
 
@@ -60,19 +55,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const colors = isDark ? Colors.dark : Colors.light;
 
   useEffect(() => {
-    document.documentElement.setAttribute(
-      "data-theme",
-      isDark ? "dark" : "light"
-    );
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
   }, [isDark]);
 
   if (!loaded) return null;
 
-  return (
-    <ThemeContext.Provider value={{ colors, mode, isDark, setMode }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ colors, mode, isDark, setMode }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): ThemeContextValue {

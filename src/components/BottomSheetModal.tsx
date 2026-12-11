@@ -36,11 +36,7 @@ export function BottomSheetModal({
         if (e.target === e.currentTarget) onDismiss();
       }}
     >
-      <div
-        ref={contentRef}
-        className={`modal-content ${position}`}
-        onMouseDown={(e) => e.stopPropagation()}
-      >
+      <div ref={contentRef} className={`modal-content ${position}`} onMouseDown={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>

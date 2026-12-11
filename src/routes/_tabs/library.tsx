@@ -27,23 +27,14 @@ function LibraryScreen() {
   const role = useRole();
   if (role === undefined) return null;
   if (role !== Role.Admin) {
-    return (
-      <EmptyState
-        icon={BookOpen}
-        title="No access"
-        subtitle="Only an admin can use the Library."
-      />
-    );
+    return <EmptyState icon={BookOpen} title="No access" subtitle="Only an admin can use the Library." />;
   }
   return <Library />;
 }
 
 function Library() {
   const [tagFilter, setTagFilter] = useState<Id<"tags"> | null>(null);
-  const documents = useQuery(
-    api.documents.list,
-    tagFilter ? { tagId: tagFilter } : {}
-  );
+  const documents = useQuery(api.documents.list, tagFilter ? { tagId: tagFilter } : {});
   const tags = useQuery(api.tags.list);
   const tagNames = tags?.map((tag) => tag.name) ?? [];
   const remove = useMutation(api.documents.remove);
@@ -56,9 +47,7 @@ function Library() {
 
   useEffect(() => {
     if (!highlightId) return;
-    rowRefs.current
-      .get(highlightId)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    rowRefs.current.get(highlightId)?.scrollIntoView({ behavior: "smooth", block: "center" });
     const timer = setTimeout(() => setHighlightId(null), 2500);
     return () => clearTimeout(timer);
   }, [highlightId]);
@@ -86,11 +75,7 @@ function Library() {
       <ScreenHeader title="Library" />
       <div className="scroll-area">
         <div className="library-column">
-          <Composer
-            duplicateId={duplicateId}
-            onDuplicate={setDuplicateId}
-            onShowDuplicate={setHighlightId}
-          />
+          <Composer duplicateId={duplicateId} onDuplicate={setDuplicateId} onShowDuplicate={setHighlightId} />
           <PdfUpload onShowDuplicate={setHighlightId} />
           {writing ? (
             <WrittenEditor documentId={writing.id} onClose={() => setWriting(null)} />
@@ -108,9 +93,7 @@ function Library() {
                   className="library-tag-select"
                   aria-label="Filter by Tag"
                   value={tagFilter ?? ""}
-                  onChange={(event) =>
-                    setTagFilter((event.target.value || null) as Id<"tags"> | null)
-                  }
+                  onChange={(event) => setTagFilter((event.target.value || null) as Id<"tags"> | null)}
                 >
                   <option value="">All Tags</option>
                   {tags?.map((tag) => (
@@ -135,9 +118,7 @@ function Library() {
                     onSelectTag={setTagFilter}
                     onRetry={() => handleRetry(document._id)}
                     onEditNote={() => setWriting({ id: document._id })}
-                    onDelete={() =>
-                      handleDelete(document._id, document.title ?? document.url)
-                    }
+                    onDelete={() => handleDelete(document._id, document.title ?? document.url)}
                   />
                 ))}
               </div>

@@ -1,12 +1,7 @@
 import { DocumentKind } from "./document";
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
-const YOUTUBE_HOSTS = new Set([
-  "youtube.com",
-  "www.youtube.com",
-  "m.youtube.com",
-  "music.youtube.com",
-]);
+const YOUTUBE_HOSTS = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"]);
 const YOUTUBE_PATH_PREFIXES = ["/shorts/", "/embed/", "/live/", "/v/"];
 
 export const BlockedPlatform = {
@@ -16,8 +11,7 @@ export const BlockedPlatform = {
   LinkedIn: "linkedin",
 } as const;
 
-export type BlockedPlatform =
-  (typeof BlockedPlatform)[keyof typeof BlockedPlatform];
+export type BlockedPlatform = (typeof BlockedPlatform)[keyof typeof BlockedPlatform];
 
 export const BLOCKED_PLATFORM_LABEL: Record<BlockedPlatform, string> = {
   [BlockedPlatform.TikTok]: "TikTok",
@@ -47,9 +41,7 @@ export function blockedPlatform(link: string): BlockedPlatform | null {
     return null;
   }
   for (const platform of Object.values(BlockedPlatform)) {
-    const match = BLOCKED_PLATFORM_DOMAINS[platform].some(
-      (domain) => host === domain || host.endsWith(`.${domain}`)
-    );
+    const match = BLOCKED_PLATFORM_DOMAINS[platform].some((domain) => host === domain || host.endsWith(`.${domain}`));
     if (match) return platform;
   }
   return null;

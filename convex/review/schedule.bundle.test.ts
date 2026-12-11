@@ -15,9 +15,7 @@ describe("schedule bundle", () => {
       logLevel: "silent",
     });
 
-    const dynamicImports = result.outputFiles
-      .filter((file) => /\bimport\(/.test(file.text))
-      .map((file) => file.path);
+    const dynamicImports = result.outputFiles.filter((file) => /\bimport\(/.test(file.text)).map((file) => file.path);
     expect(dynamicImports).toEqual([]);
   });
 });
