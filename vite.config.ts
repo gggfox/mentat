@@ -10,7 +10,7 @@ function authProxyPlugin(): Plugin {
     name: "auth-proxy",
     configureServer(server) {
       server.middlewares.use("/api/auth", async (req, res, next) => {
-        const convexSiteUrl = process.env.VITE_CONVEX_SITE_URL;
+        const convexSiteUrl = process.env["VITE_CONVEX_SITE_URL"];
         if (!convexSiteUrl) return next();
 
         const url = new URL(req.url || "/", "http://localhost");

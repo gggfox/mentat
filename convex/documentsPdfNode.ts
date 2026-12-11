@@ -10,6 +10,7 @@ import { extractPages, openPdf, readOutline, readTitle } from "./library/pdf";
 import { PDF_LIMITS, SCANNED_PDF_ERROR, buildDocumentText, isScanned, planSections } from "./library/pdfPlan";
 import { UsageKind } from "./library/usage";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
+import { nowMs } from "./lib/time";
 
 const PAGE_SEPARATOR = "\f";
 
@@ -195,7 +196,7 @@ export const embedBatch = internalAction({
       });
       if (!document) return enrich({ skipped: "not_ready" });
       await failDocumentOnError(ctx, documentId, async () => {
-        const started = Date.now();
+        const started = nowMs();
         const { sections, chunks } = await readChunks(ctx, document.textFileId);
         if (chunks.length !== document.total) {
           throw new Error("The text of the Document changed during the embedding.");
@@ -230,7 +231,7 @@ export const embedBatch = internalAction({
           costIsEstimate: usage.costIsEstimate,
           requests: usage.requests,
           embedMs: usage.durationMs,
-          totalMs: Date.now() - started,
+          totalMs: nowMs() - started,
           chunkCount: batch.length,
         });
         const next = offset + batch.length;

@@ -1,17 +1,7 @@
-/**
- * Divides the text of a Document into Sections and Chunks. See GLOSSARY.md.
- *
- * The extraction step writes headings as Markdown lines ("## Heading").
- * The chunker splits by heading, then by paragraph, then by sentence.
- */
-
-/** All settings of the chunker. Change them here to tune the search. */
 export const CHUNKER_CONFIG = {
-  /** The token count that the chunker tries to put in one Chunk. */
   targetTokens: 400,
   /** The part of a Chunk that the chunker repeats at the start of the next Chunk. */
   overlapRatio: 0.15,
-  /** The chunker counts tokens as characters divided by this value. */
   charsPerToken: 4,
 } as const;
 
@@ -26,14 +16,12 @@ export type Section = {
   heading: string;
   /** The order of the Section in the Document, from 0. */
   order: number;
-  /** The text of the Chunks, in order. */
   chunks: string[];
 };
 
 const HEADING_LINE = /^#{1,6}\s+(.*)$/;
 const SENTENCE_END = /(?<=[.!?])\s+/;
 
-/** Gets an approximate token count. It is good enough to size Chunks. */
 export function countTokens(text: string, config: ChunkerConfig = CHUNKER_CONFIG): number {
   return Math.ceil(text.length / config.charsPerToken);
 }
@@ -49,7 +37,6 @@ export function chunkDocument(text: string, config: ChunkerConfig = CHUNKER_CONF
   return sections;
 }
 
-/** Splits the text at each heading line. */
 export function splitSections(text: string): { heading: string; body: string }[] {
   const sections: { heading: string; body: string }[] = [];
   let heading = "";
@@ -84,7 +71,6 @@ export function chunkText(text: string, config: ChunkerConfig = CHUNKER_CONFIG):
   const chunks: string[] = [];
   let current: string[] = [];
   let currentTokens = 0;
-  /** The count of pieces at the start of `current` that come from the Chunk before. */
   let carried = 0;
 
   for (const piece of pieces) {
@@ -94,7 +80,6 @@ export function chunkText(text: string, config: ChunkerConfig = CHUNKER_CONFIG):
       current = overlapTail(current, overlapTokens, config);
       currentTokens = current.reduce((sum, p) => sum + countTokens(p, config), 0);
       carried = current.length;
-      // The overlap must not push the next piece over the target.
       while (current.length > 0 && currentTokens + tokens > config.targetTokens) {
         const head = current.shift();
         if (head === undefined) break;
@@ -109,10 +94,6 @@ export function chunkText(text: string, config: ChunkerConfig = CHUNKER_CONFIG):
   return chunks;
 }
 
-/**
- * Splits text into paragraphs. It splits a paragraph that is too long into sentences,
- * and a sentence that is too long into fixed-size parts.
- */
 function splitPieces(text: string, config: ChunkerConfig): string[] {
   const maxChars = config.targetTokens * config.charsPerToken;
   const pieces: string[] = [];
@@ -134,7 +115,6 @@ function splitPieces(text: string, config: ChunkerConfig): string[] {
   return pieces;
 }
 
-/** Gets the last pieces whose token total is not more than `overlapTokens`. */
 function overlapTail(pieces: string[], overlapTokens: number, config: ChunkerConfig): string[] {
   const tail: string[] = [];
   let tokens = 0;

@@ -28,6 +28,7 @@ import type * as habits from "../habits.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
+import type * as lib_time from "../lib/time.js";
 import type * as library_chunker from "../library/chunker.js";
 import type * as library_cleanUrl from "../library/cleanUrl.js";
 import type * as library_document from "../library/document.js";
@@ -95,6 +96,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   items: typeof items;
   lib: typeof lib;
+  "lib/time": typeof lib_time;
   "library/chunker": typeof library_chunker;
   "library/cleanUrl": typeof library_cleanUrl;
   "library/document": typeof library_document;

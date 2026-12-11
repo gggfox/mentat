@@ -7,6 +7,7 @@ import { callTagModel, parseTagSelection, TAG_MODEL_CONFIG } from "./library/sel
 import { UsageKind } from "./library/usage";
 import { getDocumentTags, listUserTags, setDocumentTagNames } from "./tags";
 import { enrich, withWideEvent } from "./wideEvent";
+import { nowMs } from "./lib/time";
 
 /**
  * Asks the LLM for the Tags of a Document and saves them on the Document.
@@ -24,7 +25,7 @@ export const select = internalAction({
       if (!document) return enrich({ skipped: "not_ready_or_not_admin" });
       enrich({ user: { id: document.userId } });
       if (document.hasTags && !replace) return enrich({ skipped: "has_tags" });
-      const started = Date.now();
+      const started = nowMs();
 
       const blob = await ctx.storage.get(document.textFileId);
       if (!blob) return enrich({ skipped: "text_missing" });
@@ -46,7 +47,7 @@ export const select = internalAction({
         costIsEstimate: usage.costIsEstimate,
         requests: 1,
         embedMs: usage.durationMs,
-        totalMs: Date.now() - started,
+        totalMs: nowMs() - started,
         chunkCount: 0,
       });
 

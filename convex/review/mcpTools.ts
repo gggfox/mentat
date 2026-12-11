@@ -5,6 +5,7 @@ import { MAX_DUE_CARDS } from "../cards";
 import { defineTool, type McpTool } from "../mcpTool";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "../library/tag";
 import { FactType, MAX_CHOICES, MAX_FIELD_LENGTH, MIN_CHOICES } from "./fact";
+import { nowMs } from "../lib/time";
 
 const SearchError = { NoCriteria: "Give text or a Tag" } as const;
 
@@ -124,7 +125,7 @@ const listDue = defineTool({
       .describe(`The maximum count of Cards. The default is ${DEFAULT_DUE_LIMIT}.`),
   },
   run: async ({ limit }, { ctx, userId }) => {
-    const now = Date.now();
+    const now = nowMs();
     return await ctx.runQuery(internal.cards.listDueForUser, {
       userId,
       dayStart: now - (now % DAY_MS),

@@ -30,6 +30,22 @@ git worktree add .claude/worktrees/<name> -b <branch> origin/main
 
 `pnpm install` sets `core.hooksPath` to `.githooks`. The hook `.githooks/pre-commit` runs Biome on the staged files and then `gitleaks`. Install gitleaks with `brew install gitleaks`. The hook `.claude/hooks/format.sh` formats each file that an agent edits.
 
+## Lint rules
+
+Biome fails on these. A canary test in `tests/lintCanaries.test.ts` proves that each rule fires.
+
+| Rule | Instead |
+| --- | --- |
+| Type cast (`as X`, `<X>`). `as const` and `satisfies` are allowed. | Narrow with a type guard or a parser. |
+| `Date` | Use `convex/lib/time.ts`. Tests may use `Date` with fake timers. |
+| Non-null assertion `!` | Narrow with an early return. |
+| Floating or misused promise | `await` it, return it, or mark it with `void`. |
+| Cognitive complexity over 15, function over 80 lines, more than 4 parameters | Split the function. |
+
+Old code that breaks a rule is in a file list in `biome.jsonc`. Each list can only shrink: fix a file, then remove it from the list. Do not add a file. `tests/lintFileLists.test.ts` fails when a list has a file that `tests/lintFileLists.baseline.json` lacks.
+
+Two ratchets count what is left. A new file starts with a limit of 0 comments. `tests/commentRatchet.baseline.json` holds the comment count of each file. `tests/tsFlagRatchet.baseline.json` holds the error count under `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. A count can go down and never up. Run `pnpm run ratchet:update` after you remove comments or fix errors.
+
 ## Tests
 
 1. Run only the tests for the files that you change.

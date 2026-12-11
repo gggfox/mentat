@@ -6,8 +6,8 @@ import { Button, Input } from "@/components/ui";
 export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
   validateSearch: (search: Record<string, unknown>) => ({
-    token: (search.token as string) ?? "",
-    error: (search.error as string) ?? "",
+    token: (search["token"] as string) ?? "",
+    error: (search["error"] as string) ?? "",
   }),
 });
 

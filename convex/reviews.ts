@@ -2,13 +2,14 @@ import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { requireUser } from "./lib";
 import { dayIndex, dayStartOf, MAX_STREAK_DAYS, streakLength } from "./review/streak";
+import { nowMs } from "./lib/time";
 
 /** The count of days in a row with at least one Review. */
 export const streak = query({
   args: { tzOffsetMinutes: v.number() },
   handler: async (ctx, { tzOffsetMinutes }) => {
     const userId = await requireUser(ctx);
-    const now = Date.now();
+    const now = nowMs();
     const today = dayIndex(now, tzOffsetMinutes);
     const times: number[] = [];
     let upper = now + 1;

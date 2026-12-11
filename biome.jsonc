@@ -2,15 +2,148 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!convex/_generated", "!src/routeTree.gen.ts", "!.claude/worktrees", "!pnpm-lock.yaml"]
+    "includes": [
+      "**",
+      "!convex/_generated",
+      "!src/routeTree.gen.ts",
+      "!.claude/worktrees",
+      "!pnpm-lock.yaml",
+      "!tooling/lint-canaries",
+      "tooling/lint-canaries/manifest.ts"
+    ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
   "javascript": { "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all" } },
   "markdown": { "formatter": { "enabled": false } },
   "yaml": { "formatter": { "enabled": false } },
   "css": { "parser": { "tailwindDirectives": true } },
-  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useLiteralKeys": "off",
+        "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } },
+        "noExcessiveLinesPerFunction": { "level": "error", "options": { "maxLines": 80 } },
+        "useMaxParams": { "level": "error", "options": { "max": 4 } }
+      },
+      "style": { "noNonNullAssertion": "error" },
+      "nursery": { "noFloatingPromises": "error", "noMisusedPromises": "error" }
+    }
+  },
   "overrides": [
+    {
+      // Files with a cast that existed before the ban. This list can only shrink: fix a file, then remove it here.
+      "includes": [
+        "**",
+        "!convex/auth.ts",
+        "!convex/authCoverage.test.ts",
+        "!convex/authRateLimit.test.ts",
+        "!convex/chunks.test.ts",
+        "!convex/documentsPdf.test.ts",
+        "!convex/env.ts",
+        "!convex/factProposals.test.ts",
+        "!convex/library/embed.ts",
+        "!convex/library/extractArticle.ts",
+        "!convex/library/pdf.ts",
+        "!convex/library/picture.test.ts",
+        "!convex/library/picture.ts",
+        "!convex/library/selectTags.test.ts",
+        "!convex/library/youtube.ts",
+        "!convex/mcp.test.ts",
+        "!convex/picturesDescribe.ts",
+        "!convex/review/mcpTools.ts",
+        "!convex/tags.test.ts",
+        "!convex/wideEvent.ts",
+        "!convex/written.test.ts",
+        "!src/components/editor/useEditorFiles.ts",
+        "!src/components/habit-tracker/HabitFormModal.tsx",
+        "!src/components/habit-tracker/HabitTrackerPage.tsx",
+        "!src/components/habit-tracker/YearView.tsx",
+        "!src/components/library/Composer.tsx",
+        "!src/components/library/PdfUpload.tsx",
+        "!src/components/library/TagMergePanel.tsx",
+        "!src/components/review/AddFactForm.tsx",
+        "!src/lib/review.test.ts",
+        "!src/routes/_tabs/library.tsx",
+        "!src/routes/reset-password.tsx",
+        "!vite.config.ts"
+      ],
+      "plugins": ["./tooling/biome/noCast.grit"]
+    },
+    {
+      // Time comes from convex/lib/time.ts. Tests use fake timers, so they may call Date. This list can only shrink.
+      "includes": [
+        "**",
+        "!convex/lib/time.ts",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!src/components/habit-tracker/HabitTrackerPage.tsx",
+        "!src/components/habit-tracker/WeekView.tsx",
+        "!src/components/habit-tracker/YearView.tsx",
+        "!src/components/library/FactProposals.tsx",
+        "!src/components/library/format.ts",
+        "!src/context/WeightContext.tsx",
+        "!src/routes/_tabs/index.tsx",
+        "!src/routes/_tabs/review.tsx",
+        "!src/routes/_tabs/weight.tsx",
+        "!src/stores/groceryStore.ts",
+        "!src/stores/habitStore.ts",
+        "!src/utils/generateId.ts",
+        "!src/utils/habitUtils.ts"
+      ],
+      "plugins": ["./tooling/biome/noDate.grit"]
+    },
+    {
+      // A test body is long by design.
+      "includes": ["**/*.test.ts", "**/*.test.tsx"],
+      "linter": { "rules": { "complexity": { "noExcessiveLinesPerFunction": "off" } } }
+    },
+    {
+      // Functions over the complexity, size or parameter limit that existed before the limits. This list can only shrink.
+      "includes": [
+        "convex/authCoverage.test.ts",
+        "convex/authRateLimit.test.ts",
+        "convex/cards.ts",
+        "convex/chunks.ts",
+        "convex/documentsIndex.ts",
+        "convex/factProposals.ts",
+        "convex/library/extractArticle.ts",
+        "convex/review/fact.ts",
+        "convex/tripItems.test.ts",
+        "src/components/AccessTokens.tsx",
+        "src/components/AuthForm.tsx",
+        "src/components/habit-tracker/HabitListPanel.tsx",
+        "src/components/habit-tracker/HabitTrackerPage.tsx",
+        "src/components/habit-tracker/YearView.tsx",
+        "src/components/library/Composer.tsx",
+        "src/components/library/DocumentRow.tsx",
+        "src/components/review/AddFactForm.tsx",
+        "src/components/review/CardView.tsx",
+        "src/components/review/MultipleChoiceBody.tsx",
+        "src/components/trip/AddItemModal.tsx",
+        "src/components/trip/TripItemCard.tsx",
+        "src/context/WeightContext.tsx",
+        "src/hooks/useGrocerySync.ts",
+        "src/hooks/useTripDetail.ts",
+        "src/routes/_tabs/index.tsx",
+        "src/routes/_tabs/profile.tsx",
+        "src/routes/_tabs/weight.tsx",
+        "src/routes/trip/$id.tsx",
+        "src/stores/groceryStore.ts",
+        "src/stores/habitStore.ts",
+        "vite.config.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": "off",
+            "noExcessiveLinesPerFunction": "off",
+            "useMaxParams": "off"
+          }
+        }
+      }
+    },
     {
       // In a test, `!` states what the test expects. A wrong guess fails the test.
       "includes": ["**/*.test.ts", "**/*.test.tsx", "tests/**"],

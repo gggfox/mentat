@@ -1,0 +1,7 @@
+or {
+  `Date.$member`,
+  `new Date($...)`,
+  `Date($...)`
+} as $match where {
+  register_diagnostic(span=$match, message="Do not use Date. Use the clock module in convex/lib/time.ts.", severity="error")
+}

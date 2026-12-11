@@ -1,11 +1,8 @@
 import { v } from "convex/values";
 
 export const PDF_LIMITS = {
-  /** The largest file that the app accepts. */
   maxFileBytes: 50 * 1024 * 1024,
-  /** The most pages in one PDF. */
   maxPages: 1000,
-  /** The count of pages that one extraction action reads. */
   pagesPerExtractBatch: 50,
   /** The count of pages in one Section when the PDF has no chapter data. */
   pagesPerFixedSection: 10,
@@ -15,9 +12,7 @@ export const PDF_LIMITS = {
   maxOutlineEntries: 300,
   /** The most Chunks in one Document. It limits the embedding cost. */
   maxChunks: 6000,
-  /** The count of Chunks that one embedding action handles. */
   chunksPerEmbedBatch: 192,
-  /** The count of Chunks in one insert mutation. */
   chunksPerInsert: 64,
   /** A page with fewer characters than this has no text. */
   minCharsPerTextPage: 50,

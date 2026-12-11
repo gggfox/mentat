@@ -40,7 +40,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        form.handleSubmit();
+        void form.handleSubmit();
       }}
     >
       {mode === "sign-up" && (

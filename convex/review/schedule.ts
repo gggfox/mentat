@@ -15,6 +15,7 @@ import {
 } from "ts-fsrs";
 import { FSRS7Model, migrateFSRS7Parameters } from "ts-fsrs/models/fsrs-7";
 import { Grade, type Schedule } from "./validators";
+import { toDate } from "../lib/time";
 
 const RATING_BY_GRADE = {
   [Grade.Again]: Rating.Again,
@@ -71,14 +72,14 @@ function fromStored(schedule: Schedule, cardId: string): SchedulerCard {
   return {
     ...schedule,
     cardId,
-    dueAt: new Date(schedule.dueAt),
-    lastReviewAt: schedule.lastReviewAt === null ? null : new Date(schedule.lastReviewAt),
+    dueAt: toDate(schedule.dueAt),
+    lastReviewAt: schedule.lastReviewAt === null ? null : toDate(schedule.lastReviewAt),
   };
 }
 
 /** The schedule of a new Card. A new Card is Due at once. */
 export async function newSchedule(now: number): Promise<Schedule> {
-  return toStored(fsrs.newCard({ now: new Date(now) }));
+  return toStored(fsrs.newCard({ now: toDate(now) }));
 }
 
 /** The schedule after a Review with this grade. */
@@ -86,12 +87,12 @@ export async function gradeSchedule(schedule: Schedule, cardId: string, grade: G
   const result = fsrs.review({
     card: fromStored(schedule, cardId),
     grade: RATING_BY_GRADE[grade],
-    now: new Date(now),
+    now: toDate(now),
   });
   return toStored(result.card);
 }
 
 /** The schedule of a Card that starts again as new. */
 export async function resetSchedule(schedule: Schedule, cardId: string, now: number): Promise<Schedule> {
-  return toStored(fsrs.forget({ card: fromStored(schedule, cardId), now: new Date(now) }));
+  return toStored(fsrs.forget({ card: fromStored(schedule, cardId), now: toDate(now) }));
 }

@@ -16,7 +16,7 @@ function SignInPage() {
 
   useEffect(() => {
     if (!isPending && session) {
-      navigate({ to: "/" });
+      void navigate({ to: "/" });
     }
   }, [isPending, session, navigate]);
 
@@ -28,7 +28,7 @@ function SignInPage() {
       { email: values.email, password: values.password },
       {
         onSuccess: () => {
-          navigate({ to: "/" });
+          void navigate({ to: "/" });
         },
         onError: (ctx) => {
           setError(ctx.error.message ?? "Sign in failed");

@@ -11,6 +11,7 @@
     "lint": "biome check --error-on-warnings",
     "lint:fix": "biome check --write",
     "format": "biome format --write",
+    "ratchet:update": "node scripts/comment-ratchet.ts --update && node scripts/ts-flag-ratchet.ts --update",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"

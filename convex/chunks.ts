@@ -18,11 +18,11 @@ import { pictureUrl } from "./pictures";
 import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
 import { enrich, withWideEvent } from "./wideEvent";
+import { nowMs } from "./lib/time";
 
 export const DEFAULT_SEARCH_LIMIT = 8;
 export const MAX_SEARCH_LIMIT = 50;
 const MAX_QUESTION_LENGTH = 2000;
-/** The most Chunks that one vector search returns. */
 const MAX_VECTOR_RESULTS = 256;
 
 export type SearchResult = {
@@ -61,7 +61,7 @@ export async function searchLibrary(
   rawLimit: number | undefined,
   tagNames: readonly string[] = [],
 ): Promise<SearchResult[]> {
-  const started = Date.now();
+  const started = nowMs();
   const question = rawQuestion.trim().slice(0, MAX_QUESTION_LENGTH);
   if (!question) return [];
   const limit = Math.min(Math.max(Math.floor(rawLimit ?? DEFAULT_SEARCH_LIMIT), 1), MAX_SEARCH_LIMIT);
@@ -95,7 +95,7 @@ export async function searchLibrary(
     costIsEstimate: usage.costIsEstimate,
     requests: usage.requests,
     embedMs: usage.durationMs,
-    totalMs: Date.now() - started,
+    totalMs: nowMs() - started,
     chunkCount: results.length,
     topScore: results[0]?.score,
   });
@@ -113,16 +113,11 @@ function resultLink(
   return youtube ? youtubeLinkAtTime(youtube.videoId, startSeconds) : document.url;
 }
 
-/** Gets the user ID for an action. It refuses a user who is not an admin. */
 export const requireAdminUserId = internalQuery({
   args: {},
   handler: async (ctx) => await requireAdmin(ctx),
 });
 
-/**
- * Adds the Document and the Section to each vector search match.
- * With Tag keys, it keeps only the Chunks of Documents that have all these Tags.
- */
 export const getSearchResults = internalQuery({
   args: {
     userId: v.string(),
@@ -155,7 +150,6 @@ export const getSearchResults = internalQuery({
   },
 });
 
-/** Gets the Tag IDs for Tag keys of one user. It returns null when a Tag does not exist. */
 async function findTagIds(ctx: QueryCtx, userId: string, tagKeys: readonly string[]): Promise<Id<"tags">[] | null> {
   const ids: Id<"tags">[] = [];
   for (const key of tagKeys) {
@@ -178,7 +172,6 @@ async function hasAllTags(ctx: QueryCtx, documentId: Id<"documents">, tagIds: re
   return tagIds.every((id) => links.some((link) => link.tagId === id));
 }
 
-/** Deletes all Sections and Chunks of a Document. */
 export async function deleteSectionsAndChunks(ctx: MutationCtx, documentId: Id<"documents">): Promise<void> {
   const chunks = await ctx.db
     .query("chunks")
@@ -193,7 +186,6 @@ export async function deleteSectionsAndChunks(ctx: MutationCtx, documentId: Id<"
   for (const section of sections) await ctx.db.delete(section._id);
 }
 
-/** Gets the title and the text file that the indexing action must read. */
 export const getForIndexing = internalQuery({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {
@@ -266,7 +258,6 @@ export const insertChunks = internalMutation({
   },
 });
 
-/** Marks a Document ready after all its Chunks have vectors. */
 export const finishIndexing = internalMutation({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {

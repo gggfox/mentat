@@ -7,6 +7,7 @@ import { toFactView } from "./facts";
 import { getFactTagNames } from "./tags";
 import { gradeSchedule, resetSchedule } from "./review/schedule";
 import { gradeValidator, ScheduleState } from "./review/validators";
+import { nowMs } from "./lib/time";
 
 export const NEW_CARDS_PER_DAY = 20;
 export const DUE_CARDS_PER_DAY = 100;
@@ -28,7 +29,7 @@ export const grade = mutation({
     const card = await getOwnCard(ctx, userId, id);
     if (card.paused) throw new Error(ErrorMessage.CardPaused);
 
-    const now = Date.now();
+    const now = nowMs();
     const schedule = await gradeSchedule(card.schedule, id, grade, now);
     await ctx.db.patch(id, { schedule });
     await ctx.db.insert("reviews", {
@@ -68,7 +69,7 @@ export const reset = mutation({
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     const card = await getOwnCard(ctx, userId, id);
-    const schedule = await resetSchedule(card.schedule, id, Date.now());
+    const schedule = await resetSchedule(card.schedule, id, nowMs());
     await ctx.db.patch(id, { schedule });
   },
 });
@@ -84,7 +85,7 @@ function queueCards(ctx: QueryCtx, userId: string, state: State, now: number, li
 }
 
 async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
-  const now = Date.now();
+  const now = nowMs();
   if (dayStart > now || now - dayStart > MAX_DAY_LENGTH_MS) {
     throw new Error(ErrorMessage.InvalidDayStart);
   }

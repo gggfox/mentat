@@ -12,6 +12,7 @@ import {
   mentatFileLink,
 } from "./library/editorFile";
 import { enrich, withWideEvent } from "./wideEvent";
+import { nowMs } from "./lib/time";
 
 export type RegisterEditorFileResult = { rejected: false; src: string } | { rejected: true; reason: string };
 
@@ -117,7 +118,7 @@ async function linkedFiles(ctx: MutationCtx, userId: string): Promise<LinkedFile
 export const deleteUnused = internalMutation({
   args: { cursor: v.optional(v.string()), run: v.optional(v.number()) },
   handler: async (ctx, { cursor, run = 0 }) => {
-    const cutoff = Date.now() - EDITOR_FILE_CLEANUP.minAgeMs;
+    const cutoff = nowMs() - EDITOR_FILE_CLEANUP.minAgeMs;
     const page = await ctx.db
       .query("editorFiles")
       .paginate({ cursor: cursor ?? null, numItems: EDITOR_FILE_CLEANUP.filesPerRun });

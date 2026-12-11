@@ -43,7 +43,7 @@ function TripsScreen() {
     const trip = createTrip(name);
     setNewTripName("");
     setShowModal(false);
-    navigate({ to: "/trip/$id", params: { id: trip.localId } });
+    void navigate({ to: "/trip/$id", params: { id: trip.localId } });
   };
 
   const handleDeleteTrip = (localId: string, name: string) => {
