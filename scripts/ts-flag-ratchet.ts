@@ -15,6 +15,9 @@ export function countErrors(flag: string): number {
       encoding: "utf8",
       maxBuffer: 1 << 26,
     });
+    if (run.error || (run.status !== 0 && run.status !== 2)) {
+      throw new Error(`tsc did not run for ${project}: ${run.error?.message ?? `exit ${run.status}`}`);
+    }
     total += (run.stdout.match(/error TS\d+/g) ?? []).length;
   }
   return total;
