@@ -9,6 +9,8 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { errorMessage } from "@/components/library/format";
 import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
+import { FactExport } from "@/components/review/FactExport";
+import { FactImport } from "@/components/review/FactImport";
 import { buildQueue, queueTags } from "@/lib/review";
 import "@/components/review/review.css";
 
@@ -154,6 +156,8 @@ function ReviewScreen() {
 
           <span className="review-form-title">Add a Fact</span>
           <AddFactForm />
+          <FactImport />
+          <FactExport />
         </div>
       </div>
     </div>

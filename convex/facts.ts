@@ -73,7 +73,7 @@ export async function createFact(
   return factId;
 }
 
-async function updateFact(
+export async function updateFact(
   ctx: MutationCtx,
   userId: string,
   id: Id<"facts">,
@@ -81,7 +81,11 @@ async function updateFact(
 ): Promise<void> {
   const fact = await getOwnFact(ctx, userId, id);
   const { tags, ...fields } = await parseFields(ctx, userId, input);
-  await ctx.db.replace(id, { userId, ...fields });
+  await ctx.db.replace(id, {
+    userId,
+    ...fields,
+    ...(fact.importId === undefined ? {} : { importId: fact.importId }),
+  });
   await setFactTagNames(ctx, userId, id, tags);
 
   const directions = cardDirectionsFor(fields.type);

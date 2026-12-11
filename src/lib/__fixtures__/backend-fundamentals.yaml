@@ -1,0 +1,130 @@
+# Flashcards for the future mentat Anki feature.
+# One deck per file. Each card: id, type, tags, question, choices, answer (0-based index), explanation.
+# Draft schema; change it when mentat defines the import format.
+deck: backend-fundamentals
+source: notes/quiz/2026-12-06-backend-fundamentals.md
+created: 2026-12-06
+cards:
+  - id: sql-composite-index-filter-sort
+    type: multiple_choice
+    tags: [sql, indexes, performance]
+    question: |
+      The orders table has 50M rows and an index on customer_id. This query is still slow:
+      SELECT id, total FROM orders WHERE customer_id = 4815 AND status = 'shipped'
+      ORDER BY created_at DESC LIMIT 20;
+      Which single change gives the biggest extra speedup?
+    choices:
+      - Drop the ORDER BY clause
+      - Replace the customer_id index with one on created_at
+      - Add a separate single-column index on status
+      - Add a composite index on (customer_id, status, created_at DESC)
+    answer: 3
+    explanation: Equality columns first, sort column last. The index finds the rows already in order and stops after 20.
+
+  - id: sql-top-n-per-group-window-function
+    type: multiple_choice
+    tags: [sql, window-functions, performance]
+    question: A query ranks the top 3 sales per region with a correlated COUNT(*) subquery. What is the best optimization?
+    choices:
+      - Add an index on sales.amount
+      - Rewrite it with a window function
+      - Add LIMIT 3 to the outer query
+      - Wrap the outer SELECT in SELECT DISTINCT
+    answer: 1
+    explanation: ROW_NUMBER() OVER (PARTITION BY region ORDER BY amount DESC) sorts each region once. The subquery is O(n²).
+
+  - id: sql-like-leading-wildcard-gin
+    type: multiple_choice
+    tags: [sql, indexes, postgres]
+    question: A B-tree index exists on name, but WHERE name LIKE '%phone%' does a full table scan. What is the best fix?
+    choices:
+      - Add a second B-tree index on name
+      - Rewrite the predicate as name = 'phone'
+      - Use a GIN index on name
+      - Cache the result in the application layer
+    answer: 2
+    explanation: A B-tree helps only with a fixed prefix. A trigram GIN index (pg_trgm, gin_trgm_ops) supports a leading wildcard.
+
+  - id: sql-not-in-null
+    type: multiple_choice
+    tags: [sql, nulls, correctness]
+    question: WHERE department_id NOT IN (SELECT department_id FROM closed_departments) sometimes returns zero rows in production. What is the real problem?
+    choices:
+      - Add an index on department_id
+      - If the subquery returns any NULL, NOT IN yields no rows; rewrite with NOT EXISTS
+      - Replace NOT IN with IN
+      - Add DISTINCT inside the subquery
+    answer: 1
+    explanation: x <> NULL is UNKNOWN, so the NOT IN condition is never TRUE. NOT EXISTS ignores NULLs correctly.
+
+  - id: concurrency-deadlock-lock-order
+    type: multiple_choice
+    tags: [concurrency, locks]
+    question: Two threads each take locks A and B, but in opposite orders. The program sometimes freezes. What is this, and what is the standard fix?
+    choices:
+      - A race condition; shrink the critical section
+      - A deadlock; impose a global lock-acquisition order
+      - A livelock; add randomized backoff before retrying
+      - Priority inversion; use priority inheritance on the locks
+    answer: 1
+    explanation: Each thread holds one lock and waits for the other. A fixed global order makes a wait cycle impossible.
+
+  - id: storage-btree-vs-lsm
+    type: multiple_choice
+    tags: [databases, storage-engines]
+    question: What is the main trade-off between a B-tree and an LSM-tree?
+    choices:
+      - They have the same throughput; the choice depends only on the isolation level
+      - LSM-trees read faster because all data is sorted in one place; B-trees write faster because they update in place
+      - LSM-trees buffer writes in memory and flush them to disk; B-trees update pages in place
+      - B-trees are only in-memory caches; LSM-trees are the only modern on-disk format
+    answer: 2
+    explanation: LSM gives sequential writes but reads may check several files and compaction costs work. B-tree reads find one place, but random writes change pages.
+
+  - id: os-process-vs-thread
+    type: multiple_choice
+    tags: [operating-systems, concurrency]
+    question: What is the key difference between a process and a thread?
+    choices:
+      - Processes share memory by default; threads are always isolated
+      - Threads share the process's address space; processes are isolated
+      - Threads each get their own heap; processes share a single heap
+      - Processes are always faster than threads because they avoid context switches
+    answer: 1
+    explanation: Threads share heap and globals (cheap communication, needs locks). Processes need IPC but are isolated from each other's crashes.
+
+  - id: design-square-rectangle-liskov
+    type: multiple_choice
+    tags: [object-design, solid]
+    question: A Square inherits from Rectangle and overrides the width and height setters to keep all sides equal. Why is this a classic design flaw?
+    choices:
+      - A square is a value and must not use inheritance at all
+      - It causes a diamond-inheritance problem
+      - Rectangle should inherit from Square
+      - It breaks Liskov substitution; code written for a Rectangle misbehaves for a Square
+    answer: 3
+    explanation: A caller expects setWidth to leave the height unchanged. A Square breaks that expectation.
+
+  - id: design-singleton-global-state
+    type: multiple_choice
+    tags: [object-design, testing]
+    question: A Singleton ConfigManager is shared everywhere. Months later, unit tests are flaky and order-dependent. What is the most likely root cause?
+    choices:
+      - Singletons are slow because every access goes through a lock
+      - The Singleton is shared global mutable state
+      - The Singleton was not made thread-safe with double-checked locking
+      - Singletons cannot be used in garbage-collected languages
+    answer: 1
+    explanation: One test changes the state and the next test sees it. Inject the config so each test gets a fresh one.
+
+  - id: caching-cache-aside-stale-race
+    type: multiple_choice
+    tags: [caching, distributed-systems, consistency]
+    question: A read-heavy service has a cache in front of its database. Writes update the database, then delete the cache entry. What issue stays open?
+    choices:
+      - A race between a slow read and a concurrent write can put stale data back in the cache
+      - It cannot scale reads; the cache becomes the bottleneck
+      - It doubles write latency because every write must also write the cache
+      - Cache and database can never be consistent without a distributed transaction
+    answer: 0
+    explanation: The reader misses and reads the old value, the writer updates and deletes, then the reader fills the cache with the old value. Fix with a TTL, a delayed second delete, or a version check.
