@@ -8,6 +8,7 @@
       "!src/routeTree.gen.ts",
       "!.claude/worktrees",
       "!pnpm-lock.yaml",
+      "!prototype",
       "!tooling/lint-canaries",
       "tooling/lint-canaries/manifest.ts"
     ]

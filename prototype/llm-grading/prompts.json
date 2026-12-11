@@ -1,0 +1,90 @@
+[
+  {
+    "id": "rag-scale",
+    "topic": "rag",
+    "question": "Design a RAG system for millions of documents.",
+    "rubric": [
+      "Chunks the documents with a stated strategy and keeps metadata.",
+      "Stores embeddings in an ANN vector index and says how it scales (sharding or partitions).",
+      "Improves retrieval quality, for example hybrid search or a reranker.",
+      "Names a way to keep the index fresh or to measure retrieval (for example recall@k)."
+    ]
+  },
+  {
+    "id": "rag-debug",
+    "topic": "rag",
+    "question": "Your RAG answers miss facts that are in the documents. How do you find the cause?",
+    "rubric": [
+      "Separates retrieval failures from generation failures by looking at the retrieved chunks.",
+      "Measures recall@k on a labeled set of queries.",
+      "Names fixes to try, for example chunk size, hybrid search or a reranker.",
+      "Measures again after each change."
+    ]
+  },
+  {
+    "id": "agent-loop",
+    "topic": "agents",
+    "question": "Explain how a tool-using agent loop works and how you stop it from running forever.",
+    "rubric": [
+      "Describes the loop: the model picks a tool, code runs it, the result goes back to the model.",
+      "Names a stop condition: a final answer or a maximum number of steps.",
+      "Sets a budget for tokens, cost or time.",
+      "Handles tool errors, for example returns the error to the model and limits retries."
+    ]
+  },
+  {
+    "id": "agent-multi",
+    "topic": "agents",
+    "question": "When would you use multiple agents instead of one agent?",
+    "rubric": [
+      "Uses separate contexts for independent or parallel subtasks.",
+      "Splits for different tools or prompts (specialization).",
+      "Names the cost and coordination overhead.",
+      "Says to start with a single agent."
+    ]
+  },
+  {
+    "id": "eval-judge",
+    "topic": "evals",
+    "question": "How do you build a trustworthy LLM-as-judge for your product?",
+    "rubric": [
+      "Uses a human-labeled set as ground truth.",
+      "Measures agreement between judge and humans (for example Cohen's kappa).",
+      "Names judge biases (position, verbosity) and a check for them.",
+      "Re-checks the judge when the judge model or prompt changes."
+    ]
+  },
+  {
+    "id": "eval-regression",
+    "topic": "evals",
+    "question": "How do you stop a prompt change from breaking production quality?",
+    "rubric": [
+      "Keeps a fixed eval set built from real cases.",
+      "Runs the evals in CI on every prompt change with a pass threshold.",
+      "Compares to a baseline per category, not only the average.",
+      "Samples production output and adds new failures to the eval set."
+    ]
+  },
+  {
+    "id": "llm-long-context",
+    "topic": "llms",
+    "question": "Why does the model ignore facts in a very long prompt, and what can you do?",
+    "rubric": [
+      "Explains that attention to the middle of a long input is weaker (lost in the middle).",
+      "Puts key facts at the start or end and removes irrelevant text.",
+      "Retrieves or summarizes instead of stuffing the whole input.",
+      "Tests at the real context length (for example needle tests)."
+    ]
+  },
+  {
+    "id": "safety-injection",
+    "topic": "safety",
+    "question": "How do you defend an agent that reads web pages against prompt injection?",
+    "rubric": [
+      "Treats page content as data, not instructions (delimiters, labels).",
+      "Gives the agent least-privilege tools and keeps secrets out of reach.",
+      "Requires human confirmation for actions with side effects.",
+      "Filters or monitors outgoing requests and outputs."
+    ]
+  }
+]

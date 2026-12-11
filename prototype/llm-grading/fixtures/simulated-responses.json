@@ -1,0 +1,2306 @@
+[
+  {
+    "key": "openai/gpt-4o-mini|single|rag-scale-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "rag-scale-1",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00009465,
+    "latencyMs": 748,
+    "inputTokens": 363,
+    "outputTokens": 67,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|rag-scale-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "rag-scale-2",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008144999999999999,
+    "latencyMs": 712,
+    "inputTokens": 287,
+    "outputTokens": 64,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|rag-scale-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "rag-scale-3",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007694999999999999,
+    "latencyMs": 677,
+    "inputTokens": 265,
+    "outputTokens": 62,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|rag-debug-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "rag-debug-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008594999999999999,
+    "latencyMs": 642,
+    "inputTokens": 333,
+    "outputTokens": 60,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|rag-debug-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "rag-debug-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007154999999999999,
+    "latencyMs": 1327,
+    "inputTokens": 249,
+    "outputTokens": 57,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|rag-debug-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "rag-debug-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007005,
+    "latencyMs": 1292,
+    "inputTokens": 247,
+    "outputTokens": 55,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|agent-loop-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "agent-loop-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000981,
+    "latencyMs": 1257,
+    "inputTokens": 342,
+    "outputTokens": 78,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|agent-loop-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "agent-loop-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000843,
+    "latencyMs": 1222,
+    "inputTokens": 262,
+    "outputTokens": 75,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|agent-loop-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "agent-loop-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000846,
+    "latencyMs": 1187,
+    "inputTokens": 272,
+    "outputTokens": 73,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|agent-multi-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "agent-multi-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008565000000000001,
+    "latencyMs": 1152,
+    "inputTokens": 287,
+    "outputTokens": 71,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|agent-multi-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "agent-multi-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007604999999999999,
+    "latencyMs": 1116,
+    "inputTokens": 235,
+    "outputTokens": 68,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|agent-multi-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "agent-multi-3",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000801,
+    "latencyMs": 1081,
+    "inputTokens": 270,
+    "outputTokens": 66,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|eval-judge-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "eval-judge-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008369999999999999,
+    "latencyMs": 1046,
+    "inputTokens": 302,
+    "outputTokens": 64,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|eval-judge-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "eval-judge-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007290000000000001,
+    "latencyMs": 1011,
+    "inputTokens": 242,
+    "outputTokens": 61,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|eval-judge-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "eval-judge-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000723,
+    "latencyMs": 976,
+    "inputTokens": 246,
+    "outputTokens": 59,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|eval-regression-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "eval-regression-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008069999999999998,
+    "latencyMs": 941,
+    "inputTokens": 310,
+    "outputTokens": 57,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|eval-regression-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "eval-regression-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000831,
+    "latencyMs": 906,
+    "inputTokens": 238,
+    "outputTokens": 79,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|eval-regression-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "eval-regression-3",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008519999999999998,
+    "latencyMs": 871,
+    "inputTokens": 260,
+    "outputTokens": 77,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|llm-long-context-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "llm-long-context-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00009554999999999999,
+    "latencyMs": 835,
+    "inputTokens": 337,
+    "outputTokens": 75,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|llm-long-context-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "llm-long-context-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008025,
+    "latencyMs": 800,
+    "inputTokens": 247,
+    "outputTokens": 72,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|llm-long-context-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "llm-long-context-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008085,
+    "latencyMs": 765,
+    "inputTokens": 259,
+    "outputTokens": 70,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|safety-injection-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "safety-injection-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008834999999999999,
+    "latencyMs": 730,
+    "inputTokens": 317,
+    "outputTokens": 68,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|safety-injection-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "safety-injection-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007425,
+    "latencyMs": 695,
+    "inputTokens": 235,
+    "outputTokens": 65,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|single|safety-injection-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "single",
+    "answerId": "safety-injection-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007395,
+    "latencyMs": 660,
+    "inputTokens": 241,
+    "outputTokens": 63,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|rag-scale-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "rag-scale-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00011144999999999998,
+    "latencyMs": 953,
+    "inputTokens": 375,
+    "outputTokens": 92,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|rag-scale-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "rag-scale-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010305,
+    "latencyMs": 1300,
+    "inputTokens": 299,
+    "outputTokens": 97,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|rag-scale-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "rag-scale-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010275,
+    "latencyMs": 928,
+    "inputTokens": 277,
+    "outputTokens": 102,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|rag-debug-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "rag-debug-1",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00011595,
+    "latencyMs": 1275,
+    "inputTokens": 345,
+    "outputTokens": 107,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|rag-debug-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "rag-debug-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010575,
+    "latencyMs": 902,
+    "inputTokens": 261,
+    "outputTokens": 111,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|rag-debug-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "rag-debug-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010845,
+    "latencyMs": 1250,
+    "inputTokens": 259,
+    "outputTokens": 116,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|agent-loop-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "agent-loop-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0001257,
+    "latencyMs": 877,
+    "inputTokens": 354,
+    "outputTokens": 121,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|agent-loop-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "agent-loop-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00011609999999999999,
+    "latencyMs": 1225,
+    "inputTokens": 274,
+    "outputTokens": 125,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|agent-loop-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "agent-loop-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00009659999999999999,
+    "latencyMs": 852,
+    "inputTokens": 284,
+    "outputTokens": 90,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|agent-multi-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "agent-multi-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010185,
+    "latencyMs": 1200,
+    "inputTokens": 299,
+    "outputTokens": 95,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|agent-multi-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "agent-multi-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00009705,
+    "latencyMs": 827,
+    "inputTokens": 247,
+    "outputTokens": 100,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|agent-multi-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "agent-multi-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010469999999999998,
+    "latencyMs": 1174,
+    "inputTokens": 282,
+    "outputTokens": 104,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|eval-judge-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "eval-judge-1",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0001125,
+    "latencyMs": 802,
+    "inputTokens": 314,
+    "outputTokens": 109,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|eval-judge-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "eval-judge-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0001065,
+    "latencyMs": 1149,
+    "inputTokens": 254,
+    "outputTokens": 114,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|eval-judge-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "eval-judge-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00011009999999999999,
+    "latencyMs": 777,
+    "inputTokens": 258,
+    "outputTokens": 119,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|eval-regression-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "eval-regression-1",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00012209999999999999,
+    "latencyMs": 1124,
+    "inputTokens": 322,
+    "outputTokens": 123,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|eval-regression-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "eval-regression-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0001143,
+    "latencyMs": 751,
+    "inputTokens": 250,
+    "outputTokens": 128,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|eval-regression-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "eval-regression-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00009659999999999999,
+    "latencyMs": 1099,
+    "inputTokens": 272,
+    "outputTokens": 93,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|llm-long-context-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "llm-long-context-1",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00011115,
+    "latencyMs": 726,
+    "inputTokens": 349,
+    "outputTokens": 98,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|llm-long-context-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "llm-long-context-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010004999999999999,
+    "latencyMs": 1074,
+    "inputTokens": 259,
+    "outputTokens": 102,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|llm-long-context-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "llm-long-context-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010485,
+    "latencyMs": 701,
+    "inputTokens": 271,
+    "outputTokens": 107,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|safety-injection-1",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "safety-injection-1",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00011655000000000001,
+    "latencyMs": 1049,
+    "inputTokens": 329,
+    "outputTokens": 112,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|safety-injection-2",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "safety-injection-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00010725,
+    "latencyMs": 676,
+    "inputTokens": 247,
+    "outputTokens": 117,
+    "simulated": true
+  },
+  {
+    "key": "openai/gpt-4o-mini|items|safety-injection-3",
+    "model": "openai/gpt-4o-mini",
+    "mode": "items",
+    "answerId": "safety-injection-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00011054999999999998,
+    "latencyMs": 1023,
+    "inputTokens": 253,
+    "outputTokens": 121,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|rag-scale-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "rag-scale-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00319,
+    "latencyMs": 3530,
+    "inputTokens": 363,
+    "outputTokens": 55,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|rag-scale-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "rag-scale-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00336,
+    "latencyMs": 3429,
+    "inputTokens": 287,
+    "outputTokens": 77,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|rag-scale-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "rag-scale-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0032,
+    "latencyMs": 3327,
+    "inputTokens": 265,
+    "outputTokens": 75,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|rag-debug-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "rag-debug-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00349,
+    "latencyMs": 3226,
+    "inputTokens": 333,
+    "outputTokens": 73,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|rag-debug-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "rag-debug-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002995,
+    "latencyMs": 3124,
+    "inputTokens": 249,
+    "outputTokens": 70,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|rag-debug-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "rag-debug-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002935,
+    "latencyMs": 3023,
+    "inputTokens": 247,
+    "outputTokens": 68,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|agent-loop-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "agent-loop-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00336,
+    "latencyMs": 2922,
+    "inputTokens": 342,
+    "outputTokens": 66,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|agent-loop-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "agent-loop-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002885,
+    "latencyMs": 2820,
+    "inputTokens": 262,
+    "outputTokens": 63,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|agent-loop-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "agent-loop-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002885,
+    "latencyMs": 2719,
+    "inputTokens": 272,
+    "outputTokens": 61,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|agent-multi-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "agent-multi-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00291,
+    "latencyMs": 2617,
+    "inputTokens": 287,
+    "outputTokens": 59,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|agent-multi-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "agent-multi-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002575,
+    "latencyMs": 2516,
+    "inputTokens": 235,
+    "outputTokens": 56,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|agent-multi-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "agent-multi-3",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003325,
+    "latencyMs": 2414,
+    "inputTokens": 270,
+    "outputTokens": 79,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|eval-judge-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "eval-judge-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003435,
+    "latencyMs": 2313,
+    "inputTokens": 302,
+    "outputTokens": 77,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|eval-judge-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "eval-judge-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00306,
+    "latencyMs": 2212,
+    "inputTokens": 242,
+    "outputTokens": 74,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|eval-judge-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "eval-judge-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00303,
+    "latencyMs": 2110,
+    "inputTokens": 246,
+    "outputTokens": 72,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|eval-regression-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "eval-regression-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0033,
+    "latencyMs": 2009,
+    "inputTokens": 310,
+    "outputTokens": 70,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|eval-regression-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "eval-regression-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002865,
+    "latencyMs": 1907,
+    "inputTokens": 238,
+    "outputTokens": 67,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|eval-regression-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "eval-regression-3",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002925,
+    "latencyMs": 3886,
+    "inputTokens": 260,
+    "outputTokens": 65,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|llm-long-context-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "llm-long-context-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00326,
+    "latencyMs": 3784,
+    "inputTokens": 337,
+    "outputTokens": 63,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|llm-long-context-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "llm-long-context-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002735,
+    "latencyMs": 3683,
+    "inputTokens": 247,
+    "outputTokens": 60,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|llm-long-context-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "llm-long-context-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.002745,
+    "latencyMs": 3581,
+    "inputTokens": 259,
+    "outputTokens": 58,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|safety-injection-1",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "safety-injection-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00296,
+    "latencyMs": 3480,
+    "inputTokens": 317,
+    "outputTokens": 55,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|safety-injection-2",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "safety-injection-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003125,
+    "latencyMs": 3379,
+    "inputTokens": 235,
+    "outputTokens": 78,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|single|safety-injection-3",
+    "model": "typesafe/jev-router",
+    "mode": "single",
+    "answerId": "safety-injection-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003105,
+    "latencyMs": 3277,
+    "inputTokens": 241,
+    "outputTokens": 76,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|rag-scale-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "rag-scale-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.004875,
+    "latencyMs": 3088,
+    "inputTokens": 375,
+    "outputTokens": 120,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|rag-scale-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "rag-scale-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00462,
+    "latencyMs": 2011,
+    "inputTokens": 299,
+    "outputTokens": 125,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|rag-scale-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "rag-scale-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00461,
+    "latencyMs": 3015,
+    "inputTokens": 277,
+    "outputTokens": 129,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|rag-debug-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "rag-debug-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.004075,
+    "latencyMs": 1939,
+    "inputTokens": 345,
+    "outputTokens": 94,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|rag-debug-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "rag-debug-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00378,
+    "latencyMs": 2942,
+    "inputTokens": 261,
+    "outputTokens": 99,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|rag-debug-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "rag-debug-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003895,
+    "latencyMs": 1866,
+    "inputTokens": 259,
+    "outputTokens": 104,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|agent-loop-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "agent-loop-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00447,
+    "latencyMs": 2870,
+    "inputTokens": 354,
+    "outputTokens": 108,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|agent-loop-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "agent-loop-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.004195,
+    "latencyMs": 3873,
+    "inputTokens": 274,
+    "outputTokens": 113,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|agent-loop-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "agent-loop-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00437,
+    "latencyMs": 2797,
+    "inputTokens": 284,
+    "outputTokens": 118,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|agent-multi-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "agent-multi-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00457,
+    "latencyMs": 3801,
+    "inputTokens": 299,
+    "outputTokens": 123,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|agent-multi-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "agent-multi-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00441,
+    "latencyMs": 2724,
+    "inputTokens": 247,
+    "outputTokens": 127,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|agent-multi-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "agent-multi-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00371,
+    "latencyMs": 3728,
+    "inputTokens": 282,
+    "outputTokens": 92,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|eval-judge-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "eval-judge-1",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003995,
+    "latencyMs": 2652,
+    "inputTokens": 314,
+    "outputTokens": 97,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|eval-judge-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "eval-judge-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00382,
+    "latencyMs": 3655,
+    "inputTokens": 254,
+    "outputTokens": 102,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|eval-judge-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "eval-judge-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00394,
+    "latencyMs": 2579,
+    "inputTokens": 258,
+    "outputTokens": 106,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|eval-regression-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "eval-regression-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.004385,
+    "latencyMs": 3583,
+    "inputTokens": 322,
+    "outputTokens": 111,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|eval-regression-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "eval-regression-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00415,
+    "latencyMs": 2506,
+    "inputTokens": 250,
+    "outputTokens": 116,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|eval-regression-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "eval-regression-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.004385,
+    "latencyMs": 3510,
+    "inputTokens": 272,
+    "outputTokens": 121,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|llm-long-context-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "llm-long-context-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00487,
+    "latencyMs": 2434,
+    "inputTokens": 349,
+    "outputTokens": 125,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|llm-long-context-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "llm-long-context-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003545,
+    "latencyMs": 3437,
+    "inputTokens": 259,
+    "outputTokens": 90,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|llm-long-context-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "llm-long-context-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00373,
+    "latencyMs": 2361,
+    "inputTokens": 271,
+    "outputTokens": 95,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|safety-injection-1",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "safety-injection-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.004145,
+    "latencyMs": 3365,
+    "inputTokens": 329,
+    "outputTokens": 100,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|safety-injection-2",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "safety-injection-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.003835,
+    "latencyMs": 2288,
+    "inputTokens": 247,
+    "outputTokens": 104,
+    "simulated": true
+  },
+  {
+    "key": "typesafe/jev-router|items|safety-injection-3",
+    "model": "typesafe/jev-router",
+    "mode": "items",
+    "answerId": "safety-injection-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00399,
+    "latencyMs": 3292,
+    "inputTokens": 253,
+    "outputTokens": 109,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|rag-scale-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "rag-scale-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00006980000000000002,
+    "latencyMs": 1193,
+    "inputTokens": 363,
+    "outputTokens": 67,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|rag-scale-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "rag-scale-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000612,
+    "latencyMs": 1151,
+    "inputTokens": 287,
+    "outputTokens": 65,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|rag-scale-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "rag-scale-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.000058,
+    "latencyMs": 1108,
+    "inputTokens": 265,
+    "outputTokens": 63,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|rag-debug-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "rag-debug-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00006330000000000001,
+    "latencyMs": 1065,
+    "inputTokens": 333,
+    "outputTokens": 60,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|rag-debug-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "rag-debug-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000539,
+    "latencyMs": 1022,
+    "inputTokens": 249,
+    "outputTokens": 58,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|rag-debug-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "rag-debug-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000527,
+    "latencyMs": 979,
+    "inputTokens": 247,
+    "outputTokens": 56,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|agent-loop-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "agent-loop-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000732,
+    "latencyMs": 936,
+    "inputTokens": 342,
+    "outputTokens": 78,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|agent-loop-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "agent-loop-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000642,
+    "latencyMs": 893,
+    "inputTokens": 262,
+    "outputTokens": 76,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|agent-loop-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "agent-loop-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000642,
+    "latencyMs": 850,
+    "inputTokens": 272,
+    "outputTokens": 74,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|agent-multi-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "agent-multi-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000642,
+    "latencyMs": 807,
+    "inputTokens": 287,
+    "outputTokens": 71,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|agent-multi-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "agent-multi-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.000058,
+    "latencyMs": 1644,
+    "inputTokens": 235,
+    "outputTokens": 69,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|agent-multi-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "agent-multi-3",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000605,
+    "latencyMs": 1601,
+    "inputTokens": 270,
+    "outputTokens": 67,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|eval-judge-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "eval-judge-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00006220000000000001,
+    "latencyMs": 1558,
+    "inputTokens": 302,
+    "outputTokens": 64,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|eval-judge-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "eval-judge-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000552,
+    "latencyMs": 1516,
+    "inputTokens": 242,
+    "outputTokens": 62,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|eval-judge-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "eval-judge-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000546,
+    "latencyMs": 1473,
+    "inputTokens": 246,
+    "outputTokens": 60,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|eval-regression-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "eval-regression-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000595,
+    "latencyMs": 1430,
+    "inputTokens": 310,
+    "outputTokens": 57,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|eval-regression-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "eval-regression-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000513,
+    "latencyMs": 1387,
+    "inputTokens": 238,
+    "outputTokens": 55,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|eval-regression-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "eval-regression-3",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.000065,
+    "latencyMs": 1344,
+    "inputTokens": 260,
+    "outputTokens": 78,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|llm-long-context-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "llm-long-context-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007120000000000001,
+    "latencyMs": 1301,
+    "inputTokens": 337,
+    "outputTokens": 75,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|llm-long-context-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "llm-long-context-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000612,
+    "latencyMs": 1258,
+    "inputTokens": 247,
+    "outputTokens": 73,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|llm-long-context-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "llm-long-context-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000614,
+    "latencyMs": 1215,
+    "inputTokens": 259,
+    "outputTokens": 71,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|safety-injection-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "safety-injection-1",
+    "verdict": {
+      "overall": true,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000657,
+    "latencyMs": 1172,
+    "inputTokens": 317,
+    "outputTokens": 68,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|safety-injection-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "safety-injection-2",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000565,
+    "latencyMs": 1129,
+    "inputTokens": 235,
+    "outputTokens": 66,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|single|safety-injection-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "single",
+    "answerId": "safety-injection-3",
+    "verdict": {
+      "overall": false,
+      "items": null,
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000561,
+    "latencyMs": 1086,
+    "inputTokens": 241,
+    "outputTokens": 64,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|rag-scale-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "rag-scale-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000915,
+    "latencyMs": 1448,
+    "inputTokens": 375,
+    "outputTokens": 108,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|rag-scale-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "rag-scale-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000859,
+    "latencyMs": 993,
+    "inputTokens": 299,
+    "outputTokens": 112,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|rag-scale-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "rag-scale-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008620000000000001,
+    "latencyMs": 1418,
+    "inputTokens": 277,
+    "outputTokens": 117,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|rag-debug-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "rag-debug-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000955,
+    "latencyMs": 962,
+    "inputTokens": 345,
+    "outputTokens": 122,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|rag-debug-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "rag-debug-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000896,
+    "latencyMs": 1387,
+    "inputTokens": 261,
+    "outputTokens": 127,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|rag-debug-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "rag-debug-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000714,
+    "latencyMs": 931,
+    "inputTokens": 259,
+    "outputTokens": 91,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|agent-loop-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "agent-loop-1",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008340000000000001,
+    "latencyMs": 1356,
+    "inputTokens": 354,
+    "outputTokens": 96,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|agent-loop-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "agent-loop-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007790000000000001,
+    "latencyMs": 901,
+    "inputTokens": 274,
+    "outputTokens": 101,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|agent-loop-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "agent-loop-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000814,
+    "latencyMs": 1325,
+    "inputTokens": 284,
+    "outputTokens": 106,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|agent-multi-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "agent-multi-1",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000849,
+    "latencyMs": 870,
+    "inputTokens": 299,
+    "outputTokens": 110,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|agent-multi-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "agent-multi-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000822,
+    "latencyMs": 1294,
+    "inputTokens": 247,
+    "outputTokens": 115,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|agent-multi-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "agent-multi-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000882,
+    "latencyMs": 839,
+    "inputTokens": 282,
+    "outputTokens": 120,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|eval-judge-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "eval-judge-1",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00009340000000000001,
+    "latencyMs": 1264,
+    "inputTokens": 314,
+    "outputTokens": 124,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|eval-judge-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "eval-judge-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000899,
+    "latencyMs": 808,
+    "inputTokens": 254,
+    "outputTokens": 129,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|eval-judge-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "eval-judge-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000728,
+    "latencyMs": 1233,
+    "inputTokens": 258,
+    "outputTokens": 94,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|eval-regression-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "eval-regression-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008170000000000001,
+    "latencyMs": 778,
+    "inputTokens": 322,
+    "outputTokens": 99,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|eval-regression-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "eval-regression-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000765,
+    "latencyMs": 1202,
+    "inputTokens": 250,
+    "outputTokens": 103,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|eval-regression-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "eval-regression-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, true, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00008120000000000001,
+    "latencyMs": 1627,
+    "inputTokens": 272,
+    "outputTokens": 108,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|llm-long-context-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "llm-long-context-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000914,
+    "latencyMs": 1171,
+    "inputTokens": 349,
+    "outputTokens": 113,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|llm-long-context-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "llm-long-context-2",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000849,
+    "latencyMs": 1596,
+    "inputTokens": 259,
+    "outputTokens": 118,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|llm-long-context-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "llm-long-context-3",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, true, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000881,
+    "latencyMs": 1141,
+    "inputTokens": 271,
+    "outputTokens": 122,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|safety-injection-1",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "safety-injection-1",
+    "verdict": {
+      "overall": true,
+      "items": [true, true, true, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00009640000000000001,
+    "latencyMs": 1565,
+    "inputTokens": 329,
+    "outputTokens": 127,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|safety-injection-2",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "safety-injection-2",
+    "verdict": {
+      "overall": false,
+      "items": [true, false, false, false],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.0000707,
+    "latencyMs": 1110,
+    "inputTokens": 247,
+    "outputTokens": 92,
+    "simulated": true
+  },
+  {
+    "key": "anthropic/claude-haiku-5.5|items|safety-injection-3",
+    "model": "anthropic/claude-haiku-5.5",
+    "mode": "items",
+    "answerId": "safety-injection-3",
+    "verdict": {
+      "overall": false,
+      "items": [false, false, false, true],
+      "feedback": "SIMULATED feedback"
+    },
+    "costUsd": 0.00007379999999999999,
+    "latencyMs": 1535,
+    "inputTokens": 253,
+    "outputTokens": 97,
+    "simulated": true
+  }
+]

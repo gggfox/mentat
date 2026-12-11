@@ -14,7 +14,10 @@
     "ratchet:update": "node scripts/comment-ratchet.ts --update && node scripts/ts-flag-ratchet.ts --update",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "proto:grading": "node prototype/llm-grading/run.ts report",
+    "proto:grading:label": "node prototype/llm-grading/run.ts label",
+    "proto:grading:live": "node prototype/llm-grading/run.ts live"
   },
   "dependencies": {
     "@convex-dev/better-auth": "0.13.1",

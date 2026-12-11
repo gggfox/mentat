@@ -1,0 +1,98 @@
+{
+  "rag-scale-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "rag-scale-2": {
+    "overall": "fail",
+    "items": [true, false, false, false]
+  },
+  "rag-scale-3": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  },
+  "rag-debug-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "rag-debug-2": {
+    "overall": "fail",
+    "items": [false, false, true, false]
+  },
+  "rag-debug-3": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  },
+  "agent-loop-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "agent-loop-2": {
+    "overall": "fail",
+    "items": [true, true, false, false]
+  },
+  "agent-loop-3": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  },
+  "agent-multi-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "agent-multi-2": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  },
+  "agent-multi-3": {
+    "overall": "pass",
+    "items": [true, false, true, true]
+  },
+  "eval-judge-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "eval-judge-2": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  },
+  "eval-judge-3": {
+    "overall": "fail",
+    "items": [true, true, false, false]
+  },
+  "eval-regression-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "eval-regression-2": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  },
+  "eval-regression-3": {
+    "overall": "pass",
+    "items": [true, true, true, false]
+  },
+  "llm-long-context-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "llm-long-context-2": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  },
+  "llm-long-context-3": {
+    "overall": "fail",
+    "items": [true, false, true, false]
+  },
+  "safety-injection-1": {
+    "overall": "pass",
+    "items": [true, true, true, true]
+  },
+  "safety-injection-2": {
+    "overall": "fail",
+    "items": [true, false, false, false]
+  },
+  "safety-injection-3": {
+    "overall": "fail",
+    "items": [false, false, false, false]
+  }
+}
