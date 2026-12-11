@@ -183,7 +183,10 @@ export default defineSchema({
     answerIndex: v.optional(v.number()),
     /** Multiple choice only. Markdown, shown after the user answers. */
     explanation: v.optional(v.string()),
-  }).index("by_userId", ["userId"]),
+    importId: v.optional(v.string()),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_and_importId", ["userId", "importId"]),
 
   /** One Tag on one Fact. The positions of a Fact go from 0, the most relevant Tag first. */
   factTags: defineTable({

@@ -71,13 +71,13 @@ export const factFieldsValidator = {
 export interface FactFieldsInput<DocumentId> {
   type: FactType;
   front: string;
-  back?: string;
+  back?: string | undefined;
   tags: string[];
-  documentId?: DocumentId;
-  quote?: string;
-  choices?: string[];
-  answerIndex?: number;
-  explanation?: string;
+  documentId?: DocumentId | undefined;
+  quote?: string | undefined;
+  choices?: string[] | undefined;
+  answerIndex?: number | undefined;
+  explanation?: string | undefined;
 }
 
 export interface ParsedFactFields<DocumentId> extends FactFieldsInput<DocumentId> {
