@@ -8,8 +8,10 @@ import { CardDirection, FactType, parseFactFields } from "./review/fact";
 import {
   fileFactValidator,
   ImportStatus,
+  FACT_ID_PATTERN,
   IMPORT_BATCH_SIZE,
   MAX_FILE_FACTS,
+  MAX_ID_LENGTH,
   sameFileFact,
   type FileFact,
   type FileSchedule,
@@ -18,6 +20,7 @@ import { getFactTagNames } from "./tags";
 
 export const FactFileError = {
   TooManyFacts: `A file has at most ${MAX_FILE_FACTS} Facts`,
+  BadId: `The id must have 1 to ${MAX_ID_LENGTH} letters, digits, or . _ : -`,
   TooManyInBatch: `An import call has at most ${IMPORT_BATCH_SIZE} Facts`,
 } as const;
 
@@ -47,6 +50,12 @@ async function toFileFact(ctx: QueryCtx, fact: Doc<"facts">, withSchedule: boole
     ...(fact.explanation === undefined ? {} : { explanation: fact.explanation }),
     ...(withSchedule ? { schedule: await getFileSchedule(ctx, fact._id) } : {}),
   };
+}
+
+function assertFileIds(facts: readonly FileFact[]): void {
+  for (const { id } of facts) {
+    if (id.length > MAX_ID_LENGTH || !FACT_ID_PATTERN.test(id)) throw new Error(FactFileError.BadId);
+  }
 }
 
 async function findFact(ctx: QueryCtx, userId: string, id: string): Promise<Doc<"facts"> | null> {
@@ -107,6 +116,7 @@ export const previewImport = query({
   handler: async (ctx, { facts }) => {
     const userId = await requireUser(ctx);
     if (facts.length > MAX_FILE_FACTS) throw new Error(FactFileError.TooManyFacts);
+    assertFileIds(facts);
     const statuses: { id: string; status: ImportStatus }[] = [];
     for (const fact of facts) statuses.push({ id: fact.id, status: await importStatus(ctx, userId, fact) });
     return statuses;
@@ -158,6 +168,7 @@ export const importFacts = mutation({
   handler: async (ctx, { facts }) => {
     const userId = await requireUser(ctx);
     if (facts.length > IMPORT_BATCH_SIZE) throw new Error(FactFileError.TooManyInBatch);
+    assertFileIds(facts);
     for (const fact of facts) parseFactFields(fact);
     const counts = { created: 0, updated: 0, unchanged: 0 };
     for (const fact of facts) {

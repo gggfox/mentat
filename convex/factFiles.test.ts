@@ -168,6 +168,19 @@ describe("factFiles.importFacts", () => {
     expect(await t.run((ctx) => ctx.db.query("facts").collect())).toHaveLength(0);
   });
 
+  it("refuses a bad id", async () => {
+    const { user } = setup();
+
+    for (const id of ["x".repeat(101), "has space", ""]) {
+      await expect(user.mutation(api.factFiles.importFacts, { facts: [{ ...basic, id }] })).rejects.toThrow(
+        FactFileError.BadId,
+      );
+      await expect(user.query(api.factFiles.previewImport, { facts: [{ ...basic, id }] })).rejects.toThrow(
+        FactFileError.BadId,
+      );
+    }
+  });
+
   it("does not touch the Facts of another user", async () => {
     const { t, user, other } = setup();
     await user.mutation(api.factFiles.importFacts, { facts: [basic] });
