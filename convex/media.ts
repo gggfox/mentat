@@ -1,9 +1,10 @@
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, type MutationCtx } from "./_generated/server";
 import { finishExtractionFor } from "./documents";
 import { nowMs, utcMonthStart } from "./lib/time";
-import { DocumentStatus } from "./library/document";
+import { DocumentKind, DocumentStatus } from "./library/document";
 import {
   attemptsError,
   type ClaimedJob,
@@ -27,26 +28,28 @@ export type FinishResult = { status: "completed" | "failed" | "duplicate" | "sta
 
 export const enqueue = internalMutation({
   args: { documentId: v.id("documents") },
-  handler: async (ctx, { documentId }): Promise<EnqueueResult> => {
-    const document = await ctx.db.get(documentId);
-    if (document?.status !== DocumentStatus.Pending) return { status: "notPending" };
-    const jobs = await ctx.db
-      .query("mediaJobs")
-      .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
-      .take(MEDIA_CONFIG.maxAttempts + 1);
-    const active = jobs.find((job) => isActive(job));
-    if (active) return { status: "existing", jobId: active._id };
-    if ((await countActiveJobs(ctx, document.userId)) >= MEDIA_CONFIG.maxActiveJobsPerUser) return { status: "limit" };
-    const jobId = await ctx.db.insert("mediaJobs", {
-      userId: document.userId,
-      documentId,
-      status: MediaJobStatus.Queued,
-      attempt: 0,
-      leaseUntil: 0,
-    });
-    return { status: "queued", jobId };
-  },
+  handler: async (ctx, { documentId }): Promise<EnqueueResult> => await enqueueMediaJob(ctx, documentId),
 });
+
+export async function enqueueMediaJob(ctx: MutationCtx, documentId: Id<"documents">): Promise<EnqueueResult> {
+  const document = await ctx.db.get(documentId);
+  if (document?.status !== DocumentStatus.Pending) return { status: "notPending" };
+  const jobs = await ctx.db
+    .query("mediaJobs")
+    .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
+    .take(MEDIA_CONFIG.maxAttempts + 1);
+  const active = jobs.find((job) => isActive(job));
+  if (active) return { status: "existing", jobId: active._id };
+  if ((await countActiveJobs(ctx, document.userId)) >= MEDIA_CONFIG.maxActiveJobsPerUser) return { status: "limit" };
+  const jobId = await ctx.db.insert("mediaJobs", {
+    userId: document.userId,
+    documentId,
+    status: MediaJobStatus.Queued,
+    attempt: 0,
+    leaseUntil: 0,
+  });
+  return { status: "queued", jobId };
+}
 
 export const claim = internalMutation({
   args: {},
@@ -215,7 +218,10 @@ function jobState(job: Doc<"mediaJobs"> | null, attempt: number): "current" | "d
 async function failJob(ctx: MutationCtx, job: Doc<"mediaJobs">, error: string): Promise<void> {
   await ctx.db.patch(job._id, { status: MediaJobStatus.Failed, leaseUntil: 0, error });
   const document = await ctx.db.get(job.documentId);
-  if (document?.status === DocumentStatus.Pending) {
-    await ctx.db.patch(document._id, { status: DocumentStatus.Failed, error });
+  if (document?.status !== DocumentStatus.Pending) return;
+  if (document.kind === DocumentKind.BlockedLink && document.note) {
+    await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, { documentId: document._id });
+    return;
   }
+  await ctx.db.patch(document._id, { status: DocumentStatus.Failed, error });
 }

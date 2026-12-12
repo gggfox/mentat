@@ -7,6 +7,7 @@ export const DocumentKind = {
   BlockedLink: "blockedLink",
   Pdf: "pdf",
   YouTube: "youtube",
+  Audio: "audio",
   Written: "written",
 } as const;
 
@@ -18,6 +19,7 @@ export const documentKindValidator = v.union(
   v.literal(DocumentKind.Pdf),
   v.literal(DocumentKind.Picture),
   v.literal(DocumentKind.YouTube),
+  v.literal(DocumentKind.Audio),
   v.literal(DocumentKind.Written),
 );
 
