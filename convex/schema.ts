@@ -91,6 +91,7 @@ export default defineSchema({
     /** The SHA-256 hash of the uploaded file. The duplicate check uses it. */
     fileHash: v.optional(v.string()),
     progress: v.optional(progressValidator),
+    refreshedAt: v.optional(v.number()),
     pdf: v.optional(
       v.object({
         pageCount: v.number(),
@@ -109,7 +110,8 @@ export default defineSchema({
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
     .index("by_userId_and_fileHash", ["userId", "fileHash"])
     .index("by_fileId", ["fileId"])
-    .index("by_imageFileId", ["imageFileId"]),
+    .index("by_imageFileId", ["imageFileId"])
+    .index("by_kind_and_status_and_refreshedAt", ["kind", "status", "refreshedAt"]),
 
   /** An image or a diagram that a user put in a Fact or a written Document. Markdown links to it as `mentat-file:<storageId>`. */
   editorFiles: defineTable({

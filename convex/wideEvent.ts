@@ -33,6 +33,7 @@ export type Enrichment = {
     offset: number;
     tag_count: number;
   };
+  refresh_run?: { enabled: boolean; limit: number; due_count: number };
   refresh?: { outcome: "unchanged" | "changed" | "failed" | "skipped"; fetch_ms: number };
   ocr?: {
     outcome: "success" | "refused_limit" | "error";

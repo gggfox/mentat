@@ -56,7 +56,8 @@ describe("documentsRefresh.refresh", () => {
 
     await t.action(internal.documentsRefresh.refresh, { documentId });
 
-    expect(await t.run((ctx) => ctx.db.get(documentId))).toEqual(before);
+    const after = await t.run((ctx) => ctx.db.get(documentId));
+    expect(after).toMatchObject({ ...before, refreshedAt: expect.any(Number) });
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs).toEqual([]);
   });
@@ -80,7 +81,8 @@ describe("documentsRefresh.refresh", () => {
 
     await t.action(internal.documentsRefresh.refresh, { documentId });
 
-    expect(await t.run((ctx) => ctx.db.get(documentId))).toEqual(before);
+    const after = await t.run((ctx) => ctx.db.get(documentId));
+    expect(after).toMatchObject({ ...before, refreshedAt: expect.any(Number) });
   });
 
   it("does not fetch a Document that is not ready", async () => {
@@ -91,5 +93,79 @@ describe("documentsRefresh.refresh", () => {
     await t.action(internal.documentsRefresh.refresh, { documentId });
 
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+const DAY = 24 * 60 * 60 * 1000;
+
+describe("documentsRefresh.refreshDue", () => {
+  async function addDocuments(t: Awaited<ReturnType<typeof setupDocument>>["t"], refreshedAt: (number | undefined)[]) {
+    return await t.run(async (ctx) => {
+      const ids = [];
+      for (const [i, at] of refreshedAt.entries()) {
+        const textFileId = await ctx.storage.store(new Blob(["x"]));
+        ids.push(
+          await ctx.db.insert("documents", {
+            userId: "admin-user",
+            url: `https://example.com/${i}`,
+            cleanUrl: `https://example.com/${i}`,
+            kind: "webPage",
+            status: DocumentStatus.Ready,
+            textFileId,
+            ...(at === undefined ? {} : { refreshedAt: at }),
+          }),
+        );
+      }
+      return ids;
+    });
+  }
+
+  it("does nothing while REFRESH_ENABLED is not true", async () => {
+    const { t } = await setupDocument();
+    const fetchMock = mockPage(NEW_HTML);
+
+    await t.action(internal.documentsRefresh.refreshDue, {});
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("refreshes at most 10 Documents and skips a Document refreshed in the last 7 days", async () => {
+    vi.stubEnv("REFRESH_ENABLED", "true");
+    const { t } = await setupDocument();
+    const now = Date.now();
+    await addDocuments(t, [...Array.from({ length: 12 }, () => undefined), now]);
+    const fetchMock = mockPage(OLD_HTML);
+
+    await t.action(internal.documentsRefresh.refreshDue, {});
+
+    expect(fetchMock).toHaveBeenCalledTimes(10);
+    const refreshed = await t.run((ctx) => ctx.db.query("documents").collect());
+    expect(refreshed.filter((d) => d.refreshedAt !== undefined && d.refreshedAt >= now).length).toBeGreaterThanOrEqual(
+      10,
+    );
+  });
+
+  it("does not pick a Document refreshed 1 day ago", async () => {
+    vi.stubEnv("REFRESH_ENABLED", "true");
+    const { t, documentId } = await setupDocument();
+    await t.run((ctx) => ctx.db.patch(documentId, { refreshedAt: Date.now() - DAY }));
+    const fetchMock = mockPage(NEW_HTML);
+
+    await t.action(internal.documentsRefresh.refreshDue, {});
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("documentsRefresh.refresh skip", () => {
+  it("sets refreshedAt for a ready Document without a text file, so it does not block the queue", async () => {
+    const { t, documentId } = await setupDocument();
+    await t.run((ctx) => ctx.db.patch(documentId, { textFileId: undefined }));
+    const fetchMock = mockPage(NEW_HTML);
+
+    await t.action(internal.documentsRefresh.refresh, { documentId });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await t.run((ctx) => ctx.db.get(documentId)))?.refreshedAt).toEqual(expect.any(Number));
   });
 });

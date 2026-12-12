@@ -9,6 +9,7 @@ import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
 import { blockedPlatform, detectLinkKind, parseYoutubeLink, youtubeWatchUrl } from "./library/linkKind";
 import { DocumentKind, DocumentStatus, MAX_LISTED_SECTIONS, MAX_NOTE_LENGTH } from "./library/document";
+import { nowMs } from "./lib/time";
 import { pictureUrl } from "./pictures";
 import { isPictureLink } from "./library/picture";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
@@ -246,6 +247,26 @@ export const refresh = mutation({
     }),
 });
 
+export const markRefreshed = internalMutation({
+  args: { documentId: v.id("documents") },
+  handler: async (ctx, { documentId }) => {
+    if (await ctx.db.get(documentId)) await ctx.db.patch(documentId, { refreshedAt: nowMs() });
+  },
+});
+
+export const listDueForRefresh = internalQuery({
+  args: { before: v.number(), limit: v.number() },
+  handler: async (ctx, { before, limit }) => {
+    const oldest = await ctx.db
+      .query("documents")
+      .withIndex("by_kind_and_status_and_refreshedAt", (q) =>
+        q.eq("kind", DocumentKind.WebPage).eq("status", DocumentStatus.Ready),
+      )
+      .take(limit);
+    return oldest.filter((document) => (document.refreshedAt ?? 0) < before).map((document) => document._id);
+  },
+});
+
 export const getForRefresh = internalQuery({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {
@@ -270,7 +291,13 @@ export const applyRefresh = internalMutation({
       return;
     }
     await ctx.storage.delete(oldTextFileId);
-    await ctx.db.patch(documentId, { title, textFileId, status: DocumentStatus.Pending, error: undefined });
+    await ctx.db.patch(documentId, {
+      title,
+      textFileId,
+      status: DocumentStatus.Pending,
+      error: undefined,
+      refreshedAt: nowMs(),
+    });
     await ctx.scheduler.runAfter(0, internal.documentsIndex.index, { documentId });
   },
 });
