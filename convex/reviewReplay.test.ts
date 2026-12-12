@@ -105,6 +105,20 @@ describe("reviewReplay.replay", () => {
     expect(await getReviews(test, id)).toHaveLength(2);
   });
 
+  it("saves a Review without a second schedule change when the server saved the grade first", async () => {
+    const test = setup();
+    const id = await createCard(test);
+    await test.user.mutation(api.cards.grade, { id, grade: "good" });
+    const after = await getCard(test, id);
+
+    const statuses = await test.user.mutation(api.reviewReplay.replay, {
+      reviews: [{ cardId: id, grade: "good", reviewedAt: NOW - 8000 }],
+    });
+
+    expect(statuses).toEqual([ReplayStatus.Stale]);
+    expect(await getCard(test, id)).toEqual(after);
+  });
+
   it("skips Cards of another user, Paused Cards, missing Cards and times in the future", async () => {
     const test = setup();
     const own = await createCard(test);

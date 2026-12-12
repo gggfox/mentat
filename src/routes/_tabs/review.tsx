@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { Flame, PartyPopper } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Grade } from "../../../convex/review/validators";
+import { nowMs } from "../../../convex/lib/time";
 import { EmptyState } from "@/components/EmptyState";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { errorMessage } from "@/components/library/format";
@@ -94,9 +95,11 @@ function ReviewScreen() {
         setError(offline.gradeOffline(cardId, value) ? null : OfflineMessage.Full);
         return;
       }
+      const clickedAt = nowMs();
       void run(async () => {
         const outcome = await gradeOrTimeout(() => grade({ id: cardId, grade: value }));
-        if (outcome === "timeout" && !offline.gradeOffline(cardId, value)) throw new Error(OfflineMessage.Full);
+        if (outcome === "timeout" && !offline.gradeOffline(cardId, value, clickedAt))
+          throw new Error(OfflineMessage.Full);
       });
     },
     [cardId, grade, run, online, offline.gradeOffline],
