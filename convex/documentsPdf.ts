@@ -291,11 +291,10 @@ export const getForOcr = internalQuery({
     if (!document?.fileId || document.pdf?.ocrNextPage !== fromPage) return null;
     const events = await ctx.db
       .query("usageEvents")
-      .withIndex("by_userId", (q) => q.eq("userId", document.userId))
-      .order("desc")
+      .withIndex("by_userId", (q) => q.eq("userId", document.userId).gte("_creationTime", dayStartMs))
       .take(USAGE_EVENTS_READ_LIMIT);
     const spentTodayUsd = events
-      .filter((event) => event.kind === UsageKind.Ocr && event._creationTime >= dayStartMs)
+      .filter((event) => event.kind === UsageKind.Ocr)
       .reduce((sum, event) => sum + event.costUsd, 0);
     return {
       userId: document.userId,
