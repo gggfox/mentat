@@ -1,0 +1,12 @@
+{
+  "name": "mentat-media-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
