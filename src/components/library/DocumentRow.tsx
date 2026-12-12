@@ -9,6 +9,7 @@ import { DocumentKind, DocumentStatus, ProgressStage } from "../../../convex/lib
 import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { DiagramCode } from "./DiagramCode";
 import { FactProposals } from "./FactProposals";
 import { errorMessage, formatDate, siteName } from "./format";
 import { TagEditor } from "./TagEditor";
@@ -94,6 +95,7 @@ export function DocumentRow({
           <span>{formatDate(document._creationTime)}</span>
         </div>
         {document.note && <p className="library-row-note">{document.note}</p>}
+        {document.diagramUrl && <DiagramCode diagramUrl={document.diagramUrl} />}
         {editing ? (
           <TagEditor
             documentId={document._id}

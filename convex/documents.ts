@@ -36,6 +36,7 @@ export const list = query({
         _id: document._id,
         _creationTime: document._creationTime,
         url: await pictureUrl(ctx, document),
+        diagramUrl: document.diagramFileId ? await ctx.storage.getUrl(document.diagramFileId) : null,
         title: document.title,
         note: document.note,
         kind: document.kind,
@@ -293,6 +294,7 @@ export const remove = mutation({
       const document = await getOwnDocument(ctx, userId, id);
       if (document.textFileId) await ctx.storage.delete(document.textFileId);
       if (document.imageFileId) await ctx.storage.delete(document.imageFileId);
+      if (document.diagramFileId) await ctx.storage.delete(document.diagramFileId);
       await deletePdfFiles(ctx, document, true);
       await deleteSectionsAndChunks(ctx, id);
       await deleteDocumentTags(ctx, id);
@@ -325,15 +327,18 @@ export const finishExtraction = internalMutation({
     documentId: v.id("documents"),
     title: v.string(),
     textFileId: v.id("_storage"),
+    diagramFileId: v.optional(v.id("_storage")),
   },
-  handler: async (ctx, { documentId, title, textFileId }) => {
+  handler: async (ctx, { documentId, title, textFileId, diagramFileId }) => {
     const document = await ctx.db.get(documentId);
     if (document?.status !== DocumentStatus.Pending) {
       await ctx.storage.delete(textFileId);
+      if (diagramFileId) await ctx.storage.delete(diagramFileId);
       return;
     }
     if (document.textFileId) await ctx.storage.delete(document.textFileId);
-    await ctx.db.patch(documentId, { title, textFileId, error: undefined });
+    if (document.diagramFileId) await ctx.storage.delete(document.diagramFileId);
+    await ctx.db.patch(documentId, { title, textFileId, diagramFileId: diagramFileId ?? undefined, error: undefined });
     await ctx.scheduler.runAfter(0, internal.documentsIndex.index, {
       documentId,
     });
