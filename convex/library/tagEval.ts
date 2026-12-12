@@ -21,11 +21,6 @@ function keys(names: readonly string[]): string[] {
   return names.map(tagKey);
 }
 
-/**
- * Scores the Tags that the LLM selected against the Tags that the user set by hand.
- * Precision is the part of the selected Tags that the user kept. Recall is the part of the user Tags that the LLM found.
- * The first Tag hit is true when the first selected Tag is in the user Tags.
- */
 export function scoreTagSelection(selected: readonly string[], expected: readonly string[]): TagEvalScore {
   const selectedKeys = keys(selected);
   const expectedKeys = new Set(keys(expected));
@@ -38,9 +33,6 @@ export function scoreTagSelection(selected: readonly string[], expected: readonl
   };
 }
 
-/**
- * Averages the scores of all cases. A failed case has no score and counts as 0 in each average.
- */
 export function summarizeTagEval(scores: readonly TagEvalScore[], failedCount: number): TagEvalSummary {
   const caseCount = scores.length + failedCount;
   const mean = (pick: (score: TagEvalScore) => number) =>

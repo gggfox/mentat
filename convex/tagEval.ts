@@ -16,10 +16,6 @@ import {
 import { UsageKind } from "./library/usage";
 import { listUserTags } from "./tags";
 
-/**
- * Lists the Tag eval cases of an admin. A case is the newest manual Tag edit of a Document:
- * the Tags after the edit are the expected Tags. It skips a Document that is gone or has no text.
- */
 export const listCases = internalQuery({
   args: { userId: v.string(), limit: v.number() },
   handler: async (ctx, { userId, limit }) => {
@@ -56,9 +52,6 @@ export const listCases = internalQuery({
   },
 });
 
-/**
- * Each case is one paid LLM call, so `limit` is required and has a hard maximum. See docs/tag-eval.md.
- */
 export const run = internalAction({
   args: { userId: v.string(), limit: v.number() },
   handler: async (ctx, { userId, limit }) => {
