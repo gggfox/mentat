@@ -42,6 +42,7 @@ export const CONVEX_ENV_SHAPE = {
   RESEND_API_KEY: text,
   EMAIL_FROM: text.default("onboarding@resend.dev"),
   OPENROUTER_API_KEY: text,
+  REFRESH_ENABLED: z.enum(["true", "false"]).default("false"),
 } satisfies Shape;
 
 export type ConvexEnvName = keyof typeof CONVEX_ENV_SHAPE;
