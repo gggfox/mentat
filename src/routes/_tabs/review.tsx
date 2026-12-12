@@ -11,6 +11,9 @@ import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
 import { FactExport } from "@/components/review/FactExport";
 import { FactImport } from "@/components/review/FactImport";
+import { OfflineNotice } from "@/components/review/OfflineNotice";
+import { useOfflineReview } from "@/hooks/useOfflineReview";
+import { OfflineMessage } from "@/lib/offlineReview";
 import { buildQueue, queueTags } from "@/lib/review";
 import "@/components/review/review.css";
 
@@ -53,7 +56,9 @@ function ReviewScreen() {
   const dayStart = useDayStart();
   const online = useOnline();
   const tzOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
-  const queue = useQuery(api.cards.due, { dayStart });
+  const serverQueue = useQuery(api.cards.due, { dayStart });
+  const offline = useOfflineReview({ online, queue: serverQueue });
+  const queue = offline.queue;
   const streak = useQuery(api.reviews.streak, { tzOffsetMinutes });
   const grade = useMutation(api.cards.grade);
   const pause = useMutation(api.cards.pause);
@@ -85,9 +90,13 @@ function ReviewScreen() {
   const handleGrade = useCallback(
     (value: Grade) => {
       if (!cardId) return;
+      if (!online) {
+        setError(offline.gradeOffline(cardId, value) ? null : OfflineMessage.Full);
+        return;
+      }
       void run(() => grade({ id: cardId, grade: value }));
     },
-    [cardId, grade, run],
+    [cardId, grade, run, online, offline.gradeOffline],
   );
 
   return (
@@ -95,11 +104,7 @@ function ReviewScreen() {
       <ScreenHeader title="Review" />
       <div className="scroll-area">
         <div className="review-column">
-          {!online && (
-            <p className="review-offline" role="status">
-              You are offline. Review needs a connection.
-            </p>
-          )}
+          <OfflineNotice online={online} pendingCount={offline.pendingCount} />
           <div className="review-toolbar">
             <span className="review-streak" title="Days in a row with a Review">
               <Flame size={18} aria-hidden />
@@ -128,6 +133,7 @@ function ReviewScreen() {
               key={current.cardId}
               card={current}
               busy={busy}
+              offline={!online}
               onGrade={handleGrade}
               onPause={() => void run(() => pause({ id: current.cardId }))}
               onReset={() => {

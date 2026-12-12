@@ -4,7 +4,7 @@ import type { Grade } from "../../convex/review/validators";
 export type MultipleChoice = {
   choices: string[];
   answerIndex: number;
-  explanation?: string;
+  explanation?: string | undefined;
 };
 
 export type QueueCard = {
@@ -13,7 +13,7 @@ export type QueueCard = {
   prompt: string;
   answer: string;
   tags: string[];
-  multipleChoice?: MultipleChoice;
+  multipleChoice?: MultipleChoice | undefined;
 };
 
 export type ReviewQueue = {

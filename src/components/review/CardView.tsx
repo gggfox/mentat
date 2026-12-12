@@ -9,6 +9,7 @@ import type { Grade } from "../../../convex/review/validators";
 type CardViewProps = {
   card: QueueCard;
   busy: boolean;
+  offline?: boolean;
   onGrade: (grade: Grade) => void;
   onPause: () => void;
   onReset: () => void;
@@ -76,7 +77,15 @@ function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
 }
 
 /** One Card. The Back shows after a tap or a key press. Render it with `key={cardId}`. */
-export function CardView({ card, busy, onGrade, onPause, onReset, onDeleteFact }: Readonly<CardViewProps>) {
+export function CardView({
+  card,
+  busy,
+  offline = false,
+  onGrade,
+  onPause,
+  onReset,
+  onDeleteFact,
+}: Readonly<CardViewProps>) {
   return (
     <div className="review-card">
       {card.multipleChoice ? (
@@ -85,13 +94,13 @@ export function CardView({ card, busy, onGrade, onPause, onReset, onDeleteFact }
         <BasicBody card={card} busy={busy} onGrade={onGrade} />
       )}
       <div className="review-actions">
-        <Button variant="ghost" size="sm" icon={Pause} onClick={onPause}>
+        <Button variant="ghost" size="sm" icon={Pause} disabled={offline} onClick={onPause}>
           Pause
         </Button>
-        <Button variant="ghost" size="sm" icon={RotateCcw} onClick={onReset}>
+        <Button variant="ghost" size="sm" icon={RotateCcw} disabled={offline} onClick={onReset}>
           Reset schedule
         </Button>
-        <Button variant="danger" size="sm" icon={Trash2} onClick={onDeleteFact}>
+        <Button variant="danger" size="sm" icon={Trash2} disabled={offline} onClick={onDeleteFact}>
           Delete Fact
         </Button>
       </div>
