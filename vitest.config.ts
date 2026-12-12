@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["convex/**/*.test.ts", "src/**/*.test.ts", "tests/**/*.test.ts"],
+    include: ["convex/**/*.test.ts", "worker/**/*.test.ts", "src/**/*.test.ts", "tests/**/*.test.ts"],
     // Tests for Convex functions set `@vitest-environment edge-runtime` in the file.
     environment: "node",
     server: { deps: { inline: ["convex-test"] } },
