@@ -9,6 +9,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Composer } from "@/components/library/Composer";
 import { DocumentRow } from "@/components/library/DocumentRow";
 import { PdfUpload } from "@/components/library/PdfUpload";
+import { SearchPanel } from "@/components/library/SearchPanel";
 import { TagMergePanel } from "@/components/library/TagMergePanel";
 import { UsagePanel } from "@/components/library/UsagePanel";
 import { WrittenEditor } from "@/components/library/WrittenEditor";
@@ -84,6 +85,8 @@ function Library() {
               Write a note
             </Button>
           )}
+
+          <SearchPanel />
 
           {documents && (documents.length > 0 || tagFilter) && (
             <>
