@@ -16,7 +16,7 @@ The Library uses a hand-built RAG pipeline. See [ADR 0001](docs/adr/0001-hand-bu
 
 A spaced-repetition review feature (Facts and Cards, like Anki) is in progress. The plan is in issue #32.
 
-Convex also serves an MCP server at `/mcp` on the Convex site URL. Claude can use it to search and fill the Library. See [docs/mcp.md](docs/mcp.md).
+Convex also serves an MCP server at `/mcp` on the Convex site URL. Claude can use it to search and fill the Library. See [docs/mcp.md](docs/mcp.md). An iPhone Shortcut can save a link from the share sheet at `/share`. See [docs/share-shortcut.md](docs/share-shortcut.md).
 
 ## Stack
 

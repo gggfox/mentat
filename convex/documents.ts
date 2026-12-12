@@ -130,7 +130,7 @@ export const saveForUser = internalMutation({
   handler: async (ctx, { userId, ...args }) => await saveDocument(ctx, userId, args),
 });
 
-async function saveDocument(
+export async function saveDocument(
   ctx: MutationCtx,
   userId: string,
   args: { url: string; note?: string },

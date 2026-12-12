@@ -65,6 +65,7 @@ import type * as review_streak from "../review/streak.js";
 import type * as review_validators from "../review/validators.js";
 import type * as reviewReplay from "../reviewReplay.js";
 import type * as reviews from "../reviews.js";
+import type * as share from "../share.js";
 import type * as tags from "../tags.js";
 import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
@@ -138,6 +139,7 @@ declare const fullApi: ApiFromModules<{
   "review/validators": typeof review_validators;
   reviewReplay: typeof reviewReplay;
   reviews: typeof reviews;
+  share: typeof share;
   tags: typeof tags;
   tripItems: typeof tripItems;
   trips: typeof trips;
