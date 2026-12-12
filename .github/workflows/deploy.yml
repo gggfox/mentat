@@ -103,3 +103,10 @@ jobs:
           NEW_SHA: ${{ inputs.sha }}
           PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}
         run: bash .github/scripts/release.sh
+
+      - name: Smoke check
+        if: inputs.environment == 'staging'
+        env:
+          SMOKE_BASE_URL: ${{ vars.HEALTH_BASE_URL }}
+          EXPECTED_SHA: ${{ inputs.sha }}
+        run: bash scripts/smoke.sh
