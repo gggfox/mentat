@@ -17,7 +17,11 @@ export const refresh = internalAction({
     withWideEvent({ kind: "action", function: "documentsRefresh:refresh" }, async () => {
       enrich({ document: { id: documentId } });
       const document = await ctx.runQuery(internal.documents.getForRefresh, { documentId });
-      if (!document) return enrich({ skipped: "not_refreshable", refresh: { outcome: "skipped", fetch_ms: 0 } });
+      if (!document) {
+        enrich({ skipped: "not_refreshable", refresh: { outcome: "skipped", fetch_ms: 0 } });
+        await ctx.runMutation(internal.documents.markRefreshed, { documentId });
+        return;
+      }
 
       const started = nowMs();
       try {

@@ -112,7 +112,7 @@ describe("documentsRefresh.refreshDue", () => {
             kind: "webPage",
             status: DocumentStatus.Ready,
             textFileId,
-            refreshedAt: at,
+            ...(at === undefined ? {} : { refreshedAt: at }),
           }),
         );
       }
@@ -154,5 +154,18 @@ describe("documentsRefresh.refreshDue", () => {
     await t.action(internal.documentsRefresh.refreshDue, {});
 
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("documentsRefresh.refresh skip", () => {
+  it("sets refreshedAt for a ready Document without a text file, so it does not block the queue", async () => {
+    const { t, documentId } = await setupDocument();
+    await t.run((ctx) => ctx.db.patch(documentId, { textFileId: undefined }));
+    const fetchMock = mockPage(NEW_HTML);
+
+    await t.action(internal.documentsRefresh.refresh, { documentId });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await t.run((ctx) => ctx.db.get(documentId)))?.refreshedAt).toEqual(expect.any(Number));
   });
 });
