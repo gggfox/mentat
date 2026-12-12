@@ -7,10 +7,18 @@ import { deleteDocumentProposalsKeepFlagged } from "./factProposals";
 import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
-import { blockedPlatform, detectLinkKind, parseYoutubeLink, youtubeWatchUrl } from "./library/linkKind";
+import {
+  blockedPlatform,
+  detectLinkKind,
+  isMediaLink,
+  parseYoutubeLink,
+  usesMediaJob,
+  youtubeWatchUrl,
+} from "./library/linkKind";
 import { DocumentKind, DocumentStatus, MAX_LISTED_SECTIONS, MAX_NOTE_LENGTH } from "./library/document";
+import { MEDIA_CONFIG, mediaQueueFullError, type MediaJobStatus } from "./library/media";
 import { nowMs } from "./lib/time";
-import { deleteMediaJobs } from "./media";
+import { deleteMediaJobs, enqueueMediaJob } from "./media";
 import { pictureUrl } from "./pictures";
 import { isPictureLink } from "./library/picture";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
@@ -46,11 +54,25 @@ export const list = query({
         status: document.status,
         error: document.error,
         progress: document.progress,
+        mediaJob: await getMediaJobState(ctx, document),
         tags: await getDocumentTags(ctx, document._id),
       })),
     );
   },
 });
+
+async function getMediaJobState(
+  ctx: QueryCtx,
+  document: Doc<"documents">,
+): Promise<{ status: MediaJobStatus; error: string | undefined } | null> {
+  if (!usesMediaJob(document.kind, document.cleanUrl)) return null;
+  const jobs = await ctx.db
+    .query("mediaJobs")
+    .withIndex("by_documentId", (q) => q.eq("documentId", document._id))
+    .take(MEDIA_CONFIG.maxAttempts + 1);
+  const latest = jobs.at(-1);
+  return latest ? { status: latest.status, error: latest.error } : null;
+}
 
 async function listDocumentsWithTag(ctx: QueryCtx, userId: string, tagId: Id<"tags">): Promise<Doc<"documents">[]> {
   const tag = await ctx.db.get(tagId);
@@ -153,7 +175,7 @@ export async function saveDocument(
 
   const note = args.note?.trim().slice(0, MAX_NOTE_LENGTH) || undefined;
   const blocked = blockedPlatform(clean) !== null;
-  if (blocked && !note) throw new Error(ErrorMessage.NoteRequired);
+  if (blocked && !isMediaLink(clean) && !note) throw new Error(ErrorMessage.NoteRequired);
   const kind = isPictureLink(clean) ? DocumentKind.Picture : detectLinkKind(clean);
   const documentId = await ctx.db.insert("documents", {
     userId,
@@ -164,7 +186,7 @@ export async function saveDocument(
     status: DocumentStatus.Pending,
   });
   enrich({ document: { id: documentId, kind, duplicate: false } });
-  await scheduleFirstStep(ctx, documentId, kind);
+  await scheduleFirstStep(ctx, { _id: documentId, kind, cleanUrl: clean });
   return { documentId, duplicate: false };
 }
 
@@ -231,7 +253,8 @@ export const retry = mutation({
         return;
       }
       await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
-      await scheduleFirstStep(ctx, id, document.kind);
+      await deleteMediaJobs(ctx, id);
+      await scheduleFirstStep(ctx, document);
     }),
 });
 
@@ -303,11 +326,19 @@ export const applyRefresh = internalMutation({
   },
 });
 
-async function scheduleFirstStep(ctx: MutationCtx, documentId: Id<"documents">, kind: DocumentKind): Promise<void> {
+async function scheduleFirstStep(
+  ctx: MutationCtx,
+  { _id: documentId, kind, cleanUrl }: Pick<Doc<"documents">, "_id" | "kind" | "cleanUrl">,
+): Promise<void> {
   if (kind === DocumentKind.Picture) {
     await ctx.scheduler.runAfter(0, internal.picturesDescribe.describe, { documentId });
   } else if (kind === DocumentKind.Written) {
     await ctx.scheduler.runAfter(0, internal.written.storeText, { documentId });
+  } else if (usesMediaJob(kind, cleanUrl)) {
+    const queued = await enqueueMediaJob(ctx, documentId);
+    if (queued.status === "limit") {
+      await ctx.db.patch(documentId, { status: DocumentStatus.Failed, error: mediaQueueFullError() });
+    }
   } else {
     await ctx.scheduler.runAfter(0, internal.documentsExtract.extract, { documentId });
   }

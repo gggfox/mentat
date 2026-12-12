@@ -59,3 +59,7 @@ export function monthlyLimitError(spentUsd: number): string {
 export function attemptsError(): string {
   return `The worker did not finish the job in ${MEDIA_CONFIG.maxAttempts} attempts.`;
 }
+
+export function mediaQueueFullError(): string {
+  return `You have ${MEDIA_CONFIG.maxActiveJobsPerUser} media jobs waiting. Retry when some finish.`;
+}

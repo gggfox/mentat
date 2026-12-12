@@ -6,6 +6,7 @@ import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { ErrorMessage, Role } from "./lib";
 import { DocumentStatus } from "./library/document";
+import { MEDIA_CONFIG, mediaQueueFullError } from "./library/media";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -110,18 +111,86 @@ describe("documents.save", () => {
     });
   });
 
-  it("needs a note for a link on a blocked platform", async () => {
+  it("needs a note for a LinkedIn link, which the worker does not serve", async () => {
     const { admin } = await setup();
 
-    await expect(admin.mutation(api.documents.save, { url: "https://www.tiktok.com/@a/video/1" })).rejects.toThrow(
+    await expect(admin.mutation(api.documents.save, { url: "https://www.linkedin.com/posts/x" })).rejects.toThrow(
       ErrorMessage.NoteRequired,
     );
     await expect(
       admin.mutation(api.documents.save, {
-        url: "https://www.tiktok.com/@a/video/1",
+        url: "https://www.linkedin.com/posts/x",
         note: "   ",
       }),
     ).rejects.toThrow(ErrorMessage.NoteRequired);
+  });
+
+  it("queues a media job for a TikTok link without a note", async () => {
+    const { t, admin } = await setup();
+
+    const result = await admin.mutation(api.documents.save, { url: "https://www.tiktok.com/@a/video/1" });
+
+    const jobs = await t.run((ctx) => ctx.db.query("mediaJobs").collect());
+    expect(jobs).toMatchObject([{ documentId: result.documentId, status: "queued" }]);
+    const [listed] = await admin.query(api.documents.list, {});
+    expect(listed?.mediaJob).toMatchObject({ status: "queued" });
+  });
+
+  it("saves an audio link with the audio kind and queues a media job", async () => {
+    const { t, admin } = await setup();
+
+    const result = await admin.mutation(api.documents.save, { url: "https://example.com/episode.mp3" });
+
+    const document = await t.run((ctx) => ctx.db.get(result.documentId));
+    expect(document).toMatchObject({ kind: "audio", status: DocumentStatus.Pending });
+    expect(await t.run((ctx) => ctx.db.query("mediaJobs").collect())).toHaveLength(1);
+  });
+
+  it("does not queue a media job for a LinkedIn link", async () => {
+    const { t, admin } = await setup();
+
+    await admin.mutation(api.documents.save, { url: "https://www.linkedin.com/posts/x", note: "hiring post" });
+
+    expect(await t.run((ctx) => ctx.db.query("mediaJobs").collect())).toHaveLength(0);
+  });
+
+  it("fails the Document when the user has too many active jobs, and retry queues a new job", async () => {
+    const { t, admin } = await setup();
+    for (let i = 0; i < MEDIA_CONFIG.maxActiveJobsPerUser; i++) {
+      await admin.mutation(api.documents.save, { url: `https://example.com/${i}.mp3` });
+    }
+
+    const over = await admin.mutation(api.documents.save, { url: "https://example.com/over.mp3" });
+
+    expect(await t.run((ctx) => ctx.db.get(over.documentId))).toMatchObject({
+      status: DocumentStatus.Failed,
+      error: mediaQueueFullError(),
+    });
+    await t.run(async (ctx) => {
+      for (const job of await ctx.db.query("mediaJobs").collect()) await ctx.db.delete(job._id);
+    });
+    await admin.mutation(api.documents.retry, { id: over.documentId });
+    expect(await t.run((ctx) => ctx.db.get(over.documentId))).toMatchObject({ status: DocumentStatus.Pending });
+    expect(await t.run((ctx) => ctx.db.query("mediaJobs").collect())).toMatchObject([
+      { documentId: over.documentId, status: "queued" },
+    ]);
+  });
+
+  it("queues a new job when the user retries a failed media Document", async () => {
+    const { t, admin } = await setup();
+    const { documentId } = await admin.mutation(api.documents.save, { url: "https://example.com/episode.mp3" });
+    await t.run(async (ctx) => {
+      const [job] = await ctx.db.query("mediaJobs").collect();
+      if (!job) throw new Error("no job");
+      await ctx.db.patch(job._id, { status: "failed", error: "HTTP 403" });
+      await ctx.db.patch(documentId, { status: DocumentStatus.Failed, error: "HTTP 403" });
+    });
+
+    await admin.mutation(api.documents.retry, { id: documentId });
+
+    const jobs = await t.run((ctx) => ctx.db.query("mediaJobs").collect());
+    expect(jobs).toMatchObject([{ documentId, status: "queued", attempt: 0 }]);
+    expect(await t.run((ctx) => ctx.db.get(documentId))).toMatchObject({ status: DocumentStatus.Pending });
   });
 
   it("saves a blocked platform link with the blockedLink kind and lists the platform", async () => {

@@ -6,6 +6,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { DocumentKind, DocumentStatus, ProgressStage } from "../../../convex/library/document";
+import { MediaJobStatus } from "../../../convex/library/media";
 import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
@@ -89,7 +90,7 @@ export function DocumentRow({
           </a>
         )}
         <div className="library-row-meta">
-          <StatusBadge status={document.status} progress={document.progress} />
+          <StatusBadge status={document.status} progress={document.progress} mediaJob={document.mediaJob} />
           <span>{document.platform ? BLOCKED_PLATFORM_LABEL[document.platform] : site}</span>
           <span aria-hidden>·</span>
           <span>{formatDate(document._creationTime)}</span>
@@ -154,6 +155,11 @@ export function DocumentRow({
           </div>
         )}
         {showProposals && <FactProposals documentId={document._id} />}
+        {document.status === DocumentStatus.Pending && document.mediaJob?.error && (
+          <p className="library-row-note" role="status">
+            The worker failed: {document.mediaJob.error} The Library uses the note and the preview.
+          </p>
+        )}
         {document.status === DocumentStatus.Failed && (
           <div className="library-row-error">
             <span style={{ flex: 1 }}>{document.error ?? "The extraction failed."}</span>
@@ -185,16 +191,23 @@ function progressLabel(progress: LibraryDocument["progress"]): string {
   return `${verb} ${progress.done} of ${progress.total} ${unit}`;
 }
 
+function mediaJobLabel(mediaJob: LibraryDocument["mediaJob"]): string | null {
+  if (mediaJob?.status === MediaJobStatus.Queued) return "Waiting for the worker";
+  if (mediaJob?.status === MediaJobStatus.Claimed) return "Transcribing";
+  return null;
+}
+
 function StatusBadge({
   status,
   progress,
-}: Readonly<{ status: DocumentStatus; progress: LibraryDocument["progress"] }>) {
+  mediaJob,
+}: Readonly<{ status: DocumentStatus; progress: LibraryDocument["progress"]; mediaJob: LibraryDocument["mediaJob"] }>) {
   // A ready Document is the normal case, so it shows no badge.
   if (status === DocumentStatus.Ready) return null;
   if (status === DocumentStatus.Pending) {
     return (
       <span className="library-status pending">
-        <Loader2 size={11} className="spin" aria-hidden /> {progressLabel(progress)}
+        <Loader2 size={11} className="spin" aria-hidden /> {mediaJobLabel(mediaJob) ?? progressLabel(progress)}
       </span>
     );
   }

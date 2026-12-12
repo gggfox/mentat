@@ -47,6 +47,42 @@ export function blockedPlatform(link: string): BlockedPlatform | null {
   return null;
 }
 
+const AUDIO_EXTENSIONS = [".mp3", ".m4a"];
+const PODCAST_DOMAINS = [
+  "podcasts.apple.com",
+  "anchor.fm",
+  "podcasters.spotify.com",
+  "soundcloud.com",
+  "buzzsprout.com",
+  "podbean.com",
+  "simplecast.com",
+  "omny.fm",
+];
+
+export function isAudioLink(link: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(link.trim());
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+  const host = url.hostname.toLowerCase();
+  const path = url.pathname.toLowerCase();
+  if (AUDIO_EXTENSIONS.some((extension) => path.endsWith(extension))) return true;
+  return PODCAST_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
+}
+
+export function isMediaLink(link: string): boolean {
+  const platform = blockedPlatform(link);
+  if (platform) return platform !== BlockedPlatform.LinkedIn;
+  return isAudioLink(link);
+}
+
+export function usesMediaJob(kind: DocumentKind, link: string): boolean {
+  return (kind === DocumentKind.BlockedLink || kind === DocumentKind.Audio) && isMediaLink(link);
+}
+
 export function parseYoutubeLink(link: string): { videoId: string } | null {
   let url: URL;
   try {
@@ -78,5 +114,6 @@ export function youtubeWatchUrl(videoId: string): string {
 export function detectLinkKind(link: string): DocumentKind {
   if (parseYoutubeLink(link)) return DocumentKind.YouTube;
   if (blockedPlatform(link)) return DocumentKind.BlockedLink;
+  if (isAudioLink(link)) return DocumentKind.Audio;
   return DocumentKind.WebPage;
 }
