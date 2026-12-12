@@ -13,7 +13,7 @@ export function DiagramCode({ diagramUrl }: Readonly<DiagramCodeProps>) {
   useEffect(() => {
     let active = true;
     fetch(diagramUrl)
-      .then((response) => response.text())
+      .then((response) => (response.ok ? response.text() : null))
       .then((value) => {
         if (active) setText(value);
       })
@@ -28,7 +28,11 @@ export function DiagramCode({ diagramUrl }: Readonly<DiagramCodeProps>) {
   if (text === null) return null;
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), COPIED_MS);
   };
