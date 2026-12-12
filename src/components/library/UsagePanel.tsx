@@ -14,6 +14,7 @@ const KIND_LABEL: Record<UsageKind, string> = {
   [UsageKind.FactProposals]: "Facts",
   [UsageKind.FactTagging]: "Fact Tags",
   [UsageKind.Ocr]: "OCR",
+  [UsageKind.Stt]: "Speech",
 };
 type Totals = Summary["indexing"];
 

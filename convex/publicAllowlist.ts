@@ -4,6 +4,9 @@ export const PUBLIC_FUNCTION_ALLOWLIST: Record<string, string> = {
 };
 
 export const PUBLIC_ROUTE_ALLOWLIST: Record<string, string> = {
+  "POST /media/claim": "Media worker. It needs the shared secret MEDIA_WORKER_TOKEN and answers 401 without it.",
+  "POST /media/complete": "Media worker. It needs the shared secret MEDIA_WORKER_TOKEN and answers 401 without it.",
+  "POST /media/fail": "Media worker. It needs the shared secret MEDIA_WORKER_TOKEN and answers 401 without it.",
   "GET /api/auth/*": "Better Auth sign-in routes. Better Auth does its own checks.",
   "POST /api/auth/*": "Better Auth sign-in routes. Better Auth does its own checks.",
   "GET /.well-known/openid-configuration": "Better Auth public key discovery. It holds no user data.",

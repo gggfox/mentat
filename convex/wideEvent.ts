@@ -43,6 +43,14 @@ export type Enrichment = {
     cost_usd: number;
     model: string;
   };
+  media_job?: {
+    outcome: "claimed" | "idle" | "completed" | "failed" | "stale" | "refused_limit";
+    attempt: number;
+    audio_seconds: number;
+    cost_usd: number;
+    month_spent_usd: number;
+    expired_count: number;
+  };
   search?: { limit: number; tag_filter_count: number; result_count: number; top_score: number };
   editor_file?: { size: number; user_bytes: number; rejected: string };
   interest_profile?: { tag_count: number; returned_count: number; limit: number };
