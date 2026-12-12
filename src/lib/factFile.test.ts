@@ -167,3 +167,17 @@ describe("import helpers", () => {
     expect(exportFileName("Web / SQL!")).toBe("mentat-facts-web-sql.yaml");
   });
 });
+
+describe("Cloze entries", () => {
+  const text = "facts:\n  - id: c1\n    type: cloze\n    tags: [ml]\n    question: A {{c1::b}} c\n";
+
+  it("accepts a Cloze entry with no answer", () => {
+    const result = parseFactFile(text);
+    expect(result).toMatchObject({ ok: true, invalid: [], facts: [{ type: "cloze", back: "" }] });
+  });
+
+  it("refuses a Cloze entry with no hidden part", () => {
+    const result = parseFactFile(text.replace("{{c1::b}}", "b"));
+    expect(result).toMatchObject({ ok: true, facts: [], invalid: [{ id: "c1" }] });
+  });
+});

@@ -15,6 +15,7 @@ const TYPE_OPTIONS = [
   { value: FactType.Basic, label: "Basic" },
   { value: FactType.BasicReverse, label: "Basic and reverse" },
   { value: FactType.MultipleChoice, label: "Multiple choice" },
+  { value: FactType.Cloze, label: "Cloze" },
 ];
 
 /** The form that makes a Fact. Front, Back and Explanation use the rich editor. */
@@ -34,9 +35,11 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
   const [saving, setSaving] = useState(false);
 
   const multipleChoice = type === FactType.MultipleChoice;
+  const cloze = type === FactType.Cloze;
+  const frontLabel = multipleChoice ? "Question" : cloze ? "Text with hidden parts, like {{c1::answer}}" : "Front";
   const choices = parseChoiceLines(choicesText);
   const answerIndex = Math.min(Number(answer), choices.length) - 1;
-  const hasBody = multipleChoice ? choices.length >= 2 : back.trim();
+  const hasBody = multipleChoice ? choices.length >= 2 : cloze || back.trim();
   const fieldsFit = [front, back, explanation].every((field) => field.length <= MAX_FIELD_LENGTH);
   const canSave = front.trim() && hasBody && fieldsFit && parseTagInput(tags).length > 0;
 
@@ -78,8 +81,8 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
       <RichEditor
         value={front}
         onChange={setFront}
-        label={multipleChoice ? "Question" : "Front"}
-        placeholder={multipleChoice ? "Question" : "Front"}
+        label={frontLabel}
+        placeholder={frontLabel}
         maxLength={MAX_FIELD_LENGTH}
       />
       {multipleChoice ? (
@@ -112,7 +115,13 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
           />
         </>
       ) : (
-        <RichEditor value={back} onChange={setBack} label="Back" placeholder="Back" maxLength={MAX_FIELD_LENGTH} />
+        <RichEditor
+          value={back}
+          onChange={setBack}
+          label={cloze ? "Extra" : "Back"}
+          placeholder={cloze ? "Extra (optional)" : "Back"}
+          maxLength={MAX_FIELD_LENGTH}
+        />
       )}
       {documents && documents.length > 0 && (
         <select

@@ -59,7 +59,11 @@ One thing that the user wants to remember, with a Front and a Back. A Fact makes
 _Avoid_: Note, flashcard, item
 
 **Fact type**:
-The kind of a Fact, which sets the Cards that it makes. The Fact types are Basic (one Card), Basic and reverse (two Cards), and Multiple choice (one Card).
+The kind of a Fact, which sets the Cards that it makes. The Fact types are Basic (one Card), Basic and reverse (two Cards), and Multiple choice (one Card), and Cloze (one Card for each hidden part).
+
+**Cloze**:
+A Fact type. The Front is one text with hidden parts in the form `{{c1::answer}}` or `{{c1::answer::hint}}`, as in Anki. Each number makes one Card. The Back is optional extra text. A hidden part that an edit removes loses its Card and its Reviews.
+_Avoid_: Fill in the blank
 _Avoid_: Note type, template, model
 
 **Card**:

@@ -3,12 +3,12 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, mutation, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import {
-  cardDirectionsFor,
+  cardSpecsFor,
   factFieldsValidator,
   factTypeValidator,
   FactType,
   parseFactFields,
-  type CardDirection,
+  type CardSpec,
   type FactFieldsInput,
 } from "./review/fact";
 import { tagKey } from "./library/tag";
@@ -33,11 +33,15 @@ async function getOwnFact(ctx: MutationCtx, userId: string, id: Id<"facts">): Pr
   return fact;
 }
 
-async function insertCard(ctx: MutationCtx, fact: Pick<Doc<"facts">, "_id" | "userId">, direction: CardDirection) {
+function isSpec(card: Pick<Doc<"cards">, "direction" | "clozeIndex">, spec: CardSpec) {
+  return card.direction === spec.direction && card.clozeIndex === spec.clozeIndex;
+}
+
+async function insertCard(ctx: MutationCtx, fact: Pick<Doc<"facts">, "_id" | "userId">, spec: CardSpec) {
   await ctx.db.insert("cards", {
     userId: fact.userId,
     factId: fact._id,
-    direction,
+    ...spec,
     paused: false,
     schedule: await newSchedule(nowMs()),
   });
@@ -67,8 +71,8 @@ export async function createFact(
   const { tags, ...fields } = await parseFields(ctx, userId, input);
   const factId = await ctx.db.insert("facts", { userId, ...fields });
   await setFactTagNames(ctx, userId, factId, tags);
-  for (const direction of cardDirectionsFor(fields.type)) {
-    await insertCard(ctx, { _id: factId, userId }, direction);
+  for (const spec of cardSpecsFor(fields.type, fields.front)) {
+    await insertCard(ctx, { _id: factId, userId }, spec);
   }
   return factId;
 }
@@ -88,15 +92,13 @@ export async function updateFact(
   });
   await setFactTagNames(ctx, userId, id, tags);
 
-  const directions = cardDirectionsFor(fields.type);
+  const specs = cardSpecsFor(fields.type, fields.front);
   const cards = await getCards(ctx, id);
   for (const card of cards) {
-    if (!directions.includes(card.direction)) await deleteCard(ctx, card._id);
+    if (!specs.some((spec) => isSpec(card, spec))) await deleteCard(ctx, card._id);
   }
-  for (const direction of directions) {
-    if (!cards.some((card) => card.direction === direction)) {
-      await insertCard(ctx, fact, direction);
-    }
+  for (const spec of specs) {
+    if (!cards.some((card) => isSpec(card, spec))) await insertCard(ctx, fact, spec);
   }
 }
 
@@ -109,6 +111,7 @@ export const create = mutation({
 /**
  * Changes a Fact. The Cards keep their schedules.
  * A change of the Fact type adds the new Cards, and deletes the old Cards with their Reviews.
+ * An edit of a Cloze Fact adds a Card for each new hidden part. It deletes the Card of each removed hidden part, with its Reviews.
  */
 export const update = mutation({
   args: { id: v.id("facts"), ...factFieldsValidator },
