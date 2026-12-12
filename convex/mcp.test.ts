@@ -28,6 +28,7 @@ function fakeVector(text: string): number[] {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+  vi.stubEnv("CONVEX_SITE_URL", "https://test.convex.site");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init: RequestInit) => {

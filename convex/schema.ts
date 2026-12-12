@@ -24,6 +24,46 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_tokenHash", ["tokenHash"]),
 
+  oauthClients: defineTable({
+    clientId: v.string(),
+    name: v.string(),
+    redirectUris: v.array(v.string()),
+  }).index("by_clientId", ["clientId"]),
+
+  oauthRequests: defineTable({
+    clientId: v.string(),
+    redirectUri: v.string(),
+    state: v.optional(v.string()),
+    codeChallenge: v.string(),
+    resource: v.string(),
+    expiresAt: v.number(),
+    codeHash: v.optional(v.string()),
+    userId: v.optional(v.string()),
+  })
+    .index("by_codeHash", ["codeHash"])
+    .index("by_expiresAt", ["expiresAt"]),
+
+  oauthGrants: defineTable({
+    userId: v.string(),
+    clientId: v.string(),
+    resource: v.string(),
+    scope: v.string(),
+    lastUsedAt: v.optional(v.number()),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_clientId", ["clientId"]),
+
+  oauthTokens: defineTable({
+    grantId: v.id("oauthGrants"),
+    kind: v.union(v.literal("access"), v.literal("refresh")),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    rotatedAt: v.optional(v.number()),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_grantId", ["grantId"])
+    .index("by_expiresAt", ["expiresAt"]),
+
   /** One thing that a user saved to the Library. See GLOSSARY.md. */
   documents: defineTable({
     userId: v.string(),
