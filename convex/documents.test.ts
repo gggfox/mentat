@@ -317,3 +317,94 @@ describe("documents.remove", () => {
     );
   });
 });
+
+async function insertDocument(
+  t: Awaited<ReturnType<typeof setup>>["t"],
+  fields: { status: "ready" | "pending" | "failed"; kind: "webPage" | "youtube"; text?: string },
+) {
+  return await t.run(async (ctx) => {
+    const textFileId = await ctx.storage.store(new Blob([fields.text ?? "old text"]));
+    const documentId = await ctx.db.insert("documents", {
+      userId: ADMIN,
+      url: "https://example.com/post",
+      cleanUrl: "https://example.com/post",
+      kind: fields.kind,
+      status: fields.status,
+      textFileId,
+    });
+    return { documentId, textFileId };
+  });
+}
+
+describe("documents.refresh", () => {
+  it("schedules the refresh action for a ready web page Document", async () => {
+    const { t, admin } = await setup();
+    const { documentId } = await insertDocument(t, { status: "ready", kind: "webPage" });
+
+    await admin.mutation(api.documents.refresh, { id: documentId });
+
+    const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+    expect(jobs.map((job) => job.name)).toEqual(["documentsRefresh:refresh"]);
+  });
+
+  it.each([
+    ["pending", "webPage"],
+    ["failed", "webPage"],
+    ["ready", "youtube"],
+  ] as const)("rejects a %s %s Document", async (status, kind) => {
+    const { t, admin } = await setup();
+    const { documentId } = await insertDocument(t, { status, kind });
+
+    await expect(admin.mutation(api.documents.refresh, { id: documentId })).rejects.toThrow(
+      ErrorMessage.DocumentNotRefreshable,
+    );
+  });
+
+  it("rejects the Document of another admin", async () => {
+    const { t, otherAdmin } = await setup();
+    const { documentId } = await insertDocument(t, { status: "ready", kind: "webPage" });
+
+    await expect(otherAdmin.mutation(api.documents.refresh, { id: documentId })).rejects.toThrow(
+      ErrorMessage.DocumentNotFound,
+    );
+  });
+});
+
+describe("documents.applyRefresh", () => {
+  it("sets the new text, sets the Document pending, and schedules the indexing", async () => {
+    const { t } = await setup();
+    const { documentId, textFileId } = await insertDocument(t, { status: "ready", kind: "webPage" });
+    const newFileId = await t.run((ctx) => ctx.storage.store(new Blob(["new text"])));
+
+    await t.mutation(internal.documents.applyRefresh, {
+      documentId,
+      oldTextFileId: textFileId,
+      title: "New title",
+      textFileId: newFileId,
+    });
+
+    const document = await t.run((ctx) => ctx.db.get(documentId));
+    expect(document).toMatchObject({ status: DocumentStatus.Pending, title: "New title", textFileId: newFileId });
+    expect(await t.run((ctx) => ctx.storage.get(textFileId))).toBeNull();
+    const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
+    expect(jobs.map((job) => job.name)).toEqual(["documentsIndex:index"]);
+  });
+
+  it("deletes the new file when the text file changed during the fetch", async () => {
+    const { t } = await setup();
+    const { documentId, textFileId } = await insertDocument(t, { status: "ready", kind: "webPage" });
+    const otherFileId = await t.run((ctx) => ctx.storage.store(new Blob(["other"])));
+    const newFileId = await t.run((ctx) => ctx.storage.store(new Blob(["new text"])));
+
+    await t.mutation(internal.documents.applyRefresh, {
+      documentId,
+      oldTextFileId: otherFileId,
+      title: "New title",
+      textFileId: newFileId,
+    });
+
+    const document = await t.run((ctx) => ctx.db.get(documentId));
+    expect(document).toMatchObject({ status: DocumentStatus.Ready, textFileId });
+    expect(await t.run((ctx) => ctx.storage.get(newFileId))).toBeNull();
+  });
+});

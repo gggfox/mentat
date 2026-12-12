@@ -30,6 +30,7 @@ export const ErrorMessage = {
   InvalidLink: "Enter a web link that starts with http or https",
   NoteRequired: "Add a note. This platform blocks the app, so the note is the text",
   DocumentNotFailed: "Only a failed Document can try again",
+  DocumentNotRefreshable: "Only a ready web page Document can refresh",
   DocumentHasNoText: "The Document has no text yet",
   PictureFileMissing: "The uploaded picture file is missing",
   PictureTypeNotAllowed: "Use a PNG, JPEG, WebP, or GIF picture",
