@@ -84,6 +84,7 @@ export default defineSchema({
     textFileId: v.optional(v.id("_storage")),
     /** The original picture, in Convex file storage. Only a picture Document has it. */
     imageFileId: v.optional(v.id("_storage")),
+    diagramFileId: v.optional(v.id("_storage")),
     /** The uploaded file of a PDF Document, in Convex file storage. */
     fileId: v.optional(v.id("_storage")),
     fileName: v.optional(v.string()),

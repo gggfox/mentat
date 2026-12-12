@@ -128,6 +128,63 @@ describe("picturesDescribe.describe", () => {
     expect(list[0].url).toContain("http");
   });
 
+  const answerWith = (mermaid: string) => ({
+    ...answer,
+    choices: [
+      {
+        message: {
+          content: JSON.stringify({
+            title: "Flow",
+            description: "Box A points to box B.",
+            visible_text: "A B",
+            mermaid,
+          }),
+        },
+      },
+    ],
+  });
+
+  it("stores the Mermaid text of a diagram in a separate file", async () => {
+    const { t, admin } = await setup();
+    const storageId = await t.run((ctx) => ctx.storage.store(png()));
+    const { documentId } = await admin.mutation(api.pictures.save, { storageId });
+    if (!documentId) throw new Error("no Document");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(answerWith("flowchart LR\n  A --> B"))),
+    );
+
+    await t.action(internal.picturesDescribe.describe, { documentId });
+
+    const document = await t.run((ctx) => ctx.db.get(documentId));
+    if (!document?.diagramFileId || !document.textFileId) throw new Error("no files");
+    const { diagramFileId, textFileId } = document;
+    expect(await t.run(async (ctx) => (await ctx.storage.get(diagramFileId))?.text())).toBe("flowchart LR\n  A --> B");
+    expect(await t.run(async (ctx) => (await ctx.storage.get(textFileId))?.text())).not.toContain("flowchart");
+    const list = await admin.query(api.documents.list, {});
+    expect(list.at(0)?.diagramUrl).toContain("http");
+  });
+
+  it("saves the description and stores no diagram for a photo or a bad Mermaid text", async () => {
+    for (const mermaid of ["", "not a diagram", `flowchart LR\n${"a".repeat(PICTURE_CONFIG.maxMermaidLength)}`]) {
+      const { t, admin } = await setup();
+      const storageId = await t.run((ctx) => ctx.storage.store(png()));
+      const { documentId } = await admin.mutation(api.pictures.save, { storageId });
+      if (!documentId) throw new Error("no Document");
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json(answerWith(mermaid))),
+      );
+
+      await t.action(internal.picturesDescribe.describe, { documentId });
+
+      const document = await t.run((ctx) => ctx.db.get(documentId));
+      expect(document?.diagramFileId).toBeUndefined();
+      expect(document?.textFileId).toBeDefined();
+      expect(document?.status).not.toBe(DocumentStatus.Failed);
+    }
+  });
+
   it("downloads a picture link and keeps the original", async () => {
     const { t, admin } = await setup();
     const { documentId } = await admin.mutation(api.documents.save, {

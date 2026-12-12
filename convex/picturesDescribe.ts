@@ -60,10 +60,14 @@ export const describe = internalAction({
       const textFileId = await ctx.storage.store(
         new Blob([pictureText(description)], { type: "text/plain; charset=utf-8" }),
       );
+      const diagramFileId = description.mermaid
+        ? await ctx.storage.store(new Blob([description.mermaid], { type: "text/plain; charset=utf-8" }))
+        : undefined;
       await ctx.runMutation(internal.documents.finishExtraction, {
         documentId,
         title: description.title || "Picture",
         textFileId,
+        ...(diagramFileId ? { diagramFileId } : {}),
       });
     } catch (error) {
       await ctx.runMutation(internal.documents.failExtraction, {

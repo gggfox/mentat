@@ -7,6 +7,7 @@ import {
   parsePictureDescription,
   PICTURE_CONFIG,
   pictureText,
+  validMermaid,
 } from "./picture";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -48,6 +49,33 @@ describe("parsePictureDescription", () => {
     expect(() => parsePictureDescription(JSON.stringify({ title: "", description: " ", visible_text: "" }))).toThrow(
       "no text",
     );
+  });
+});
+
+describe("mermaid", () => {
+  const parse = (mermaid?: string) =>
+    parsePictureDescription(JSON.stringify({ title: "T", description: "D", visible_text: "", mermaid }));
+
+  it("keeps a valid Mermaid text", () => {
+    expect(parse(" flowchart LR\n  A --> B ").mermaid).toBe("flowchart LR\n  A --> B");
+  });
+
+  it("drops an empty text, a missing text, and a bad start", () => {
+    expect(parse("").mermaid).toBeUndefined();
+    expect(parse(undefined).mermaid).toBeUndefined();
+    expect(parse("This is a photo of a cat").mermaid).toBeUndefined();
+    expect(parse("```mermaid\nflowchart LR\n```").mermaid).toBeUndefined();
+  });
+
+  it("drops a text over the limit and keeps a text at the limit", () => {
+    const head = "flowchart LR\n";
+    expect(validMermaid(head + "a".repeat(PICTURE_CONFIG.maxMermaidLength - head.length))).toBeDefined();
+    expect(validMermaid(head + "a".repeat(PICTURE_CONFIG.maxMermaidLength))).toBeUndefined();
+  });
+
+  it("does not change the search text", () => {
+    const withDiagram = parse("flowchart LR\n  A --> B");
+    expect(pictureText(withDiagram)).toBe("## Description\n\nD");
   });
 });
 
