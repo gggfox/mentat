@@ -1,0 +1,105 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: staging or production.
+        type: string
+        required: true
+      sha:
+        description: The full commit SHA on main to deploy.
+        type: string
+        required: true
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      packages: read
+    env:
+      DEPLOY_ENV: ${{ inputs.environment }}
+      DEPLOY_SHA: ${{ inputs.sha }}
+      IMAGE_REPO: ghcr.io/gggfox/mentat
+      HEALTH_BASE_URL: ${{ vars.HEALTH_BASE_URL }}
+    steps:
+      - name: Check the inputs
+        run: |
+          case "$DEPLOY_ENV" in staging | production) ;; *)
+            echo "::error title=Deploy::Unknown environment '$DEPLOY_ENV'."
+            exit 1
+            ;;
+          esac
+          if ! [[ "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Deploy::The sha input must be a full 40-character commit SHA."
+            exit 1
+          fi
+          if [ -z "$HEALTH_BASE_URL" ]; then
+            echo "::error title=Deploy::Set the variable HEALTH_BASE_URL in the GitHub Environment $DEPLOY_ENV."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$DEPLOY_SHA" origin/main; then
+            echo "::error title=Deploy::$DEPLOY_SHA is not on main. Only a commit of main deploys."
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Check that the image exists
+        run: |
+          if ! docker buildx imagetools inspect "$IMAGE_REPO:$DEPLOY_SHA" >/dev/null 2>&1; then
+            echo "::error title=Deploy::The image $IMAGE_REPO:$DEPLOY_SHA does not exist. Wait for the Image workflow of that commit."
+            exit 1
+          fi
+
+      - name: Find the release that runs now
+        id: previous
+        run: |
+          previous="$(curl -fsS --max-time 10 "$HEALTH_BASE_URL/healthz" | jq -r '.sha // empty' || true)"
+          if [[ "$previous" =~ ^[0-9a-f]{40}$ ]] && [ "$previous" != "$DEPLOY_SHA" ] && docker buildx imagetools inspect "$IMAGE_REPO:$previous" >/dev/null 2>&1; then
+            echo "sha=$previous" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "### Release to $DEPLOY_ENV"
+            echo ""
+            echo "| | Commit |"
+            echo "| --- | --- |"
+            echo "| Serving before | ${previous:-unknown} |"
+            echo "| New | $DEPLOY_SHA |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy the image and run the health gate
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_APP_ID: ${{ inputs.environment == 'production' && secrets.DOKPLOY_PRODUCTION_APP_ID || secrets.DOKPLOY_STAGING_APP_ID }}
+          NEW_SHA: ${{ inputs.sha }}
+          PREVIOUS_SHA: ${{ steps.previous.outputs.sha }}
+        run: bash .github/scripts/release.sh
