@@ -76,6 +76,7 @@ export const summary = query({
       search: totals(events.filter((e) => e.kind === UsageKind.Search)),
       tagging: totals(events.filter((e) => e.kind === UsageKind.Tagging)),
       vision: totals(events.filter((e) => e.kind === UsageKind.Vision)),
+      ocr: totals(events.filter((e) => e.kind === UsageKind.Ocr)),
       review: totals(events.filter((e) => REVIEW_USAGE_KINDS.includes(e.kind))),
       recent,
     };

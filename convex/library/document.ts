@@ -50,6 +50,7 @@ export const ProgressStage = {
   Reading: "reading",
   Extracting: "extracting",
   Embedding: "embedding",
+  Ocr: "ocr",
 } as const;
 
 export type ProgressStage = (typeof ProgressStage)[keyof typeof ProgressStage];
@@ -60,6 +61,7 @@ export const progressValidator = v.object({
     v.literal(ProgressStage.Reading),
     v.literal(ProgressStage.Extracting),
     v.literal(ProgressStage.Embedding),
+    v.literal(ProgressStage.Ocr),
   ),
   done: v.number(),
   total: v.number(),

@@ -8,6 +8,7 @@ import { EMBEDDING_CONFIG } from "./library/embed";
 import { enrich, withWideEvent } from "./wideEvent";
 import { PDF_LIMITS, sectionPlanValidator, titleFromFileName } from "./library/pdfPlan";
 import { nowMs } from "./lib/time";
+import { UsageKind } from "./library/usage";
 
 export const PdfErrorMessage = {
   TooLarge: `The file is larger than ${PDF_LIMITS.maxFileBytes / (1024 * 1024)} MB.`,
@@ -278,6 +279,72 @@ export const getForAssemble = internalQuery({
     const pdf = (await getPendingPdf(ctx, documentId))?.pdf;
     if (!pdf || pdf.nextPage < pdf.pageCount) return null;
     return pdf;
+  },
+});
+
+const USAGE_EVENTS_READ_LIMIT = 2000;
+
+export const getForOcr = internalQuery({
+  args: { documentId: v.id("documents"), fromPage: v.number(), dayStartMs: v.number() },
+  handler: async (ctx, { documentId, fromPage, dayStartMs }) => {
+    const document = await getPendingPdf(ctx, documentId);
+    if (!document?.fileId || document.pdf?.ocrNextPage !== fromPage) return null;
+    const events = await ctx.db
+      .query("usageEvents")
+      .withIndex("by_userId", (q) => q.eq("userId", document.userId))
+      .order("desc")
+      .take(USAGE_EVENTS_READ_LIMIT);
+    const spentTodayUsd = events
+      .filter((event) => event.kind === UsageKind.Ocr && event._creationTime >= dayStartMs)
+      .reduce((sum, event) => sum + event.costUsd, 0);
+    return {
+      userId: document.userId,
+      fileId: document.fileId,
+      pageCount: document.pdf.pageCount,
+      spentTodayUsd,
+    };
+  },
+});
+
+export const beginOcr = internalMutation({
+  args: { documentId: v.id("documents") },
+  handler: async (ctx, { documentId }) => {
+    const document = await getPendingPdf(ctx, documentId);
+    const pdf = document?.pdf;
+    if (!document || !pdf || pdf.ocrNextPage !== undefined) return false;
+    await deletePdfFiles(ctx, document, false);
+    await ctx.db.patch(documentId, {
+      pdf: { ...pdf, partFileIds: [], ocrNextPage: 0 },
+      progress: { stage: ProgressStage.Ocr, done: 0, total: pdf.pageCount },
+    });
+    await ctx.scheduler.runAfter(0, internal.documentsPdfNode.ocrBatch, { documentId, fromPage: 0 });
+    return true;
+  },
+});
+
+export const addOcrPart = internalMutation({
+  args: {
+    documentId: v.id("documents"),
+    fromPage: v.number(),
+    toPage: v.number(),
+    fileId: v.id("_storage"),
+  },
+  handler: async (ctx, { documentId, fromPage, toPage, fileId }) => {
+    const document = await getPendingPdf(ctx, documentId);
+    const pdf = document?.pdf;
+    if (!pdf || pdf.ocrNextPage !== fromPage) {
+      await ctx.storage.delete(fileId);
+      return;
+    }
+    await ctx.db.patch(documentId, {
+      pdf: { ...pdf, ocrNextPage: toPage, partFileIds: [...pdf.partFileIds, fileId] },
+      progress: { stage: ProgressStage.Ocr, done: toPage, total: pdf.pageCount },
+    });
+    if (toPage < pdf.pageCount) {
+      await ctx.scheduler.runAfter(0, internal.documentsPdfNode.ocrBatch, { documentId, fromPage: toPage });
+    } else {
+      await ctx.scheduler.runAfter(0, internal.documentsPdfNode.assemble, { documentId });
+    }
   },
 });
 

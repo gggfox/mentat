@@ -9,8 +9,17 @@ import { UNUSED_UPLOAD_LIMITS } from "./documentsPdf";
 import { Role } from "./lib";
 import { DocumentKind, DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
-import { PDF_LIMITS, SCANNED_PDF_ERROR } from "./library/pdfPlan";
+import { OCR_CONFIG, type OcrClient, ocrLimitError, ocrPageLimitError } from "./library/ocr";
+import { PDF_LIMITS } from "./library/pdfPlan";
+import { UsageKind } from "./library/usage";
 import schema from "./schema";
+
+const recognize = vi.fn<OcrClient["recognize"]>();
+
+vi.mock("./library/ocr", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./library/ocr")>()),
+  createOcrClient: (): OcrClient => ({ recognize: (pdf, pageCount) => recognize(pdf, pageCount) }),
+}));
 
 const modules = import.meta.glob("./**/*.ts");
 
@@ -20,6 +29,11 @@ const FILLER = "The quick brown fox jumps over the lazy dog. ".repeat(36);
 let embeddingInputs: number[] = [];
 
 beforeEach(() => {
+  recognize.mockReset();
+  recognize.mockImplementation(async (_pdf, pageCount) => ({
+    pages: Array.from({ length: pageCount }, () => `Scanned text. ${FILLER}`),
+    usage: { tokens: 1000, costUsd: 0.001, costIsEstimate: false, durationMs: 5 },
+  }));
   vi.useFakeTimers();
   vi.stubEnv("OPENROUTER_API_KEY", "test-key");
   embeddingInputs = [];
@@ -140,17 +154,87 @@ describe("PDF upload", () => {
     expect(files).toBe(1);
   });
 
-  it("fails a scanned PDF with the cause", async () => {
+  it("reads a scanned PDF with OCR in batches and records the usage", async () => {
     const s = await setup();
+    const pageCount = OCR_CONFIG.ocrPagesPerBatch * 2 + 2;
+    const result = await uploadSaved(s, buildPdf(Array.from({ length: pageCount }, () => "")));
+
+    await runAll(s.t);
+
+    const { document, chunks, files } = await load(s.t, result.documentId);
+    expect(document?.status).toBe(DocumentStatus.Ready);
+    expect(chunks.length).toBeGreaterThan(0);
+    expect(recognize.mock.calls.map(([, pages]) => pages)).toEqual([
+      OCR_CONFIG.ocrPagesPerBatch,
+      OCR_CONFIG.ocrPagesPerBatch,
+      2,
+    ]);
+    expect(files).toBe(2);
+    const events = await s.t.run((ctx) => ctx.db.query("usageEvents").collect());
+    const ocrEvents = events.filter((event) => event.kind === UsageKind.Ocr);
+    expect(ocrEvents).toHaveLength(3);
+    expect(ocrEvents[0]).toMatchObject({ model: OCR_CONFIG.model, requests: 1, costUsd: 0.001 });
+  });
+
+  it("fails a scanned PDF over the OCR page limit without a model call", async () => {
+    const s = await setup();
+    const pageCount = OCR_CONFIG.maxOcrPages + 1;
+    const result = await uploadSaved(s, buildPdf(Array.from({ length: pageCount }, () => "")));
+
+    await runAll(s.t);
+
+    const { document } = await load(s.t, result.documentId);
+    expect(document?.status).toBe(DocumentStatus.Failed);
+    expect(document?.error).toBe(ocrPageLimitError(pageCount));
+    expect(recognize).not.toHaveBeenCalled();
+  });
+
+  it("refuses a batch when the daily OCR spend reaches the limit", async () => {
+    const s = await setup();
+    await s.t.run((ctx) =>
+      ctx.db.insert("usageEvents", {
+        userId: ADMIN,
+        kind: UsageKind.Ocr,
+        model: OCR_CONFIG.model,
+        tokens: 0,
+        costUsd: OCR_CONFIG.dailyLimitUsd - 0.001,
+        costIsEstimate: false,
+        requests: 1,
+        embedMs: 0,
+        totalMs: 0,
+        chunkCount: 0,
+      }),
+    );
     const result = await uploadSaved(s, buildPdf(["", "", ""]));
 
     await runAll(s.t);
 
-    const { document, files } = await load(s.t, result.documentId);
+    const { document } = await load(s.t, result.documentId);
     expect(document?.status).toBe(DocumentStatus.Failed);
-    expect(document?.error).toBe(SCANNED_PDF_ERROR);
-    expect(document?.error).toContain("scanned PDF");
-    expect(files).toBe(1);
+    expect(document?.error).toBe(ocrLimitError(OCR_CONFIG.dailyLimitUsd - 0.001));
+    expect(recognize).not.toHaveBeenCalled();
+  });
+
+  it("fails the Document and still records the cost when the OCR answer is bad", async () => {
+    const s = await setup();
+    const { OcrError } = await import("./library/ocr");
+    recognize.mockRejectedValue(
+      new OcrError("The OCR answer is not valid JSON.", {
+        tokens: 10,
+        costUsd: 0.002,
+        costIsEstimate: false,
+        durationMs: 1,
+      }),
+    );
+    const result = await uploadSaved(s, buildPdf(["", ""]));
+
+    await runAll(s.t);
+
+    const { document } = await load(s.t, result.documentId);
+    expect(document?.status).toBe(DocumentStatus.Failed);
+    expect(document?.error).toBe("The OCR answer is not valid JSON.");
+    const events = await s.t.run((ctx) => ctx.db.query("usageEvents").collect());
+    expect(events).toHaveLength(1);
   });
 
   it("fails a file that is not a PDF", async () => {
@@ -172,8 +256,10 @@ describe("PDF upload", () => {
 
   it("starts the work again when the user retries a failed PDF", async () => {
     const s = await setup();
+    recognize.mockRejectedValueOnce(new Error("The OCR call failed: HTTP status 500"));
     const result = await uploadSaved(s, buildPdf(["", ""]));
     await runAll(s.t);
+    expect((await load(s.t, result.documentId)).document?.status).toBe(DocumentStatus.Failed);
 
     await s.admin.mutation(api.documents.retry, { id: result.documentId });
 
@@ -182,7 +268,7 @@ describe("PDF upload", () => {
     expect(document?.progress?.stage).toBe("reading");
     await runAll(s.t);
     const after = await load(s.t, result.documentId);
-    expect(after.document?.status).toBe(DocumentStatus.Failed);
+    expect(after.document?.status).toBe(DocumentStatus.Ready);
   });
 
   it("deletes the uploaded file and the text when the user deletes the Document", async () => {

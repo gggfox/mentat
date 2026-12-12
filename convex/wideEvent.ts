@@ -34,6 +34,14 @@ export type Enrichment = {
     tag_count: number;
   };
   refresh?: { outcome: "unchanged" | "changed" | "failed" | "skipped"; fetch_ms: number };
+  ocr?: {
+    outcome: "success" | "refused_limit" | "error";
+    pages: number;
+    chars: number;
+    duration_ms: number;
+    cost_usd: number;
+    model: string;
+  };
   search?: { limit: number; tag_filter_count: number; result_count: number; top_score: number };
   editor_file?: { size: number; user_bytes: number; rejected: string };
   tag_merge?: { document_count: number; fact_count: number };

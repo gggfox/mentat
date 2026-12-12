@@ -59,6 +59,7 @@ export default defineSchema({
         partFileIds: v.array(v.id("_storage")),
         /** The count of pages that have text. */
         textPages: v.number(),
+        ocrNextPage: v.optional(v.number()),
       }),
     ),
   })

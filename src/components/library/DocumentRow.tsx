@@ -177,6 +177,7 @@ export function DocumentRow({
 function progressLabel(progress: LibraryDocument["progress"]): string {
   if (!progress) return "Extracting";
   if (progress.stage === ProgressStage.Reading) return "Reading the PDF";
+  if (progress.stage === ProgressStage.Ocr) return `Reading scanned pages ${progress.done} of ${progress.total}`;
   const unit = progress.stage === ProgressStage.Extracting ? "pages" : "text parts";
   const verb = progress.stage === ProgressStage.Extracting ? "Extracting" : "Embedding";
   return `${verb} ${progress.done} of ${progress.total} ${unit}`;

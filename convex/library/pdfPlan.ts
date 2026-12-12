@@ -20,8 +20,6 @@ export const PDF_LIMITS = {
   minTextPageRatio: 0.1,
 } as const;
 
-export const SCANNED_PDF_ERROR = "This is a scanned PDF. It has no text that the app can read.";
-
 /** One Section of a PDF. The page numbers start at 0 and include the last page. */
 export type SectionPlan = {
   heading: string;
