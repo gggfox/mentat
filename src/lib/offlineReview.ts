@@ -6,6 +6,7 @@ import type { ReviewQueue } from "./review";
 
 export const MAX_PENDING_REVIEWS = 500;
 export const FLUSH_BATCH_SIZE = MAX_REPLAY_REVIEWS;
+export const GRADE_TIMEOUT_MS = 8000;
 
 export const OfflineMessage = {
   Full: `This device holds ${MAX_PENDING_REVIEWS} Reviews that wait to be sent. Connect to the internet to send them`,
@@ -110,4 +111,21 @@ export async function flushPending(pending: readonly PendingReview[], send: Send
     rest = rest.slice(FLUSH_BATCH_SIZE);
   }
   return rest;
+}
+
+export type GradeOutcome = "sent" | "timeout";
+
+export async function gradeOrTimeout(
+  send: () => Promise<unknown>,
+  timeoutMs = GRADE_TIMEOUT_MS,
+): Promise<GradeOutcome> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<GradeOutcome>((resolve) => {
+    timer = setTimeout(() => resolve("timeout"), timeoutMs);
+  });
+  try {
+    return await Promise.race([send().then((): GradeOutcome => "sent"), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

@@ -13,7 +13,7 @@ import { FactExport } from "@/components/review/FactExport";
 import { FactImport } from "@/components/review/FactImport";
 import { OfflineNotice } from "@/components/review/OfflineNotice";
 import { useOfflineReview } from "@/hooks/useOfflineReview";
-import { OfflineMessage } from "@/lib/offlineReview";
+import { gradeOrTimeout, OfflineMessage } from "@/lib/offlineReview";
 import { buildQueue, queueTags } from "@/lib/review";
 import "@/components/review/review.css";
 
@@ -94,7 +94,10 @@ function ReviewScreen() {
         setError(offline.gradeOffline(cardId, value) ? null : OfflineMessage.Full);
         return;
       }
-      void run(() => grade({ id: cardId, grade: value }));
+      void run(async () => {
+        const outcome = await gradeOrTimeout(() => grade({ id: cardId, grade: value }));
+        if (outcome === "timeout" && !offline.gradeOffline(cardId, value)) throw new Error(OfflineMessage.Full);
+      });
     },
     [cardId, grade, run, online, offline.gradeOffline],
   );

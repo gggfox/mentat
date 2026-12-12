@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Id } from "../../convex/_generated/dataModel";
 import {
   addPending,
   FLUSH_BATCH_SIZE,
   flushPending,
+  GRADE_TIMEOUT_MS,
+  gradeOrTimeout,
   loadCache,
   loadPending,
   MAX_PENDING_REVIEWS,
@@ -116,5 +118,26 @@ describe("flushPending", () => {
     });
 
     expect(rest).toEqual(many.slice(FLUSH_BATCH_SIZE));
+  });
+});
+
+describe("gradeOrTimeout", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("returns sent when the server answers in time", async () => {
+    await expect(gradeOrTimeout(() => Promise.resolve("ok"))).resolves.toBe("sent");
+  });
+
+  it("returns timeout when the server does not answer", async () => {
+    vi.useFakeTimers();
+    const result = gradeOrTimeout(() => new Promise(() => undefined));
+    await vi.advanceTimersByTimeAsync(GRADE_TIMEOUT_MS);
+    await expect(result).resolves.toBe("timeout");
+  });
+
+  it("passes a server error to the caller", async () => {
+    await expect(gradeOrTimeout(() => Promise.reject(new Error("Card is paused")))).rejects.toThrow("Card is paused");
   });
 });
