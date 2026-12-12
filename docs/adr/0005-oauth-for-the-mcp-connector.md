@@ -49,6 +49,7 @@ The Convex HTTP actions host (`*.convex.site`) is the issuer, the authorization 
 6. An access token lives 1 hour. A refresh token lives 30 days and rotates on each use. A rotated refresh token stays 1 day so that the server can see a reuse. A reuse revokes the whole grant.
 7. Registration accepts only `https://claude.ai/api/mcp/auth_callback` and loopback redirects (Claude Code). Loopback redirects match without the port (RFC 8252).
 8. Every table has a limit: 50 clients, 20 open authorization requests, 10 grants for each user. An hourly cron deletes expired rows.
+9. A full table refuses new rows. It never deletes the row of another caller, so that a stranger cannot delete the open request or the code of the owner. A new registration can replace only an old client that has no grant and no open request.
 
 ## Rejected options
 
@@ -60,5 +61,7 @@ The Convex HTTP actions host (`*.convex.site`) is the issuer, the authorization 
 | Static `Authorization` header in the connector | Claude custom connectors accept it, and a personal access token works there today. OAuth gives short-lived tokens and per-client revocation. |
 
 ## Risk
+
+Denial of service: a stranger can fill the 20 open requests. Then `/oauth/authorize` answers `temporarily_unavailable` for up to 10 minutes. The owner tries again later. This is better than a limit that deletes the request of the owner.
 
 Consent phishing: another person can start a connection in their own claude.ai and send the authorize link to the owner. The consent page must tell the owner to approve only a connection that the owner started just now. It must show the redirect host, and warn on a loopback redirect.

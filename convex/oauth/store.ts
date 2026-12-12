@@ -29,7 +29,11 @@ async function evictOldestUnusedClient(ctx: MutationCtx): Promise<boolean> {
       .query("oauthGrants")
       .withIndex("by_clientId", (q) => q.eq("clientId", client.clientId))
       .first();
-    if (!grant) {
+    const request = await ctx.db
+      .query("oauthRequests")
+      .withIndex("by_clientId", (q) => q.eq("clientId", client.clientId))
+      .first();
+    if (!grant && !request) {
       await ctx.db.delete(client._id);
       return true;
     }
@@ -55,13 +59,12 @@ export const createRequest = internalMutation({
     codeChallenge: v.string(),
     resource: v.string(),
   },
-  handler: async (ctx, args): Promise<Id<"oauthRequests">> => {
-    const open = await ctx.db.query("oauthRequests").withIndex("by_expiresAt").take(OAUTH_CONFIG.maxOpenRequests);
-    if (open.length >= OAUTH_CONFIG.maxOpenRequests) {
-      for (const request of open.slice(0, open.length - OAUTH_CONFIG.maxOpenRequests + 1)) {
-        await ctx.db.delete(request._id);
-      }
-    }
+  handler: async (ctx, args): Promise<Id<"oauthRequests"> | null> => {
+    const open = await ctx.db
+      .query("oauthRequests")
+      .withIndex("by_expiresAt", (q) => q.gt("expiresAt", nowMs()))
+      .take(OAUTH_CONFIG.maxOpenRequests);
+    if (open.length >= OAUTH_CONFIG.maxOpenRequests) return null;
     return await ctx.db.insert("oauthRequests", { ...args, expiresAt: nowMs() + OAUTH_CONFIG.requestTtlMs });
   },
 });

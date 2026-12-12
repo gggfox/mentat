@@ -41,6 +41,7 @@ export default defineSchema({
     userId: v.optional(v.string()),
   })
     .index("by_codeHash", ["codeHash"])
+    .index("by_clientId", ["clientId"])
     .index("by_expiresAt", ["expiresAt"]),
 
   oauthGrants: defineTable({

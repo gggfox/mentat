@@ -163,6 +163,10 @@ export const authorize = endpoint("authorize", async (ctx, request) => {
     codeChallenge: params.codeChallenge ?? "",
     resource: mcpResource(siteUrl()),
   });
+  if (!requestId) {
+    enrich({ oauth: { error: "temporarily_unavailable" } });
+    return redirect(withQuery(params.redirectUri, { error: "temporarily_unavailable", state: params.state }));
+  }
   const consent = new URL("/oauth/consent", convexEnv("SITE_URL").SITE_URL);
   return redirect(withQuery(consent.toString(), { request: requestId }));
 });

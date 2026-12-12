@@ -187,6 +187,29 @@ describe("registration", () => {
     const count = await t.run(async (ctx) => (await ctx.db.query("oauthClients").collect()).length);
     expect(count).toBe(OAUTH_CONFIG.maxClients);
   });
+
+  it("does not replace a client that has an open request", async () => {
+    const t = await setup();
+    const clientId = await registeredClient(t);
+    const code = await approvedCode(t, clientId);
+    for (let i = 0; i < OAUTH_CONFIG.maxClients + 2; i++) await register(t);
+    expect((await exchange(t, clientId, code)).status).toBe(200);
+  });
+});
+
+describe("open request limit", () => {
+  it("refuses a new request when the limit is full, and keeps the code of the owner", async () => {
+    const t = await setup();
+    const clientId = await registeredClient(t);
+    const code = await approvedCode(t, clientId);
+    const challenge = await s256(VERIFIER);
+    for (let i = 0; i < OAUTH_CONFIG.maxOpenRequests; i++) {
+      await t.fetch(authorizeUrl(clientId, { code_challenge: challenge }));
+    }
+    const refused = location(await t.fetch(authorizeUrl(clientId, { code_challenge: challenge })));
+    expect(refused.searchParams.get("error")).toBe("temporarily_unavailable");
+    expect((await exchange(t, clientId, code)).status).toBe(200);
+  });
 });
 
 describe("authorization", () => {
