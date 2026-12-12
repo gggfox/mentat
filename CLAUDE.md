@@ -77,6 +77,7 @@ Convex variables, set with `pnpm exec convex env set <NAME> <value>`. `convex/en
 | `EMAIL_FROM` | Optional sender address. The default is `onboarding@resend.dev`. |
 | `REFRESH_ENABLED` | Kill-switch of the scheduled Document refresh. Set it to `true` to turn the refresh on. The default is `false`. |
 | `OPENROUTER_API_KEY` | Embeddings and Tag selection for the Library, and Fact proposals for review. |
+| `CONVEX_SITE_URL` | Convex sets it. The OAuth endpoints and `/mcp` use it as the issuer and the resource URL. Do not set it. |
 
 The `/mcp` endpoint uses personal access tokens from the Profile tab, not a variable. See [docs/mcp.md](docs/mcp.md).
 

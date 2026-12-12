@@ -35,8 +35,17 @@ export type Enrichment = {
   };
   refresh_run?: { enabled: boolean; limit: number; due_count: number };
   refresh?: { outcome: "unchanged" | "changed" | "failed" | "skipped"; fetch_ms: number };
+  ocr?: {
+    outcome: "success" | "refused_limit" | "error";
+    pages: number;
+    chars: number;
+    duration_ms: number;
+    cost_usd: number;
+    model: string;
+  };
   search?: { limit: number; tag_filter_count: number; result_count: number; top_score: number };
   editor_file?: { size: number; user_bytes: number; rejected: string };
+  interest_profile?: { tag_count: number; returned_count: number; limit: number };
   tag_merge?: { document_count: number; fact_count: number };
   proposal_run?: {
     id: string;
@@ -46,7 +55,8 @@ export type Enrichment = {
     budget_spent_usd: number;
   };
   http?: { method: string; route: string; status_code: number };
-  mcp?: { rpc_method: string; tool: string };
+  mcp?: { rpc_method: string; tool: string; auth: "access_token" | "oauth" };
+  oauth?: { endpoint: string; grant_type: string; client_id: string; error: string };
   email?: { kind: "password_reset"; sent: boolean; provider_id: string; error_name: string };
   skipped?: string;
 };

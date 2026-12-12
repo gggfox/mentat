@@ -13,6 +13,7 @@ const KIND_LABEL: Record<UsageKind, string> = {
   [UsageKind.Vision]: "Picture",
   [UsageKind.FactProposals]: "Facts",
   [UsageKind.FactTagging]: "Fact Tags",
+  [UsageKind.Ocr]: "OCR",
 };
 type Totals = Summary["indexing"];
 
@@ -24,7 +25,7 @@ export function UsagePanel() {
   const captionId = useId();
   if (!summary) return null;
 
-  const all = [summary.indexing, summary.search, summary.tagging, summary.vision, summary.review];
+  const all = [summary.indexing, summary.search, summary.tagging, summary.vision, summary.ocr, summary.review];
   const totalCost = all.reduce((sum, totals) => sum + totals.costUsd, 0);
   const estimate = all.some((totals) => totals.costIsEstimate);
 
@@ -41,6 +42,7 @@ export function UsagePanel() {
           <TotalsTile title="Search" unit="searches" totals={summary.search} />
           <TotalsTile title="Tags" unit="selections" totals={summary.tagging} />
           <TotalsTile title="Pictures" unit="descriptions" totals={summary.vision} />
+          <TotalsTile title="OCR" unit="batches" totals={summary.ocr} />
           <TotalsTile title="Review LLM" unit="calls" totals={summary.review} />
         </div>
 

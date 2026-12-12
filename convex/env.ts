@@ -36,6 +36,7 @@ const text = z.string().min(1);
 
 export const CONVEX_ENV_SHAPE = {
   SITE_URL: z.url(),
+  CONVEX_SITE_URL: z.url(),
   BETTER_AUTH_SECRET: text,
   GOOGLE_CLIENT_ID: text,
   GOOGLE_CLIENT_SECRET: text,

@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { authComponent, createAuth } from "./auth";
 import { mcp } from "./mcp";
+import { authorizationServer, authorize, protectedResource, register, token } from "./oauth/endpoints";
 import { share } from "./share";
 
 const http = httpRouter();
@@ -11,5 +12,13 @@ for (const method of ["POST", "GET", "DELETE"] as const) {
   http.route({ path: "/mcp", method, handler: mcp });
 }
 http.route({ path: "/share", method: "POST", handler: share });
+
+for (const path of ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"]) {
+  http.route({ path, method: "GET", handler: protectedResource });
+}
+http.route({ path: "/.well-known/oauth-authorization-server", method: "GET", handler: authorizationServer });
+http.route({ path: "/oauth/register", method: "POST", handler: register });
+http.route({ path: "/oauth/authorize", method: "GET", handler: authorize });
+http.route({ path: "/oauth/token", method: "POST", handler: token });
 
 export default http;

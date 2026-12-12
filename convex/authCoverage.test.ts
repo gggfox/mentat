@@ -28,6 +28,9 @@ const ADMIN_FUNCTIONS = [
   "factProposals:forDocument",
   "factProposals:make",
   "factProposals:reject",
+  "oauth/consent:approve",
+  "oauth/consent:deny",
+  "oauth/consent:getRequest",
   "pictures:generateUploadUrl",
   "pictures:save",
   "tags:list",
@@ -146,6 +149,7 @@ async function rejection(promise: Promise<unknown>): Promise<string> {
 
 beforeEach(() => {
   vi.stubEnv("SITE_URL", "http://localhost:3000");
+  vi.stubEnv("CONVEX_SITE_URL", "https://test.convex.site");
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => {

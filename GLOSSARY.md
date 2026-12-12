@@ -41,7 +41,7 @@ One part of the text of a Section. A search of the Library returns Chunks.
 _Avoid_: Segment, passage, fragment
 
 **Usage event**:
-A record of one indexing run, one search, one LLM Tag selection, one picture description, or one LLM call that proposes or tags Facts. It holds the token count, the cost, and the time.
+A record of one indexing run, one search, one LLM Tag selection, one picture description, one OCR call, or one LLM call that proposes or tags Facts. It holds the token count, the cost, and the time.
 _Avoid_: Log, metric, trace
 
 **Tag**:

@@ -5,6 +5,7 @@ import { DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, searchLibrary } from "../chunks
 import { ErrorMessage } from "../lib";
 import { defineTool, type McpTool } from "../mcpTool";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "./tag";
+import { DEFAULT_INTEREST_LIMIT, MAX_INTEREST_LIMIT } from "./interest";
 import { splitSections } from "./chunker";
 import { DocumentStatus, MAX_NOTE_LENGTH } from "./document";
 
@@ -43,6 +44,23 @@ const listTags = defineTool({
     "Lists the Tags of the user in alphabetical order. The Tags are the names that the tags argument of search accepts.",
   inputSchema: {},
   run: async (_args, { ctx, userId }) => await ctx.runQuery(internal.tags.listForUser, { userId }),
+});
+
+const getInterestProfile = defineTool({
+  name: "get_interest_profile",
+  description:
+    "Gets the interest profile of the user: the Tags with the most Documents, the most Documents first. Each Tag has count and lastSavedAt (a time in milliseconds). It counts Document Tags only.",
+  inputSchema: {
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_INTEREST_LIMIT)
+      .optional()
+      .describe(`The maximum count of Tags. The default is ${DEFAULT_INTEREST_LIMIT}.`),
+  },
+  run: async ({ limit }, { ctx, userId }) =>
+    await ctx.runQuery(internal.tags.interestProfile, { userId, limit: limit ?? DEFAULT_INTEREST_LIMIT }),
 });
 
 const save = defineTool({
@@ -114,4 +132,4 @@ async function readSectionText(
   return splitSections(await blob.text())[order]?.body ?? null;
 }
 
-export const libraryTools: McpTool[] = [search, listTags, save, getDocument, getSection];
+export const libraryTools: McpTool[] = [search, listTags, getInterestProfile, save, getDocument, getSection];

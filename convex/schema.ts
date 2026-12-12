@@ -24,6 +24,47 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_tokenHash", ["tokenHash"]),
 
+  oauthClients: defineTable({
+    clientId: v.string(),
+    name: v.string(),
+    redirectUris: v.array(v.string()),
+  }).index("by_clientId", ["clientId"]),
+
+  oauthRequests: defineTable({
+    clientId: v.string(),
+    redirectUri: v.string(),
+    state: v.optional(v.string()),
+    codeChallenge: v.string(),
+    resource: v.string(),
+    expiresAt: v.number(),
+    codeHash: v.optional(v.string()),
+    userId: v.optional(v.string()),
+  })
+    .index("by_codeHash", ["codeHash"])
+    .index("by_clientId", ["clientId"])
+    .index("by_expiresAt", ["expiresAt"]),
+
+  oauthGrants: defineTable({
+    userId: v.string(),
+    clientId: v.string(),
+    resource: v.string(),
+    scope: v.string(),
+    lastUsedAt: v.optional(v.number()),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_clientId", ["clientId"]),
+
+  oauthTokens: defineTable({
+    grantId: v.id("oauthGrants"),
+    kind: v.union(v.literal("access"), v.literal("refresh")),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    rotatedAt: v.optional(v.number()),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_grantId", ["grantId"])
+    .index("by_expiresAt", ["expiresAt"]),
+
   /** One thing that a user saved to the Library. See GLOSSARY.md. */
   documents: defineTable({
     userId: v.string(),
@@ -43,6 +84,7 @@ export default defineSchema({
     textFileId: v.optional(v.id("_storage")),
     /** The original picture, in Convex file storage. Only a picture Document has it. */
     imageFileId: v.optional(v.id("_storage")),
+    diagramFileId: v.optional(v.id("_storage")),
     /** The uploaded file of a PDF Document, in Convex file storage. */
     fileId: v.optional(v.id("_storage")),
     fileName: v.optional(v.string()),
@@ -60,6 +102,7 @@ export default defineSchema({
         partFileIds: v.array(v.id("_storage")),
         /** The count of pages that have text. */
         textPages: v.number(),
+        ocrNextPage: v.optional(v.number()),
       }),
     ),
   })
@@ -167,7 +210,9 @@ export default defineSchema({
     chunkCount: v.number(),
     /** The score of the nearest Chunk of a search. */
     topScore: v.optional(v.number()),
-  }).index("by_userId", ["userId"]),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_and_kind", ["userId", "kind"]),
 
   /** One thing that the user wants to remember. It makes one or more Cards. See GLOSSARY.md. */
   facts: defineTable({

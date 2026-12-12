@@ -9,6 +9,7 @@ import { DocumentKind, DocumentStatus, ProgressStage } from "../../../convex/lib
 import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
 import { Button, IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { DiagramCode } from "./DiagramCode";
 import { FactProposals } from "./FactProposals";
 import { errorMessage, formatDate, siteName } from "./format";
 import { TagEditor } from "./TagEditor";
@@ -94,6 +95,7 @@ export function DocumentRow({
           <span>{formatDate(document._creationTime)}</span>
         </div>
         {document.note && <p className="library-row-note">{document.note}</p>}
+        {document.diagramUrl && <DiagramCode diagramUrl={document.diagramUrl} />}
         {editing ? (
           <TagEditor
             documentId={document._id}
@@ -177,6 +179,7 @@ export function DocumentRow({
 function progressLabel(progress: LibraryDocument["progress"]): string {
   if (!progress) return "Extracting";
   if (progress.stage === ProgressStage.Reading) return "Reading the PDF";
+  if (progress.stage === ProgressStage.Ocr) return `Reading scanned pages ${progress.done} of ${progress.total}`;
   const unit = progress.stage === ProgressStage.Extracting ? "pages" : "text parts";
   const verb = progress.stage === ProgressStage.Extracting ? "Extracting" : "Embedding";
   return `${verb} ${progress.done} of ${progress.total} ${unit}`;

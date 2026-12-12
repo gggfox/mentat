@@ -28,6 +28,7 @@ function fakeVector(text: string): number[] {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv("OPENROUTER_API_KEY", "test-key");
+  vi.stubEnv("CONVEX_SITE_URL", "https://test.convex.site");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: string, init: RequestInit) => {
@@ -182,6 +183,7 @@ describe("the MCP server access", () => {
     expect(result.tools.map((tool) => tool.name)).toEqual([
       "search",
       "list_tags",
+      "get_interest_profile",
       "save",
       "get_document",
       "get_section",
@@ -375,6 +377,41 @@ describe("the list_tags tool", () => {
   it("returns an empty list for a user with no Tags", async () => {
     const { t, adminToken } = await setup();
     expect(await callToolJson(t, adminToken, "list_tags", {})).toEqual([]);
+  });
+});
+
+describe("the get_interest_profile tool", () => {
+  type Entry = { name: string; count: number; lastSavedAt: number };
+
+  it("ranks the Tags of the token user and hides the Tags of others", async () => {
+    const { t, adminToken } = await setup();
+    const first = await indexedDocument(t, ADMIN, PETS_TEXT);
+    const second = await indexedDocument(t, ADMIN, PETS_TEXT);
+    await tagDocument(t, ADMIN, first, ["Rare", "Common"]);
+    await tagDocument(t, ADMIN, second, ["Common"]);
+    const otherDocumentId = await indexedDocument(t, OTHER_ADMIN, PETS_TEXT);
+    await tagDocument(t, OTHER_ADMIN, otherDocumentId, ["Secret", "Common"]);
+
+    const profile = await callToolJson<Entry[]>(t, adminToken, "get_interest_profile", {});
+    expect(profile.map((tag) => [tag.name, tag.count])).toEqual([
+      ["Common", 2],
+      ["Rare", 1],
+    ]);
+    expect(profile[0]?.lastSavedAt).toBeGreaterThan(0);
+  });
+
+  it("applies the limit and refuses a limit over 50", async () => {
+    const { t, adminToken } = await setup();
+    const documentId = await indexedDocument(t, ADMIN, PETS_TEXT);
+    await tagDocument(t, ADMIN, documentId, ["A", "B"]);
+    expect(await callToolJson<Entry[]>(t, adminToken, "get_interest_profile", { limit: 1 })).toHaveLength(1);
+    const result = await callTool(t, adminToken, "get_interest_profile", { limit: 51 });
+    expect(result.isError).toBe(true);
+  });
+
+  it("returns an empty list for an empty Library", async () => {
+    const { t, adminToken } = await setup();
+    expect(await callToolJson(t, adminToken, "get_interest_profile", {})).toEqual([]);
   });
 });
 

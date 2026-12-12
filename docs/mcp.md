@@ -18,6 +18,7 @@ flowchart LR
 |---|---|---|
 | `search(query, tags?, limit?)` | Chunks with Document title, Section heading, link, and score | `limit` is 1 to 50, default 8. `tags` has 5 names at most |
 | `list_tags()` | The Tags of the user, in alphabetical order | 500 Tags at most |
+| `get_interest_profile(limit?)` | The Tags with the most Documents, each with `count` and `lastSavedAt`. It counts Document Tags only. `lastSavedAt` is the time of the newest Tag link | `limit` is 1 to 50, default 20. The query reads 500 Tags and 1000 links for each Tag at most |
 | `save(link, note?)` | The new Document ID, or the old one with `duplicate: true` | `note` is 2000 characters at most |
 | `get_document(id)` | The full text of a short Document, or its list of Sections | Full text up to 40 kB, 500 Sections at most |
 | `get_section(id)` | The text of one Section | 40,000 characters at most, with a `truncated` flag |
@@ -53,7 +54,20 @@ claude mcp add --transport http mentat "https://<deployment>.convex.site/mcp" --
 
 To stop a token, select the trash icon next to it on the Profile tab. The token stops working at once.
 
-## Security
+## OAuth for claude.ai
+
+`/mcp` also accepts OAuth access tokens. claude.ai custom connectors sign in with OAuth 2.1, PKCE `S256` and dynamic client registration. See [ADR 0005](adr/0005-oauth-for-the-mcp-connector.md).
+
+| Endpoint | Use |
+|---|---|
+| `GET /.well-known/oauth-protected-resource/mcp` | Protected resource metadata |
+| `GET /.well-known/oauth-authorization-server` | Authorization server metadata |
+| `POST /oauth/register` | Client registration. Only `https://claude.ai/api/mcp/auth_callback` and loopback redirects |
+| `GET /oauth/authorize` | Sends the browser to `/oauth/consent` in the app. Only an admin can approve |
+| `POST /oauth/token` | Code and refresh token grants |
+
+An access token lives 1 hour. A refresh token lives 30 days and rotates on each use. A reused refresh token revokes its grant.
+
 
 - Convex stores only the SHA-256 hash and the first 12 characters of a token.
 - The server checks the Role on each request. A user who loses the admin Role loses access at once.

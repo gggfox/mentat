@@ -7,10 +7,21 @@ import { type ActionCtx, internalAction } from "./_generated/server";
 import { chunkDocument, embeddingInput } from "./library/chunker";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { extractPages, openPdf, readOutline, readTitle } from "./library/pdf";
-import { PDF_LIMITS, SCANNED_PDF_ERROR, buildDocumentText, isScanned, planSections } from "./library/pdfPlan";
+import {
+  OCR_CONFIG,
+  OcrError,
+  type OcrResult,
+  createOcrClient,
+  ocrBatchEnd,
+  ocrLimitError,
+  ocrPageLimitError,
+  slicePdf,
+  wouldExceedDailyLimit,
+} from "./library/ocr";
+import { PDF_LIMITS, buildDocumentText, isScanned, planSections } from "./library/pdfPlan";
 import { UsageKind } from "./library/usage";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
-import { nowMs } from "./lib/time";
+import { nowMs, utcDayStart } from "./lib/time";
 
 const PAGE_SEPARATOR = "\f";
 
@@ -112,8 +123,11 @@ export const assemble = internalAction({
       });
       if (!pdf) return enrich({ skipped: "not_ready" });
       await failDocumentOnError(ctx, documentId, async () => {
-        if (isScanned(pdf.textPages, pdf.pageCount)) {
-          throw new Error(SCANNED_PDF_ERROR);
+        if (pdf.ocrNextPage === undefined && isScanned(pdf.textPages, pdf.pageCount)) {
+          if (pdf.pageCount > OCR_CONFIG.maxOcrPages) throw new Error(ocrPageLimitError(pdf.pageCount));
+          enrich({ document: { page_count: pdf.pageCount }, skipped: "scanned_ocr_started" });
+          await ctx.runMutation(internal.documentsPdf.beginOcr, { documentId });
+          return;
         }
         const pages: string[] = [];
         for (const fileId of pdf.partFileIds) {
@@ -128,6 +142,78 @@ export const assemble = internalAction({
           documentId,
           textFileId,
         });
+      });
+    }),
+});
+
+async function recordOcrUsage(
+  ctx: ActionCtx,
+  args: { userId: string; documentId: Id<"documents">; usage: OcrResult["usage"]; startedMs: number },
+): Promise<void> {
+  const { userId, documentId, usage, startedMs } = args;
+  await ctx.runMutation(internal.usage.record, {
+    userId,
+    kind: UsageKind.Ocr,
+    documentId,
+    model: OCR_CONFIG.model,
+    tokens: usage.tokens,
+    costUsd: usage.costUsd,
+    costIsEstimate: usage.costIsEstimate,
+    requests: 1,
+    embedMs: usage.durationMs,
+    totalMs: nowMs() - startedMs,
+    chunkCount: 0,
+  });
+}
+
+export const ocrBatch = internalAction({
+  args: { documentId: v.id("documents"), fromPage: v.number() },
+  handler: async (ctx, { documentId, fromPage }) =>
+    withWideEvent({ kind: "action", function: "documentsPdfNode:ocrBatch" }, async () => {
+      enrich({ document: { id: documentId }, ocr: { outcome: "error", model: OCR_CONFIG.model } });
+      const document = await ctx.runQuery(internal.documentsPdf.getForOcr, {
+        documentId,
+        fromPage,
+        dayStartMs: utcDayStart(nowMs()),
+      });
+      if (!document) return enrich({ skipped: "not_ready" });
+      await failDocumentOnError(ctx, documentId, async () => {
+        const startedMs = nowMs();
+        const toPage = ocrBatchEnd(fromPage, document.pageCount);
+        enrich({
+          user: { id: document.userId },
+          document: { page_count: document.pageCount, from_page: fromPage, to_page: toPage },
+        });
+        if (wouldExceedDailyLimit(document.spentTodayUsd)) {
+          enrich({ ocr: { outcome: "refused_limit", pages: 0, chars: 0, duration_ms: 0, cost_usd: 0 } });
+          throw new Error(ocrLimitError(document.spentTodayUsd));
+        }
+        const slice = await slicePdf(await readFileBytes(ctx, document.fileId), fromPage, toPage);
+        let result: OcrResult;
+        try {
+          result = await createOcrClient().recognize(slice, toPage - fromPage);
+        } catch (error) {
+          if (error instanceof OcrError && error.usage) {
+            await recordOcrUsage(ctx, { userId: document.userId, documentId, usage: error.usage, startedMs });
+            enrich({ ocr: { duration_ms: error.usage.durationMs, cost_usd: error.usage.costUsd } });
+          }
+          throw error;
+        }
+        await recordOcrUsage(ctx, { userId: document.userId, documentId, usage: result.usage, startedMs });
+        const chars = result.pages.reduce((sum, text) => sum + text.length, 0);
+        enrich({
+          ocr: {
+            outcome: "success",
+            pages: result.pages.length,
+            chars,
+            duration_ms: result.usage.durationMs,
+            cost_usd: result.usage.costUsd,
+          },
+        });
+        const fileId = await ctx.storage.store(
+          new Blob([result.pages.join(PAGE_SEPARATOR)], { type: "text/plain; charset=utf-8" }),
+        );
+        await ctx.runMutation(internal.documentsPdf.addOcrPart, { documentId, fromPage, toPage, fileId });
       });
     }),
 });

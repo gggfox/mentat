@@ -9,4 +9,6 @@ crons.interval("delete unused editor files", { hours: 24 }, internal.editorFiles
 
 crons.interval("refresh web Documents", { hours: 24 }, internal.documentsRefresh.refreshDue, {});
 
+crons.interval("delete expired OAuth requests and tokens", { hours: 1 }, internal.oauth.store.cleanup, {});
+
 export default crons;
