@@ -48,10 +48,6 @@ export const enqueue = internalMutation({
   },
 });
 
-/**
- * Gives the next job to the worker, with a lease. A job with an expired lease comes back.
- * It fails a job that has no attempts left, a job of a deleted Document, and a job over the monthly cost limit.
- */
 export const claim = internalMutation({
   args: {},
   handler: async (ctx): Promise<ClaimResult> => {
@@ -98,10 +94,6 @@ export const claim = internalMutation({
   },
 });
 
-/**
- * Saves the transcript of a job. A repeat call with the same attempt changes nothing.
- * The cost comes from the audio seconds, not from the worker.
- */
 export const complete = internalMutation({
   args: {
     jobId: v.string(),
