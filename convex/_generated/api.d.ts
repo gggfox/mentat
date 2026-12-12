@@ -41,6 +41,7 @@ import type * as library_extractArticle from "../library/extractArticle.js";
 import type * as library_fetchPage from "../library/fetchPage.js";
 import type * as library_linkKind from "../library/linkKind.js";
 import type * as library_mcpTools from "../library/mcpTools.js";
+import type * as library_ocr from "../library/ocr.js";
 import type * as library_openRouterChat from "../library/openRouterChat.js";
 import type * as library_pdf from "../library/pdf.js";
 import type * as library_pdfPlan from "../library/pdfPlan.js";
@@ -124,6 +125,7 @@ declare const fullApi: ApiFromModules<{
   "library/fetchPage": typeof library_fetchPage;
   "library/linkKind": typeof library_linkKind;
   "library/mcpTools": typeof library_mcpTools;
+  "library/ocr": typeof library_ocr;
   "library/openRouterChat": typeof library_openRouterChat;
   "library/pdf": typeof library_pdf;
   "library/pdfPlan": typeof library_pdfPlan;

@@ -100,6 +100,7 @@ export default defineSchema({
         partFileIds: v.array(v.id("_storage")),
         /** The count of pages that have text. */
         textPages: v.number(),
+        ocrNextPage: v.optional(v.number()),
       }),
     ),
   })
@@ -206,7 +207,9 @@ export default defineSchema({
     chunkCount: v.number(),
     /** The score of the nearest Chunk of a search. */
     topScore: v.optional(v.number()),
-  }).index("by_userId", ["userId"]),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_and_kind", ["userId", "kind"]),
 
   /** One thing that the user wants to remember. It makes one or more Cards. See GLOSSARY.md. */
   facts: defineTable({
