@@ -44,6 +44,7 @@ export type Enrichment = {
   };
   search?: { limit: number; tag_filter_count: number; result_count: number; top_score: number };
   editor_file?: { size: number; user_bytes: number; rejected: string };
+  interest_profile?: { tag_count: number; returned_count: number; limit: number };
   tag_merge?: { document_count: number; fact_count: number };
   proposal_run?: {
     id: string;
