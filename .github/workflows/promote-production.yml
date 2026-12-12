@@ -1,0 +1,60 @@
+name: Promote to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit of main to release. Empty means the commit that staging serves. Give an older commit to roll back.
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: promote-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Resolve the commit
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: staging
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: Pick the commit
+        id: sha
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+          STAGING_URL: ${{ vars.HEALTH_BASE_URL }}
+        run: |
+          sha="$INPUT_SHA"
+          if [ -z "$sha" ] && [ -n "$STAGING_URL" ]; then
+            sha="$(curl -fsS --max-time 10 "$STAGING_URL/healthz" | jq -r '.sha // empty' || true)"
+            echo "Staging serves ${sha:-nothing}."
+          fi
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Promote::No full commit SHA. Give the sha input, or make staging serve a commit."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Production
+    needs: resolve
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      sha: ${{ needs.resolve.outputs.sha }}
+    secrets: inherit # nosemgrep: yaml.github-actions.security.secrets-inherit.secrets-inherit

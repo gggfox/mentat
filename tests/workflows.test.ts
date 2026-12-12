@@ -12,7 +12,7 @@ describe.each(files)("workflow %s", (name) => {
   it("pins each action to a full commit SHA", () => {
     const uses = [...text.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)].map((m) => m[1]);
     expect(uses.length).toBeGreaterThan(0);
-    for (const ref of uses) {
+    for (const ref of uses.filter((u) => !u?.startsWith("./"))) {
       expect(ref, ref).toMatch(/@[0-9a-f]{40}$/);
     }
   });
