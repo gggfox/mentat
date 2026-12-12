@@ -122,7 +122,7 @@ export const exchangeCode = internalMutation({
   args: {
     codeHash: v.string(),
     clientId: v.string(),
-    redirectUri: v.optional(v.string()),
+    redirectUri: v.string(),
     verifierChallenge: v.string(),
     resource: v.optional(v.string()),
     accessHash: v.string(),
@@ -140,7 +140,7 @@ export const exchangeCode = internalMutation({
       code.expiresAt > nowMs() &&
       code.clientId === args.clientId &&
       code.codeChallenge === args.verifierChallenge &&
-      (args.redirectUri === undefined || args.redirectUri === code.redirectUri);
+      args.redirectUri === code.redirectUri;
     if (!valid || code.userId === undefined) return { ok: false, error: "invalid_grant" };
     if (args.resource !== undefined && !sameResource(args.resource, code.resource)) {
       return { ok: false, error: "invalid_target" };

@@ -310,6 +310,16 @@ describe("the token flow", () => {
     expect(await errorOf(await exchange(t, clientId, code))).toBe("invalid_grant");
   });
 
+  it("needs the redirect_uri of the authorization request", async () => {
+    const t = await setup();
+    const clientId = await registeredClient(t);
+    const code = await approvedCode(t, clientId);
+    const fields = { grant_type: "authorization_code", code, code_verifier: VERIFIER, client_id: clientId };
+    expect(await errorOf(await tokenRequest(t, fields))).toBe("invalid_request");
+    const wrong = await tokenRequest(t, { ...fields, redirect_uri: "http://localhost/callback" });
+    expect(await errorOf(wrong)).toBe("invalid_grant");
+  });
+
   it("refuses a code for another client", async () => {
     const t = await setup();
     const clientId = await registeredClient(t);

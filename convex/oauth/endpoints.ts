@@ -202,13 +202,13 @@ function tokenResponse(result: TokenGrantResult, tokens: IssuedTokens): Response
 async function codeGrant(ctx: ActionCtx, form: URLSearchParams, clientId: string): Promise<Response> {
   const code = form.get("code");
   const verifier = form.get("code_verifier");
-  if (!code || !verifier || !isCodeVerifier(verifier)) return oauthError(400, "invalid_request");
   const redirectUri = form.get("redirect_uri");
+  if (!code || !verifier || !redirectUri || !isCodeVerifier(verifier)) return oauthError(400, "invalid_request");
   const tokens = await newTokens();
   const result = await ctx.runMutation(internal.oauth.store.exchangeCode, {
     codeHash: await hashAccessToken(code),
     clientId,
-    ...(redirectUri === null ? {} : { redirectUri }),
+    redirectUri,
     verifierChallenge: await s256(verifier),
     ...resourceField(form),
     accessHash: tokens.accessHash,
