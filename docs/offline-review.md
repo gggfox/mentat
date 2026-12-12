@@ -27,6 +27,7 @@ FSRS state depends on the order of Reviews. The server never applies an older Re
 
 ## Limits
 
+- A grade that gets no answer from the server in 8 seconds goes into the same list, even when the browser is online. If the late answer arrives, the replay marks the second copy `stale`, because the app stamps the queued grade with the time of the click.
 - One replay call has at most 100 Reviews.
 - The device holds at most 500 Reviews.
 - The tab does not save new Facts, Pause, Reset or Delete while offline.

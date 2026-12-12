@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "convex/react";
 import { Flame, PartyPopper } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Grade } from "../../../convex/review/validators";
+import { nowMs } from "../../../convex/lib/time";
 import { EmptyState } from "@/components/EmptyState";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { errorMessage } from "@/components/library/format";
@@ -13,7 +14,7 @@ import { FactExport } from "@/components/review/FactExport";
 import { FactImport } from "@/components/review/FactImport";
 import { OfflineNotice } from "@/components/review/OfflineNotice";
 import { useOfflineReview } from "@/hooks/useOfflineReview";
-import { OfflineMessage } from "@/lib/offlineReview";
+import { gradeOrTimeout, OfflineMessage } from "@/lib/offlineReview";
 import { buildQueue, queueTags } from "@/lib/review";
 import "@/components/review/review.css";
 
@@ -94,7 +95,12 @@ function ReviewScreen() {
         setError(offline.gradeOffline(cardId, value) ? null : OfflineMessage.Full);
         return;
       }
-      void run(() => grade({ id: cardId, grade: value }));
+      const clickedAt = nowMs();
+      void run(async () => {
+        const outcome = await gradeOrTimeout(() => grade({ id: cardId, grade: value }));
+        if (outcome === "timeout" && !offline.gradeOffline(cardId, value, clickedAt))
+          throw new Error(OfflineMessage.Full);
+      });
     },
     [cardId, grade, run, online, offline.gradeOffline],
   );

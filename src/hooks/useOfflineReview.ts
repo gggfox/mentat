@@ -65,8 +65,8 @@ export function useOfflineReview({ online, queue }: Options) {
   }, [userId, online, pending.length, replay, commit]);
 
   const gradeOffline = useCallback(
-    (cardId: Id<"cards">, grade: Grade): boolean => {
-      const next = addPending(pendingRef.current, { cardId, grade, reviewedAt: nowMs() });
+    (cardId: Id<"cards">, grade: Grade, reviewedAt: number = nowMs()): boolean => {
+      const next = addPending(pendingRef.current, { cardId, grade, reviewedAt });
       if (!next) return false;
       commit(next);
       return true;
