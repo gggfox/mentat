@@ -3,6 +3,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireAdmin } from "./lib";
 import { enrich, withWideEvent } from "./wideEvent";
+import { MAX_INTEREST_LINKS_PER_TAG, buildInterestProfile, type TagActivity } from "./library/interest";
 import {
   MAX_MERGE_DOCUMENTS,
   MAX_TAGS,
@@ -172,6 +173,25 @@ export const list = query({
 export const listForUser = internalQuery({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => await listUserTags(ctx, userId),
+});
+
+export const interestProfile = internalQuery({
+  args: { userId: v.string(), limit: v.number() },
+  handler: async (ctx, { userId, limit }) => {
+    const tags = await listUserTags(ctx, userId);
+    const activity: TagActivity[] = [];
+    for (const tag of tags) {
+      const links = await ctx.db
+        .query("documentTags")
+        .withIndex("by_tagId", (q) => q.eq("tagId", tag._id))
+        .take(MAX_INTEREST_LINKS_PER_TAG);
+      const lastSavedAt = links.reduce((newest, link) => Math.max(newest, link._creationTime), 0);
+      activity.push({ name: tag.name, count: links.length, lastSavedAt });
+    }
+    const profile = buildInterestProfile(activity, limit);
+    enrich({ interest_profile: { tag_count: tags.length, returned_count: profile.length, limit } });
+    return profile;
+  },
 });
 
 /**
