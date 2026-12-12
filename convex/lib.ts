@@ -43,6 +43,7 @@ export const ErrorMessage = {
   AccessTokenNotFound: "Access token not found",
   AccessTokenNameRequired: "Enter a name for the access token",
   TooManyAccessTokens: "Revoke an access token before you create a new one",
+  OAuthRequestNotFound: "This sign-in request is not valid or has expired. Start the connection again",
   ReviewBudgetUsedUp: `The $${REVIEW_DAILY_BUDGET_USD} daily limit for review LLM work is used up. It starts again at 00:00 UTC.`,
   ProposalRunInProgress: "The LLM is already making Facts for this Document",
   TooManyProposals: `A Document can have at most ${MAX_PROPOSALS_PER_DOCUMENT} Fact proposals`,

@@ -45,7 +45,8 @@ export type Enrichment = {
     budget_spent_usd: number;
   };
   http?: { method: string; route: string; status_code: number };
-  mcp?: { rpc_method: string; tool: string };
+  mcp?: { rpc_method: string; tool: string; auth: "access_token" | "oauth" };
+  oauth?: { endpoint: string; grant_type: string; client_id: string; error: string };
   email?: { kind: "password_reset"; sent: boolean; provider_id: string; error_name: string };
   skipped?: string;
 };

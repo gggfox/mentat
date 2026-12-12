@@ -3,10 +3,12 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { internal } from "./_generated/api";
 import { z } from "zod";
 import { type ActionCtx, httpAction } from "./_generated/server";
-import { hashAccessToken } from "./accessTokens";
+import { type AccessTokenCheck, hashAccessToken } from "./accessTokens";
+import { convexEnv } from "./env";
 import { libraryTools } from "./library/mcpTools";
 import { factTools } from "./review/mcpTools";
 import type { McpTool, McpToolContext } from "./mcpTool";
+import { bearerChallenge, mcpResource } from "./oauth/protocol";
 import { enrich, outcomeOfStatus, withWideEvent } from "./wideEvent";
 
 const rpcSchema = z.object({
@@ -28,14 +30,27 @@ function bearerToken(request: Request): string | null {
   return match?.[1] ?? null;
 }
 
-function jsonError(status: number, error: string): Response {
+function jsonError(status: number, error: string, challenge?: string): Response {
   return new Response(JSON.stringify({ error }), {
     status,
     headers: {
       "Content-Type": "application/json",
-      ...(status === 401 ? { "WWW-Authenticate": "Bearer" } : {}),
+      ...(challenge ? { "WWW-Authenticate": challenge } : {}),
     },
   });
+}
+
+type BearerCheck = AccessTokenCheck | { status: "wrongAudience" };
+
+async function authenticate(ctx: ActionCtx, token: string, siteUrl: string): Promise<BearerCheck> {
+  const tokenHash = await hashAccessToken(token);
+  const personal = await ctx.runMutation(internal.accessTokens.authenticateAndRecordUse, { tokenHash });
+  if (personal.status !== "unknown") {
+    enrich({ mcp: { auth: "access_token" } });
+    return personal;
+  }
+  enrich({ mcp: { auth: "oauth" } });
+  return await ctx.runMutation(internal.oauth.store.authenticate, { tokenHash, resource: mcpResource(siteUrl) });
 }
 
 async function rpcFields(request: Request): Promise<{ rpc_method?: string; tool?: string }> {
@@ -62,12 +77,13 @@ export const mcp = httpAction((ctx, request) =>
 );
 
 async function handleMcp(ctx: ActionCtx, request: Request): Promise<Response> {
+  const siteUrl = convexEnv("CONVEX_SITE_URL").CONVEX_SITE_URL;
   const token = bearerToken(request);
-  if (!token) return jsonError(401, "unauthorized");
-  const check = await ctx.runMutation(internal.accessTokens.authenticateAndRecordUse, {
-    tokenHash: await hashAccessToken(token),
-  });
-  if (check.status === "unknown") return jsonError(401, "unauthorized");
+  if (!token) return jsonError(401, "unauthorized", bearerChallenge(siteUrl));
+  const check = await authenticate(ctx, token, siteUrl);
+  if (check.status === "unknown" || check.status === "wrongAudience") {
+    return jsonError(401, "unauthorized", bearerChallenge(siteUrl, "invalid_token"));
+  }
   if (check.status === "notAdmin") return jsonError(403, "forbidden");
   enrich({ user: { id: check.userId } });
 

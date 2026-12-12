@@ -76,6 +76,7 @@ Convex variables, set with `pnpm exec convex env set <NAME> <value>`. `convex/en
 | `RESEND_API_KEY` | Password reset email. See [ADR 0003](docs/adr/0003-password-reset-email-from-convex.md). |
 | `EMAIL_FROM` | Optional sender address. The default is `onboarding@resend.dev`. |
 | `OPENROUTER_API_KEY` | Embeddings and Tag selection for the Library, and Fact proposals for review. |
+| `CONVEX_SITE_URL` | Convex sets it. The OAuth endpoints and `/mcp` use it as the issuer and the resource URL. Do not set it. |
 
 The `/mcp` endpoint uses personal access tokens from the Profile tab, not a variable. See [docs/mcp.md](docs/mcp.md).
 
