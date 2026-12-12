@@ -176,6 +176,21 @@ describe("a job from the queue to a transcript", () => {
   });
 });
 
+describe("fallback of a failed job", () => {
+  it("reads the note and the preview of a blocked link with a note, and keeps the job error", async () => {
+    const t = convexTest(schema, modules);
+    const documentId = await addDocument(t);
+    await t.run(async (ctx) => await ctx.db.patch(documentId, { note: "recipe idea" }));
+    await enqueue(t, documentId);
+    const job = await claim(t);
+    if (!job) throw new Error("no job");
+    await call(t, "/media/fail", { jobId: job.jobId, attempt: job.attempt, error: "HTTP 403" });
+    expect(await documentOf(t, documentId)).toMatchObject({ status: DocumentStatus.Pending });
+    const [stored] = await t.run(async (ctx) => await ctx.db.query("mediaJobs").collect());
+    expect(stored).toMatchObject({ status: MediaJobStatus.Failed, error: "HTTP 403" });
+  });
+});
+
 describe("leases and attempts", () => {
   it("gives an expired job to the worker again and refuses the old attempt", async () => {
     const t = convexTest(schema, modules);

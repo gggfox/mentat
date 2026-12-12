@@ -5,7 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_NOTE_LENGTH } from "../../../convex/library/document";
 import { ALLOWED_IMAGE_TYPES, PICTURE_CONFIG } from "../../../convex/library/picture";
-import { BLOCKED_PLATFORM_LABEL, blockedPlatform } from "../../../convex/library/linkKind";
+import { BLOCKED_PLATFORM_LABEL, blockedPlatform, isMediaLink } from "../../../convex/library/linkKind";
 import { Button, Input, TextArea } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { errorMessage } from "./format";
@@ -31,7 +31,7 @@ export function Composer({ duplicateId, onDuplicate, onShowDuplicate }: Readonly
   const [error, setError] = useState<string | null>(null);
 
   const platform = blockedPlatform(url);
-  const noteRequired = platform !== null;
+  const noteRequired = platform !== null && !isMediaLink(url);
   const noteMissing = noteRequired && !note.trim();
 
   const handleSave = async () => {
@@ -137,7 +137,10 @@ export function Composer({ duplicateId, onDuplicate, onShowDuplicate }: Readonly
         <Button variant="ghost" size="sm" icon={ImagePlus} disabled={saving} onClick={() => fileInput.current?.click()}>
           Upload a picture
         </Button>
-        {noteRequired ? (
+        {isMediaLink(url) && (
+          <span role="status">The worker gets the audio and makes the text. This can take some minutes.</span>
+        )}
+        {noteRequired && platform ? (
           <span role="status">
             {BLOCKED_PLATFORM_LABEL[platform]} blocks the app. Your note and the public preview are the text.
           </span>
