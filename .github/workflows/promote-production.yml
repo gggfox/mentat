@@ -49,7 +49,6 @@ jobs:
   deploy:
     name: Production
     needs: resolve
-    timeout-minutes: 35
     permissions:
       contents: read
       packages: read
