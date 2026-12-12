@@ -10,11 +10,6 @@ import { nowMs } from "./lib/time";
 
 const MAX_TITLE_LENGTH = 500;
 
-/**
- * Gets the web page of a ready Document again.
- * It replaces the text and starts the indexing only when the hash of the text changed.
- * A failed fetch keeps the old text and the old Chunks.
- */
 export const refresh = internalAction({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) =>

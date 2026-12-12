@@ -2,7 +2,6 @@ import { extractArticle } from "./extractArticle";
 import { isImageContentType } from "./picture";
 
 export const FETCH_TIMEOUT_MS = 20_000;
-/** A larger page is not an article. The limit also protects the action memory. */
 export const MAX_PAGE_BYTES = 10 * 1024 * 1024;
 
 const HTML_CONTENT_TYPES = ["text/html", "application/xhtml+xml"];
