@@ -4,6 +4,8 @@ import { parseEnv, type EnvOf } from "../../convex/env";
 const SERVER_ENV_SHAPE = {
   VITE_CONVEX_URL: z.url(),
   VITE_CONVEX_SITE_URL: z.url(),
+  APP_ENV: z.string().min(1).default("dev"),
+  SOURCE_COMMIT: z.string().min(1).optional(),
 };
 
 type ServerEnvName = keyof typeof SERVER_ENV_SHAPE;
