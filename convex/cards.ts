@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
+import { renderClozeAnswer, renderClozeQuestion } from "./review/cloze";
 import { CardDirection } from "./review/fact";
 import { toFactView } from "./facts";
 import { getFactTagNames } from "./tags";
@@ -84,6 +85,18 @@ function queueCards(ctx: QueryCtx, userId: string, state: State, now: number, li
     .take(limit);
 }
 
+function cardSides(card: Doc<"cards">, fact: Doc<"facts">) {
+  if (card.clozeIndex !== undefined) {
+    const extra = fact.back ? `\n\n${fact.back}` : "";
+    return {
+      prompt: renderClozeQuestion(fact.front, card.clozeIndex),
+      answer: renderClozeAnswer(fact.front, card.clozeIndex) + extra,
+    };
+  }
+  const reverse = card.direction === CardDirection.BackToFront;
+  return { prompt: reverse ? fact.back : fact.front, answer: reverse ? fact.front : fact.back };
+}
+
 async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
   const now = nowMs();
   if (dayStart > now || now - dayStart > MAX_DAY_LENGTH_MS) {
@@ -137,14 +150,12 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
     cards.flatMap((card) => {
       const fact = facts.get(card.factId);
       if (!fact) return [];
-      const reverse = card.direction === CardDirection.BackToFront;
       return [
         {
           cardId: card._id,
           factId: card.factId,
           direction: card.direction,
-          prompt: reverse ? fact.back : fact.front,
-          answer: reverse ? fact.front : fact.back,
+          ...cardSides(card, fact),
           multipleChoice:
             fact.choices && fact.answerIndex !== undefined
               ? {

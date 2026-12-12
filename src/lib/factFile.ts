@@ -27,12 +27,14 @@ const FILE_TYPE = {
   [FactType.Basic]: "basic",
   [FactType.BasicReverse]: "basic_reverse",
   [FactType.MultipleChoice]: "multiple_choice",
+  [FactType.Cloze]: "cloze",
 } as const;
 
 const TYPE_BY_FILE_TYPE = {
   basic: FactType.Basic,
   basic_reverse: FactType.BasicReverse,
   multiple_choice: FactType.MultipleChoice,
+  cloze: FactType.Cloze,
 } as const;
 
 const scheduleSchema = z.strictObject({
@@ -51,7 +53,7 @@ const scheduleSchema = z.strictObject({
 
 const entrySchema = z.strictObject({
   id: z.string(),
-  type: z.enum(["basic", "basic_reverse", "multiple_choice"]),
+  type: z.enum(["basic", "basic_reverse", "multiple_choice", "cloze"]),
   tags: z.array(z.string()),
   question: z.string(),
   answer: z.union([z.string(), z.number()]).optional(),
@@ -87,6 +89,7 @@ function checkAnswer(entry: Entry): string | null {
   if (entry.type === "multiple_choice") {
     return typeof entry.answer === "number" && Number.isInteger(entry.answer) ? null : FactFileMessage.AnswerNotIndex;
   }
+  if (entry.type === "cloze" && entry.answer === undefined) return null;
   return typeof entry.answer === "string" ? null : FactFileMessage.AnswerNotText;
 }
 
@@ -106,7 +109,7 @@ function toFileFact(entry: Entry): FileFact {
     tags: entry.tags,
     ...(multipleChoice
       ? { choices: entry.choices, answerIndex: Number(entry.answer) }
-      : { back: String(entry.answer) }),
+      : { back: entry.answer === undefined ? "" : String(entry.answer) }),
     ...(entry.explanation === undefined ? {} : { explanation: entry.explanation }),
   });
   return {

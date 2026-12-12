@@ -53,6 +53,7 @@ import type * as mcpTool from "../mcpTool.js";
 import type * as pictures from "../pictures.js";
 import type * as picturesDescribe from "../picturesDescribe.js";
 import type * as publicAllowlist from "../publicAllowlist.js";
+import type * as review_cloze from "../review/cloze.js";
 import type * as review_fact from "../review/fact.js";
 import type * as review_factFile from "../review/factFile.js";
 import type * as review_mcpTools from "../review/mcpTools.js";
@@ -123,6 +124,7 @@ declare const fullApi: ApiFromModules<{
   pictures: typeof pictures;
   picturesDescribe: typeof picturesDescribe;
   publicAllowlist: typeof publicAllowlist;
+  "review/cloze": typeof review_cloze;
   "review/fact": typeof review_fact;
   "review/factFile": typeof review_factFile;
   "review/mcpTools": typeof review_mcpTools;

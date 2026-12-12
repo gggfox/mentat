@@ -39,7 +39,7 @@ const explanationField = z
 const createFact = defineTool({
   name: "create_fact",
   description:
-    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Quote needs a Document ID. A Multiple choice Fact needs choices and answerIndex, and no back.",
+    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Quote needs a Document ID. A Multiple choice Fact needs choices and answerIndex, and no back. A Cloze Fact has hidden parts in the front, like {{c1::answer}} or {{c1::answer::hint}}, and makes one Card for each number.",
   inputSchema: {
     type: typeField,
     front: z.string().max(MAX_FIELD_LENGTH).describe("The Front (the question for Multiple choice), in Markdown."),
@@ -47,7 +47,9 @@ const createFact = defineTool({
       .string()
       .max(MAX_FIELD_LENGTH)
       .optional()
-      .describe("The Back, in Markdown. Required for every type except Multiple choice."),
+      .describe(
+        "The Back, in Markdown. Required for Basic and Basic and reverse. For Cloze it is optional extra text.",
+      ),
     choices: choicesField.optional(),
     answerIndex: answerIndexField.optional(),
     explanation: explanationField.optional(),

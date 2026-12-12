@@ -1,11 +1,13 @@
 import { v } from "convex/values";
 import { parseTagNames } from "../library/tag";
+import { clozeIndexes, MAX_CLOZE_CARDS } from "./cloze";
 
 /** The kind of a Fact. It sets the Cards that the Fact makes. See GLOSSARY.md. */
 export const FactType = {
   Basic: "basic",
   BasicReverse: "basicReverse",
   MultipleChoice: "multipleChoice",
+  Cloze: "cloze",
 } as const;
 
 export type FactType = (typeof FactType)[keyof typeof FactType];
@@ -14,6 +16,7 @@ export const factTypeValidator = v.union(
   v.literal(FactType.Basic),
   v.literal(FactType.BasicReverse),
   v.literal(FactType.MultipleChoice),
+  v.literal(FactType.Cloze),
 );
 
 /** The side of the Fact that a Card shows first. */
@@ -29,15 +32,22 @@ export const cardDirectionValidator = v.union(
   v.literal(CardDirection.BackToFront),
 );
 
-const DIRECTIONS_BY_TYPE: Record<FactType, readonly CardDirection[]> = {
+export interface CardSpec {
+  direction: CardDirection;
+  clozeIndex?: number;
+}
+
+const DIRECTIONS_BY_TYPE: Record<Exclude<FactType, typeof FactType.Cloze>, readonly CardDirection[]> = {
   [FactType.Basic]: [CardDirection.FrontToBack],
   [FactType.BasicReverse]: [CardDirection.FrontToBack, CardDirection.BackToFront],
   [FactType.MultipleChoice]: [CardDirection.FrontToBack],
 };
 
-/** The Cards that a Fact of this type makes, one for each direction. */
-export function cardDirectionsFor(type: FactType): readonly CardDirection[] {
-  return DIRECTIONS_BY_TYPE[type];
+export function cardSpecsFor(type: FactType, front: string): CardSpec[] {
+  if (type === FactType.Cloze) {
+    return clozeIndexes(front).map((clozeIndex) => ({ direction: CardDirection.FrontToBack, clozeIndex }));
+  }
+  return DIRECTIONS_BY_TYPE[type].map((direction) => ({ direction }));
 }
 
 export const MAX_FIELD_LENGTH = 10_000;
@@ -53,6 +63,8 @@ export const FactError = {
   EmptyChoice: "A Choice is empty",
   DuplicateChoice: "Two Choices are the same",
   AnswerOutOfRange: "The Answer must be the index of a Choice",
+  NoClozeParts: "A Cloze Fact needs at least one hidden part, like {{c1::answer}}",
+  TooManyClozeParts: `A Cloze Fact has at most ${MAX_CLOZE_CARDS} hidden parts`,
   ChoicesOnWrongType: "Only a Multiple choice Fact has Choices, an Answer, or an Explanation",
 } as const;
 
@@ -84,6 +96,12 @@ export interface ParsedFactFields<DocumentId> extends FactFieldsInput<DocumentId
   back: string;
 }
 
+function checkClozeParts(front: string) {
+  const count = clozeIndexes(front).length;
+  if (count === 0) throw new Error(FactError.NoClozeParts);
+  if (count > MAX_CLOZE_CARDS) throw new Error(FactError.TooManyClozeParts);
+}
+
 function parseChoices(input: FactFieldsInput<unknown>) {
   const choices = input.choices?.map((choice) => choice.trim());
   const answerIndex = input.answerIndex;
@@ -101,6 +119,7 @@ function parseChoices(input: FactFieldsInput<unknown>) {
 /**
  * Trims the fields, cleans the Tag names, and refuses a Fact that breaks a limit.
  * A Multiple choice Fact saves the text of the correct Choice as its Back.
+ * The Back of a Cloze Fact is extra text and can be empty.
  */
 export function parseFactFields<DocumentId>(input: FactFieldsInput<DocumentId>): ParsedFactFields<DocumentId> {
   const front = input.front.trim();
@@ -121,7 +140,8 @@ export function parseFactFields<DocumentId>(input: FactFieldsInput<DocumentId>):
       throw new Error(FactError.ChoicesOnWrongType);
     }
     const back = (input.back ?? "").trim();
-    if (!back) throw new Error(FactError.EmptyBack);
+    if (input.type === FactType.Cloze) checkClozeParts(front);
+    else if (!back) throw new Error(FactError.EmptyBack);
     parsed = { ...base, back };
   }
 

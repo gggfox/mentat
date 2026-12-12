@@ -203,6 +203,7 @@ export default defineSchema({
     userId: v.string(),
     factId: v.id("facts"),
     direction: cardDirectionValidator,
+    clozeIndex: v.optional(v.number()),
     paused: v.boolean(),
     schedule: scheduleValidator,
   })

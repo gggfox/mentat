@@ -29,7 +29,7 @@ async function getFileSchedule(ctx: QueryCtx, factId: Doc<"facts">["_id"]): Prom
     .query("cards")
     .withIndex("by_factId", (q) => q.eq("factId", factId))
     .take(2);
-  const front = cards.find((card) => card.direction === CardDirection.FrontToBack);
+  const front = cards.find((card) => card.direction === CardDirection.FrontToBack && card.clozeIndex === undefined);
   const back = cards.find((card) => card.direction === CardDirection.BackToFront);
   return {
     ...(front ? { frontToBack: front.schedule } : {}),
@@ -130,6 +130,7 @@ async function applySchedule(ctx: MutationCtx, factId: Doc<"facts">["_id"], sche
     .withIndex("by_factId", (q) => q.eq("factId", factId))
     .take(2);
   for (const card of cards) {
+    if (card.clozeIndex !== undefined) continue;
     const next = card.direction === CardDirection.FrontToBack ? schedule.frontToBack : schedule.backToFront;
     if (next) await ctx.db.patch(card._id, { schedule: next });
   }

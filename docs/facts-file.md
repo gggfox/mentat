@@ -11,13 +11,13 @@ Each Fact has these keys. Other keys make the Fact invalid.
 | Key | Use |
 | --- | --- |
 | `id` | Stable name of the Fact. Letters, digits, `.` `_` `:` `-`. Up to 100 characters. |
-| `type` | `basic`, `basic_reverse` or `multiple_choice`. |
+| `type` | `basic`, `basic_reverse`, `multiple_choice` or `cloze`. |
 | `tags` | 1 to 5 Tags. |
 | `question` | The Front. |
-| `answer` | The Back as text, or for `multiple_choice` the 0-based index of the correct choice. |
+| `answer` | The Back as text (for `cloze`, optional extra text, can be empty), or for `multiple_choice` the 0-based index of the correct choice. |
 | `choices` | `multiple_choice` only. 2 to 6 choices. |
 | `explanation` | `multiple_choice` only. Optional. |
-| `schedule` | Optional. The FSRS schedule of `frontToBack` and `backToFront`. |
+| `schedule` | Optional. The FSRS schedule of `frontToBack` and `backToFront`. A `cloze` Fact ignores it. |
 
 ```yaml
 facts:
