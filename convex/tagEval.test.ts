@@ -126,6 +126,22 @@ describe("tagEval.run", () => {
     expect(summary).toMatchObject({ caseCount: 1, failedCount: 1, precision: 0 });
   });
 
+  it("counts a failed model call as a failed case and goes on", async () => {
+    const t = await setup();
+    await addEdit(t, ADMIN, await insertDocument(t, ADMIN), ["rag"]);
+    await addEdit(t, ADMIN, await insertDocument(t, ADMIN), ["rag"]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("network down");
+      }),
+    );
+
+    const summary = await t.action(internal.tagEval.run, { userId: ADMIN, limit: 5 });
+
+    expect(summary).toMatchObject({ caseCount: 2, failedCount: 2, precision: 0 });
+  });
+
   it("refuses a limit above the maximum before any model call", async () => {
     const t = await setup();
     await expect(t.action(internal.tagEval.run, { userId: ADMIN, limit: 51 })).rejects.toThrow("limit");

@@ -68,14 +68,21 @@ export const run = internalAction({
         failedCount += 1;
         continue;
       }
-      const { content, usage } = await callTagModel(
-        {
-          title: evalCase.title,
-          text: (await blob.text()).slice(0, TAG_MODEL_CONFIG.maxTextLength),
-          existingTags: evalCase.existingTags,
-        },
-        openRouterKey(),
-      );
+      let result: Awaited<ReturnType<typeof callTagModel>>;
+      try {
+        result = await callTagModel(
+          {
+            title: evalCase.title,
+            text: (await blob.text()).slice(0, TAG_MODEL_CONFIG.maxTextLength),
+            existingTags: evalCase.existingTags,
+          },
+          openRouterKey(),
+        );
+      } catch {
+        failedCount += 1;
+        continue;
+      }
+      const { content, usage } = result;
       await ctx.runMutation(internal.usage.record, {
         userId,
         kind: UsageKind.Tagging,
