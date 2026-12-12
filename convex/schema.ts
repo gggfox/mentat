@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { roleValidator } from "./lib";
 import { documentKindValidator, documentStatusValidator, progressValidator } from "./library/document";
+import { mediaJobStatusValidator } from "./library/media";
 import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
@@ -122,6 +123,19 @@ export default defineSchema({
   })
     .index("by_userId", ["userId"])
     .index("by_storageId", ["storageId"]),
+
+  mediaJobs: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    status: mediaJobStatusValidator,
+    attempt: v.number(),
+    leaseUntil: v.number(),
+    error: v.optional(v.string()),
+    audioSeconds: v.optional(v.number()),
+  })
+    .index("by_documentId", ["documentId"])
+    .index("by_status_and_leaseUntil", ["status", "leaseUntil"])
+    .index("by_userId_and_status", ["userId", "status"]),
 
   /** One row. The unused upload cleanup checked all files up to `checkedUntil`. */
   uploadSweeps: defineTable({

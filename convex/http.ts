@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { authComponent, createAuth } from "./auth";
 import { mcp } from "./mcp";
+import { mediaClaim, mediaComplete, mediaFail } from "./mediaHttp";
 import { authorizationServer, authorize, protectedResource, register, token } from "./oauth/endpoints";
 import { share } from "./share";
 
@@ -12,6 +13,9 @@ for (const method of ["POST", "GET", "DELETE"] as const) {
   http.route({ path: "/mcp", method, handler: mcp });
 }
 http.route({ path: "/share", method: "POST", handler: share });
+http.route({ path: "/media/claim", method: "POST", handler: mediaClaim });
+http.route({ path: "/media/complete", method: "POST", handler: mediaComplete });
+http.route({ path: "/media/fail", method: "POST", handler: mediaFail });
 
 for (const path of ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"]) {
   http.route({ path, method: "GET", handler: protectedResource });

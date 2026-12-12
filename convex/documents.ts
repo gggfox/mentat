@@ -10,6 +10,7 @@ import { cleanUrl } from "./library/cleanUrl";
 import { blockedPlatform, detectLinkKind, parseYoutubeLink, youtubeWatchUrl } from "./library/linkKind";
 import { DocumentKind, DocumentStatus, MAX_LISTED_SECTIONS, MAX_NOTE_LENGTH } from "./library/document";
 import { nowMs } from "./lib/time";
+import { deleteMediaJobs } from "./media";
 import { pictureUrl } from "./pictures";
 import { isPictureLink } from "./library/picture";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
@@ -325,6 +326,7 @@ export const remove = mutation({
       await deletePdfFiles(ctx, document, true);
       await deleteSectionsAndChunks(ctx, id);
       await deleteDocumentTags(ctx, id);
+      await deleteMediaJobs(ctx, id);
       await deleteDocumentProposalsKeepFlagged(ctx, id);
       await ctx.db.delete(id);
     }),
@@ -356,25 +358,26 @@ export const finishExtraction = internalMutation({
     textFileId: v.id("_storage"),
     diagramFileId: v.optional(v.id("_storage")),
   },
-  handler: async (ctx, { documentId, title, textFileId, diagramFileId }) => {
-    const document = await ctx.db.get(documentId);
-    if (document?.status !== DocumentStatus.Pending) {
-      await ctx.storage.delete(textFileId);
-      if (diagramFileId) await ctx.storage.delete(diagramFileId);
-      return;
-    }
-    if (document.textFileId) await ctx.storage.delete(document.textFileId);
-    if (document.diagramFileId) await ctx.storage.delete(document.diagramFileId);
-    await ctx.db.patch(documentId, { title, textFileId, diagramFileId: diagramFileId ?? undefined, error: undefined });
-    await ctx.scheduler.runAfter(0, internal.documentsIndex.index, {
-      documentId,
-    });
-    await ctx.scheduler.runAfter(0, internal.documentsTag.select, {
-      documentId,
-      replace: false,
-    });
-  },
+  handler: async (ctx, args) => await finishExtractionFor(ctx, args),
 });
+
+export async function finishExtractionFor(
+  ctx: MutationCtx,
+  args: { documentId: Id<"documents">; title: string; textFileId: Id<"_storage">; diagramFileId?: Id<"_storage"> },
+): Promise<void> {
+  const { documentId, title, textFileId, diagramFileId } = args;
+  const document = await ctx.db.get(documentId);
+  if (document?.status !== DocumentStatus.Pending) {
+    await ctx.storage.delete(textFileId);
+    if (diagramFileId) await ctx.storage.delete(diagramFileId);
+    return;
+  }
+  if (document.textFileId) await ctx.storage.delete(document.textFileId);
+  if (document.diagramFileId) await ctx.storage.delete(document.diagramFileId);
+  await ctx.db.patch(documentId, { title, textFileId, diagramFileId: diagramFileId ?? undefined, error: undefined });
+  await ctx.scheduler.runAfter(0, internal.documentsIndex.index, { documentId });
+  await ctx.scheduler.runAfter(0, internal.documentsTag.select, { documentId, replace: false });
+}
 
 /** Records the cause of a failed extraction or a failed indexing. */
 export const failExtraction = internalMutation({

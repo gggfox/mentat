@@ -44,6 +44,7 @@ export const CONVEX_ENV_SHAPE = {
   EMAIL_FROM: text.default("onboarding@resend.dev"),
   OPENROUTER_API_KEY: text,
   REFRESH_ENABLED: z.enum(["true", "false"]).default("false"),
+  MEDIA_WORKER_TOKEN: text.min(32),
 } satisfies Shape;
 
 export type ConvexEnvName = keyof typeof CONVEX_ENV_SHAPE;
