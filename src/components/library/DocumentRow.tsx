@@ -42,12 +42,21 @@ export function DocumentRow({
   const isWritten = document.kind === DocumentKind.Written;
   const site = isPdf ? "PDF" : isWritten ? "Note" : siteName(document.url);
   const suggestTags = useMutation(api.documents.suggestTags);
+  const refresh = useMutation(api.documents.refresh);
   const [editing, setEditing] = useState(false);
   const [showProposals, setShowProposals] = useState(false);
 
   const handleSuggest = async () => {
     try {
       await suggestTags({ id: document._id });
+    } catch (e) {
+      alert(errorMessage(e));
+    }
+  };
+
+  const handleRefresh = async () => {
+    try {
+      await refresh({ id: document._id });
     } catch (e) {
       alert(errorMessage(e));
     }
@@ -120,6 +129,15 @@ export function DocumentRow({
                 size={13}
                 tone="accent"
                 onClick={handleSuggest}
+              />
+            )}
+            {document.status === DocumentStatus.Ready && document.kind === DocumentKind.WebPage && (
+              <IconButton
+                icon={RotateCw}
+                label={`Get ${title} again and update its Chunks if the text changed`}
+                size={13}
+                tone="accent"
+                onClick={handleRefresh}
               />
             )}
             {document.status === DocumentStatus.Ready && (

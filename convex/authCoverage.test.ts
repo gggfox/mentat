@@ -15,6 +15,7 @@ const ADMIN_FUNCTIONS = [
   "accessTokens:revoke",
   "chunks:search",
   "documents:list",
+  "documents:refresh",
   "documents:remove",
   "documents:retry",
   "documents:save",

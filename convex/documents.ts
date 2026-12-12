@@ -232,6 +232,48 @@ export const retry = mutation({
     }),
 });
 
+export const refresh = mutation({
+  args: { id: v.id("documents") },
+  handler: async (ctx, { id }) =>
+    withWideEvent({ kind: "mutation", function: "documents:refresh", auth: ctx.auth }, async () => {
+      const userId = await requireAdmin(ctx);
+      const document = await getOwnDocument(ctx, userId, id);
+      if (document.status !== DocumentStatus.Ready || document.kind !== DocumentKind.WebPage) {
+        throw new Error(ErrorMessage.DocumentNotRefreshable);
+      }
+      await ctx.scheduler.runAfter(0, internal.documentsRefresh.refresh, { documentId: id });
+    }),
+});
+
+export const getForRefresh = internalQuery({
+  args: { documentId: v.id("documents") },
+  handler: async (ctx, { documentId }) => {
+    const document = await ctx.db.get(documentId);
+    if (document?.status !== DocumentStatus.Ready || document.kind !== DocumentKind.WebPage) return null;
+    if (!document.textFileId) return null;
+    return { cleanUrl: document.cleanUrl, textFileId: document.textFileId };
+  },
+});
+
+export const applyRefresh = internalMutation({
+  args: {
+    documentId: v.id("documents"),
+    oldTextFileId: v.id("_storage"),
+    title: v.string(),
+    textFileId: v.id("_storage"),
+  },
+  handler: async (ctx, { documentId, oldTextFileId, title, textFileId }) => {
+    const document = await ctx.db.get(documentId);
+    if (document?.status !== DocumentStatus.Ready || document.textFileId !== oldTextFileId) {
+      await ctx.storage.delete(textFileId);
+      return;
+    }
+    await ctx.storage.delete(oldTextFileId);
+    await ctx.db.patch(documentId, { title, textFileId, status: DocumentStatus.Pending, error: undefined });
+    await ctx.scheduler.runAfter(0, internal.documentsIndex.index, { documentId });
+  },
+});
+
 async function scheduleFirstStep(ctx: MutationCtx, documentId: Id<"documents">, kind: DocumentKind): Promise<void> {
   if (kind === DocumentKind.Picture) {
     await ctx.scheduler.runAfter(0, internal.picturesDescribe.describe, { documentId });
