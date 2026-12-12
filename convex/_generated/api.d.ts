@@ -39,6 +39,7 @@ import type * as library_editorFile from "../library/editorFile.js";
 import type * as library_embed from "../library/embed.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
 import type * as library_fetchPage from "../library/fetchPage.js";
+import type * as library_interest from "../library/interest.js";
 import type * as library_linkKind from "../library/linkKind.js";
 import type * as library_mcpTools from "../library/mcpTools.js";
 import type * as library_ocr from "../library/ocr.js";
@@ -123,6 +124,7 @@ declare const fullApi: ApiFromModules<{
   "library/embed": typeof library_embed;
   "library/extractArticle": typeof library_extractArticle;
   "library/fetchPage": typeof library_fetchPage;
+  "library/interest": typeof library_interest;
   "library/linkKind": typeof library_linkKind;
   "library/mcpTools": typeof library_mcpTools;
   "library/ocr": typeof library_ocr;
