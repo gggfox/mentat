@@ -15,6 +15,7 @@ const APP = "http://localhost:3000";
 const CALLBACK = "https://claude.ai/api/mcp/auth_callback";
 const ADMIN = "admin-user";
 const MEMBER = "member-user";
+const OTHER_ADMIN = "other-admin-user";
 const VERIFIER = "v".repeat(64);
 
 type Test = ReturnType<typeof convexTest>;
@@ -43,6 +44,7 @@ async function setup(): Promise<Test> {
   await t.run(async (ctx) => {
     await ctx.db.insert("userRoles", { userId: ADMIN, role: Role.Admin });
     await ctx.db.insert("userRoles", { userId: MEMBER, role: Role.Member });
+    await ctx.db.insert("userRoles", { userId: OTHER_ADMIN, role: Role.Admin });
   });
   return t;
 }
@@ -95,9 +97,9 @@ async function startRequest(t: Test, clientId: string, overrides: Record<string,
   });
 }
 
-async function approvedCode(t: Test, clientId: string): Promise<string> {
+async function approvedCode(t: Test, clientId: string, subject = ADMIN): Promise<string> {
   const requestId = await startRequest(t, clientId);
-  const redirect = new URL(await t.withIdentity({ subject: ADMIN }).action(api.oauth.consent.approve, { requestId }));
+  const redirect = new URL(await t.withIdentity({ subject }).action(api.oauth.consent.approve, { requestId }));
   expect(redirect.origin + redirect.pathname).toBe(CALLBACK);
   expect(redirect.searchParams.get("state")).toBe("state-1");
   const code = redirect.searchParams.get("code");
@@ -124,9 +126,9 @@ async function exchange(t: Test, clientId: string, code: string, verifier = VERI
   });
 }
 
-async function signedIn(t: Test) {
+async function signedIn(t: Test, subject = ADMIN) {
   const clientId = await registeredClient(t);
-  const response = await exchange(t, clientId, await approvedCode(t, clientId));
+  const response = await exchange(t, clientId, await approvedCode(t, clientId, subject));
   expect(response.status).toBe(200);
   return { clientId, tokens: tokenSchema.parse(await response.json()) };
 }
@@ -263,6 +265,7 @@ describe("authorization", () => {
     const requestId = await startRequest(t, await registeredClient(t));
     const admin = t.withIdentity({ subject: ADMIN });
     expect(await admin.query(api.oauth.consent.getRequest, { requestId })).toMatchObject({
+      requestId,
       clientName: "Claude",
       redirectHost: "claude.ai",
       loopback: false,
@@ -272,6 +275,106 @@ describe("authorization", () => {
     expect(redirect.searchParams.get("state")).toBe("state-1");
     await expect(admin.action(api.oauth.consent.approve, { requestId })).rejects.toThrow(
       ErrorMessage.OAuthRequestNotFound,
+    );
+  });
+});
+
+describe("the consent page", () => {
+  it("gives null for a malformed or unknown request ID", async () => {
+    const t = await setup();
+    const admin = t.withIdentity({ subject: ADMIN });
+    expect(await admin.query(api.oauth.consent.getRequest, { requestId: "not-an-id" })).toBeNull();
+    const requestId = await startRequest(t, await registeredClient(t));
+    await t.run(async (ctx) => ctx.db.delete(requestId));
+    expect(await admin.query(api.oauth.consent.getRequest, { requestId })).toBeNull();
+  });
+
+  it("gives null for an expired or approved request", async () => {
+    const t = await setup();
+    const admin = t.withIdentity({ subject: ADMIN });
+    const clientId = await registeredClient(t);
+    const expired = await startRequest(t, clientId);
+    vi.advanceTimersByTime(OAUTH_CONFIG.requestTtlMs + 1);
+    expect(await admin.query(api.oauth.consent.getRequest, { requestId: expired })).toBeNull();
+    const approved = await startRequest(t, clientId);
+    await admin.action(api.oauth.consent.approve, { requestId: approved });
+    expect(await admin.query(api.oauth.consent.getRequest, { requestId: approved })).toBeNull();
+  });
+
+  it("marks a loopback redirect", async () => {
+    const t = await setup();
+    const loopback = "http://127.0.0.1/callback";
+    const response = await register(t, [loopback]);
+    const clientId = z.object({ client_id: z.string() }).parse(await response.json()).client_id;
+    const requestId = await startRequest(t, clientId, { redirect_uri: "http://127.0.0.1:4711/callback" });
+    expect(await t.withIdentity({ subject: ADMIN }).query(api.oauth.consent.getRequest, { requestId })).toMatchObject({
+      redirectHost: "127.0.0.1:4711",
+      loopback: true,
+    });
+  });
+});
+
+describe("connected clients", () => {
+  it("lists the grants of the admin with the client name and redirect hosts", async () => {
+    const t = await setup();
+    await signedIn(t);
+    const grants = await t.withIdentity({ subject: ADMIN }).query(api.oauth.consent.listGrants, {});
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toMatchObject({ clientName: "Claude", redirectHosts: ["claude.ai"], loopback: false });
+  });
+
+  it("stops the access token and the refresh token when the admin revokes a grant", async () => {
+    const t = await setup();
+    const { clientId, tokens } = await signedIn(t);
+    const admin = t.withIdentity({ subject: ADMIN });
+    const [grant] = await admin.query(api.oauth.consent.listGrants, {});
+    if (!grant) throw new Error("no grant");
+    await admin.mutation(api.oauth.consent.revokeGrant, { grantId: grant._id });
+    expect(await admin.query(api.oauth.consent.listGrants, {})).toEqual([]);
+    expect((await listTools(t, tokens.access_token)).status).toBe(401);
+    const refreshed = await tokenRequest(t, {
+      grant_type: "refresh_token",
+      refresh_token: tokens.refresh_token,
+      client_id: clientId,
+    });
+    expect(await errorOf(refreshed)).toBe("invalid_grant");
+    expect(await t.run(async (ctx) => await ctx.db.query("oauthTokens").collect())).toEqual([]);
+  });
+
+  it("does not show or revoke the grant of another user", async () => {
+    const t = await setup();
+    const { tokens } = await signedIn(t);
+    const [grant] = await t.withIdentity({ subject: ADMIN }).query(api.oauth.consent.listGrants, {});
+    if (!grant) throw new Error("no grant");
+    const other = t.withIdentity({ subject: OTHER_ADMIN });
+    expect(await other.query(api.oauth.consent.listGrants, {})).toEqual([]);
+    await expect(other.mutation(api.oauth.consent.revokeGrant, { grantId: grant._id })).rejects.toThrow(
+      ErrorMessage.OAuthGrantNotFound,
+    );
+    expect((await listTools(t, tokens.access_token)).status).toBe(200);
+  });
+
+  it("gives the token of each admin only that admin's grant", async () => {
+    const t = await setup();
+    await signedIn(t, ADMIN);
+    await signedIn(t, OTHER_ADMIN);
+    const mine = await t.withIdentity({ subject: ADMIN }).query(api.oauth.consent.listGrants, {});
+    const theirs = await t.withIdentity({ subject: OTHER_ADMIN }).query(api.oauth.consent.listGrants, {});
+    expect(mine).toHaveLength(1);
+    expect(theirs).toHaveLength(1);
+    expect(mine[0]?._id).not.toBe(theirs[0]?._id);
+  });
+
+  it("lets only an admin list or revoke grants", async () => {
+    const t = await setup();
+    await signedIn(t);
+    const [grant] = await t.withIdentity({ subject: ADMIN }).query(api.oauth.consent.listGrants, {});
+    if (!grant) throw new Error("no grant");
+    await expect(t.query(api.oauth.consent.listGrants, {})).rejects.toThrow(ErrorMessage.NotAuthenticated);
+    const member = t.withIdentity({ subject: MEMBER });
+    await expect(member.query(api.oauth.consent.listGrants, {})).rejects.toThrow(ErrorMessage.NotAuthorized);
+    await expect(member.mutation(api.oauth.consent.revokeGrant, { grantId: grant._id })).rejects.toThrow(
+      ErrorMessage.NotAuthorized,
     );
   });
 });

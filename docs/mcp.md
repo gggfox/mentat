@@ -68,6 +68,37 @@ To stop a token, select the trash icon next to it on the Profile tab. The token 
 
 An access token lives 1 hour. A refresh token lives 30 days and rotates on each use. A reused refresh token revokes its grant.
 
+### Add Mentat to claude.ai
+
+1. Make sure that the Convex variable `SITE_URL` of the deployment is the app URL. `/oauth/authorize` sends the browser to `SITE_URL/oauth/consent`.
+2. Find the HTTP actions URL of the Convex deployment. It ends in `.convex.site`.
+3. In claude.ai, open **Settings**, then **Connectors**, then **Add custom connector**.
+4. Enter the URL `https://<deployment>.convex.site/mcp`. Leave the OAuth client ID and the client secret empty.
+5. Select **Add**, then **Connect**. claude.ai opens the consent page of Mentat.
+6. Sign in as the admin, if the app asks.
+7. Make sure that the page shows `claude.ai` as the target of the sign-in code.
+8. Select **Approve**. The browser goes back to claude.ai, and the connector is connected.
+
+```mermaid
+flowchart LR
+  A[/oauth/authorize/] -->|302 ?request=id| B[/oauth/consent page/]
+  B -->|not signed in| C[/sign-in?redirect=.../] --> B
+  B -->|Approve| D[oauth/consent:approve] -->|code and state| E[claude.ai callback]
+  B -->|Deny| F[oauth/consent:deny] -->|access_denied| E
+  G[Profile tab] --> H[Connected clients] -->|Revoke| I[oauth/consent:revokeGrant]
+```
+
+The consent page shows the client name and the host that gets the sign-in code. The client gives its own name at registration, so trust the host, not the name. A loopback host, for example `127.0.0.1:4711`, gets a warning: any program on the computer can open a local port.
+
+Only an admin can approve. The sign-in page accepts a `redirect` path only in the app. It refuses a full URL.
+
+### Revoke a connected client
+
+1. Open the Profile tab.
+2. Under **Connected clients**, select the trash icon next to the client.
+
+The access token and the refresh token stop working at once. To connect again, select **Connect** in claude.ai.
+
 
 - Convex stores only the SHA-256 hash and the first 12 characters of a token.
 - The server checks the Role on each request. A user who loses the admin Role loses access at once.

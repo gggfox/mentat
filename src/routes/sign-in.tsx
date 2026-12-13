@@ -3,22 +3,26 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { GoogleOAuthButton } from "@/components/GoogleOAuthButton";
 import { AuthForm } from "@/components/AuthForm";
+import { safeRedirectPath } from "@/lib/safeRedirect";
 
 export const Route = createFileRoute("/sign-in")({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
+    typeof search["redirect"] === "string" ? { redirect: search["redirect"] } : {},
   component: SignInPage,
 });
 
 function SignInPage() {
   const navigate = useNavigate();
+  const target = safeRedirectPath(Route.useSearch().redirect);
   const { data: session, isPending } = authClient.useSession();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!isPending && session) {
-      void navigate({ to: "/" });
+      void navigate({ href: target });
     }
-  }, [isPending, session, navigate]);
+  }, [isPending, session, navigate, target]);
 
   const handleSignIn = async (values: { email: string; password: string }) => {
     setError("");
@@ -28,7 +32,7 @@ function SignInPage() {
       { email: values.email, password: values.password },
       {
         onSuccess: () => {
-          void navigate({ to: "/" });
+          void navigate({ href: target });
         },
         onError: (ctx) => {
           setError(ctx.error.message ?? "Sign in failed");
@@ -50,7 +54,7 @@ function SignInPage() {
           </div>
         )}
 
-        <GoogleOAuthButton />
+        <GoogleOAuthButton callbackURL={target} />
 
         <div className="auth-divider">
           <span>or</span>
