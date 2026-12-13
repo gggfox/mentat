@@ -115,3 +115,26 @@
   color: var(--color-text-secondary);
   font-weight: 500;
 }
+
+.consent-details {
+  margin: 0 0 20px;
+  color: var(--color-text);
+}
+
+.consent-details dt {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 12px;
+}
+
+.consent-details dd {
+  margin: 4px 0 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.consent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

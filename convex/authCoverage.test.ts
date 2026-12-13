@@ -31,6 +31,8 @@ const ADMIN_FUNCTIONS = [
   "oauth/consent:approve",
   "oauth/consent:deny",
   "oauth/consent:getRequest",
+  "oauth/consent:listGrants",
+  "oauth/consent:revokeGrant",
   "pictures:generateUploadUrl",
   "pictures:save",
   "tags:list",

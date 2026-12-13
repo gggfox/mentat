@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 
-export function GoogleOAuthButton() {
+export function GoogleOAuthButton({ callbackURL = "/" }: Readonly<{ callbackURL?: string }>) {
   return (
     <button
       type="button"
@@ -8,7 +8,7 @@ export function GoogleOAuthButton() {
       onClick={() =>
         authClient.signIn.social({
           provider: "google",
-          callbackURL: "/",
+          callbackURL,
         })
       }
     >

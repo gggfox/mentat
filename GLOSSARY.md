@@ -22,6 +22,10 @@ _Avoid_: Normal user, guest
 A secret that lets an MCP client, such as Claude Code, act as one admin. The app shows it one time and stores only its hash.
 _Avoid_: API key, PAT, password
 
+**Connected client**:
+An MCP client, such as the claude.ai connector, that an admin approved with OAuth on the consent page. It acts as that admin until the admin revokes it on the Profile tab.
+_Avoid_: OAuth app, integration
+
 ### Library
 
 **Library**:
