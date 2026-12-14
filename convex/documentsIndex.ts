@@ -1,11 +1,9 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
-import { chunkDocument, embeddingInput } from "./library/chunker";
-import { DocumentKind } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { UsageKind } from "./library/usage";
-import { stripTimeMarkers } from "./library/youtube";
+import { chunkBatches, embeddingInputs, prepareChunks } from "./library/prepareChunks";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
 import { nowMs } from "./lib/time";
 
@@ -31,46 +29,20 @@ export const index = internalAction({
       try {
         const blob = await ctx.storage.get(document.textFileId);
         if (!blob) throw new Error("The text file of the Document is missing.");
-        const sections = chunkDocument(await blob.text());
-        if (sections.length === 0) throw new Error("The Document has no text.");
-
-        const chunks = sections.flatMap((section, sectionIndex) =>
-          section.chunks.map((raw, order) => ({
-            sectionIndex,
-            order,
-            ...(document.kind === DocumentKind.YouTube
-              ? stripTimeMarkers(raw)
-              : { text: raw, startSeconds: undefined }),
-          })),
-        );
-        enrich({ document: { section_count: sections.length, chunk_count: chunks.length } });
-        let lastStart: number | undefined;
-        for (const chunk of chunks) {
-          chunk.startSeconds ??= lastStart;
-          lastStart = chunk.startSeconds;
-        }
+        const prepared = prepareChunks(document.kind, await blob.text());
+        if (prepared.sections.length === 0) throw new Error("The Document has no text.");
+        enrich({ document: { section_count: prepared.sections.length, chunk_count: prepared.chunks.length } });
         // Embed before any write, so a failed call leaves no partial Chunks.
-        const { vectors, usage } = await embedTexts(
-          chunks.map((chunk) => embeddingInput(document.title, sections[chunk.sectionIndex].heading, chunk.text)),
-        );
+        const { vectors, usage } = await embedTexts(embeddingInputs(document.title, prepared));
 
         const sectionIds = await ctx.runMutation(internal.chunks.replaceSections, {
           documentId,
-          headings: sections.map((section) => section.heading),
+          headings: prepared.sections.map((section) => section.heading),
         });
         if (!sectionIds) return enrich({ skipped: "document_gone" });
 
-        for (let start = 0; start < chunks.length; start += INSERT_BATCH_SIZE) {
-          await ctx.runMutation(internal.chunks.insertChunks, {
-            documentId,
-            chunks: chunks.slice(start, start + INSERT_BATCH_SIZE).map((chunk, i) => ({
-              sectionId: sectionIds[chunk.sectionIndex],
-              text: chunk.text,
-              order: chunk.order,
-              startSeconds: chunk.startSeconds,
-              embedding: vectors[start + i],
-            })),
-          });
+        for (const chunks of chunkBatches(prepared, sectionIds, vectors, INSERT_BATCH_SIZE)) {
+          await ctx.runMutation(internal.chunks.insertChunks, { documentId, chunks });
         }
         await ctx.runMutation(internal.chunks.finishIndexing, { documentId });
         await ctx.runMutation(internal.usage.record, {
@@ -84,7 +56,7 @@ export const index = internalAction({
           requests: usage.requests,
           embedMs: usage.durationMs,
           totalMs: nowMs() - started,
-          chunkCount: chunks.length,
+          chunkCount: prepared.chunks.length,
         });
       } catch (error) {
         recordError(error);

@@ -44,3 +44,6 @@ coverage/
 
 # pnpm is the only package manager
 package-lock.json
+
+# retrieval eval runs
+evals/runs/
