@@ -203,4 +203,34 @@ describe("libraryRebuild.rebuild", () => {
       await expect(t.action(internal.libraryRebuild.rebuild, { userId: ADMIN, limit })).rejects.toThrow("from 1 to");
     }
   });
+
+  it("removes the new Sections and Chunks when a write fails, and keeps the old ones", async () => {
+    const t = await setup();
+    const documentId = await readyDocument(t, { userId: ADMIN, slug: "a", text: "# Cats\n\nAll about cats." });
+
+    const inserted = await t.mutation(internal.libraryRebuild.insertSectionsOfReady, { documentId, headings: ["New"] });
+    const [newSectionId] = inserted?.sectionIds ?? [];
+    if (!newSectionId) throw new Error("The Section was not inserted.");
+    await t.mutation(internal.libraryRebuild.insertChunksOfReady, {
+      documentId,
+      chunks: [
+        {
+          sectionId: newSectionId,
+          text: "new chunk",
+          order: 0,
+          embedding: new Array<number>(EMBEDDING_CONFIG.dimensions).fill(0.2),
+        },
+      ],
+    });
+    expect(await chunksOf(t, documentId)).toHaveLength(2);
+
+    await t.mutation(internal.libraryRebuild.deleteSectionsOfReady, {
+      documentId,
+      sectionIds: inserted?.sectionIds ?? [],
+    });
+
+    expect((await chunksOf(t, documentId)).map((chunk) => chunk.text)).toEqual(["old chunk"]);
+    const sections = await t.run(async (ctx) => ctx.db.query("sections").collect());
+    expect(sections.map((section) => section.heading)).toEqual(["Old"]);
+  });
 });

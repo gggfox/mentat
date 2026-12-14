@@ -6,7 +6,7 @@ import { getRole, Role } from "./lib";
 import { nowMs } from "./lib/time";
 import { type DocumentKind, DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
-import { chunkBatches, embeddingInputs, prepareChunks } from "./library/prepareChunks";
+import { chunkBatches, embeddingInputs, type PreparedText, prepareChunks } from "./library/prepareChunks";
 import { REBUILD_MAX_DOCUMENTS } from "./library/retrievalEval";
 import { UsageKind } from "./library/usage";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
@@ -35,31 +35,34 @@ export const listReady = internalQuery({
 
 export const insertSectionsOfReady = internalMutation({
   args: { documentId: v.id("documents"), headings: v.array(v.string()) },
-  handler: async (ctx, { documentId, headings }): Promise<Id<"sections">[] | null> => {
+  handler: async (
+    ctx,
+    { documentId, headings },
+  ): Promise<{ sectionIds: Id<"sections">[]; oldSectionIds: Id<"sections">[] } | null> => {
     const document = await ctx.db.get(documentId);
     if (document?.status !== DocumentStatus.Ready) return null;
+    const old = await ctx.db
+      .query("sections")
+      .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
+      .collect();
     const sectionIds: Id<"sections">[] = [];
     for (const [order, heading] of headings.entries()) {
       sectionIds.push(await ctx.db.insert("sections", { userId: document.userId, documentId, heading, order }));
     }
-    return sectionIds;
+    return { sectionIds, oldSectionIds: old.map((section) => section._id) };
   },
 });
 
-export const deleteOldOfReady = internalMutation({
-  args: { documentId: v.id("documents"), keepSectionIds: v.array(v.id("sections")) },
-  handler: async (ctx, { documentId, keepSectionIds }) => {
-    const keep = new Set<Id<"sections">>(keepSectionIds);
+export const deleteSectionsOfReady = internalMutation({
+  args: { documentId: v.id("documents"), sectionIds: v.array(v.id("sections")) },
+  handler: async (ctx, { documentId, sectionIds }) => {
+    const remove = new Set<Id<"sections">>(sectionIds);
     const chunks = await ctx.db
       .query("chunks")
       .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
       .collect();
-    for (const chunk of chunks) if (!keep.has(chunk.sectionId)) await ctx.db.delete(chunk._id);
-    const sections = await ctx.db
-      .query("sections")
-      .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
-      .collect();
-    for (const section of sections) if (!keep.has(section._id)) await ctx.db.delete(section._id);
+    for (const chunk of chunks) if (remove.has(chunk.sectionId)) await ctx.db.delete(chunk._id);
+    for (const sectionId of remove) await ctx.db.delete(sectionId);
   },
 });
 
@@ -98,6 +101,30 @@ export type RebuildResult = { rebuilt: number; skipped: number; failed: number; 
 
 type RebuildOutcome = "rebuilt" | "skipped" | "failed";
 
+async function writeRebuilt(ctx: ActionCtx, document: ReadyDocument, prepared: PreparedText, vectors: number[][]) {
+  const inserted = await ctx.runMutation(internal.libraryRebuild.insertSectionsOfReady, {
+    documentId: document.id,
+    headings: prepared.sections.map((section) => section.heading),
+  });
+  if (!inserted) return false;
+  try {
+    for (const chunks of chunkBatches(prepared, inserted.sectionIds, vectors, EMBEDDING_CONFIG.batchSize)) {
+      await ctx.runMutation(internal.libraryRebuild.insertChunksOfReady, { documentId: document.id, chunks });
+    }
+  } catch (error) {
+    await ctx.runMutation(internal.libraryRebuild.deleteSectionsOfReady, {
+      documentId: document.id,
+      sectionIds: inserted.sectionIds,
+    });
+    throw error;
+  }
+  await ctx.runMutation(internal.libraryRebuild.deleteSectionsOfReady, {
+    documentId: document.id,
+    sectionIds: inserted.oldSectionIds,
+  });
+  return true;
+}
+
 async function rebuildDocument(ctx: ActionCtx, userId: string, document: ReadyDocument): Promise<RebuildOutcome> {
   if (!document.textFileId) return "skipped";
   const started = nowMs();
@@ -107,18 +134,7 @@ async function rebuildDocument(ctx: ActionCtx, userId: string, document: ReadyDo
     const prepared = prepareChunks(document.kind, await blob.text());
     if (prepared.sections.length === 0) return "skipped";
     const { vectors, usage } = await embedTexts(embeddingInputs(document.title, prepared));
-    const sectionIds = await ctx.runMutation(internal.libraryRebuild.insertSectionsOfReady, {
-      documentId: document.id,
-      headings: prepared.sections.map((section) => section.heading),
-    });
-    if (!sectionIds) return "skipped";
-    for (const chunks of chunkBatches(prepared, sectionIds, vectors, EMBEDDING_CONFIG.batchSize)) {
-      await ctx.runMutation(internal.libraryRebuild.insertChunksOfReady, { documentId: document.id, chunks });
-    }
-    await ctx.runMutation(internal.libraryRebuild.deleteOldOfReady, {
-      documentId: document.id,
-      keepSectionIds: sectionIds,
-    });
+    if (!(await writeRebuilt(ctx, document, prepared, vectors))) return "skipped";
     await ctx.runMutation(internal.usage.record, {
       userId,
       kind: UsageKind.Indexing,
