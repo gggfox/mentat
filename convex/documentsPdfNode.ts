@@ -11,13 +11,13 @@ import {
   OCR_CONFIG,
   OcrError,
   type OcrResult,
-  createOcrClient,
   ocrBatchEnd,
   ocrLimitError,
   ocrPageLimitError,
   slicePdf,
   wouldExceedDailyLimit,
 } from "./library/ocr";
+import { createOcrClient } from "./library/ocrEngine";
 import { PDF_LIMITS, buildDocumentText, isScanned, planSections } from "./library/pdfPlan";
 import { UsageKind } from "./library/usage";
 import { enrich, recordError, withWideEvent } from "./wideEvent";

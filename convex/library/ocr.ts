@@ -1,7 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import { z } from "zod";
 import { nowMs } from "../lib/time";
-import { openRouterKey } from "./embed";
 
 export const OCR_CONFIG = {
   model: "google/gemini-2.5-flash-lite",
@@ -23,7 +22,7 @@ export type OcrUsage = {
   durationMs: number;
 };
 
-export type OcrResult = { pages: string[]; usage: OcrUsage };
+export type OcrResult = { pages: string[]; usage: OcrUsage; confidence?: (number | null)[] };
 export type OcrClient = {
   recognize(pdf: Uint8Array, pageCount: number): Promise<OcrResult>;
 };
@@ -197,8 +196,4 @@ export function createOpenRouterOcrClient(apiKey: string): OcrClient {
       }
     },
   };
-}
-
-export function createOcrClient(): OcrClient {
-  return createOpenRouterOcrClient(openRouterKey());
 }

@@ -75,6 +75,8 @@ Convex variables, set with `pnpm exec convex env set <NAME> <value>`. `convex/en
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. |
 | `RESEND_API_KEY` | Password reset email. See [ADR 0003](docs/adr/0003-password-reset-email-from-convex.md). |
 | `EMAIL_FROM` | Optional sender address. The default is `onboarding@resend.dev`. |
+| `OCR_ENGINE` | Optional OCR engine for scanned PDFs: `openrouter` or `docling`. The default is `openrouter`. |
+| `DOCLING_URL`, `DOCLING_TOKEN` | The Docling service URL and Bearer token. Only `OCR_ENGINE=docling` needs them. |
 | `REFRESH_ENABLED` | Kill-switch of the scheduled Document refresh. Set it to `true` to turn the refresh on. The default is `false`. |
 | `OPENROUTER_API_KEY` | Embeddings and Tag selection for the Library, and Fact proposals for review. |
 | `MEDIA_WORKER_TOKEN` | The shared secret of the media worker. The worker sends it as a Bearer token to `/media/*`. See #138. |
