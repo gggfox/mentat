@@ -1,0 +1,10 @@
+[
+  {
+    "question": "How does a hash map handle two keys with the same hash?",
+    "expectedUrl": "https://example.com/articles/hash-maps"
+  },
+  {
+    "question": "What is the difference between a process and a thread?",
+    "expectedUrl": "https://example.com/articles/processes-and-threads"
+  }
+]
