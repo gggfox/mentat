@@ -16,8 +16,7 @@ import schema from "./schema";
 
 const recognize = vi.fn<OcrClient["recognize"]>();
 
-vi.mock("./library/ocr", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./library/ocr")>()),
+vi.mock("./library/ocrEngine", () => ({
   createOcrClient: (): OcrClient => ({ recognize: (pdf, pageCount) => recognize(pdf, pageCount) }),
 }));
 

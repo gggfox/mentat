@@ -43,6 +43,9 @@ export const CONVEX_ENV_SHAPE = {
   RESEND_API_KEY: text,
   EMAIL_FROM: text.default("onboarding@resend.dev"),
   OPENROUTER_API_KEY: text,
+  OCR_ENGINE: z.enum(["openrouter", "docling"]).default("openrouter"),
+  DOCLING_URL: z.url(),
+  DOCLING_TOKEN: text,
   REFRESH_ENABLED: z.enum(["true", "false"]).default("false"),
   MEDIA_WORKER_TOKEN: text.min(32),
 } satisfies Shape;

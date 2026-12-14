@@ -47,3 +47,14 @@ describe("convexEnv", () => {
     expect(convexEnv("OPENROUTER_API_KEY").OPENROUTER_API_KEY).toBe("second");
   });
 });
+
+describe("OCR engine variables", () => {
+  it("defaults to the openrouter engine", () => {
+    expect(parseConvexEnv({}, ["OCR_ENGINE"])).toEqual({ OCR_ENGINE: "openrouter" });
+  });
+
+  it("accepts the docling engine and refuses an unknown one", () => {
+    expect(parseConvexEnv({ OCR_ENGINE: "docling" }, ["OCR_ENGINE"])).toEqual({ OCR_ENGINE: "docling" });
+    expect(() => parseConvexEnv({ OCR_ENGINE: "other" }, ["OCR_ENGINE"])).toThrow("OCR_ENGINE (not valid)");
+  });
+});
