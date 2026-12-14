@@ -2,7 +2,6 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, internalAction, internalMutation, internalQuery } from "./_generated/server";
-import { deleteSectionsAndChunks } from "./chunks";
 import { getRole, Role } from "./lib";
 import { nowMs } from "./lib/time";
 import { type DocumentKind, DocumentStatus } from "./library/document";
@@ -34,17 +33,33 @@ export const listReady = internalQuery({
   },
 });
 
-export const replaceSectionsOfReady = internalMutation({
+export const insertSectionsOfReady = internalMutation({
   args: { documentId: v.id("documents"), headings: v.array(v.string()) },
-  handler: async (ctx, { documentId, headings }) => {
+  handler: async (ctx, { documentId, headings }): Promise<Id<"sections">[] | null> => {
     const document = await ctx.db.get(documentId);
     if (document?.status !== DocumentStatus.Ready) return null;
-    await deleteSectionsAndChunks(ctx, documentId);
-    const sectionIds = [];
+    const sectionIds: Id<"sections">[] = [];
     for (const [order, heading] of headings.entries()) {
       sectionIds.push(await ctx.db.insert("sections", { userId: document.userId, documentId, heading, order }));
     }
     return sectionIds;
+  },
+});
+
+export const deleteOldOfReady = internalMutation({
+  args: { documentId: v.id("documents"), keepSectionIds: v.array(v.id("sections")) },
+  handler: async (ctx, { documentId, keepSectionIds }) => {
+    const keep = new Set<Id<"sections">>(keepSectionIds);
+    const chunks = await ctx.db
+      .query("chunks")
+      .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
+      .collect();
+    for (const chunk of chunks) if (!keep.has(chunk.sectionId)) await ctx.db.delete(chunk._id);
+    const sections = await ctx.db
+      .query("sections")
+      .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
+      .collect();
+    for (const section of sections) if (!keep.has(section._id)) await ctx.db.delete(section._id);
   },
 });
 
@@ -92,7 +107,7 @@ async function rebuildDocument(ctx: ActionCtx, userId: string, document: ReadyDo
     const prepared = prepareChunks(document.kind, await blob.text());
     if (prepared.sections.length === 0) return "skipped";
     const { vectors, usage } = await embedTexts(embeddingInputs(document.title, prepared));
-    const sectionIds = await ctx.runMutation(internal.libraryRebuild.replaceSectionsOfReady, {
+    const sectionIds = await ctx.runMutation(internal.libraryRebuild.insertSectionsOfReady, {
       documentId: document.id,
       headings: prepared.sections.map((section) => section.heading),
     });
@@ -100,6 +115,10 @@ async function rebuildDocument(ctx: ActionCtx, userId: string, document: ReadyDo
     for (const chunks of chunkBatches(prepared, sectionIds, vectors, EMBEDDING_CONFIG.batchSize)) {
       await ctx.runMutation(internal.libraryRebuild.insertChunksOfReady, { documentId: document.id, chunks });
     }
+    await ctx.runMutation(internal.libraryRebuild.deleteOldOfReady, {
+      documentId: document.id,
+      keepSectionIds: sectionIds,
+    });
     await ctx.runMutation(internal.usage.record, {
       userId,
       kind: UsageKind.Indexing,

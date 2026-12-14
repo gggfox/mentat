@@ -20,7 +20,6 @@ import {
 
 export const QUESTIONS_PATH = "evals/retrieval-questions.json";
 export const RUNS_DIR = "evals/runs";
-export const USER_ID_ENV = "MENTAT_EVAL_USER_ID";
 
 export type ConvexRunner = (functionName: string, args: unknown) => string;
 
@@ -82,9 +81,9 @@ function convexArgs(args: readonly string[]): string[] {
   return separator === -1 ? [] : args.slice(separator + 1);
 }
 
-function requireUserId(): string {
-  const userId = process.env[USER_ID_ENV];
-  if (!userId) throw new Error(`Set the environment variable ${USER_ID_ENV} to your user ID.`);
+function requireUserId(args: readonly string[]): string {
+  const userId = option(args, "--user");
+  if (!userId) throw new Error("Add --user <your user ID>. The user must be an admin.");
   return userId;
 }
 
@@ -97,8 +96,8 @@ function positiveInteger(value: string | null, fallback: number, max: number): n
 
 const USAGE = [
   "Usage:",
-  "  node scripts/retrieval-eval.ts run [--questions <file>] [--label <name>] [-- <convex run flags>]",
-  "  node scripts/retrieval-eval.ts rebuild --yes [--page <1-50>] [--max <count>] [--cursor <value>] [-- <convex run flags>]",
+  "  node scripts/retrieval-eval.ts run --user <id> [--questions <file>] [--label <name>] [-- <convex run flags>]",
+  "  node scripts/retrieval-eval.ts rebuild --user <id> --yes [--page <1-50>] [--max <count>] [--cursor <value>] [-- <convex run flags>]",
   "  node scripts/retrieval-eval.ts compare <run-a.json> <run-b.json>",
 ].join("\n");
 
@@ -107,7 +106,7 @@ function main(args: string[]) {
   if (command === "run") {
     const { saved, path } = runEval(
       {
-        userId: requireUserId(),
+        userId: requireUserId(rest),
         questionsPath: option(rest, "--questions") ?? QUESTIONS_PATH,
         label: option(rest, "--label"),
         runsDir: RUNS_DIR,
@@ -123,7 +122,7 @@ function main(args: string[]) {
       throw new Error("A rebuild makes one paid embedding call for each Document. Add --yes.");
     const totals = rebuildAll(
       {
-        userId: requireUserId(),
+        userId: requireUserId(rest),
         pageSize: positiveInteger(option(rest, "--page"), DEFAULT_REBUILD_PAGE, MAX_REBUILD_DOCUMENTS_PER_CALL),
         maxDocuments: positiveInteger(option(rest, "--max"), DEFAULT_REBUILD_MAX_DOCUMENTS, 100_000),
         cursor: option(rest, "--cursor"),
