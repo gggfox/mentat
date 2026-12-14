@@ -5894,10 +5894,6 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.18
 
-  '@babel/parser@7.29.18':
-    dependencies:
-      '@babel/types': 7.29.18
-
   '@babel/plugin-bugfix-firefox-class-in-computed-class-key@7.29.17(@babel/core@7.29.17)':
     dependencies:
       '@babel/core': 7.29.17
@@ -6400,18 +6396,6 @@ snapshots:
       '@babel/types': 7.29.18
 
   '@babel/traverse@7.29.17':
-    dependencies:
-      '@babel/code-frame': 7.29.17
-      '@babel/generator': 7.29.17
-      '@babel/helper-globals': 7.29.17
-      '@babel/parser': 7.29.18
-      '@babel/template': 7.29.17
-      '@babel/types': 7.29.18
-      debug: 4.4.3
-    transitivePeerDependencies:
-      - supports-color
-
-  '@babel/traverse@7.29.18':
     dependencies:
       '@babel/code-frame': 7.29.17
       '@babel/generator': 7.29.17
