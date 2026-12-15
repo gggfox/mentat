@@ -45,7 +45,5 @@ jobs:
           build-args: |
             APP_ENV=prod
             SOURCE_COMMIT=${{ github.sha }}
-            VITE_CONVEX_URL=${{ vars.VITE_CONVEX_URL }}
-            VITE_CONVEX_SITE_URL=${{ vars.VITE_CONVEX_SITE_URL }}
           cache-from: type=gha,scope=mentat-image
           cache-to: type=gha,mode=max,scope=mentat-image

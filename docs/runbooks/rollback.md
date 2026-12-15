@@ -49,4 +49,15 @@ HEALTH_BASE_URL=<app-url> EXPECTED_SHA=<good-sha> EXPECTED_ENV=production bash .
 
 1. The rollback moves the image only. It does not move the Convex functions.
 2. A schema change cannot roll back with the code. Plan it as two releases: add, then remove.
-3. The image bakes `VITE_CONVEX_URL` at build time. Staging and production share one image, so both must use the same Convex client URL until the build splits per environment.
+3. The image holds no Convex URL. Each Dokploy app sets `VITE_CONVEX_URL` and `VITE_CONVEX_SITE_URL` in its runtime env.
+4. `deploy.yml` deploys the Convex functions of the commit before the image. It uses the `CONVEX_DEPLOY_KEY` of the GitHub Environment. A rollback also deploys the older functions.
+
+## Convex deployments
+
+| Environment | Convex deployment | `SITE_URL` |
+| --- | --- | --- |
+| production | `proper-gopher-203` (the default production deployment) | `https://mentat.gggfox.com` |
+| staging | `staging` (type prod, in the same project) | `https://staging.mentat.gggfox.com` |
+| local | the dev deployment of each developer | `http://localhost:3000` |
+
+Each deployment has its own `BETTER_AUTH_SECRET` and its own users. The owner script `.owner/setup-convex-staging.sh` creates the staging deployment, the deploy keys and the secrets.

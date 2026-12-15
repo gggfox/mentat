@@ -74,7 +74,6 @@
   "src/constants/Colors.ts": 2,
   "src/hooks/useRole.ts": 1,
   "src/lib/editorMarkdown.ts": 3,
-  "src/lib/env.ts": 1,
   "src/lib/review.ts": 9,
   "src/routes/_tabs.tsx": 1,
   "src/routes/_tabs/index.tsx": 2,

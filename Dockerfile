@@ -6,10 +6,6 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
-ARG VITE_CONVEX_URL
-ARG VITE_CONVEX_SITE_URL
-ENV VITE_CONVEX_URL=$VITE_CONVEX_URL
-ENV VITE_CONVEX_SITE_URL=$VITE_CONVEX_SITE_URL
 ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN pnpm run build
 

@@ -79,6 +79,26 @@ jobs:
             exit 1
           fi
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Deploy the Convex functions
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "::error title=Convex::Set the secret CONVEX_DEPLOY_KEY in the GitHub Environment $DEPLOY_ENV. Run .owner/setup-convex-staging.sh."
+            exit 1
+          fi
+          pnpm exec convex deploy
+
       - name: Find the release that runs now
         id: previous
         run: |
