@@ -4,7 +4,7 @@ import { Outlet, createRootRoute, HeadContent, type ErrorComponentProps, Scripts
 import { ConvexReactClient } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
-import { clientEnv } from "@/lib/env";
+import { getPublicConfig } from "@/lib/publicConfig";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { WeightProvider } from "@/context/WeightContext";
 import { useGrocerySync } from "@/hooks/useGrocerySync";
@@ -50,18 +50,24 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
   }),
+  loader: () => getPublicConfig(),
+  shouldReload: false,
   component: RootComponent,
   errorComponent: RootError,
 });
 
-const convex = new ConvexReactClient(clientEnv().VITE_CONVEX_URL, {
-  unsavedChangesWarning: false,
-});
+let convex: ConvexReactClient | undefined;
+
+function convexClient(url: string): ConvexReactClient {
+  if (convex?.url !== url) convex = new ConvexReactClient(url, { unsavedChangesWarning: false });
+  return convex;
+}
 
 function RootComponent() {
+  const { convexUrl } = Route.useLoaderData();
   return (
     <RootDocument>
-      <ConvexBetterAuthProvider client={convex} authClient={authClient}>
+      <ConvexBetterAuthProvider client={convexClient(convexUrl)} authClient={authClient}>
         <ThemeProvider>
           <GrocerySync />
           <HabitSync />

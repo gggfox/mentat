@@ -40,6 +40,15 @@ require_header "x-frame-options" " *DENY"
 require_header "referrer-policy" ".*"
 require_header "permissions-policy" ".*"
 
+if grep -iq "^content-security-policy:.*\*\.convex\.cloud" "$page_headers"; then
+	fail "The CSP names no Convex deployment. Set VITE_CONVEX_URL and VITE_CONVEX_SITE_URL in the runtime env of the app."
+fi
+
+code="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$BASE_URL/api/auth/get-session")" || code="000"
+if [ "$code" != "200" ]; then
+	fail "$BASE_URL/api/auth/get-session answered $code, expected 200. Check the Convex deployment and its SITE_URL."
+fi
+
 if grep -iq "^content-security-policy-report-only:" "$page_headers"; then
 	fail "The CSP is in report-only mode."
 fi

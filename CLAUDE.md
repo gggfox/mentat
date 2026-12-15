@@ -56,9 +56,9 @@ Tests for Convex functions use `convex-test`. Put `// @vitest-environment edge-r
 
 ## Environment variables
 
-Do not commit values. `.env*.local` is in `.gitignore`. `.env.example` lists each name. Read a variable only through its env module: `convex/env.ts`, `src/lib/serverEnv.ts` or `src/lib/env.ts`. `tests/envReads.test.ts` fails on other reads. See [ADR 0004](docs/adr/0004-typed-env-config.md).
+Do not commit values. `.env*.local` is in `.gitignore`. `.env.example` lists each name. Read a variable only through its env module: `convex/env.ts` or `src/lib/serverEnv.ts`. `tests/envReads.test.ts` fails on other reads. See [ADR 0004](docs/adr/0004-typed-env-config.md).
 
-App variables, in `.env.local`. `src/lib/env.ts` (client) and `src/lib/serverEnv.ts` (app server) read them:
+App variables, in `.env.local` and in the runtime env of each Dokploy app. `src/lib/serverEnv.ts` reads them at runtime. The client gets the Convex URL from the root route loader, so the image holds no Convex URL:
 
 | Name | Use |
 | --- | --- |

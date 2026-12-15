@@ -12,7 +12,7 @@ flowchart LR
   B[library/embed.ts] --> E
   E --> P[process.env]
   S[src/lib/auth-server.ts] --> SE[src/lib/serverEnv.ts] --> P
-  R[src/routes/__root.tsx] --> CE[src/lib/env.ts] --> M[import.meta.env]
+  R[src/routes/__root.tsx] --> L[src/lib/publicConfig.ts] --> SE
 ```
 
 ## Decision: one env module for each runtime
@@ -21,7 +21,7 @@ flowchart LR
 | --- | --- | --- |
 | Convex | `convex/env.ts` | At the first use, in the function that needs the variable |
 | App server | `src/lib/serverEnv.ts` | At the first auth request |
-| Client | `src/lib/env.ts` | When the root route loads. `VITE_*` names only |
+| Client | none | The root route loader gets the Convex URL from `src/lib/publicConfig.ts`. The image holds no URL (#160) |
 
 1. Each module validates its variables with `zod`. `parseEnv` is a pure function, so a test gives it a plain object.
 2. A bad or missing variable throws one `EnvError`. The error names each bad variable and never shows a value.
@@ -38,7 +38,7 @@ The allow-list:
 
 | Path | Reason |
 | --- | --- |
-| `convex/env.ts`, `src/lib/env.ts`, `src/lib/serverEnv.ts` | The env modules |
+| `convex/env.ts`, `src/lib/serverEnv.ts` | The env modules |
 | `vite.config.ts` | The dev proxy runs in the Vite process, before the app modules load |
 | `scripts/pr-evidence-gate.ts` | A CI script that reads `GITHUB_ACTIONS` |
 | `tests/envReads.test.ts` | The test holds the patterns as text |

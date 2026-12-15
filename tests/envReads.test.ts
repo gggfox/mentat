@@ -9,7 +9,6 @@ const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|mts|cts)$/;
 
 const ALLOWED = new Set([
   "convex/env.ts",
-  "src/lib/env.ts",
   "src/lib/serverEnv.ts",
   "vite.config.ts",
   "scripts/pr-evidence-gate.ts",
