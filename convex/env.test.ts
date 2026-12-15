@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { convexEnv, EnvError, parseConvexEnv } from "./env";
+import { CONVEX_ENV_SHAPE, convexEnv, EnvError, flagEnabled, parseConvexEnv } from "./env";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -56,5 +56,32 @@ describe("OCR engine variables", () => {
   it("accepts the docling engine and refuses an unknown one", () => {
     expect(parseConvexEnv({ OCR_ENGINE: "docling" }, ["OCR_ENGINE"])).toEqual({ OCR_ENGINE: "docling" });
     expect(() => parseConvexEnv({ OCR_ENGINE: "other" }, ["OCR_ENGINE"])).toThrow("OCR_ENGINE (not valid)");
+  });
+});
+
+describe("feature flags", () => {
+  const flags = Object.entries(CONVEX_ENV_SHAPE).filter(([name]) => name.endsWith("_ENABLED"));
+
+  it("has at least one flag to check", () => {
+    expect(flags.length).toBeGreaterThan(0);
+  });
+
+  it.each(flags)("%s is off when it is not set", (_name, schema) => {
+    expect(schema.parse(undefined)).toBe("false");
+  });
+
+  it.each(flags)("%s accepts only true or false", (_name, schema) => {
+    expect(schema.parse("true")).toBe("true");
+    expect(schema.parse("false")).toBe("false");
+    for (const value of ["1", "yes", "TRUE", "on"]) expect(schema.safeParse(value).success).toBe(false);
+  });
+
+  it("flagEnabled is true only for the value true", () => {
+    vi.stubEnv("REFRESH_ENABLED", undefined);
+    expect(flagEnabled("REFRESH_ENABLED")).toBe(false);
+    vi.stubEnv("REFRESH_ENABLED", "false");
+    expect(flagEnabled("REFRESH_ENABLED")).toBe(false);
+    vi.stubEnv("REFRESH_ENABLED", "true");
+    expect(flagEnabled("REFRESH_ENABLED")).toBe(true);
   });
 });

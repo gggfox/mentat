@@ -77,7 +77,7 @@ Convex variables, set with `pnpm exec convex env set <NAME> <value>`. `convex/en
 | `EMAIL_FROM` | Optional sender address. The default is `onboarding@resend.dev`. |
 | `OCR_ENGINE` | Optional OCR engine for scanned PDFs: `openrouter` or `docling`. The default is `openrouter`. |
 | `DOCLING_URL`, `DOCLING_TOKEN` | The Docling service URL and Bearer token. Only `OCR_ENGINE=docling` needs them. |
-| `REFRESH_ENABLED` | Kill-switch of the scheduled Document refresh. Set it to `true` to turn the refresh on. The default is `false`. |
+| `REFRESH_ENABLED` | Kill-switch of the scheduled Document refresh. Set it to `true` to turn the refresh on. The default is `false`. Each new feature flag follows [ADR 0006](docs/adr/0006-feature-flags-as-convex-kill-switches.md). |
 | `OPENROUTER_API_KEY` | Embeddings and Tag selection for the Library, and Fact proposals for review. |
 | `MEDIA_WORKER_TOKEN` | The shared secret of the media worker. The worker sends it as a Bearer token to `/media/*`. See #138. |
 | `CONVEX_SITE_URL` | Convex sets it. The OAuth endpoints and `/mcp` use it as the issuer and the resource URL. Do not set it. |

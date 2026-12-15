@@ -5,7 +5,7 @@ import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
 import { hashText } from "./library/contentHash";
 import { errorText, extractWebPage, fetchPage } from "./library/fetchPage";
-import { convexEnv } from "./env";
+import { flagEnabled } from "./env";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
 import { nowMs } from "./lib/time";
 
@@ -63,7 +63,7 @@ export const refreshDue = internalAction({
   args: {},
   handler: async (ctx) =>
     withWideEvent({ kind: "action", function: "documentsRefresh:refreshDue" }, async () => {
-      const enabled = convexEnv("REFRESH_ENABLED").REFRESH_ENABLED === "true";
+      const enabled = flagEnabled("REFRESH_ENABLED");
       const limit = REFRESH_LIMITS.documentsPerRun;
       if (!enabled) return enrich({ refresh_run: { enabled, limit, due_count: 0 } });
 
