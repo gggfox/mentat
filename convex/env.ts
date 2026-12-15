@@ -33,6 +33,7 @@ export function parseEnv<S extends Shape, K extends keyof S & string>(
 }
 
 const text = z.string().min(1);
+const flag = z.enum(["true", "false"]).default("false");
 
 export const CONVEX_ENV_SHAPE = {
   SITE_URL: z.url(),
@@ -46,11 +47,13 @@ export const CONVEX_ENV_SHAPE = {
   OCR_ENGINE: z.enum(["openrouter", "docling"]).default("openrouter"),
   DOCLING_URL: z.url(),
   DOCLING_TOKEN: text,
-  REFRESH_ENABLED: z.enum(["true", "false"]).default("false"),
+  REFRESH_ENABLED: flag,
   MEDIA_WORKER_TOKEN: text.min(32),
 } satisfies Shape;
 
 export type ConvexEnvName = keyof typeof CONVEX_ENV_SHAPE;
+
+export type FlagName = Extract<ConvexEnvName, `${string}_ENABLED`>;
 
 const CONVEX_HINT = "Set each one with `pnpm exec convex env set <NAME> <value>`.";
 
@@ -67,4 +70,8 @@ export function parseConvexEnv<K extends ConvexEnvName>(
  */
 export function convexEnv<K extends ConvexEnvName>(...names: K[]): EnvOf<typeof CONVEX_ENV_SHAPE, K> {
   return parseConvexEnv(typeof process === "undefined" ? {} : process.env, names);
+}
+
+export function flagEnabled(name: FlagName): boolean {
+  return convexEnv(name)[name] === "true";
 }
