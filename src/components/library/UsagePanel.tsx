@@ -31,7 +31,7 @@ export function UsagePanel() {
   const estimate = all.some((totals) => totals.costIsEstimate);
 
   return (
-    <details className="library-usage">
+    <details className="ch library-usage">
       <summary>
         <span>Usage</span>
         <span className="library-usage-total">{formatCost(totalCost, estimate)} total</span>

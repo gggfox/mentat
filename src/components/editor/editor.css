@@ -6,33 +6,58 @@
 
 .rich-editor-surface,
 .rich-editor-loading {
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-card);
+  border: 2px solid var(--edge);
+  background: var(--panel);
   min-height: 96px;
+}
+
+.rich-editor-surface:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: -5px;
 }
 
 .rich-editor-loading {
   padding: 12px 14px;
-  color: var(--color-text-secondary);
+  color: var(--mute);
   font-size: 14px;
 }
 
 .rich-editor-surface .milkdown {
-  --crepe-color-background: var(--color-card);
-  --crepe-color-on-background: var(--color-text);
-  --crepe-color-surface: var(--color-background);
-  --crepe-color-surface-low: var(--color-border);
-  --crepe-color-on-surface: var(--color-text);
-  --crepe-color-on-surface-variant: var(--color-text-secondary);
-  --crepe-color-outline: var(--color-border);
-  --crepe-color-primary: var(--color-accent);
-  --crepe-color-hover: var(--color-border);
-  --crepe-color-selected: var(--color-border);
-  --crepe-font-title: inherit;
-  --crepe-font-default: inherit;
+  --crepe-color-background: var(--panel);
+  --crepe-color-on-background: var(--ink);
+  --crepe-color-surface: var(--bg);
+  --crepe-color-surface-low: var(--raise);
+  --crepe-color-on-surface: var(--ink);
+  --crepe-color-on-surface-variant: var(--mute);
+  --crepe-color-outline: var(--edge);
+  --crepe-color-primary: var(--lead);
+  --crepe-color-secondary: var(--raise);
+  --crepe-color-on-secondary: var(--ink);
+  --crepe-color-inverse: var(--ink);
+  --crepe-color-on-inverse: var(--bg);
+  --crepe-color-inline-code: var(--fg);
+  --crepe-color-error: var(--alert);
+  --crepe-color-hover: var(--raise);
+  --crepe-color-selected: var(--raise);
+  --crepe-color-inline-area: var(--raise);
+  --crepe-font-title: var(--font-display);
+  --crepe-font-default: var(--font-text);
+  --crepe-font-code: var(--font-text);
   background: transparent;
-  border-radius: 12px;
+}
+
+.rich-editor-surface
+  .milkdown
+  :is(
+    .milkdown-slash-menu,
+    .milkdown-block-handle,
+    .milkdown-toolbar,
+    .milkdown-link-preview,
+    .milkdown-image-block,
+    .milkdown-code-block,
+    .milkdown-table-block
+  ) {
+  border-radius: 0;
 }
 
 .rich-editor-surface .milkdown .ProseMirror {
@@ -50,13 +75,13 @@
 .rich-editor-count {
   margin-left: auto;
   font-size: 12px;
-  color: var(--color-text-secondary);
+  color: var(--mute);
 }
 
 .rich-editor-count.over,
 .rich-editor-error,
 .diagram-dialog-error {
-  color: var(--color-error);
+  color: var(--alert);
 }
 
 .rich-editor-error,
@@ -70,7 +95,7 @@
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  background: var(--color-background);
+  background: var(--bg);
   padding-top: env(safe-area-inset-top);
 }
 
@@ -79,7 +104,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 2px solid var(--edge);
 }
 
 .diagram-dialog-bar > :first-child {
@@ -98,7 +123,6 @@
 .markdown img {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
 }
 
 .markdown .markdown-diagram {
@@ -116,6 +140,6 @@
 
 .markdown th,
 .markdown td {
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--hair);
   padding: 4px 8px;
 }
