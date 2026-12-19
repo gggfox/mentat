@@ -1,265 +1,188 @@
-import { CheckCircle2, Circle, Pencil } from "lucide-react";
-import { IconButton } from "@/components/ui";
-import { useTheme } from "@/context/ThemeContext";
+import { useState } from "react";
+import { ChevronDown, Pencil } from "lucide-react";
+import { Button, Checkbox, HoldToRemove, Input } from "@/components/ui";
+import { QuantityControl } from "@/components/QuantityControl";
 import { isImeComposing } from "@/utils/isImeComposing";
 import type { TripStatus, GroceryItem, TripItem } from "@/stores/groceryStore";
+import "./trip.css";
 
 interface TripItemCardProps {
   tripItem: TripItem & { item?: GroceryItem };
   tripStatus: TripStatus;
   lastPrice?: number;
-  editingPriceId: string | null;
-  editingPriceValue: string;
-  onEditPriceStart: (localId: string, currentPrice?: number) => void;
-  onEditPriceChange: (value: string) => void;
-  onPriceSave: (localId: string) => void;
+  open: boolean;
+  onToggleOpen: (localId: string) => void;
+  onPriceSave: (localId: string, text: string) => boolean;
+  onQuantityChange: (localId: string, quantity: number) => void;
   onToggleChecked: (localId: string) => void;
   onEditItem: (item: GroceryItem) => void;
+  onRemove: (localId: string, name: string) => void;
 }
 
 export function TripItemCard({
   tripItem: ti,
   tripStatus,
   lastPrice,
-  editingPriceId,
-  editingPriceValue,
-  onEditPriceStart,
-  onEditPriceChange,
+  open,
+  onToggleOpen,
   onPriceSave,
+  onQuantityChange,
   onToggleChecked,
   onEditItem,
+  onRemove,
 }: Readonly<TripItemCardProps>) {
-  const { colors } = useTheme();
-
   const itemName = ti.item?.name ?? "Unknown";
-  const itemEmoji = ti.item?.emoji;
   const itemUnit = ti.item?.unit ?? "each";
   const isWeightBased = ti.item?.pricingType === "weight";
   const lineTotal = ti.price !== undefined ? ti.quantity * ti.price : undefined;
+  const plural = isWeightBased || ti.quantity === 1 ? "" : "s";
+  const drawerId = `trip-item-${ti.localId}`;
 
   return (
-    <div
-      className="trip-item-card"
-      onClick={() => {
-        if (ti.item) onEditItem(ti.item);
-      }}
-      style={{
-        background: colors.card,
-        borderRadius: 12,
-        padding: 14,
-        marginBottom: 10,
-        opacity: ti.checked ? 0.6 : 1,
-        borderLeft: `3px solid ${ti.checked ? "#22c55e" : ti.price !== undefined ? colors.accent : colors.border}`,
-        display: "flex",
-        alignItems: "center",
-        cursor: "pointer",
-      }}
-    >
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleChecked(ti.localId);
-        }}
-        aria-label={`${ti.checked ? "Uncheck" : "Check"} ${itemName}`}
-        style={{ marginRight: 10, display: "flex" }}
-      >
-        {ti.checked ? <CheckCircle2 size={24} color="#22c55e" /> : <Circle size={24} color={colors.disabled} />}
-      </button>
-
-      {itemEmoji && <span style={{ fontSize: 28, marginRight: 10 }}>{itemEmoji}</span>}
-
-      <div style={{ flex: 1 }}>
-        <span
-          style={{
-            fontSize: 16,
-            fontWeight: 600,
-            color: colors.text,
-            textDecoration: ti.checked ? "line-through" : "none",
-          }}
+    <div className={`trip-item${open ? " open" : ""}${ti.checked ? " checked" : ""}`}>
+      <div className="line">
+        <Checkbox
+          checked={ti.checked}
+          onChange={() => onToggleChecked(ti.localId)}
+          label={`${ti.checked ? "Uncheck" : "Check"} ${itemName}`}
+        />
+        <button
+          type="button"
+          className="hit"
+          aria-expanded={open}
+          aria-controls={drawerId}
+          onClick={() => onToggleOpen(ti.localId)}
         >
-          {itemName}
-        </span>
-        <p style={{ fontSize: 13, color: colors.textSecondary, marginTop: 2 }}>
-          {ti.quantity} {itemUnit}
-          {isWeightBased ? "" : ti.quantity !== 1 ? "s" : ""}
-          {lastPrice !== undefined && ti.price === undefined && ` · last $${lastPrice.toFixed(2)}/${itemUnit}`}
-        </p>
+          <span className="name">
+            {ti.item?.emoji && <span className="emoji">{ti.item.emoji}</span>}
+            {itemName}
+            {lastPrice !== undefined && ti.price === undefined && (
+              <span className="note">
+                last ${lastPrice.toFixed(2)}/{itemUnit}
+              </span>
+            )}
+          </span>
+          <span className="qty">
+            {isWeightBased ? ti.quantity.toFixed(1) : ti.quantity} {itemUnit}
+            {plural}
+          </span>
+          <span className="total">{lineTotal !== undefined ? `$${lineTotal.toFixed(2)}` : "no price"}</span>
+          <ChevronDown className="chev" aria-hidden />
+        </button>
       </div>
 
-      {tripStatus !== "completed" && (
-        <div onClick={(e) => e.stopPropagation()}>
-          <PriceCell
-            tripItemId={ti.localId}
-            price={ti.price}
-            quantity={ti.quantity}
-            itemUnit={itemUnit}
-            isWeightBased={isWeightBased}
-            lineTotal={lineTotal}
-            editingPriceId={editingPriceId}
-            editingPriceValue={editingPriceValue}
-            onEditStart={onEditPriceStart}
-            onEditChange={onEditPriceChange}
-            onSave={onPriceSave}
-          />
-        </div>
-      )}
-
-      {tripStatus === "completed" && lineTotal !== undefined && (
-        <div style={{ textAlign: "right" }}>
-          <span
-            style={{
-              fontSize: 16,
-              fontWeight: 700,
-              color: colors.accent,
-            }}
-          >
-            ${lineTotal.toFixed(2)}
-          </span>
-          {ti.price !== undefined && (isWeightBased || ti.quantity > 1) && (
-            <p
-              style={{
-                fontSize: 12,
-                color: colors.textSecondary,
-                marginTop: 1,
-              }}
-            >
-              {isWeightBased ? ti.quantity.toFixed(1) : ti.quantity} x ${ti.price.toFixed(2)}/{itemUnit}
-            </p>
-          )}
-        </div>
-      )}
-
-      {ti.item && (
-        <IconButton
-          icon={Pencil}
-          label={`Edit ${itemName}`}
-          size={18}
-          className="trip-item-edit-button"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (ti.item) onEditItem(ti.item);
-          }}
+      {open && (
+        <ItemDrawer
+          id={drawerId}
+          tripItem={ti}
+          tripStatus={tripStatus}
+          onPriceSave={onPriceSave}
+          onQuantityChange={onQuantityChange}
+          onEditItem={onEditItem}
+          onClose={() => onToggleOpen(ti.localId)}
+          onRemove={onRemove}
         />
       )}
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// PriceCell
-// ---------------------------------------------------------------------------
+type ItemDrawerProps = Pick<
+  TripItemCardProps,
+  "tripItem" | "tripStatus" | "onPriceSave" | "onQuantityChange" | "onEditItem" | "onRemove"
+> & { id: string; onClose: () => void };
 
-interface PriceCellProps {
-  tripItemId: string;
-  price?: number;
-  quantity: number;
-  itemUnit: string;
-  isWeightBased: boolean;
-  lineTotal?: number;
-  editingPriceId: string | null;
-  editingPriceValue: string;
-  onEditStart: (localId: string, currentPrice?: number) => void;
-  onEditChange: (value: string) => void;
-  onSave: (localId: string) => void;
-}
-
-function PriceCell({
-  tripItemId,
-  price,
-  quantity,
-  itemUnit,
-  isWeightBased,
-  lineTotal,
-  editingPriceId,
-  editingPriceValue,
-  onEditStart,
-  onEditChange,
-  onSave,
-}: Readonly<PriceCellProps>) {
-  const { colors } = useTheme();
-
-  if (editingPriceId === tripItemId) {
-    return (
-      <div style={{ textAlign: "right" }}>
-        <input
-          value={editingPriceValue}
-          onChange={(e) => onEditChange(e.target.value)}
-          onBlur={() => onSave(tripItemId)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !isImeComposing(e)) onSave(tripItemId);
-          }}
-          inputMode="decimal"
-          autoFocus
-          placeholder={`per ${itemUnit}`}
-          style={{
-            background: colors.background,
-            borderRadius: 8,
-            padding: "6px 10px",
-            fontSize: 16,
-            fontWeight: 700,
-            color: colors.accent,
-            width: 80,
-            textAlign: "right",
-            border: `1px solid ${colors.accent}`,
-            outline: "none",
-          }}
-        />
-      </div>
-    );
-  }
+function ItemDrawer({
+  id,
+  tripItem: ti,
+  tripStatus,
+  onPriceSave,
+  onQuantityChange,
+  onEditItem,
+  onClose,
+  onRemove,
+}: Readonly<ItemDrawerProps>) {
+  const itemName = ti.item?.name ?? "Unknown";
+  const itemUnit = ti.item?.unit ?? "each";
+  const isWeightBased = ti.item?.pricingType === "weight";
+  const item = ti.item;
 
   return (
-    <div style={{ textAlign: "right" }}>
-      <button type="button" onClick={() => onEditStart(tripItemId, price)}>
-        {price !== undefined ? (
-          <div style={{ textAlign: "right" }}>
-            <span
-              style={{
-                fontSize: 16,
-                fontWeight: 700,
-                color: colors.accent,
-              }}
-            >
-              ${price.toFixed(2)}
-              <span
-                style={{
-                  fontSize: 12,
-                  fontWeight: 400,
-                  color: colors.textSecondary,
-                }}
-              >
-                /{itemUnit}
-              </span>
-            </span>
-            {lineTotal !== undefined && (isWeightBased || quantity > 1) && (
-              <p
-                style={{
-                  fontSize: 12,
-                  color: colors.textSecondary,
-                  marginTop: 1,
-                }}
-              >
-                {isWeightBased ? quantity.toFixed(1) : quantity} x ${price.toFixed(2)} = ${lineTotal.toFixed(2)}
-              </p>
-            )}
-          </div>
-        ) : (
-          <span
-            style={{
-              display: "inline-block",
-              background: `${colors.accent}18`,
-              padding: "6px 12px",
-              borderRadius: 8,
-              fontSize: 13,
-              fontWeight: 600,
-              color: colors.accent,
-            }}
-          >
-            + Price
-          </span>
+    <div className="trip-drawer" id={id}>
+      <div className="fields">
+        <div className="field">
+          <span className="ui-label">{isWeightBased ? `Weight (${itemUnit})` : `Quantity (${itemUnit})`}</span>
+          <QuantityControl
+            value={ti.quantity}
+            onChange={(value) => onQuantityChange(ti.localId, value)}
+            step={isWeightBased ? 0.1 : 1}
+            min={isWeightBased ? 0.1 : 1}
+            formatValue={(value) => (isWeightBased ? value.toFixed(1) : String(value))}
+            label={itemName}
+          />
+        </div>
+        <div className="field price-field">
+          <span className="ui-label">Price per {itemUnit}</span>
+          {tripStatus === "completed" ? (
+            <span className="price-read">{ti.price !== undefined ? `$${ti.price.toFixed(2)}` : "none"}</span>
+          ) : (
+            <PriceInput
+              key={ti.price ?? "none"}
+              price={ti.price}
+              name={itemName}
+              onSave={(text) => onPriceSave(ti.localId, text)}
+            />
+          )}
+        </div>
+      </div>
+      <div className="actions">
+        {item && (
+          <Button variant="outline" icon={Pencil} onClick={() => onEditItem(item)}>
+            Edit details
+          </Button>
         )}
-      </button>
+        <Button variant="secondary" onClick={onClose}>
+          Done
+        </Button>
+      </div>
+      <HoldToRemove name={itemName} onRemove={() => onRemove(ti.localId, itemName)} />
     </div>
+  );
+}
+
+interface PriceInputProps {
+  price?: number;
+  name: string;
+  onSave: (text: string) => boolean;
+}
+
+function PriceInput({ price, name, onSave }: Readonly<PriceInputProps>) {
+  const initial = price !== undefined ? price.toString() : "";
+  const [text, setText] = useState(initial);
+  const [invalid, setInvalid] = useState(false);
+
+  const save = () => {
+    if (text.trim() === initial) return;
+    const saved = onSave(text);
+    setInvalid(!saved);
+    if (!saved) setText(initial);
+  };
+
+  return (
+    <Input
+      value={text}
+      invalid={invalid}
+      inputMode="decimal"
+      placeholder="0.00"
+      aria-label={`Price of ${name}`}
+      onChange={(event) => {
+        setText(event.target.value);
+        setInvalid(false);
+      }}
+      onBlur={save}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && !isImeComposing(event)) event.currentTarget.blur();
+      }}
+    />
   );
 }

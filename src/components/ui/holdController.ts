@@ -31,7 +31,9 @@ export type HoldController = {
   press: (pointerId: number) => void;
   move: (pointerId: number, inside: boolean) => void;
   release: (pointerId: number) => void;
-  activate: () => void;
+  cancel: (pointerId: number) => void;
+  interrupt: () => void;
+  activate: (options?: { repeat?: boolean }) => void;
   blur: () => void;
   destroy: () => void;
 };
@@ -53,11 +55,7 @@ export function createHoldController(deps: HoldDeps): HoldController {
     deps.onChange(state);
   };
 
-  const clearTimers = () => {
-    deps.clearTimer(armTimer);
-    deps.clearTimer(hintTimer);
-    deps.clearTimer(resetTimer);
-  };
+  const clearTimers = () => [armTimer, hintTimer, resetTimer].forEach(deps.clearTimer);
 
   const stopFrame = () => {
     deps.cancelFrame(frame);
@@ -96,7 +94,11 @@ export function createHoldController(deps: HoldDeps): HoldController {
 
   return {
     press(pointerId) {
-      if (pointer !== null || destroyed) return;
+      if (destroyed) return;
+      if (pointer !== null) {
+        if (pointer !== pointerId) cancelHold("");
+        return;
+      }
       clearTimers();
       pointer = pointerId;
       startedAt = deps.now();
@@ -107,12 +109,17 @@ export function createHoldController(deps: HoldDeps): HoldController {
       if (pointer === pointerId && !inside) cancelHold("");
     },
     release(pointerId) {
-      if (pointer !== pointerId) return;
-      const short = deps.now() - startedAt < SHORT_PRESS_MS;
-      cancelHold(short ? SHORT_HINT : "");
+      if (pointer === pointerId) cancelHold(deps.now() - startedAt < SHORT_PRESS_MS ? SHORT_HINT : "");
     },
-    activate() {
-      if (destroyed) return;
+    cancel(pointerId) {
+      if (pointer === pointerId) cancelHold("");
+    },
+    interrupt() {
+      if (pointer !== null) cancelHold("");
+      disarm();
+    },
+    activate(options) {
+      if (destroyed || options?.repeat) return;
       if (!state.armed) {
         emit({ armed: true, hint: ARMED_HINT });
         armTimer = deps.setTimer(disarm, ARM_MS);
@@ -127,7 +134,6 @@ export function createHoldController(deps: HoldDeps): HoldController {
       destroyed = true;
       stopFrame();
       clearTimers();
-      pointer = null;
     },
   };
 }

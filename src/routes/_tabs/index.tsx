@@ -1,27 +1,70 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Plus, ShoppingBasket, Pencil, CheckCircle2 } from "lucide-react";
+import { ChevronDown, Plus, ShoppingBasket } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
-import { useTheme } from "@/context/ThemeContext";
-import { useGroceryStore } from "@/stores/groceryStore";
+import { useGroceryStore, type Trip } from "@/stores/groceryStore";
 import { STATUS_CONFIG } from "@/constants/TripStatus";
-import { EmptyState } from "@/components/EmptyState";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { FormField } from "@/components/FormField";
-import { Button, Input } from "@/components/ui";
+import { Button, HoldToRemove, Input, TitleBar, UndoRow, useUndoableRemove } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
+import { formatTripDate } from "@/lib/tripDate";
+import "@/components/trip/trip.css";
 
 export const Route = createFileRoute("/_tabs/")({
   component: TripsScreen,
 });
 
-const STATUS_ICONS: Record<string, React.FC<{ size: number; color: string }>> = {
-  pencil: Pencil,
-  "check-circle": CheckCircle2,
+type TripRowProps = {
+  trip: Trip;
+  itemCount: number;
+  total: number;
+  open: boolean;
+  onOpenTrip: () => void;
+  onToggle: () => void;
+  onRemove: () => void;
 };
 
+function TripRow({ trip, itemCount, total, open, onOpenTrip, onToggle, onRemove }: Readonly<TripRowProps>) {
+  const status = STATUS_CONFIG[trip.status] ?? STATUS_CONFIG.planning;
+  const drawerId = `trip-row-${trip.localId}`;
+  return (
+    <li className={`ch trip-row${open ? " open" : ""}`}>
+      <div className="head">
+        <button type="button" className="open" onClick={onOpenTrip}>
+          <span className="name">{trip.name}</span>
+          <span className="meta">
+            <span>
+              {formatTripDate(trip.createdAt)} ·{" "}
+              <span className={`state${trip.status === "completed" ? " done" : ""}`}>{status.label}</span>
+            </span>
+            <span>
+              {itemCount} {itemCount === 1 ? "item" : "items"}
+              {total > 0 && <b> · ${total.toFixed(2)}</b>}
+            </span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="toggle"
+          aria-expanded={open}
+          aria-controls={drawerId}
+          aria-label={`More options for ${trip.name}`}
+          onClick={onToggle}
+        >
+          <ChevronDown className="chev" size={20} aria-hidden />
+        </button>
+      </div>
+      {open && (
+        <div className="drawer" id={drawerId}>
+          <HoldToRemove name={trip.name} onRemove={onRemove} />
+        </div>
+      )}
+    </li>
+  );
+}
+
 function TripsScreen() {
-  const { colors } = useTheme();
   const { trips, createTrip, deleteTrip, getTripItems } = useGroceryStore(
     useShallow((s) => ({
       trips: s.trips,
@@ -32,10 +75,13 @@ function TripsScreen() {
     })),
   );
   const navigate = useNavigate();
+  const undo = useUndoableRemove<string>(deleteTrip);
   const [showModal, setShowModal] = useState(false);
   const [newTripName, setNewTripName] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const sortedTrips = [...trips].sort((a, b) => b.createdAt - a.createdAt);
+  const visibleCount = sortedTrips.filter((trip) => !undo.isPending(trip.localId)).length;
 
   const handleCreateTrip = () => {
     const name = newTripName.trim();
@@ -46,154 +92,68 @@ function TripsScreen() {
     void navigate({ to: "/trip/$id", params: { id: trip.localId } });
   };
 
-  const handleDeleteTrip = (localId: string, name: string) => {
-    if (window.confirm(`Are you sure you want to delete "${name}"?`)) {
-      deleteTrip(localId);
-    }
-  };
-
-  const formatDate = (timestamp: number) => {
-    const d = new Date(timestamp);
-    return d.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
-
   return (
     <div className="screen">
-      <div className="scroll-area" style={{ padding: 16, paddingBottom: 100 }}>
+      <div className="scroll-area trip-page">
+        <TitleBar
+          title="Trips"
+          meta={
+            <Button size="sm" icon={Plus} onClick={() => setShowModal(true)}>
+              New trip
+            </Button>
+          }
+        />
+
         {sortedTrips.length === 0 ? (
-          <EmptyState
-            icon={ShoppingBasket}
-            title="No Trips Yet"
-            subtitle="Create your first grocery trip to get started."
-            iconSize={80}
-          />
-        ) : (
-          <div className="trips-grid">
-            {sortedTrips.map((trip) => {
-              const items = getTripItems(trip.localId);
-              const status = STATUS_CONFIG[trip.status] ?? STATUS_CONFIG.planning;
-              const StatusIcon = STATUS_ICONS[status.icon];
-              const total = items.reduce((sum, ti) => {
-                if (ti.price !== undefined) {
-                  return sum + ti.quantity * ti.price;
-                }
-                return sum;
-              }, 0);
-
-              return (
-                <div
-                  key={trip.localId}
-                  onClick={() => navigate({ to: "/trip/$id", params: { id: trip.localId } })}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    handleDeleteTrip(trip.localId, trip.name);
-                  }}
-                  className="card"
-                  style={{
-                    padding: 16,
-                    marginBottom: 12,
-                    cursor: "pointer",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "flex-start",
-                    }}
-                  >
-                    <div style={{ flex: 1 }}>
-                      <span
-                        style={{
-                          fontSize: 18,
-                          fontWeight: 700,
-                          color: colors.text,
-                        }}
-                      >
-                        {trip.name}
-                      </span>
-                      <p
-                        style={{
-                          fontSize: 14,
-                          color: colors.textSecondary,
-                          marginTop: 4,
-                        }}
-                      >
-                        {formatDate(trip.createdAt)}
-                      </p>
-                    </div>
-
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4,
-                        background: `${status.color}18`,
-                        padding: "5px 10px",
-                        borderRadius: 20,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        color: status.color,
-                      }}
-                    >
-                      {StatusIcon && <StatusIcon size={14} color={status.color} />}
-                      {status.label}
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      marginTop: 12,
-                      paddingTop: 12,
-                      borderTop: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    <span style={{ fontSize: 14, color: colors.textTertiary }}>
-                      {items.length} {items.length === 1 ? "item" : "items"}
-                    </span>
-                    {total > 0 && (
-                      <span
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 700,
-                          color: colors.accent,
-                        }}
-                      >
-                        ${total.toFixed(2)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+          <div className="trip-empty">
+            <ShoppingBasket size={72} aria-hidden />
+            <h2>No Trips Yet</h2>
+            <p>Create your first grocery trip to get started.</p>
           </div>
+        ) : (
+          <>
+            <p className="ui-label" style={{ margin: "0 0 10px" }}>
+              {visibleCount} {visibleCount === 1 ? "trip" : "trips"}
+            </p>
+            <ul className="trip-list" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {sortedTrips.map((trip) => {
+                if (undo.isPending(trip.localId)) {
+                  return (
+                    <li key={trip.localId} className="trip-undo">
+                      <UndoRow label={trip.name} onUndo={() => undo.undo(trip.localId)} />
+                    </li>
+                  );
+                }
+                const items = getTripItems(trip.localId);
+                const total = items.reduce(
+                  (sum, ti) => (ti.price !== undefined ? sum + ti.quantity * ti.price : sum),
+                  0,
+                );
+                return (
+                  <TripRow
+                    key={trip.localId}
+                    trip={trip}
+                    itemCount={items.length}
+                    total={total}
+                    open={openId === trip.localId}
+                    onOpenTrip={() => void navigate({ to: "/trip/$id", params: { id: trip.localId } })}
+                    onToggle={() => setOpenId(openId === trip.localId ? null : trip.localId)}
+                    onRemove={() => {
+                      setOpenId(null);
+                      undo.remove(trip.localId, trip.name);
+                    }}
+                  />
+                );
+              })}
+            </ul>
+          </>
         )}
       </div>
 
-      {/* FAB */}
-      <button type="button" className="fab" aria-label="New trip" onClick={() => setShowModal(true)}>
-        <Plus size={28} color={colors.iconOnAccent} />
-      </button>
-
-      {/* Create Trip Modal */}
       <BottomSheetModal visible={showModal} onDismiss={() => setShowModal(false)} position="center">
-        <span
-          style={{
-            fontSize: 20,
-            fontWeight: 700,
-            color: colors.text,
-            display: "block",
-            marginBottom: 16,
-          }}
-        >
+        <h2 className="ui-label" style={{ margin: "0 0 16px", fontSize: 16, color: "var(--ink)" }}>
           New Grocery Trip
-        </span>
+        </h2>
         <FormField label="Trip Name" required>
           <Input
             value={newTripName}
@@ -205,14 +165,7 @@ function TripsScreen() {
             }}
           />
         </FormField>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            marginTop: 20,
-            gap: 12,
-          }}
-        >
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 20, gap: 12 }}>
           <Button
             variant="ghost"
             onClick={() => {

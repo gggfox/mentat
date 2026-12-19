@@ -103,9 +103,8 @@ describe("HoldToRemove controller", () => {
     expect(confirms).toBe(1);
   });
 
-  it("ignores another pointer", () => {
+  it("ignores the release of a pointer that did not start the hold", () => {
     controller.press(1);
-    controller.press(2);
     advance(300);
     controller.release(2);
     advance(HOLD_MS);
@@ -145,5 +144,57 @@ describe("HoldToRemove controller", () => {
     controller.destroy();
     advance(ARM_MS * 2);
     expect(confirms).toBe(0);
+  });
+});
+
+describe("HoldToRemove controller: touch and system interruptions", () => {
+  it("cancels with no hint when the browser takes the pointer (scroll)", () => {
+    controller.press(1);
+    advance(200);
+    controller.cancel(1);
+    expect(last.holding).toBe(false);
+    expect(last.progress).toBe(0);
+    expect(last.hint).toBe("");
+    advance(HOLD_MS * 2);
+    expect(confirms).toBe(0);
+  });
+
+  it("cancels the hold when a second finger touches", () => {
+    controller.press(1);
+    advance(300);
+    controller.press(2);
+    expect(last.holding).toBe(false);
+    advance(HOLD_MS * 2);
+    expect(confirms).toBe(0);
+    controller.release(1);
+    expect(last.hint).toBe("");
+  });
+
+  it("cancels when the page hides during a hold", () => {
+    controller.press(1);
+    advance(600);
+    controller.interrupt();
+    advance(HOLD_MS * 2);
+    expect(confirms).toBe(0);
+    expect(last.progress).toBe(0);
+  });
+
+  it("disarms when the page hides after the first activation", () => {
+    controller.activate();
+    controller.interrupt();
+    expect(last.armed).toBe(false);
+    controller.activate();
+    expect(confirms).toBe(0);
+  });
+
+  it("ignores activations that come from key repeat", () => {
+    controller.activate({ repeat: true });
+    controller.activate({ repeat: true });
+    controller.activate();
+    controller.activate({ repeat: true });
+    controller.activate({ repeat: true });
+    expect(confirms).toBe(0);
+    controller.activate();
+    expect(confirms).toBe(1);
   });
 });

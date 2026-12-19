@@ -84,7 +84,6 @@
         "!src/components/library/FactProposals.tsx",
         "!src/components/library/format.ts",
         "!src/context/WeightContext.tsx",
-        "!src/routes/_tabs/index.tsx",
         "!src/routes/_tabs/review.tsx",
         "!src/routes/_tabs/weight.tsx",
         "!src/stores/groceryStore.ts",
@@ -122,14 +121,11 @@
         "src/components/review/CardView.tsx",
         "src/components/review/MultipleChoiceBody.tsx",
         "src/components/trip/AddItemModal.tsx",
-        "src/components/trip/TripItemCard.tsx",
         "src/context/WeightContext.tsx",
         "src/hooks/useGrocerySync.ts",
         "src/hooks/useTripDetail.ts",
-        "src/routes/_tabs/index.tsx",
         "src/routes/_tabs/profile.tsx",
         "src/routes/_tabs/weight.tsx",
-        "src/routes/trip/$id.tsx",
         "src/stores/groceryStore.ts",
         "src/stores/habitStore.ts",
         "vite.config.ts"
@@ -177,8 +173,6 @@
         "src/components/library/UsagePanel.tsx",
         "src/components/review/AddFactForm.tsx",
         "src/components/review/MultipleChoiceBody.tsx",
-        "src/components/trip/TripItemCard.tsx",
-        "src/routes/_tabs/index.tsx",
         "src/routes/_tabs/weight.tsx"
       ],
       "linter": {

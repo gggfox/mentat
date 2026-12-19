@@ -60,6 +60,21 @@ export function HoldToRemove({ name, onRemove, children = "Hold to remove", clas
     };
   }, []);
 
+  useEffect(() => {
+    const interrupt = () => controller.current?.interrupt();
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") interrupt();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", interrupt);
+    window.addEventListener("blur", interrupt);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", interrupt);
+      window.removeEventListener("blur", interrupt);
+    };
+  }, []);
+
   const label = (
     <>
       <XIcon />
@@ -77,12 +92,20 @@ export function HoldToRemove({ name, onRemove, children = "Hold to remove", clas
         aria-label={`Remove ${name}. Hold for ${HOLD_MS / 1000} seconds. With a keyboard or screen reader, activate once, then activate again to confirm.`}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
-          event.currentTarget.setPointerCapture?.(event.pointerId);
+          try {
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+          } catch {
+            controller.current?.press(event.pointerId);
+            return;
+          }
           controller.current?.press(event.pointerId);
         }}
         onPointerMove={(event) => controller.current?.move(event.pointerId, isInside(event))}
         onPointerUp={(event) => controller.current?.release(event.pointerId)}
-        onPointerCancel={(event) => controller.current?.release(event.pointerId)}
+        onPointerCancel={(event) => controller.current?.cancel(event.pointerId)}
+        onKeyDown={(event) => {
+          if (event.repeat) event.preventDefault();
+        }}
         onClick={(event) => {
           if (event.detail === 0) controller.current?.activate();
         }}

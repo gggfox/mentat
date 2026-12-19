@@ -1,3 +1,4 @@
+import "./trip.css";
 import { useState, useMemo } from "react";
 import { Search, X, PlusCircle, ArrowLeft } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
@@ -126,24 +127,14 @@ export function AddItemModal({
           {/* Create new */}
           <button
             type="button"
+            className="trip-pick create"
             onClick={() => {
               setShowNewItemForm(true);
               setNewItemName(searchQuery);
             }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              width: "100%",
-              padding: 14,
-              background: `${colors.accent}10`,
-              borderRadius: 10,
-              border: `1px dashed ${colors.accent}30`,
-              marginBottom: 16,
-              gap: 10,
-            }}
           >
-            <PlusCircle size={22} color={colors.accent} />
-            <span style={{ fontSize: 15, fontWeight: 600, color: colors.accent }}>
+            <PlusCircle size={22} aria-hidden />
+            <span className="body">
               Create New Item
               {searchQuery.trim() ? `: "${searchQuery.trim()}"` : ""}
             </span>
@@ -153,55 +144,16 @@ export function AddItemModal({
           {searchResults.map((item) => {
             const lastPr = getLastPrice(item.localId);
             return (
-              <button
-                type="button"
-                key={item.localId}
-                onClick={() => handleAddExisting(item)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  width: "100%",
-                  padding: 14,
-                  background: colors.card,
-                  borderRadius: 10,
-                  marginBottom: 8,
-                  border: `1px solid ${colors.border}`,
-                  textAlign: "left",
-                }}
-              >
-                {item.emoji && <span style={{ fontSize: 24, marginRight: 12 }}>{item.emoji}</span>}
-                <div style={{ flex: 1 }}>
-                  <span
-                    style={{
-                      fontSize: 16,
-                      fontWeight: 600,
-                      color: colors.text,
-                    }}
-                  >
-                    {item.name}
-                  </span>
-                  <p
-                    style={{
-                      fontSize: 13,
-                      color: colors.textSecondary,
-                      marginTop: 2,
-                    }}
-                  >
+              <button type="button" key={item.localId} className="trip-pick" onClick={() => handleAddExisting(item)}>
+                {item.emoji && <span style={{ fontSize: 24 }}>{item.emoji}</span>}
+                <span className="body">
+                  {item.name}
+                  <span className="sub">
                     {item.category ?? "Uncategorized"} · per {item.unit}
-                  </p>
-                </div>
-                {lastPr !== undefined && (
-                  <span
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: colors.accent,
-                    }}
-                  >
-                    ${lastPr.toFixed(2)}
                   </span>
-                )}
-                <PlusCircle size={24} color={colors.accent} style={{ marginLeft: 8 }} />
+                </span>
+                {lastPr !== undefined && <span className="price">${lastPr.toFixed(2)}</span>}
+                <PlusCircle size={24} aria-hidden />
               </button>
             );
           })}
