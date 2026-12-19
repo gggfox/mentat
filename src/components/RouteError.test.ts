@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import { detailFlag } from "@/lib/errorDetail";
 import { RouteError } from "./RouteError";
 
-function render(showDetail?: boolean): string {
+function render(showDetail = false): string {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   return renderToStaticMarkup(
     createElement(RouteError, {
       error: new Error("secret cause"),
       reset: () => undefined,
-      info: undefined,
+
       showDetail,
     }),
   );
