@@ -1,7 +1,7 @@
 import type React from "react";
 import { useState } from "react";
 import { useMutation } from "convex/react";
-import { GraduationCap, Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "lucide-react";
+import { ExternalLink, GraduationCap, Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "lucide-react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -17,32 +17,61 @@ import { TagEditor } from "./TagEditor";
 
 export type LibraryDocument = FunctionReturnType<typeof api.documents.list>[number];
 
+function documentSite(document: LibraryDocument): string {
+  if (document.kind === DocumentKind.Pdf) return "PDF";
+  if (document.kind === DocumentKind.Written) return "Note";
+  return siteName(document.url);
+}
+
 type DocumentRowProps = {
   document: LibraryDocument;
+  selected: boolean;
   highlighted: boolean;
+  onSelect: () => void;
+  children?: React.ReactNode;
+  ref?: React.Ref<HTMLDivElement>;
+};
+
+/** One Document in the Library list. Select it to open its details. */
+export function DocumentRow({ document, selected, highlighted, onSelect, children, ref }: Readonly<DocumentRowProps>) {
+  const title = document.title ?? document.url;
+  const site = documentSite(document);
+  return (
+    <div ref={ref} className={cx("library-row", selected && "selected", highlighted && "highlight")}>
+      <button type="button" className="library-row-hit" aria-pressed={selected} onClick={onSelect}>
+        <span className="library-row-title">{title}</span>
+        <span className="library-row-meta">
+          <StatusBadge status={document.status} progress={document.progress} mediaJob={document.mediaJob} />
+          {document.tags[0] && <b>{document.tags[0].name}</b>}
+          <span>{document.platform ? BLOCKED_PLATFORM_LABEL[document.platform] : site}</span>
+          <span>{formatDate(document._creationTime)}</span>
+        </span>
+      </button>
+      {children}
+    </div>
+  );
+}
+
+type DocumentDetailProps = {
+  document: LibraryDocument;
   allTags: readonly string[];
   onSelectTag: (tagId: Id<"tags">) => void;
   onRetry: () => void;
   onDelete: () => void;
   onEditNote: () => void;
-  ref?: React.Ref<HTMLDivElement>;
 };
 
-/** One Document in the Library list. */
-export function DocumentRow({
+export function DocumentDetail({
   document,
-  highlighted,
   allTags,
   onSelectTag,
   onRetry,
   onDelete,
   onEditNote,
-  ref,
-}: Readonly<DocumentRowProps>) {
+}: Readonly<DocumentDetailProps>) {
   const title = document.title ?? document.url;
-  const isPdf = document.kind === DocumentKind.Pdf;
   const isWritten = document.kind === DocumentKind.Written;
-  const site = isPdf ? "PDF" : isWritten ? "Note" : siteName(document.url);
+  const hasLink = document.kind !== DocumentKind.Pdf && !isWritten;
   const suggestTags = useMutation(api.documents.suggestTags);
   const refresh = useMutation(api.documents.refresh);
   const [editing, setEditing] = useState(false);
@@ -65,119 +94,89 @@ export function DocumentRow({
   };
 
   return (
-    <div ref={ref} className={cx("library-row", highlighted && "highlight")}>
-      <div className="library-row-icon" aria-hidden>
-        {site.charAt(0)}
-      </div>
-
-      <div className="library-row-body">
-        {isWritten ? (
-          <button
-            type="button"
-            className="library-row-title library-row-title-button"
-            title={`Edit ${title}`}
-            onClick={onEditNote}
-          >
-            {title}
-          </button>
-        ) : isPdf ? (
-          <span className="library-row-title" title={title}>
-            {title}
-          </span>
-        ) : (
-          <a className="library-row-title" href={document.url} target="_blank" rel="noreferrer noopener" title={title}>
-            {title}
+    <div className="library-detail">
+      <h2 className="library-detail-title">{title}</h2>
+      <div className="library-detail-actions">
+        {hasLink && (
+          <a className="library-open" href={document.url} target="_blank" rel="noreferrer noopener">
+            <ExternalLink size={16} aria-hidden /> Open
           </a>
         )}
-        <div className="library-row-meta">
-          <StatusBadge status={document.status} progress={document.progress} mediaJob={document.mediaJob} />
-          <span>{document.platform ? BLOCKED_PLATFORM_LABEL[document.platform] : site}</span>
-          <span aria-hidden>·</span>
-          <span>{formatDate(document._creationTime)}</span>
-        </div>
-        {document.note && <p className="library-row-note">{document.note}</p>}
-        {document.diagramUrl && <DiagramCode diagramUrl={document.diagramUrl} />}
-        {editing ? (
-          <TagEditor
-            documentId={document._id}
-            tags={document.tags.map((tag) => tag.name)}
-            allTags={allTags}
-            onClose={() => setEditing(false)}
-          />
-        ) : (
-          <div className="library-row-tags">
-            {document.tags.map((tag) => (
-              <button
-                key={tag._id}
-                type="button"
-                className="library-tag"
-                title={`Show the Documents with ${tag.name}`}
-                onClick={() => onSelectTag(tag._id)}
-              >
-                {tag.name}
-              </button>
-            ))}
-            {document.tags.length > 0 && (
-              <IconButton
-                icon={Pencil}
-                label={`Edit the Tags of ${title}`}
-                size={13}
-                onClick={() => setEditing(true)}
-              />
-            )}
-            {document.status !== DocumentStatus.Failed && (
-              <IconButton
-                icon={Sparkles}
-                label={`Ask the LLM for the Tags of ${title}`}
-                size={13}
-                tone="accent"
-                onClick={handleSuggest}
-              />
-            )}
-            {document.status === DocumentStatus.Ready && document.kind === DocumentKind.WebPage && (
-              <IconButton
-                icon={RotateCw}
-                label={`Get ${title} again and update its Chunks if the text changed`}
-                size={13}
-                tone="accent"
-                onClick={handleRefresh}
-              />
-            )}
-            {document.status === DocumentStatus.Ready && (
-              <IconButton
-                icon={GraduationCap}
-                label={showProposals ? `Hide the Fact proposals of ${title}` : `Make Facts from ${title}`}
-                size={13}
-                tone="accent"
-                onClick={() => setShowProposals(!showProposals)}
-              />
-            )}
-          </div>
+        {isWritten && (
+          <Button variant="outline" size="sm" icon={Pencil} onClick={onEditNote}>
+            Edit note
+          </Button>
         )}
-        {showProposals && <FactProposals documentId={document._id} />}
-        {document.status === DocumentStatus.Pending && document.mediaJob?.error && (
-          <p className="library-row-note" role="status">
-            The worker failed: {document.mediaJob.error} The Library uses the note and the preview.
-          </p>
-        )}
-        {document.status === DocumentStatus.Failed && (
-          <div className="library-row-error">
-            <span style={{ flex: 1 }}>{document.error ?? "The extraction failed."}</span>
-            <Button variant="link" size="sm" icon={RotateCw} onClick={onRetry}>
-              Retry
-            </Button>
-          </div>
-        )}
+        <IconButton icon={Trash2} label={`Delete ${title}`} tone="danger" size={17} onClick={onDelete} />
       </div>
-
-      <IconButton
-        icon={Trash2}
-        label={`Delete ${title}`}
-        tone="danger"
-        size={17}
-        className="library-row-delete"
-        onClick={onDelete}
-      />
+      {document.note && <p className="library-row-note">{document.note}</p>}
+      {document.diagramUrl && <DiagramCode diagramUrl={document.diagramUrl} />}
+      {editing ? (
+        <TagEditor
+          documentId={document._id}
+          tags={document.tags.map((tag) => tag.name)}
+          allTags={allTags}
+          onClose={() => setEditing(false)}
+        />
+      ) : (
+        <div className="library-row-tags">
+          {document.tags.map((tag) => (
+            <button
+              key={tag._id}
+              type="button"
+              className="library-tag"
+              title={`Show the Documents with ${tag.name}`}
+              onClick={() => onSelectTag(tag._id)}
+            >
+              {tag.name}
+            </button>
+          ))}
+          {document.tags.length > 0 && (
+            <IconButton icon={Pencil} label={`Edit the Tags of ${title}`} size={14} onClick={() => setEditing(true)} />
+          )}
+          {document.status !== DocumentStatus.Failed && (
+            <IconButton
+              icon={Sparkles}
+              label={`Ask the LLM for the Tags of ${title}`}
+              size={14}
+              tone="accent"
+              onClick={handleSuggest}
+            />
+          )}
+          {document.status === DocumentStatus.Ready && document.kind === DocumentKind.WebPage && (
+            <IconButton
+              icon={RotateCw}
+              label={`Get ${title} again and update its Chunks if the text changed`}
+              size={14}
+              tone="accent"
+              onClick={handleRefresh}
+            />
+          )}
+          {document.status === DocumentStatus.Ready && (
+            <IconButton
+              icon={GraduationCap}
+              label={showProposals ? `Hide the Fact proposals of ${title}` : `Make Facts from ${title}`}
+              size={14}
+              tone="accent"
+              onClick={() => setShowProposals(!showProposals)}
+            />
+          )}
+        </div>
+      )}
+      {showProposals && <FactProposals documentId={document._id} />}
+      {document.status === DocumentStatus.Pending && document.mediaJob?.error && (
+        <p className="library-row-note" role="status">
+          The worker failed: {document.mediaJob.error} The Library uses the note and the preview.
+        </p>
+      )}
+      {document.status === DocumentStatus.Failed && (
+        <div className="library-row-error">
+          <span className="library-row-error-text">{document.error ?? "The extraction failed."}</span>
+          <Button variant="link" size="sm" icon={RotateCw} onClick={onRetry}>
+            Retry
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

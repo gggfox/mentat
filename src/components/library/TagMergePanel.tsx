@@ -34,7 +34,7 @@ export function TagMergePanel({ tags }: Readonly<{ tags: readonly TagSummary[] }
   };
 
   return (
-    <details className="library-usage library-tag-merge">
+    <details className="ch library-usage library-tag-merge">
       <summary>
         <span>Tags</span>
         <span className="library-usage-total">{tags.length}</span>
