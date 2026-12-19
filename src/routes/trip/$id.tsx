@@ -70,7 +70,7 @@ function TripDetailScreen() {
         <div className={`scroll-area trip-page${completed ? "" : " has-bar"}`}>
           <div className="trip-head">
             <IconButton icon={ArrowLeft} label="Back to trips" size={24} tone="strong" onClick={goBack} />
-            <TitleBar title={trip.name} meta={formatTripDate(trip.createdAt)} />
+            <TitleBar title={trip.name} />
           </div>
 
           <div className="trip-toolbar">
@@ -83,6 +83,7 @@ function TripDetailScreen() {
             >
               Completed
             </Button>
+            <span className="date">{formatTripDate(trip.createdAt)}</span>
           </div>
 
           <div className="ch ui-panel" style={{ marginBottom: 12 }}>

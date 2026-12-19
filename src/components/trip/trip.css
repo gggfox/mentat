@@ -437,9 +437,19 @@
   border-top: 2px solid var(--edge);
 }
 
+.trip-bar {
+  display: flex;
+  justify-content: center;
+}
+
 .trip-bar > * {
+  flex: 1;
   max-width: 728px;
-  margin: 0 auto;
+}
+
+.trip-toolbar .date {
+  font: 600 14px / 1.2 var(--font-text);
+  color: var(--mute);
 }
 
 /* Pick and create rows in the add item sheet */
