@@ -75,7 +75,6 @@
   "src/hooks/useRole.ts": 1,
   "src/lib/editorMarkdown.ts": 3,
   "src/lib/review.ts": 9,
-  "src/routes/_tabs.tsx": 1,
   "src/routes/_tabs/index.tsx": 2,
   "src/routes/_tabs/weight.tsx": 5,
   "src/stores/habitStore.ts": 4,
