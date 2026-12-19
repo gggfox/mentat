@@ -239,6 +239,16 @@ describe("an ambiguous name", () => {
     expect(await snapshot(t)).toEqual(before);
   });
 
+  it("does not stop add_trip_item when the Item name is only similar", async () => {
+    const { t, call } = await setup();
+    await insertTrip(t, USER, "Costco");
+    await insertItem(t, USER, "Oat milk");
+    expect(await call(addSchema, "add_trip_item", { trip: "Costco", item: "Milk" })).toMatchObject({
+      newItem: true,
+      item: { name: "Milk" },
+    });
+  });
+
   it("returns the Items with the same name when it adds one, with a limit on the candidates", async () => {
     const { t, call } = await setup();
     await insertTrip(t, USER, "Costco");

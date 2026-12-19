@@ -59,7 +59,7 @@ const createTrip = defineTool({
 
 const addTripItem = defineTool({
   name: "add_trip_item",
-  description: `Adds one Item to an open Trip. It uses the Item of the user with this name, ignoring case, or creates the Item (newItem: true). If the Item is already on the Trip, nothing changes and it returns alreadyOnTrip: true: use update_trip_item to change the quantity. Returns the row and the new Trip total. ${AMBIGUOUS}`,
+  description: `Adds one Item to an open Trip. It uses the Item of the user with this name, ignoring case, or creates the Item (newItem: true). If the Item is already on the Trip, nothing changes and it returns alreadyOnTrip: true: use update_trip_item to change the quantity. An Item name that is only similar creates a new Item, so use get_trip first if you are not sure. Returns the row and the new Trip total. If the Trip name is ambiguous, or more than one Item has this name, the tool changes nothing and returns ambiguous with candidates: ask the user, then use the id.`,
   inputSchema: {
     trip: tripField,
     item: nameField.describe("The Item name, or the itemId of an existing Item."),
