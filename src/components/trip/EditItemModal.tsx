@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 import type { GroceryItem, PricingType } from "@/stores/groceryStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
@@ -22,9 +22,10 @@ interface EditItemModalProps {
     updates: { name: string; emoji?: string; quantity: number; pricingType: PricingType; unit: string },
     tripItemLocalId: string,
   ) => void;
+  onRemove: (tripItemLocalId: string, name: string) => void;
 }
 
-export function EditItemModal({ editing, onDismiss, onSave }: Readonly<EditItemModalProps>) {
+export function EditItemModal({ editing, onDismiss, onSave, onRemove }: Readonly<EditItemModalProps>) {
   const { colors } = useTheme();
 
   const [editName, setEditName] = useState("");
@@ -72,7 +73,16 @@ export function EditItemModal({ editing, onDismiss, onSave }: Readonly<EditItemM
       </div>
 
       <FormField label="Name" required style={{ marginBottom: 16 }}>
-        <Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Item name" autoFocus />
+        <Input
+          value={editName}
+          onChange={(e) => setEditName(e.target.value)}
+          placeholder="Item name"
+          autoFocus
+          aria-describedby="edit-name-note"
+        />
+        <p id="edit-name-note" style={{ fontSize: 13, color: colors.textSecondary, marginTop: 6 }}>
+          A new name changes this item in all trips.
+        </p>
       </FormField>
 
       <FormField label="Emoji" style={{ marginBottom: 16 }}>
@@ -129,6 +139,17 @@ export function EditItemModal({ editing, onDismiss, onSave }: Readonly<EditItemM
           Save
         </Button>
       </div>
+
+      <Button
+        variant="outline"
+        size="lg"
+        fullWidth
+        icon={Trash2}
+        className="trip-remove-button"
+        onClick={() => editing && onRemove(editing.tripItemLocalId, editing.item.name)}
+      >
+        Remove from trip
+      </Button>
     </BottomSheetModal>
   );
 }
