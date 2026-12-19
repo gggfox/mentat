@@ -1,5 +1,7 @@
-import { query, mutation } from "./_generated/server";
+import type { WithoutSystemFields } from "convex/server";
 import { v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
+import { type MutationCtx, mutation, query } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 
 export const getAll = query({
@@ -15,8 +17,8 @@ export const getAll = query({
         const item = await ctx.db.get(ti.itemId);
         return {
           ...ti,
-          tripLocalId: trip?.localId ?? undefined,
-          itemLocalId: item?.localId ?? undefined,
+          tripLocalId: trip?.localId ?? trip?._id,
+          itemLocalId: item?.localId ?? item?._id,
         };
       }),
     );
@@ -49,6 +51,29 @@ export const getByTrip = query({
   },
 });
 
+export async function insertTripItem(
+  ctx: MutationCtx,
+  userId: string,
+  args: Omit<WithoutSystemFields<Doc<"tripItems">>, "userId" | "checked">,
+): Promise<Id<"tripItems">> {
+  const trip = await ctx.db.get(args.tripId);
+  if (trip?.userId !== userId) throw new Error(ErrorMessage.TripNotFound);
+  const item = await ctx.db.get(args.itemId);
+  if (item?.userId !== userId) throw new Error(ErrorMessage.ItemNotFound);
+  if (args.localId) {
+    const existing = await ctx.db
+      .query("tripItems")
+      .withIndex("by_localId", (q) => q.eq("localId", args.localId))
+      .first();
+    if (existing && existing.userId === userId) return existing._id;
+  }
+  return await ctx.db.insert("tripItems", {
+    ...args,
+    checked: false,
+    userId,
+  });
+}
+
 export const add = mutation({
   args: {
     tripId: v.id("trips"),
@@ -59,22 +84,7 @@ export const add = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
-    const trip = await ctx.db.get(args.tripId);
-    if (trip?.userId !== userId) throw new Error(ErrorMessage.TripNotFound);
-    const item = await ctx.db.get(args.itemId);
-    if (item?.userId !== userId) throw new Error(ErrorMessage.ItemNotFound);
-    if (args.localId) {
-      const existing = await ctx.db
-        .query("tripItems")
-        .withIndex("by_localId", (q) => q.eq("localId", args.localId))
-        .first();
-      if (existing && existing.userId === userId) return existing._id;
-    }
-    return await ctx.db.insert("tripItems", {
-      ...args,
-      checked: false,
-      userId,
-    });
+    return await insertTripItem(ctx, userId, args);
   },
 });
 

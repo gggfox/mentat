@@ -1,6 +1,6 @@
 # The MCP server
 
-The MCP server lets Claude search and fill the Library. It runs as a Convex HTTP action at `/mcp`.
+The MCP server lets Claude search and fill the Library, work with Facts, and change a grocery Trip. It runs as a Convex HTTP action at `/mcp`.
 
 ```mermaid
 flowchart LR
@@ -36,6 +36,40 @@ The filter runs after the vector search. With `tags`, the vector search reads th
 
 Each tool reads and writes only the data of the user of the token.
 A `search` costs money, so it records a Usage event, the same as a search in the app.
+
+## Trip tools
+
+With these tools, the owner can talk to Claude during a grocery Trip. The app reads the same rows with a live query, so the phone shows each change.
+
+| Tool | Result | Limit |
+|---|---|---|
+| `list_trips(status?, limit?)` | Trips, the newest first. `status` is `planning` (open) or `completed` | `limit` is 1 to 50, default 20. It reads the newest 500 Trips |
+| `get_trip(trip)` | One Trip with its Items, prices, checked state and total | 500 Items at most |
+| `create_trip(name)` | The new Trip, or the open Trip with the same name and `duplicate: true` | `name` is 200 characters at most |
+| `add_trip_item(trip, item, quantity?, price?, pricingType?, unit?, category?, emoji?)` | The row and the new total. `newItem` is true when it created the Item. `alreadyOnTrip` is true when the Item was on the Trip, and then nothing changes | `quantity` is more than 0 and 9999 at most, default 1. `price` is 0 to 100,000. The tool refuses a Trip that has 500 Items, and a new Item when the user has 2000 Items |
+| `update_trip_item(trip, item, quantity?, price?, checked?)` | The row and the new total | Same limits for `quantity` and `price` |
+| `remove_trip_item(trip, item)` | The removed row and the new total. The Item stays in the list of Items | |
+| `set_trip_status(trip, status)` | The Trip. `completed` completes it and `planning` opens it again | |
+
+`trip` and `item` accept a name or an ID. A name ignores case and extra spaces.
+
+```mermaid
+flowchart TD
+  A[Name] --> B{Same name, ignoring case?}
+  B -- one row --> C[The tool uses this row]
+  B -- more than one row --> D[ambiguous and 10 candidates at most. No change]
+  B -- no row --> E{Tool}
+  E -- add_trip_item, for the Item --> F[Creates the Item]
+  E -- other --> G{Similar name?}
+  G -- yes, also one row only --> D
+  G -- no --> H[Error: not found]
+```
+
+- `price` is the price of one unit, the same as in the app.
+- The fields `pricingType`, `unit`, `category` and `emoji` apply only to a new Item.
+- The Items of a completed Trip do not change. Open the Trip again first.
+- No tool deletes a Trip or an Item. Use the app to delete a Trip.
+- Each new row gets a `localId`. The app uses it to merge rows without a duplicate.
 
 ## Add the server to Claude Code
 
@@ -109,6 +143,7 @@ The access token and the refresh token stop working at once. To connect again, s
 
 1. Write the tool with `defineTool` from `convex/mcpTool.ts`. Give every list or search an explicit limit.
 2. Use only `userId` from the tool context to read or write data.
-3. Add the tool to the list of its feature area, for example `libraryTools` in `convex/library/mcpTools.ts`.
-4. For a new feature area, add its list to `TOOLS` in `convex/mcp.ts`.
-5. Add a test to `convex/mcp.test.ts` that a token of one user cannot read the data of another user.
+3. Throw a `ConvexError` with a text that the user can read. `defineTool` sends only this text to the client, with no stack trace.
+4. Add the tool to the list of its feature area, for example `libraryTools` in `convex/library/mcpTools.ts`.
+5. For a new feature area, add its list to `TOOLS` in `convex/mcp.ts`.
+6. Add a test to `convex/mcp.test.ts`, or to a test file of the feature area such as `convex/tripTools.test.ts`, that a token of one user cannot read the data of another user.

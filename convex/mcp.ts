@@ -5,6 +5,7 @@ import { z } from "zod";
 import { type ActionCtx, httpAction } from "./_generated/server";
 import { type AccessTokenCheck, hashAccessToken } from "./accessTokens";
 import { convexEnv } from "./env";
+import { tripTools } from "./groceries/mcpTools";
 import { libraryTools } from "./library/mcpTools";
 import { factTools } from "./review/mcpTools";
 import type { McpTool, McpToolContext } from "./mcpTool";
@@ -16,7 +17,7 @@ const rpcSchema = z.object({
   params: z.object({ name: z.string().max(64).optional() }).optional(),
 });
 
-const TOOLS: McpTool[] = [...libraryTools, ...factTools];
+const TOOLS: McpTool[] = [...libraryTools, ...factTools, ...tripTools];
 
 /** Makes a new server for each request. Convex keeps no state between requests. */
 function createServer(context: McpToolContext): McpServer {

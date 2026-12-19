@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { ConvexError } from "convex/values";
 import { z } from "zod";
 import type { ActionCtx } from "./_generated/server";
 
@@ -9,6 +10,15 @@ export type McpTool = {
   name: string;
   register: (server: McpServer, context: McpToolContext) => void;
 };
+
+async function withClearError<T>(work: Promise<T>): Promise<T> {
+  try {
+    return await work;
+  } catch (error) {
+    if (error instanceof ConvexError && typeof error.data === "string") throw new Error(error.data);
+    throw error;
+  }
+}
 
 /** An error that the tool throws goes to the client as a tool error. */
 export function defineTool<Shape extends z.ZodRawShape>(tool: {
@@ -30,7 +40,7 @@ export function defineTool<Shape extends z.ZodRawShape>(tool: {
           content: [
             {
               type: "text",
-              text: JSON.stringify(await tool.run(schema.parse(args), context)),
+              text: JSON.stringify(await withClearError(tool.run(schema.parse(args), context))),
             },
           ],
         }),

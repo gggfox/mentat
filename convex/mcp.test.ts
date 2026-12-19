@@ -170,7 +170,7 @@ describe("the MCP server access", () => {
     expect(response.status).toBe(403);
   });
 
-  it("lists the Library tools", async () => {
+  it("lists the tools", async () => {
     const { t, adminToken } = await setup();
     const response = await post(t, adminToken, {
       jsonrpc: "2.0",
@@ -191,6 +191,13 @@ describe("the MCP server access", () => {
       "update_fact",
       "search_facts",
       "list_due",
+      "list_trips",
+      "get_trip",
+      "create_trip",
+      "add_trip_item",
+      "update_trip_item",
+      "remove_trip_item",
+      "set_trip_status",
     ]);
   });
 });
