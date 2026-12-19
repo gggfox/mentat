@@ -7,11 +7,15 @@ flowchart LR
     main[push to main] --> ci[CI passes]
     main --> img[Image workflow pushes :sha]
     img --> stg[promote-staging.yml]
-    stg --> sgate{health gate}
+    stg --> swait{Dokploy deployment done}
+    swait -->|yes| sgate{health gate}
+    swait -->|error or timeout| sroll
     sgate -->|fail| sroll[deploy previous tag, run red]
     owner[owner starts promote-production.yml] --> appr[required reviewer approves]
     appr --> prod[deploy.yml for production]
-    prod --> pgate{health gate}
+    prod --> pwait{Dokploy deployment done}
+    pwait -->|yes| pgate{health gate}
+    pwait -->|error or timeout| proll
     pgate -->|fail| proll[deploy previous tag, run red]
 ```
 
@@ -19,8 +23,12 @@ flowchart LR
 2. When the Image workflow passes, `promote-staging.yml` deploys that tag to staging.
 3. The owner starts "Promote to production" by hand. A required reviewer approves the environment `production`.
 4. The production deploy uses the tag that staging serves. It does not build again.
-5. `.github/scripts/release.sh` sets the image tag in Dokploy and deploys. `.github/scripts/health-gate.sh` waits until `/healthz` reports the new `sha` and the right `env`.
-6. When the gate fails, the script deploys the previous tag and the run stays red.
+5. `.github/scripts/release.sh` sets the image tag in Dokploy and deploys. It gives the deployment a unique title.
+6. The script waits until Dokploy reports that deployment as `done`. The limit is 420 seconds.
+7. `.github/scripts/health-gate.sh` then waits until `/healthz` reports the new `sha` and the right `env`. The limit is 180 seconds.
+8. When the deployment or the gate fails, the script deploys the previous tag and the run stays red. The same wait and the same gate apply to that deploy.
+
+The wait is necessary because the old container reports the same `sha` when the same commit deploys again. `done` proves that the new container runs only on Dokploy v0.31.8 or later. Earlier versions report `done` before Docker Swarm replaces the container.
 
 ## Roll back by hand
 
@@ -35,6 +43,14 @@ Run the gate by hand:
 ```bash
 HEALTH_BASE_URL=<app-url> EXPECTED_SHA=<good-sha> EXPECTED_ENV=production bash .github/scripts/health-gate.sh
 ```
+
+## Dokploy deployment failures
+
+| Message | Meaning | Check |
+| --- | --- | --- |
+| `did not return the deployment list` | Dokploy did not answer, or the API key cannot read deployments. Nothing was deployed. | The Dokploy host and the permissions of the API key. |
+| `ended with the status error` | The pull or the start of the container failed. | The deployment log in Dokploy. Search for the title in the message. |
+| `did not finish in <n> seconds` | The deployment waits in the queue, or it is slow. | The deployment queue in Dokploy. |
 
 ## Health gate failure modes
 
