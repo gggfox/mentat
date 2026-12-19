@@ -85,7 +85,6 @@
         "!src/components/library/format.ts",
         "!src/context/WeightContext.tsx",
         "!src/routes/_tabs/review.tsx",
-        "!src/routes/_tabs/weight.tsx",
         "!src/stores/groceryStore.ts",
         "!src/stores/habitStore.ts",
         "!src/utils/generateId.ts",
@@ -125,7 +124,6 @@
         "src/hooks/useGrocerySync.ts",
         "src/hooks/useTripDetail.ts",
         "src/routes/_tabs/profile.tsx",
-        "src/routes/_tabs/weight.tsx",
         "src/stores/groceryStore.ts",
         "src/stores/habitStore.ts",
         "vite.config.ts"
@@ -172,8 +170,7 @@
         "src/components/library/TagMergePanel.tsx",
         "src/components/library/UsagePanel.tsx",
         "src/components/review/AddFactForm.tsx",
-        "src/components/review/MultipleChoiceBody.tsx",
-        "src/routes/_tabs/weight.tsx"
+        "src/components/review/MultipleChoiceBody.tsx"
       ],
       "linter": {
         "rules": {

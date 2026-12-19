@@ -64,7 +64,6 @@
   "src/routes/_tabs/library.tsx",
   "src/routes/_tabs/profile.tsx",
   "src/routes/_tabs/review.tsx",
-  "src/routes/_tabs/weight.tsx",
   "src/routes/reset-password.tsx",
   "src/routes/trip/$id.tsx",
   "src/stores/groceryStore.ts",
