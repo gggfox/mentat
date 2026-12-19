@@ -69,7 +69,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
                 fieldStyle={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
               />
               {field.state.meta.errors.length > 0 && (
-                <p id="auth-name-error" role="alert" className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
+                <p id="auth-name-error" role="alert" className="auth-field-error">
                   {field.state.meta.errors.join(", ")}
                 </p>
               )}
@@ -104,7 +104,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
               fieldStyle={{ marginBottom: field.state.meta.errors.length ? 4 : 16 }}
             />
             {field.state.meta.errors.length > 0 && (
-              <p id="auth-email-error" role="alert" className="auth-error" style={{ marginBottom: 8, fontSize: 13 }}>
+              <p id="auth-email-error" role="alert" className="auth-field-error">
                 {field.state.meta.errors.join(", ")}
               </p>
             )}
@@ -141,7 +141,7 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
               }}
             />
             {field.state.meta.errors.length > 0 && (
-              <p id="auth-password-error" role="alert" className="auth-error" style={{ marginBottom: 4, fontSize: 13 }}>
+              <p id="auth-password-error" role="alert" className="auth-field-error">
                 {field.state.meta.errors.join(", ")}
               </p>
             )}
@@ -150,9 +150,9 @@ export function AuthForm({ mode, onSubmit, loading }: Readonly<AuthFormProps>) {
       </form.Field>
 
       {mode === "sign-in" && (
-        <div style={{ textAlign: "right", marginBottom: 16 }}>
-          <Link to="/forgot-password" className="auth-footer">
-            <span style={{ fontSize: 13, fontWeight: 500 }}>Forgot password?</span>
+        <div className="auth-forgot">
+          <Link to="/forgot-password" className="auth-link">
+            Forgot password?
           </Link>
         </div>
       )}

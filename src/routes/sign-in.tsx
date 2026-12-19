@@ -44,7 +44,7 @@ function SignInPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card ch">
         <h1 className="auth-title">Welcome back</h1>
         <p className="auth-subtitle">Sign in to your account</p>
 

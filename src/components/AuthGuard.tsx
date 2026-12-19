@@ -1,12 +1,12 @@
 import { type ReactNode, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { useTheme } from "@/context/ThemeContext";
+import "@/components/ui/ui.css";
 
 export function AuthGuard({ children }: Readonly<{ children: ReactNode }>) {
   const { data: session, isPending } = authClient.useSession();
   const navigate = useNavigate();
-  const { colors } = useTheme();
 
   useEffect(() => {
     if (!isPending && !session) {
@@ -16,25 +16,8 @@ export function AuthGuard({ children }: Readonly<{ children: ReactNode }>) {
 
   if (isPending) {
     return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          height: "100vh",
-          background: colors.background,
-        }}
-      >
-        <div
-          style={{
-            width: 32,
-            height: 32,
-            border: `3px solid ${colors.border}`,
-            borderTopColor: colors.accent,
-            borderRadius: "50%",
-            animation: "spin 0.8s linear infinite",
-          }}
-        />
+      <div className="guard-loading">
+        <Loader2 size={32} className="spin" role="status" aria-label="Loading" />
       </div>
     );
   }

@@ -34,7 +34,7 @@ function ForgotPasswordPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card ch">
         <h1 className="auth-title">Reset password</h1>
         <p className="auth-subtitle">
           {sent ? "Check your email for a reset link" : "Enter your email to receive a reset link"}

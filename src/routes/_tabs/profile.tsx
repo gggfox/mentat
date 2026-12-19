@@ -1,26 +1,46 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { User, Sun, Moon, Monitor, LogOut, Loader2 } from "lucide-react";
+import { Sun, Moon, Monitor, LogOut, Loader2, type LucideIcon } from "lucide-react";
 import { useTheme, type ThemeMode } from "@/context/ThemeContext";
-import { SegmentedControl, type SegmentOption } from "@/components/SegmentedControl";
 import { authClient } from "@/lib/auth-client";
 import { useGroceryStore } from "@/stores/groceryStore";
 import { Role, useRole } from "@/hooks/useRole";
-import { Button } from "@/components/ui";
+import { Button, Panel } from "@/components/ui";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { AccessTokens } from "@/components/AccessTokens";
 import { ConnectedClients } from "@/components/ConnectedClients";
+import "@/styles/profile.css";
 
 export const Route = createFileRoute("/_tabs/profile")({
   component: ProfileScreen,
 });
 
-const themeModes: SegmentOption<ThemeMode>[] = [
+const themeModes: { value: ThemeMode; label: string; icon: LucideIcon }[] = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
   { value: "system", label: "System", icon: Monitor },
 ];
 
+function ThemeModeControl({ value, onChange }: Readonly<{ value: ThemeMode; onChange: (mode: ThemeMode) => void }>) {
+  return (
+    <div className="theme-modes">
+      {themeModes.map(({ value: mode, label, icon: Icon }) => (
+        <button
+          key={mode}
+          type="button"
+          className="theme-mode"
+          aria-pressed={value === mode}
+          onClick={() => onChange(mode)}
+        >
+          <Icon size={16} aria-hidden />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function ProfileScreen() {
-  const { colors, mode, setMode } = useTheme();
+  const { mode, setMode } = useTheme();
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
   const role = useRole();
@@ -42,128 +62,67 @@ function ProfileScreen() {
     });
   };
 
+  const user = session?.user;
+
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        flex: 1,
-        padding: 24,
-        background: colors.background,
-      }}
-    >
-      <div
-        style={{
-          width: 100,
-          height: 100,
-          borderRadius: 50,
-          background: colors.accent,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          marginBottom: 20,
-        }}
-      >
-        <User size={50} color={colors.iconOnAccent} />
-      </div>
+    <div className="screen">
+      <ScreenHeader title="Profile" />
+      <div className="scroll-area">
+        <div className="profile-column">
+          <Panel>
+            <h2 className="profile-heading">Account</h2>
+            {isPending && (
+              <div className="profile-loading">
+                <Loader2 size={28} className="spin" role="status" aria-label="Loading" />
+              </div>
+            )}
 
-      {isPending && <Loader2 size={28} className="spin" color={colors.accent} role="status" aria-label="Loading" />}
+            {!isPending && user && (
+              <>
+                <div className="profile-account">
+                  <div className="profile-avatar" aria-hidden="true">
+                    {(user.name.trim()[0] ?? "?").toUpperCase()}
+                  </div>
+                  <div className="profile-who">
+                    <span className="profile-name">{user.name}</span>
+                    <p className="profile-email">{user.email}</p>
+                    {role === Role.Admin && <span className="profile-badge">Admin</span>}
+                  </div>
+                </div>
+                <div className="profile-actions">
+                  <Button variant="secondary" icon={LogOut} onClick={handleSignOut}>
+                    Sign out
+                  </Button>
+                </div>
+              </>
+            )}
 
-      {!isPending && session?.user && (
-        <>
-          <span style={{ fontSize: 22, fontWeight: 700, color: colors.text }}>{session.user.name}</span>
-          <p
-            style={{
-              fontSize: 15,
-              color: colors.textSecondary,
-              marginTop: 4,
-              textAlign: "center",
-            }}
-          >
-            {session.user.email}
-          </p>
+            {!isPending && !user && (
+              <>
+                <span className="profile-name">Guest User</span>
+                <p className="profile-note" style={{ marginTop: 8 }}>
+                  Sign in to track your orders and manage your account.
+                </p>
+                <Link to="/sign-in" className="auth-link">
+                  Sign in
+                </Link>
+              </>
+            )}
+          </Panel>
+
+          <Panel>
+            <h2 className="profile-heading">Appearance</h2>
+            <ThemeModeControl value={mode} onChange={setMode} />
+          </Panel>
+
           {role === Role.Admin && (
-            <span
-              style={{
-                marginTop: 8,
-                padding: "2px 10px",
-                borderRadius: 10,
-                border: `1px solid ${colors.accent}`,
-                color: colors.accent,
-                fontSize: 12,
-                fontWeight: 600,
-              }}
-            >
-              Admin
-            </span>
+            <>
+              <AccessTokens />
+              <ConnectedClients />
+            </>
           )}
-          <Button
-            variant="secondary"
-            icon={LogOut}
-            onClick={handleSignOut}
-            style={{ marginTop: 20, background: colors.card, color: colors.error }}
-          >
-            Sign out
-          </Button>
-        </>
-      )}
-
-      {!isPending && !session?.user && (
-        <>
-          <span style={{ fontSize: 22, fontWeight: 700, color: colors.text }}>Guest User</span>
-          <p
-            style={{
-              fontSize: 16,
-              color: colors.textSecondary,
-              marginTop: 8,
-              textAlign: "center",
-            }}
-          >
-            Sign in to track your orders and manage your account.
-          </p>
-          <Link
-            to="/sign-in"
-            style={{
-              marginTop: 20,
-              padding: "12px 32px",
-              borderRadius: 10,
-              background: colors.accent,
-              color: colors.iconOnAccent,
-              fontSize: 16,
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            Sign in
-          </Link>
-        </>
-      )}
-
-      <div style={{ marginTop: 40, width: "100%" }}>
-        <p
-          style={{
-            fontSize: 14,
-            fontWeight: 600,
-            color: colors.textSecondary,
-            textTransform: "uppercase",
-            letterSpacing: 1,
-            marginBottom: 12,
-            textAlign: "center",
-          }}
-        >
-          Appearance
-        </p>
-        <SegmentedControl options={themeModes} value={mode} onChange={setMode} />
+        </div>
       </div>
-
-      {role === Role.Admin && (
-        <>
-          <AccessTokens />
-          <ConnectedClients />
-        </>
-      )}
     </div>
   );
 }

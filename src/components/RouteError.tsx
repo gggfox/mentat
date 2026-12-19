@@ -1,40 +1,34 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
+import { Button } from "@/components/ui";
+
+const DETAIL_LIMIT = 200;
 
 export function RouteError({ error, reset }: Readonly<ErrorComponentProps>) {
   console.error("Route error", error);
+  const detail = error instanceof Error ? error.message.slice(0, DETAIL_LIMIT) : "";
   return (
-    <div
-      role="alert"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 12,
-        minHeight: "100vh",
-        padding: 24,
-        textAlign: "center",
-        background: "var(--color-background, #f5f5f5)",
-        color: "var(--color-text, #333333)",
-      }}
-    >
-      <h1 style={{ fontSize: 22, fontWeight: 700 }}>Something went wrong</h1>
-      <p style={{ color: "var(--color-text-secondary, #666666)" }}>
-        An error stopped this screen. Try again, or reload the app.
-      </p>
-      <button
-        type="button"
-        onClick={reset}
-        style={{
-          padding: "10px 24px",
-          borderRadius: 10,
-          background: "var(--color-accent, #4169e1)",
-          color: "var(--color-icon-on-accent, #ffffff)",
-          fontWeight: 600,
-        }}
-      >
-        Try again
-      </button>
+    <div className="auth-page">
+      <div className="fault ch">
+        <div className="fault-hazard" aria-hidden="true" />
+        <div className="fault-body">
+          <div className="fault-code">
+            <span className="n" aria-hidden="true">
+              !
+            </span>
+            <span className="ui-label">Error</span>
+          </div>
+          <div role="alert">
+            <h1>Something went wrong</h1>
+            <p>An error stopped this screen. Try again, or reload the app.</p>
+          </div>
+          {detail && <p className="detail">Reference: {detail}</p>}
+          <div className="fault-actions">
+            <Button size="lg" fullWidth onClick={reset}>
+              Try again
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
