@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-/** True while the media query matches. It is false on the server. */
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {
