@@ -98,7 +98,7 @@ async function release(options: Options, env: Record<string, string> = {}) {
   const child = spawn("bash", [SCRIPT], {
     detached: true,
     env: {
-      PATH: process.env["PATH"],
+      PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
       DEPLOY_ENV: "staging",
       HEALTH_BASE_URL: url,
       NEW_SHA,
