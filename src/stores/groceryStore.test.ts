@@ -80,6 +80,20 @@ describe("removeTripItem and sync", () => {
     expect(remove).toHaveBeenCalledTimes(1);
   });
 
+  it("tries the Convex delete again on the next merge after a failure", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const remove = vi.fn().mockRejectedValueOnce(new Error("network")).mockResolvedValue(undefined);
+    useGroceryStore.getState()._setConvexMutations(mutations(remove));
+
+    useGroceryStore.getState().removeTripItem("ti-local");
+    useGroceryStore.getState()._mergeTripItems([convexRow()]);
+    await Promise.resolve();
+    await Promise.resolve();
+    useGroceryStore.getState()._mergeTripItems([convexRow()]);
+
+    expect(remove).toHaveBeenCalledTimes(2);
+  });
+
   it("still merges a Trip item that was never removed", () => {
     useGroceryStore.getState()._setConvexMutations(mutations(() => Promise.resolve()));
     useGroceryStore.getState()._mergeTripItems([convexRow({ localId: "other", _id: "ti_2" })]);

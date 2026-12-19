@@ -208,7 +208,10 @@ export const useGroceryStore = create<GroceryState>()(
           const key = `remove:${cti.localId}`;
           if (!removed.has(cti.localId) || _syncingIds.has(key)) continue;
           _markSyncing(key);
-          _convex.removeTripItem?.({ id: cti._id })?.catch(mutationFailed("remove the trip item"));
+          _convex.removeTripItem?.({ id: cti._id })?.catch((err: unknown) => {
+            get()._unmarkSyncing(key);
+            mutationFailed("remove the trip item")(err);
+          });
         }
         set((s) => {
           const convexIds = new Set(convexTripItems.map((cti: { _id: string }) => cti._id));
@@ -392,7 +395,12 @@ export const useGroceryStore = create<GroceryState>()(
         }));
         if (ti?._id) {
           get()._markSyncing(`remove:${localId}`);
-          get()._convex.removeTripItem?.({ id: ti._id })?.catch(mutationFailed("remove the trip item"));
+          get()
+            ._convex.removeTripItem?.({ id: ti._id })
+            ?.catch((err: unknown) => {
+              get()._unmarkSyncing(`remove:${localId}`);
+              mutationFailed("remove the trip item")(err);
+            });
         }
       },
 
