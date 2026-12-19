@@ -1,27 +1,23 @@
-import { createFileRoute, Outlet, Link, useMatches, type LinkProps } from "@tanstack/react-router";
-import { BookOpen, List, CalendarCheck, Layers, Scale, User, type LucideIcon } from "lucide-react";
+import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import { AuthGuard } from "@/components/AuthGuard";
+import { TabNav, type TabItem } from "@/components/shell/TabNav";
 import { Role, useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_tabs")({
   component: TabsLayout,
 });
 
-type Tab = {
-  to: NonNullable<LinkProps["to"]>;
-  label: string;
-  icon: LucideIcon;
-  /** Only an admin sees this tab. */
+type Tab = TabItem & {
   adminOnly?: boolean;
 };
 
 const TABS: readonly Tab[] = [
-  { to: "/", label: "Trips", icon: List },
-  { to: "/habits", label: "Habits", icon: CalendarCheck },
-  { to: "/review", label: "Review", icon: Layers },
-  { to: "/weight", label: "Weight", icon: Scale },
-  { to: "/library", label: "Library", icon: BookOpen, adminOnly: true },
-  { to: "/profile", label: "Profile", icon: User },
+  { to: "/", label: "Trips", icon: "trips" },
+  { to: "/habits", label: "Habits", icon: "habits" },
+  { to: "/review", label: "Review", icon: "review" },
+  { to: "/weight", label: "Weight", icon: "weight" },
+  { to: "/library", label: "Library", icon: "library", adminOnly: true },
+  { to: "/profile", label: "Profile", icon: "profile" },
 ];
 
 function TabsLayout() {
@@ -36,23 +32,7 @@ function TabsLayout() {
         <div className="tabs-content">
           <Outlet />
         </div>
-        <nav className="tab-bar" aria-label="Main">
-          {visibleTabs.map((tab) => {
-            const isActive = tab.to === "/" ? currentPath === "/" : currentPath.startsWith(tab.to);
-            const Icon = tab.icon;
-            return (
-              <Link
-                key={tab.to}
-                to={tab.to}
-                className={isActive ? "active" : ""}
-                aria-label={tab.label}
-                title={tab.label}
-              >
-                <Icon size={22} aria-hidden />
-              </Link>
-            );
-          })}
-        </nav>
+        <TabNav tabs={visibleTabs} currentPath={currentPath} />
       </div>
     </AuthGuard>
   );

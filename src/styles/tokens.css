@@ -1,0 +1,64 @@
+:root,
+[data-theme="light"] {
+  --bg: #e8eefc;
+  --panel: #f6f8ff;
+  --raise: #d3def6;
+  --fg: #123aa8;
+  --ink: #050d26;
+  --mute: #2e3f6b;
+  --edge: #1d3f9e;
+  --hair: #9fb1de;
+  --lead: #1c4ed8;
+  --on-lead: #ffffff;
+  --iris: #5a86f0;
+  --pupil: #0a1f6b;
+  --spice: #b84a05;
+  --stripe: #050d26;
+  --ok: #0a6a3a;
+  --alert: #a3102e;
+  --on-alert: #ffffff;
+  --focus: #000000;
+  --disabled: #8a9bc7;
+}
+
+[data-theme="dark"] {
+  --bg: #040814;
+  --panel: #091227;
+  --raise: #0f1c3d;
+  --fg: #86adff;
+  --ink: #e6eeff;
+  --mute: #9db2e0;
+  --edge: #4f7fe0;
+  --hair: #1d2f63;
+  --lead: #4b86ff;
+  --on-lead: #030918;
+  --iris: #2552c9;
+  --pupil: #0a1a66;
+  --spice: #ff8a2a;
+  --stripe: #040814;
+  --ok: #62e3a8;
+  --alert: #ff5a73;
+  --on-alert: #1a0309;
+  --focus: #ffffff;
+  --disabled: #3a4a7a;
+}
+
+:root {
+  --font-display: "Oxanium", "Arial Narrow", system-ui, sans-serif;
+  --font-text: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --cut: 10px;
+  --hold-ms: 1500ms;
+
+  --color-background: var(--bg);
+  --color-card: var(--panel);
+  --color-text: var(--ink);
+  --color-text-secondary: var(--mute);
+  --color-text-tertiary: var(--mute);
+  --color-accent: var(--lead);
+  --color-border: var(--hair);
+  --color-disabled: var(--disabled);
+  --color-shadow: #000000;
+  --color-tab-inactive: var(--fg);
+  --color-icon-on-accent: var(--on-lead);
+  --color-error: var(--alert);
+}

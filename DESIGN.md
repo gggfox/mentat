@@ -4,63 +4,54 @@ This file records the visual design that ships in `src/styles/global.css` and `s
 
 ## Theme
 
-The app has two themes. `:root` and `[data-theme="light"]` set the light values. `[data-theme="dark"]` sets the dark values. Components read the tokens with `var(--color-*)`.
+The design is blue within blue. It has two themes. `src/styles/tokens.css` holds the tokens. `:root` and `[data-theme="light"]` set the light values. `[data-theme="dark"]` sets the dark values. `src/constants/Colors.ts` has the same hex values for inline styles. `tests/themeTokens.test.ts` keeps the two in step and checks AA contrast.
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `--color-background` | `#f5f5f5` | `#121212` |
-| `--color-card` | `#ffffff` | `#1e1e1e` |
-| `--color-text` | `#333333` | `#e0e0e0` |
-| `--color-text-secondary` | `#888888` | `#aaaaaa` |
-| `--color-text-tertiary` | `#666666` | `#999999` |
-| `--color-accent` | `#4169E1` | `#4169E1` |
-| `--color-border` | `#eeeeee` | `#333333` |
-| `--color-disabled` | `#cccccc` | `#555555` |
-| `--color-shadow` | `#000000` | `#000000` |
-| `--color-tab-inactive` | `#999999` | `#666666` |
-| `--color-icon-on-accent` | `#ffffff` | `#ffffff` |
-| `--color-error` | `#ff6b6b` | not set |
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--bg` | `#e8eefc` | `#040814` | Page |
+| `--panel` | `#f6f8ff` | `#091227` | Panel and card fill |
+| `--raise` | `#d3def6` | `#0f1c3d` | Hover, open row |
+| `--ink` | `#050d26` | `#e6eeff` | Text |
+| `--mute` | `#2e3f6b` | `#9db2e0` | Secondary text |
+| `--fg` | `#123aa8` | `#86adff` | Icons, labels |
+| `--edge` | `#1d3f9e` | `#4f7fe0` | Borders |
+| `--hair` | `#9fb1de` | `#1d2f63` | Dividers |
+| `--lead` | `#1c4ed8` | `#4b86ff` | Main action, active tab |
+| `--on-lead` | `#ffffff` | `#030918` | Text on `--lead` |
+| `--spice` | `#b84a05` | `#ff8a2a` | Only under the weight chart |
+| `--alert` | `#a3102e` | `#ff5a73` | Only remove and errors |
+| `--on-alert` | `#ffffff` | `#1a0309` | Text on `--alert` |
+| `--ok` | `#0a6a3a` | `#62e3a8` | Done state |
+| `--focus` | `#000000` | `#ffffff` | Focus ring |
 
-The dark theme does not set `--color-error`. It uses the light value.
+The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--color-card` is `--panel`, `--color-text` is `--ink`, `--color-text-secondary` is `--mute`, `--color-accent` is `--lead`, `--color-border` is `--hair`, `--color-error` is `--alert`.
 
 ## Type
 
-- Font stack: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`, then the emoji fonts.
-- Font smoothing is `antialiased`.
+- Titles and labels: Oxanium (`--font-display`), upper case, wide letter spacing.
+- Text: IBM Plex Mono (`--font-text`).
+- Both fonts are self-hosted in `public/fonts/`, with their OFL license files.
 
-| Use | Size | Weight |
-| --- | --- | --- |
-| Auth title (`.auth-title`) | 28px | 700 |
-| Day number (`.week-card .day-number`) | 22px | 700 |
-| Input text (`.input`) | 16px | inherited |
-| Auth subtitle | 15px | inherited |
-| Month cell | 14px | inherited |
-| Auth message, auth footer | 14px | inherited |
-| Sort pill, auth label | 13px | 600 |
-| Tab label, month day header, day name | 12px | 600 |
-| Streak badge | 12px | 700 |
-| Year month labels | 11px | inherited |
-| Year day labels | 10px | inherited |
+## Shape and parts
 
-## Spacing and shape
+- One corner shape: the top-left and bottom-right corners are cut (`--cut`, 10px). `.card` and `.ch` draw it with a 2px `--edge` line.
+- Inputs and modals are square with a 2px `--edge` line.
+- Every touch target is 44px or more.
+- Parts in `src/components/ui/`: `Button`, `IconButton`, `Input`, `Panel`, `TitleBar`, `Checkbox` (nested diamond), `HoldToRemove`, `UndoRow`, `useUndoableRemove`.
+- Hold to remove: hold 1.5 s. A keyboard or screen reader activates twice. `useUndoableRemove` hides the row, shows `UndoRow` for 6 s, then removes. It also removes when the page hides or the screen closes.
 
-- Spacing helpers: `.gap-4`, `.gap-6`, `.gap-8`, `.gap-10`, `.gap-12` (pixels).
-- Card (`.card`): radius 14px, shadow `0 2px 4px rgba(0, 0, 0, 0.08)`.
-- Input (`.input`): padding 12px 14px, radius 10px, 1px border. The border uses `--color-accent` on focus.
-- Auth card: max width 400px, padding 32px, radius 16px.
-- Modal: backdrop `rgba(0, 0, 0, 0.5)`. Center modal: max width 420px, radius 16px, padding 24px. Bottom modal: top radius 20px, minimum height 400px. Maximum height 80vh.
-- Sort pill: padding 6px 14px, radius 20px. The active pill uses the accent color.
-- Floating action button (`.fab`): 56px circle, accent color, shadow `0 4px 8px rgba(0, 0, 0, 0.25)`.
-- Month cell: radius 10px, minimum height 44px. Week card: radius 14px, padding 14px.
-- Year cell: 14px square, radius 3px, gap 3px.
-- Color swatch: 32px circle, 6 columns, gap 8px.
+## Shell
+
+- Below 900px a fixed bar with the tabs sits at the bottom. It adds the bottom safe area to its height.
+- From 900px the bar is a 232px rail on the left with the logo.
+- The active tab has `aria-current="page"`. Its plate, icon and ripple animate.
+- With `prefers-reduced-motion: reduce` no animation runs, except `.spin`.
 
 ## Layout
 
 | Breakpoint | Change |
 | --- | --- |
-| Below 768px | The tab bar is a 64px bar at the bottom. |
-| 768px and up | The tab bar is a floating 72px column on the left, radius 16px. Lists use 2 columns. |
+| Below 900px | The tab bar is a bar at the bottom. |
 | 1024px and up | The habit sidebar (280px) shows. Trip items use 3 columns. |
 | 1200px and up | Trips use 3 columns. |
 | Up to 600px | Week cards use 1 column. |

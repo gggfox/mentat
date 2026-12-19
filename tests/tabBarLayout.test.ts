@@ -40,4 +40,25 @@ describe("mobile tab bar layout", () => {
   it("adds the bottom safe-area inset to the tab bar height", () => {
     expect(declarations(".tab-bar").get("height")).toContain("env(safe-area-inset-bottom");
   });
+
+  it("marks the active tab with aria-current and animates it", () => {
+    const rule = declarations('.tab[aria-current="page"]::before');
+    expect(rule.get("background")).toBe("var(--lead)");
+    expect(rule.get("animation")).toContain("tab-plate");
+  });
+
+  it("turns the bar into a 232px rail from 900px", () => {
+    let columns: string | undefined;
+    root.walkAtRules("media", (media) => {
+      if (!media.params.includes("900px")) return;
+      media.walkRules((rule) => {
+        if (rule.selectors.includes(".tabs-layout")) {
+          rule.walkDecls("grid-template-columns", (decl) => {
+            columns = decl.value;
+          });
+        }
+      });
+    });
+    expect(columns).toBe("232px minmax(0, 1fr)");
+  });
 });

@@ -1,0 +1,72 @@
+import type React from "react";
+
+export type TabIconName = "trips" | "habits" | "review" | "weight" | "library" | "profile";
+
+const STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinejoin: "miter" } as const;
+
+const PATHS: Record<TabIconName, React.ReactNode> = {
+  trips: <path d="M3 3h22v22H3z M8 8h12v17H8z M12 12h4v13h-4z" />,
+  habits: (
+    <>
+      <path d="M3 3h10v10H3z M15 3h10v10H15z M3 15h10v10H3z M15 15h10v10H15z" />
+      <path d="M18 20l2 2 3-4" />
+    </>
+  ),
+  review: (
+    <>
+      <path d="M14 2l12 12-12 12L2 14z M14 8l6 6-6 6-6-6z" />
+      <path d="M14 12l2 2-2 2-2-2z" fill="currentColor" />
+    </>
+  ),
+  weight: (
+    <>
+      <path d="M9 3h10l6 6v10l-6 6H9l-6-6V9z" />
+      <path d="M11.5 8h5l3.5 3.5v5L16.5 20h-5L8 16.5v-5z" />
+      <path d="M14 14l3-3" />
+      <path d="M12.5 14l1.5 1.5 1.5-1.5-1.5-1.5z" fill="currentColor" />
+    </>
+  ),
+  library: <path d="M4 3h6v22H4z M11 3h6v22h-6z M18 3h6v22h-6z M4 8h6 M11 8h6 M18 8h6" />,
+  profile: (
+    <>
+      <path d="M14 2l6 6-6 6-6-6z" />
+      <path d="M3 26v-4l5-5h12l5 5v4z" />
+    </>
+  ),
+};
+
+export function TabIcon({ name }: Readonly<{ name: TabIconName }>) {
+  return (
+    <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+      <g {...STROKE}>{PATHS[name]}</g>
+    </svg>
+  );
+}
+
+export function Logo({ word = true }: Readonly<{ word?: boolean }>) {
+  return (
+    <svg
+      viewBox={word ? "0 0 182 26" : "0 0 26 26"}
+      role="img"
+      aria-label="Mentat"
+      focusable="false"
+      style={{ aspectRatio: word ? "182 / 26" : "1" }}
+    >
+      <g fill="none" stroke="currentColor" strokeWidth={3} strokeLinejoin="miter">
+        <path d="M13 2L24 13 13 24 2 13z" fill="var(--pupil)" />
+        <path d="M13 7l6 6-6 6-6-6z" fill="var(--iris)" strokeWidth={2} />
+        <path d="M13 10.5l2.5 2.5-2.5 2.5-2.5-2.5z" fill="var(--lead)" stroke="none" />
+      </g>
+      {word && (
+        <g transform="translate(34 2)" fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinejoin="miter">
+          <path d="M2 21V2l9 10 9-10v19" />
+          <path d="M32 2h13M32 2v19h13M32 11.5h10" />
+          <path d="M57 21V2l14 19V2" />
+          <path d="M83 2h15M90.5 2v19" />
+          <path d="M107 21L115 2l8 19M110 14h10" />
+          <path d="M130 2h15M137.5 2v19" />
+        </g>
+      )}
+    </svg>
+  );
+}
