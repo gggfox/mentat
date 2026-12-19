@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useGroceryStore, type TripStatus, type GroceryItem, type PricingType } from "@/stores/groceryStore";
 import type { EditingContext } from "@/components/trip/EditItemModal";
+import { useUndoableRemove } from "@/components/ui/useUndoableRemove";
 import { MAX_PRICE, parseBounded } from "@/utils/bounds";
 
 export function useTripDetail(tripId: string) {
@@ -36,13 +37,15 @@ export function useTripDetail(tripId: string) {
   );
 
   const trip = getTrip(tripId);
-  const tripItems = getTripItems(tripId);
+  const allTripItems = getTripItems(tripId);
+  const undo = useUndoableRemove<string>(removeTripItem);
+  const tripItems = useMemo(
+    () => allTripItems.filter((ti) => !undo.isPending(ti.localId)),
+    [allTripItems, undo.isPending],
+  );
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingContext, setEditingContext] = useState<EditingContext | null>(null);
-
-  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
-  const [editingPriceValue, setEditingPriceValue] = useState("");
 
   const runningTotal = useMemo(
     () =>
@@ -85,20 +88,16 @@ export function useTripDetail(tripId: string) {
     setShowAddModal(false);
   };
 
-  const handlePriceSave = (localId: string) => {
-    const price = parseBounded(editingPriceValue, MAX_PRICE, true);
-    if (price !== null) {
-      updateTripItemPrice(localId, price);
-    }
-    setEditingPriceId(null);
-    setEditingPriceValue("");
+  const handlePriceSave = (localId: string, text: string): boolean => {
+    const price = parseBounded(text, MAX_PRICE, true);
+    if (price === null) return false;
+    updateTripItemPrice(localId, price);
+    return true;
   };
 
   const handleRemoveItem = (localId: string, name: string) => {
-    if (window.confirm(`Remove "${name}" from this trip?`)) {
-      removeTripItem(localId);
-      setEditingContext(null);
-    }
+    undo.remove(localId, name);
+    setEditingContext(null);
   };
 
   const handleQuantityChange = (localId: string, newQuantity: number) => {
@@ -128,15 +127,13 @@ export function useTripDetail(tripId: string) {
 
   return {
     trip,
+    allTripItems,
     tripItems,
+    undo,
     showAddModal,
     setShowAddModal,
     editingContext,
     setEditingContext,
-    editingPriceId,
-    editingPriceValue,
-    setEditingPriceId,
-    setEditingPriceValue,
     runningTotal,
     checkedCount,
     getLastPrice,

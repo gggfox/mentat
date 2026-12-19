@@ -1,7 +1,7 @@
 import { Minus, Plus } from "lucide-react";
-import { useTheme } from "@/context/ThemeContext";
 import { IconButton } from "@/components/ui";
 import { MAX_QUANTITY } from "@/utils/bounds";
+import "@/components/trip/trip.css";
 
 interface QuantityControlProps {
   value: number;
@@ -10,6 +10,7 @@ interface QuantityControlProps {
   min?: number;
   max?: number;
   formatValue?: (v: number) => string;
+  label?: string;
 }
 
 export function QuantityControl({
@@ -19,48 +20,29 @@ export function QuantityControl({
   min = 0.1,
   max = MAX_QUANTITY,
   formatValue,
+  label = "",
 }: Readonly<QuantityControlProps>) {
-  const { colors } = useTheme();
-
   const displayValue = formatValue ? formatValue(value) : String(value);
-
-  const btnStyle: React.CSSProperties = {
-    width: 28,
-    height: 28,
-    padding: 0,
-    borderRadius: 14,
-    background: colors.background,
-    border: `1px solid ${colors.border}`,
-  };
+  const suffix = label ? ` ${label}` : "";
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+    <div className="quantity-control">
       <IconButton
         icon={Minus}
-        label="Decrease"
-        size={16}
+        label={`Decrease${suffix}`}
+        size={18}
+        disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - step))}
-        style={btnStyle}
       />
-
-      <span
-        style={{
-          fontSize: 15,
-          fontWeight: 600,
-          color: colors.text,
-          minWidth: 24,
-          textAlign: "center",
-        }}
-      >
+      <output className="value" aria-live="polite">
         {displayValue}
-      </span>
-
+      </output>
       <IconButton
         icon={Plus}
-        label="Increase"
-        size={16}
+        label={`Increase${suffix}`}
+        size={18}
+        disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + step))}
-        style={btnStyle}
       />
     </div>
   );
