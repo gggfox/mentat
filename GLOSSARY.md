@@ -97,3 +97,17 @@ _Avoid_: Pending, scheduled, overdue
 **Quote**:
 A short piece of the text of a Document, stored on a Fact to show the source of the Fact.
 _Avoid_: Excerpt, snippet, citation
+
+### Groceries
+
+**Trip**:
+One visit to a store, with a list of Items to buy. A Trip is open (`planning`) or completed.
+_Avoid_: List, cart, order
+
+**Item**:
+A product that a user buys, for example milk. The user can put the same Item on many Trips.
+_Avoid_: Product, article
+
+**Trip Item**:
+One Item on one Trip, with its quantity, its price and its checked state.
+_Avoid_: Line, entry

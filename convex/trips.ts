@@ -1,5 +1,7 @@
-import { query, mutation } from "./_generated/server";
+import type { WithoutSystemFields } from "convex/server";
 import { v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
+import { type MutationCtx, mutation, query } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 
 export const getAll = query({
@@ -23,6 +25,24 @@ export const get = query({
   },
 });
 
+export async function insertTrip(
+  ctx: MutationCtx,
+  userId: string,
+  args: Omit<WithoutSystemFields<Doc<"trips">>, "userId">,
+): Promise<Id<"trips">> {
+  if (args.localId) {
+    const existing = await ctx.db
+      .query("trips")
+      .withIndex("by_localId", (q) => q.eq("localId", args.localId))
+      .first();
+    if (existing && existing.userId === userId) return existing._id;
+  }
+  return await ctx.db.insert("trips", {
+    ...args,
+    userId,
+  });
+}
+
 export const create = mutation({
   args: {
     name: v.string(),
@@ -32,17 +52,7 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
-    if (args.localId) {
-      const existing = await ctx.db
-        .query("trips")
-        .withIndex("by_localId", (q) => q.eq("localId", args.localId))
-        .first();
-      if (existing && existing.userId === userId) return existing._id;
-    }
-    return await ctx.db.insert("trips", {
-      ...args,
-      userId,
-    });
+    return await insertTrip(ctx, userId, args);
   },
 });
 

@@ -1,6 +1,6 @@
+export { MAX_PRICE, MAX_QUANTITY } from "../../convex/groceries/rules";
+
 export const MAX_WEIGHT_LBS = 2000;
-export const MAX_QUANTITY = 9999;
-export const MAX_PRICE = 100000;
 
 export function parseBounded(text: string, max: number, allowZero = false): number | null {
   const value = Number.parseFloat(text);
