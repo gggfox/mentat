@@ -193,7 +193,7 @@ function WeightScreen() {
                     marginTop: 4,
                   }}
                 >
-                  {stat.value !== null && formatWeight(stat.value, unit)}
+                  {stat.value?.toFixed(1)}
                 </p>
               </div>
             ))}
