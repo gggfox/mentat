@@ -97,6 +97,7 @@ export function useTripDetail(tripId: string) {
   const handleRemoveItem = (localId: string, name: string) => {
     if (window.confirm(`Remove "${name}" from this trip?`)) {
       removeTripItem(localId);
+      setEditingContext(null);
     }
   };
 
