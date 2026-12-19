@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useTheme } from "@/context/ThemeContext";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { FormField } from "@/components/FormField";
-import { Button, Input } from "@/components/ui";
-import { SegmentedControl } from "@/components/SegmentedControl";
+import { Button, Input, Panel } from "@/components/ui";
+import { HabitSegments } from "./HabitSegments";
+import "./habit.css";
 import { useHabitStore } from "@/stores/habitStore";
 import type { Habit, HabitType } from "@/types/habit";
 
@@ -34,7 +34,6 @@ const TYPE_OPTIONS = [
 ];
 
 export function HabitFormModal({ visible, onDismiss, editHabit }: Readonly<HabitFormModalProps>) {
-  const { colors } = useTheme();
   const addHabit = useHabitStore((s) => s.addHabit);
   const updateHabit = useHabitStore((s) => s.updateHabit);
 
@@ -85,68 +84,67 @@ export function HabitFormModal({ visible, onDismiss, editHabit }: Readonly<Habit
 
   return (
     <BottomSheetModal visible={visible} onDismiss={onDismiss} position="center">
-      <h2
-        style={{
-          fontSize: 20,
-          fontWeight: 700,
-          color: colors.text,
-          marginBottom: 20,
-        }}
-      >
-        {editHabit ? "Edit Habit" : "New Habit"}
-      </h2>
+      <Panel className="habit-modal">
+        <h2 className="habit-sheet-title">{editHabit ? "Edit habit" : "New habit"}</h2>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <FormField label="Name" required>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Read 30 minutes" autoFocus />
-        </FormField>
-
-        <FormField label="Type">
-          <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} />
-        </FormField>
-
-        {type === "progress" && (
-          <FormField label="Total Steps">
+        <div className="habit-form">
+          <FormField label="Name" required>
             <Input
-              type="number"
-              value={totalSteps}
-              onChange={(e) => setTotalSteps(e.target.value)}
-              placeholder="e.g. 24"
-              min={1}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Read 30 minutes"
+              autoFocus
             />
           </FormField>
-        )}
 
-        {type === "progress" && (
-          <FormField label="Target Date (optional)">
-            <Input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+          <FormField label="Type">
+            <HabitSegments label="Type" options={TYPE_OPTIONS} value={type} onChange={setType} />
           </FormField>
-        )}
 
-        <FormField label="Color">
-          <div className="color-picker-grid">
-            {PRESET_COLORS.map((c) => (
-              <button
-                type="button"
-                key={c}
-                className={`color-picker-swatch${c === color ? " selected" : ""}`}
-                style={{ background: c }}
-                onClick={() => setColor(c)}
-                aria-label={`Color ${c}`}
+          {type === "progress" && (
+            <FormField label="Total Steps">
+              <Input
+                type="number"
+                value={totalSteps}
+                onChange={(e) => setTotalSteps(e.target.value)}
+                placeholder="e.g. 24"
+                min={1}
               />
-            ))}
-          </div>
-        </FormField>
+            </FormField>
+          )}
 
-        <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-          <Button variant="secondary" fullWidth onClick={onDismiss}>
-            Cancel
-          </Button>
-          <Button fullWidth onClick={handleSubmit} disabled={!name.trim()}>
-            {editHabit ? "Save" : "Create"}
-          </Button>
+          {type === "progress" && (
+            <FormField label="Target Date (optional)">
+              <Input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+            </FormField>
+          )}
+
+          <FormField label="Color">
+            <div className="color-picker-grid">
+              {PRESET_COLORS.map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  className={`color-picker-swatch${c === color ? " selected" : ""}`}
+                  style={{ background: c }}
+                  onClick={() => setColor(c)}
+                  aria-label={`Color ${c}`}
+                  aria-pressed={c === color}
+                />
+              ))}
+            </div>
+          </FormField>
+
+          <div className="habit-form-actions">
+            <Button variant="secondary" fullWidth onClick={onDismiss}>
+              Cancel
+            </Button>
+            <Button fullWidth onClick={handleSubmit} disabled={!name.trim()}>
+              {editHabit ? "Save" : "Create"}
+            </Button>
+          </div>
         </div>
-      </div>
+      </Panel>
     </BottomSheetModal>
   );
 }

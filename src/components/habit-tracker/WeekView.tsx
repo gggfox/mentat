@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { ChevronLeft, ChevronRight, Check } from "lucide-react";
-import { useTheme } from "@/context/ThemeContext";
-import { IconButton, Input } from "@/components/ui";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Checkbox, IconButton, Input } from "@/components/ui";
 import { useHabitStore } from "@/stores/habitStore";
 import { getWeekDates, todayStr } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
+import { habitStyle } from "./habitStyle";
 
 interface WeekViewProps {
   habit: Habit;
@@ -14,7 +14,6 @@ interface WeekViewProps {
 }
 
 export function WeekView({ habit, weekStart, onPrev, onNext }: Readonly<WeekViewProps>) {
-  const { colors } = useTheme();
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
   const setEntryValue = useHabitStore((s) => s.setEntryValue);
   const allEntries = useHabitStore((s) => s.entries);
@@ -36,9 +35,9 @@ export function WeekView({ habit, weekStart, onPrev, onNext }: Readonly<WeekView
 
   return (
     <div>
-      <div className="week-header-nav">
+      <div className="habit-nav">
         <IconButton icon={ChevronLeft} label="Previous week" size={20} tone="strong" onClick={onPrev} />
-        <span style={{ fontSize: 16, fontWeight: 700, color: colors.text }}>{rangeLabel}</span>
+        <h2 className="habit-nav-title">{rangeLabel}</h2>
         <IconButton icon={ChevronRight} label="Next week" size={20} tone="strong" onClick={onNext} />
       </div>
 
@@ -47,38 +46,25 @@ export function WeekView({ habit, weekStart, onPrev, onNext }: Readonly<WeekView
           const d = new Date(`${dateStr}T00:00:00`);
           const entry = entryMap.get(dateStr);
           const isToday = dateStr === today;
-          const completed = !!entry?.completed;
+          const label = d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 
           return (
-            <div
-              key={dateStr}
-              className={`week-card${isToday ? " today" : ""}`}
-              tabIndex={0}
-              role="button"
-              aria-label={`${d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}${completed ? " - completed" : ""}`}
-              onClick={() => toggleEntry(habit.localId, dateStr)}
-            >
+            <div key={dateStr} className={`ch week-card${isToday ? " today" : ""}`} style={habitStyle(habit.color)}>
               <span className="day-name">{d.toLocaleDateString(undefined, { weekday: "short" })}</span>
               <span className="day-number">{d.getDate()}</span>
 
-              <div
-                className="toggle-circle"
-                style={{
-                  background: completed ? habit.color : "transparent",
-                  borderColor: completed ? habit.color : colors.border,
-                }}
-              >
-                {completed && <Check size={18} color={colors.iconOnAccent} />}
-              </div>
+              <Checkbox
+                checked={!!entry?.completed}
+                label={label}
+                onChange={() => toggleEntry(habit.localId, dateStr)}
+              />
 
               {habit.type === "progress" && (
                 <Input
                   type="number"
-                  aria-label="Steps"
-                  style={{ textAlign: "center", padding: "6px 8px", fontSize: 14 }}
+                  aria-label={`Steps on ${label}`}
                   placeholder="Step"
                   value={entry?.value ?? ""}
-                  onClick={(e) => e.stopPropagation()}
                   onChange={(e) => {
                     const val = parseInt(e.target.value, 10);
                     if (!Number.isNaN(val) && val > 0) {

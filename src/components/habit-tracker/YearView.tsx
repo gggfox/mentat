@@ -1,5 +1,4 @@
 import { useMemo, useState, useCallback } from "react";
-import { useTheme } from "@/context/ThemeContext";
 import { useHabitStore } from "@/stores/habitStore";
 import { generateYearGrid, getIntensityLevel, todayStr, formatDate } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
@@ -18,8 +17,12 @@ function getIntensityColor(habit: Habit, level: 0 | 1 | 2 | 3 | 4): string {
   return `color-mix(in srgb, ${c} ${opacities[level] * 100}%, transparent)`;
 }
 
+function intensityImage(habit: Habit, level: 0 | 1 | 2 | 3 | 4): string {
+  const mix = getIntensityColor(habit, level);
+  return `linear-gradient(${mix}, ${mix})`;
+}
+
 export function YearView({ habit, year }: Readonly<YearViewProps>) {
-  const { colors } = useTheme();
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
   const allEntries = useHabitStore((s) => s.entries);
 
@@ -66,8 +69,8 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
     return labels;
   }, [cells]);
 
-  const handleMouseEnter = useCallback((e: React.MouseEvent, date: string, completed: boolean) => {
-    const rect = (e.target as HTMLElement).getBoundingClientRect();
+  const handleMouseEnter = useCallback((e: React.SyntheticEvent, date: string, completed: boolean) => {
+    const rect = e.currentTarget.getBoundingClientRect();
     setTooltip({
       x: rect.left + rect.width / 2,
       y: rect.top - 8,
@@ -80,68 +83,72 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
 
   return (
     <div>
-      <div className="year-month-labels" style={{ marginLeft: 36 }}>
-        {monthLabels.map((ml) => (
-          <span
-            key={ml.label + ml.week}
-            style={{
-              position: "relative",
-              left: ml.week * 17,
-              width: 0,
-            }}
-          >
-            {ml.label}
-          </span>
-        ))}
-      </div>
-
-      <div style={{ display: "flex" }}>
+      <div className="year-body">
         <div className="year-day-labels">
           {DAY_LABELS.map((label, i) => (
             <span key={i}>{label}</span>
           ))}
         </div>
 
-        <div className="year-grid-wrapper" style={{ flex: 1 }}>
-          <div className="year-grid" style={{ gridTemplateColumns: `repeat(${totalWeeks}, 14px)` }}>
-            {cells.map((cell) => {
-              const entry = entryMap.get(cell.date);
-              const level = getIntensityLevel(entry, habit);
-              const isToday = cell.date === today;
-
-              return (
-                <div
-                  key={cell.date}
-                  className={`year-cell${isToday ? " today" : ""}`}
+        <div className="year-grid-wrapper">
+          <div className="year-scroll">
+            <div className="year-month-labels">
+              {monthLabels.map((ml) => (
+                <span
+                  key={ml.label + ml.week}
                   style={{
-                    gridRow: cell.dayOfWeek + 1,
-                    gridColumn: cell.week + 1,
-                    background: level > 0 ? getIntensityColor(habit, level) : colors.border,
+                    position: "relative",
+                    left: `calc(var(--year-step) * ${ml.week})`,
+                    width: 0,
                   }}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`${formatDate(cell.date)}${entry?.completed ? " - completed" : ""}`}
-                  onClick={() => toggleEntry(habit.localId, cell.date)}
-                  onMouseEnter={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
-                  onMouseLeave={handleMouseLeave}
-                />
-              );
-            })}
+                >
+                  {ml.label}
+                </span>
+              ))}
+            </div>
+            <div className="year-grid" style={{ gridTemplateColumns: `repeat(${totalWeeks}, var(--year-cell))` }}>
+              {cells.map((cell) => {
+                const entry = entryMap.get(cell.date);
+                const level = getIntensityLevel(entry, habit);
+                const isToday = cell.date === today;
+
+                return (
+                  <button
+                    type="button"
+                    key={cell.date}
+                    className={`year-cell${isToday ? " today" : ""}`}
+                    style={{
+                      gridRow: cell.dayOfWeek + 1,
+                      gridColumn: cell.week + 1,
+                      ...(level > 0 ? { backgroundImage: intensityImage(habit, level) } : {}),
+                    }}
+                    aria-label={`${formatDate(cell.date)}${entry?.completed ? " - completed" : ""}`}
+                    aria-pressed={!!entry?.completed}
+                    onClick={() => toggleEntry(habit.localId, cell.date)}
+                    onMouseEnter={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
+                    onMouseLeave={handleMouseLeave}
+                    onFocus={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
+                    onBlur={handleMouseLeave}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
 
       {tooltip && (
         <div
-          className="habit-tooltip"
+          className="ch habit-tooltip"
           style={{
             left: tooltip.x,
             top: tooltip.y,
             transform: "translate(-50%, -100%)",
           }}
+          role="status"
         >
-          <div style={{ fontWeight: 600 }}>{formatDate(tooltip.date)}</div>
-          <div style={{ color: colors.textSecondary }}>{tooltip.completed ? "Completed" : "Not completed"}</div>
+          <b>{formatDate(tooltip.date)}</b>
+          <div>{tooltip.completed ? "Completed" : "Not completed"}</div>
         </div>
       )}
     </div>
