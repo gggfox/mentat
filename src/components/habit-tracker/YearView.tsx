@@ -83,21 +83,6 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
 
   return (
     <div>
-      <div className="year-month-labels">
-        {monthLabels.map((ml) => (
-          <span
-            key={ml.label + ml.week}
-            style={{
-              position: "relative",
-              left: `calc(var(--year-step) * ${ml.week})`,
-              width: 0,
-            }}
-          >
-            {ml.label}
-          </span>
-        ))}
-      </div>
-
       <div className="year-body">
         <div className="year-day-labels">
           {DAY_LABELS.map((label, i) => (
@@ -106,32 +91,48 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
         </div>
 
         <div className="year-grid-wrapper">
-          <div className="year-grid" style={{ gridTemplateColumns: `repeat(${totalWeeks}, var(--year-cell))` }}>
-            {cells.map((cell) => {
-              const entry = entryMap.get(cell.date);
-              const level = getIntensityLevel(entry, habit);
-              const isToday = cell.date === today;
-
-              return (
-                <button
-                  type="button"
-                  key={cell.date}
-                  className={`year-cell${isToday ? " today" : ""}`}
+          <div className="year-scroll">
+            <div className="year-month-labels">
+              {monthLabels.map((ml) => (
+                <span
+                  key={ml.label + ml.week}
                   style={{
-                    gridRow: cell.dayOfWeek + 1,
-                    gridColumn: cell.week + 1,
-                    ...(level > 0 ? { backgroundImage: intensityImage(habit, level) } : {}),
+                    position: "relative",
+                    left: `calc(var(--year-step) * ${ml.week})`,
+                    width: 0,
                   }}
-                  aria-label={`${formatDate(cell.date)}${entry?.completed ? " - completed" : ""}`}
-                  aria-pressed={!!entry?.completed}
-                  onClick={() => toggleEntry(habit.localId, cell.date)}
-                  onMouseEnter={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
-                  onMouseLeave={handleMouseLeave}
-                  onFocus={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
-                  onBlur={handleMouseLeave}
-                />
-              );
-            })}
+                >
+                  {ml.label}
+                </span>
+              ))}
+            </div>
+            <div className="year-grid" style={{ gridTemplateColumns: `repeat(${totalWeeks}, var(--year-cell))` }}>
+              {cells.map((cell) => {
+                const entry = entryMap.get(cell.date);
+                const level = getIntensityLevel(entry, habit);
+                const isToday = cell.date === today;
+
+                return (
+                  <button
+                    type="button"
+                    key={cell.date}
+                    className={`year-cell${isToday ? " today" : ""}`}
+                    style={{
+                      gridRow: cell.dayOfWeek + 1,
+                      gridColumn: cell.week + 1,
+                      ...(level > 0 ? { backgroundImage: intensityImage(habit, level) } : {}),
+                    }}
+                    aria-label={`${formatDate(cell.date)}${entry?.completed ? " - completed" : ""}`}
+                    aria-pressed={!!entry?.completed}
+                    onClick={() => toggleEntry(habit.localId, cell.date)}
+                    onMouseEnter={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
+                    onMouseLeave={handleMouseLeave}
+                    onFocus={(e) => handleMouseEnter(e, cell.date, !!entry?.completed)}
+                    onBlur={handleMouseLeave}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

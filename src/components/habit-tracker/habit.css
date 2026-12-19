@@ -239,9 +239,14 @@
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
+.year-scroll {
+  width: max-content;
+}
+
 .year-month-labels {
   display: flex;
-  margin: 0 0 6px 38px;
+  height: 11px;
+  margin: 0 0 6px;
   font: 600 11px / 1 var(--font-text);
   color: var(--mute);
   white-space: nowrap;
@@ -252,7 +257,7 @@
   grid-template-rows: repeat(7, var(--year-cell));
   gap: 3px;
   width: 32px;
-  margin: 2px 6px 0 0;
+  margin: 19px 6px 0 0;
   font: 600 10px / 1 var(--font-text);
   color: var(--mute);
   align-items: center;
@@ -373,6 +378,11 @@ button.month-cell:hover {
   --in: var(--raise);
 }
 
+.week-card.today .day-number {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .week-card .day-name {
   font: 700 12px / 1 var(--font-display);
   letter-spacing: 0.12em;
@@ -383,10 +393,6 @@ button.month-cell:hover {
 .week-card .day-number {
   font: 800 24px / 1 var(--font-display);
   color: var(--ink);
-}
-
-.week-card.today .day-name::after {
-  content: " · today";
 }
 
 .week-card .ui-checkbox input:checked + svg .middle,
