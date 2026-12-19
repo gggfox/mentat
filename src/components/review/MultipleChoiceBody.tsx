@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui";
 import { MarkdownView } from "@/components/editor/MarkdownView";
+import { GradeButtons } from "./GradeButtons";
 import {
-  GRADE_BUTTONS,
   isTypingTarget,
   multipleChoiceKeyAction,
   preselectedGrade,
@@ -53,8 +52,8 @@ export function MultipleChoiceBody({ card, multipleChoice, busy, onGrade }: Read
 
   return (
     <>
-      <div className="review-side">
-        <span className="review-side-label">Question</span>
+      <div className="review-side review-front">
+        <span className="review-sr">Question</span>
         <MarkdownView source={card.prompt} />
       </div>
       <ol className="review-choices">
@@ -81,27 +80,11 @@ export function MultipleChoiceBody({ card, multipleChoice, busy, onGrade }: Read
       </ol>
       {answered && (
         <div className="review-side review-back" role="status">
-          <span className="review-side-label">{correct ? "Correct" : "Wrong"}</span>
+          <span className="review-tag">{correct ? "Correct" : "Wrong"}</span>
           {explanation && <MarkdownView source={explanation} />}
         </div>
       )}
-      {answered && (
-        <div className="review-grades">
-          {GRADE_BUTTONS.map(({ key, grade, label }) => (
-            <Button
-              key={grade}
-              variant={grade === selected ? "primary" : grade === "again" ? "danger" : "secondary"}
-              size="lg"
-              disabled={busy}
-              aria-pressed={grade === selected}
-              onClick={() => onGrade(grade)}
-            >
-              {label}
-              <kbd>{key}</kbd>
-            </Button>
-          ))}
-        </div>
-      )}
+      {answered && <GradeButtons busy={busy} onGrade={onGrade} selected={selected} />}
     </>
   );
 }

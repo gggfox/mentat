@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Pause, RotateCcw, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, HoldToRemove, Panel } from "@/components/ui";
 import { MarkdownView } from "@/components/editor/MarkdownView";
+import { GradeButtons } from "./GradeButtons";
 import { MultipleChoiceBody } from "./MultipleChoiceBody";
-import { GRADE_BUTTONS, isTypingTarget, reviewKeyAction, type QueueCard } from "@/lib/review";
+import { isTypingTarget, reviewKeyAction, type QueueCard } from "@/lib/review";
 import type { Grade } from "../../../convex/review/validators";
 
 type CardViewProps = {
   card: QueueCard;
+  position: number;
+  total: number;
   busy: boolean;
   offline?: boolean;
   onGrade: (grade: Grade) => void;
@@ -42,13 +45,13 @@ function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
 
   return (
     <>
-      <div className="review-side">
-        <span className="review-side-label">Front</span>
+      <div className="review-side review-front">
+        <span className="review-sr">Front</span>
         <MarkdownView source={card.prompt} />
       </div>
       {revealed ? (
         <div className="review-side review-back">
-          <span className="review-side-label">Back</span>
+          <span className="review-tag">Answer</span>
           <MarkdownView source={card.answer} />
         </div>
       ) : (
@@ -56,22 +59,7 @@ function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
           Show answer
         </Button>
       )}
-      {revealed && (
-        <div className="review-grades">
-          {GRADE_BUTTONS.map(({ key, grade, label }) => (
-            <Button
-              key={grade}
-              variant={grade === "again" ? "danger" : "secondary"}
-              size="lg"
-              disabled={busy}
-              onClick={() => onGrade(grade)}
-            >
-              {label}
-              <kbd>{key}</kbd>
-            </Button>
-          ))}
-        </div>
-      )}
+      {revealed && <GradeButtons busy={busy} onGrade={onGrade} />}
     </>
   );
 }
@@ -79,6 +67,8 @@ function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
 /** One Card. The Back shows after a tap or a key press. Render it with `key={cardId}`. */
 export function CardView({
   card,
+  position,
+  total,
   busy,
   offline = false,
   onGrade,
@@ -87,7 +77,13 @@ export function CardView({
   onDeleteFact,
 }: Readonly<CardViewProps>) {
   return (
-    <div className="review-card">
+    <Panel className="review-card">
+      <div className="review-card-head">
+        <span>
+          Card {position} of {total}
+        </span>
+        {card.tags.length > 0 && <span className="review-card-tags">{card.tags.join(" · ")}</span>}
+      </div>
       {card.multipleChoice ? (
         <MultipleChoiceBody card={card} multipleChoice={card.multipleChoice} busy={busy} onGrade={onGrade} />
       ) : (
@@ -100,10 +96,16 @@ export function CardView({
         <Button variant="ghost" size="sm" icon={RotateCcw} disabled={offline} onClick={onReset}>
           Reset schedule
         </Button>
-        <Button variant="danger" size="sm" icon={Trash2} disabled={offline} onClick={onDeleteFact}>
+      </div>
+      {offline ? (
+        <Button variant="secondary" size="sm" icon={Trash2} disabled>
           Delete Fact
         </Button>
-      </div>
-    </div>
+      ) : (
+        <HoldToRemove name="this Fact with all its Cards and Reviews" onRemove={onDeleteFact}>
+          Hold to delete Fact
+        </HoldToRemove>
+      )}
+    </Panel>
   );
 }

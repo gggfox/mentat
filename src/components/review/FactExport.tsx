@@ -3,7 +3,7 @@ import { useConvex } from "convex/react";
 import { Download } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { MAX_FILE_FACTS } from "../../../convex/review/factFile";
-import { Button, Input } from "@/components/ui";
+import { Button, Checkbox, Input, Panel } from "@/components/ui";
 import { errorMessage } from "@/components/library/format";
 import { exportFileName, serializeFactFile } from "@/lib/factFile";
 
@@ -48,23 +48,23 @@ export function FactExport() {
   };
 
   return (
-    <div className="review-form">
-      <span className="review-form-title">Export Facts</span>
+    <Panel className="review-form">
+      <h2 className="review-form-title">Export Facts</h2>
       <Input
         value={tag}
         onChange={(e) => setTag(e.target.value)}
         placeholder="Tag (empty exports all Facts)"
         aria-label="Export Tag"
       />
-      <label className="review-check">
-        <input type="checkbox" checked={withSchedule} onChange={(e) => setWithSchedule(e.target.checked)} />
-        Include the schedule of each Card
-      </label>
+      <div className="review-check">
+        <Checkbox checked={withSchedule} onChange={setWithSchedule} label="Include the schedule of each Card" />
+        <span>Include the schedule of each Card</span>
+      </div>
       {error && <p className="review-error">{error}</p>}
       {message && <p role="status">{message}</p>}
       <Button icon={Download} loading={busy} onClick={() => void handleExport()}>
         Export file
       </Button>
-    </div>
+    </Panel>
   );
 }

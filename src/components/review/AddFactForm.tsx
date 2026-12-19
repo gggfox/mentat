@@ -5,7 +5,6 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { FactType, MAX_FIELD_LENGTH } from "../../../convex/review/fact";
 import { RichEditor } from "@/components/editor/RichEditor";
-import { SegmentedControl } from "@/components/SegmentedControl";
 import { Button, Input, TextArea } from "@/components/ui";
 import { Role, useRole } from "@/hooks/useRole";
 import { errorMessage } from "@/components/library/format";
@@ -17,6 +16,27 @@ const TYPE_OPTIONS = [
   { value: FactType.MultipleChoice, label: "Multiple choice" },
   { value: FactType.Cloze, label: "Cloze" },
 ];
+
+type FactTypePickerProps = { value: FactType; onChange: (type: FactType) => void };
+
+function FactTypePicker({ value, onChange }: Readonly<FactTypePickerProps>) {
+  return (
+    <div className="review-types" role="radiogroup" aria-label="Fact type">
+      {TYPE_OPTIONS.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={option.value === value}
+          className="review-type"
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** The form that makes a Fact. Front, Back and Explanation use the rich editor. */
 export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
@@ -76,8 +96,8 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
   };
 
   return (
-    <form className="review-form" onSubmit={handleSubmit}>
-      <SegmentedControl options={TYPE_OPTIONS} value={type} onChange={setType} />
+    <form className="review-form-body" onSubmit={handleSubmit}>
+      <FactTypePicker value={type} onChange={setType} />
       <RichEditor
         value={front}
         onChange={setFront}
@@ -95,7 +115,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
             rows={4}
           />
           <select
-            className="review-tag-select"
+            className="review-select"
             aria-label="Answer"
             value={String(answerIndex + 1)}
             onChange={(e) => setAnswer(e.target.value)}
@@ -125,7 +145,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
       )}
       {documents && documents.length > 0 && (
         <select
-          className="review-tag-select"
+          className="review-select"
           aria-label="Source Document"
           value={documentId}
           onChange={(e) => setDocumentId(e.target.value as Id<"documents"> | "")}
@@ -144,7 +164,11 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
         placeholder="Tags, separated by commas"
         aria-label="Tags"
       />
-      {error && <p className="review-error">{error}</p>}
+      {error && (
+        <p className="review-error" role="alert">
+          {error}
+        </p>
+      )}
       <Button type="submit" icon={Plus} disabled={!canSave} loading={saving}>
         Add Fact
       </Button>
