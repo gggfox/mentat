@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { Check, X } from "lucide-react";
-import { useTheme } from "@/context/ThemeContext";
+import { X } from "lucide-react";
 import { useHabitStore } from "@/stores/habitStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
-import { IconButton, Input } from "@/components/ui";
+import { Checkbox, IconButton, Input, Panel } from "@/components/ui";
 import { formatDate } from "@/utils/habitUtils";
+import { habitStyle } from "./habitStyle";
+import "./habit.css";
 
 interface DayDetailPanelProps {
   visible: boolean;
@@ -13,7 +14,6 @@ interface DayDetailPanelProps {
 }
 
 export function DayDetailPanel({ visible, onDismiss, date }: Readonly<DayDetailPanelProps>) {
-  const { colors } = useTheme();
   const allHabits = useHabitStore((s) => s.habits);
   const allEntries = useHabitStore((s) => s.entries);
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
@@ -24,98 +24,49 @@ export function DayDetailPanel({ visible, onDismiss, date }: Readonly<DayDetailP
 
   return (
     <BottomSheetModal visible={visible} onDismiss={onDismiss} position="center">
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginBottom: 16,
-        }}
-      >
-        <h2
-          style={{
-            fontSize: 18,
-            fontWeight: 700,
-            color: colors.text,
-          }}
-        >
-          {formatDate(date)}
-        </h2>
-        <IconButton icon={X} label="Close" size={20} onClick={onDismiss} />
-      </div>
+      <Panel className="habit-modal">
+        <div className="habit-sheet-head">
+          <h2 className="habit-sheet-title">{formatDate(date)}</h2>
+          <IconButton icon={X} label="Close" size={20} onClick={onDismiss} />
+        </div>
 
-      {habits.length === 0 && <p style={{ color: colors.textSecondary, fontSize: 14 }}>No habits to show</p>}
+        {habits.length === 0 && <p className="habit-hint">No habits to show</p>}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {habits.map((habit) => {
-          const entry = entries.find((e) => e.habitId === habit.localId);
-          const completed = !!entry?.completed;
+        <div className="habit-day-list">
+          {habits.map((habit) => {
+            const entry = entries.find((e) => e.habitId === habit.localId);
+            const completed = !!entry?.completed;
 
-          return (
-            <div
-              key={habit.localId}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                padding: "10px 12px",
-                borderRadius: 10,
-                background: colors.background,
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => toggleEntry(habit.localId, date)}
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 8,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  background: completed ? habit.color : "transparent",
-                  border: `2px solid ${completed ? habit.color : colors.border}`,
-                  flexShrink: 0,
-                }}
-                aria-label={`Toggle ${habit.name}`}
-              >
-                {completed && <Check size={16} color={colors.iconOnAccent} />}
-              </button>
-
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <span
-                  style={{
-                    fontSize: 14,
-                    fontWeight: 600,
-                    color: colors.text,
-                    textDecoration: completed ? "line-through" : "none",
-                    opacity: completed ? 0.6 : 1,
-                  }}
-                >
-                  {habit.name}
-                </span>
-              </div>
-
-              {habit.type === "progress" && (
-                <Input
-                  type="number"
-                  aria-label={`${habit.name} value`}
-                  fieldStyle={{ width: 70 }}
-                  style={{ textAlign: "center", padding: "6px 8px", fontSize: 14 }}
-                  placeholder="#"
-                  value={entry?.value ?? ""}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value, 10);
-                    if (!Number.isNaN(val) && val > 0) {
-                      setEntryValue(habit.localId, date, val);
-                    }
-                  }}
+            return (
+              <div key={habit.localId} className="ch day-row" style={habitStyle(habit.color)}>
+                <Checkbox
+                  checked={completed}
+                  label={`Toggle ${habit.name}`}
+                  onChange={() => toggleEntry(habit.localId, date)}
                 />
-              )}
-            </div>
-          );
-        })}
-      </div>
+
+                <span className={`name${completed ? " done" : ""}`}>{habit.name}</span>
+
+                {habit.type === "progress" && (
+                  <Input
+                    type="number"
+                    aria-label={`${habit.name} value`}
+                    fieldStyle={{ width: 84 }}
+                    placeholder="#"
+                    value={entry?.value ?? ""}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      if (!Number.isNaN(val) && val > 0) {
+                        setEntryValue(habit.localId, date, val);
+                      }
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Panel>
     </BottomSheetModal>
   );
 }

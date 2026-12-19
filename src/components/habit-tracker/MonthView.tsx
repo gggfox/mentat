@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useTheme } from "@/context/ThemeContext";
 import { IconButton } from "@/components/ui";
 import { useHabitStore } from "@/stores/habitStore";
 import { generateMonthGrid, todayStr, formatMonthYear } from "@/utils/habitUtils";
@@ -17,7 +16,6 @@ interface MonthViewProps {
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function MonthView({ habit, year, month, onPrev, onNext }: Readonly<MonthViewProps>) {
-  const { colors } = useTheme();
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
   const allEntries = useHabitStore((s) => s.entries);
 
@@ -34,9 +32,9 @@ export function MonthView({ habit, year, month, onPrev, onNext }: Readonly<Month
 
   return (
     <div>
-      <div className="month-header-nav">
+      <div className="habit-nav">
         <IconButton icon={ChevronLeft} label="Previous month" size={20} tone="strong" onClick={onPrev} />
-        <span style={{ fontSize: 18, fontWeight: 700, color: colors.text }}>{formatMonthYear(year, month)}</span>
+        <h2 className="habit-nav-title">{formatMonthYear(year, month)}</h2>
         <IconButton icon={ChevronRight} label="Next month" size={20} tone="strong" onClick={onNext} />
       </div>
 
@@ -52,36 +50,27 @@ export function MonthView({ habit, year, month, onPrev, onNext }: Readonly<Month
           const isToday = cell.date === today;
           const dayNum = parseInt(cell.date.slice(8, 10), 10);
 
+          if (!cell.isCurrentMonth) {
+            return (
+              <div key={cell.date} className="month-cell outside" aria-hidden="true">
+                <span>{dayNum}</span>
+              </div>
+            );
+          }
+
           return (
-            <div
+            <button
+              type="button"
               key={cell.date}
-              className={`month-cell${!cell.isCurrentMonth ? " outside" : ""}${isToday ? " today" : ""}`}
-              tabIndex={cell.isCurrentMonth ? 0 : -1}
-              role="button"
+              className={`ch month-cell${isToday ? " today" : ""}`}
               aria-label={cell.date}
-              onClick={() => {
-                if (cell.isCurrentMonth) {
-                  toggleEntry(habit.localId, cell.date);
-                }
-              }}
+              aria-pressed={!!entry?.completed}
+              onClick={() => toggleEntry(habit.localId, cell.date)}
             >
               <span>{dayNum}</span>
-              {entry?.completed && cell.isCurrentMonth && (
-                <div className="completion-dot" style={{ background: habit.color }} />
-              )}
-              {habit.type === "progress" && entry?.value && cell.isCurrentMonth && (
-                <span
-                  style={{
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: habit.color,
-                    marginTop: 1,
-                  }}
-                >
-                  {entry.value}
-                </span>
-              )}
-            </div>
+              {entry?.completed && <span className="completion-dot" style={{ background: habit.color }} />}
+              {habit.type === "progress" && entry?.value && <span className="month-value">{entry.value}</span>}
+            </button>
           );
         })}
       </div>

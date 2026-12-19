@@ -1,0 +1,610 @@
+.habit-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+.habit-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.habit-segments {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex: 1 1 260px;
+  gap: 6px;
+}
+
+.habit-segments legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.habit-seg {
+  --c: 8px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--fg);
+  font: 800 14px / 1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.habit-seg:hover {
+  --in: var(--raise);
+}
+
+.habit-seg[aria-pressed="true"] {
+  --in: var(--lead);
+  color: var(--on-lead);
+}
+
+.habit-seg:focus-visible,
+.habit-chip:focus-visible,
+.month-cell:focus-visible,
+.habit-row .select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -5px;
+}
+
+.habit-year-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.habit-year {
+  min-width: 56px;
+  text-align: center;
+  font: 800 20px / 1 var(--font-display);
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.habit-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.habit-sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .habit-body {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .habit-sidebar {
+    display: block;
+  }
+}
+
+.habit-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 0 12px;
+  padding: 0 0 4px;
+}
+
+@media (min-width: 1024px) {
+  .habit-chips {
+    display: none;
+  }
+}
+
+.habit-chip {
+  --c: 8px;
+  --in: var(--panel);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--mute);
+  font: 700 13px / 1 var(--font-text);
+  white-space: nowrap;
+}
+
+.habit-chip[aria-pressed="true"] {
+  --in: var(--raise);
+  color: var(--ink);
+}
+
+.habit-view {
+  --c: 14px;
+  padding: 14px;
+}
+
+.habit-hint {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.habit-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 0 0;
+  text-align: center;
+  color: var(--mute);
+}
+
+.habit-empty svg {
+  color: var(--edge);
+}
+
+.habit-empty h2 {
+  margin: 8px 0 0;
+  font: 800 20px / 1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.habit-empty p {
+  margin: 0 0 12px;
+}
+
+.habit-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.habit-nav-title {
+  margin: 0;
+  text-align: center;
+  font: 800 18px / 1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Year */
+.habit-view {
+  --year-cell: 18px;
+  --year-step: calc(var(--year-cell) + 3px);
+}
+
+.year-body {
+  display: flex;
+}
+
+.year-grid-wrapper {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+}
+
+.year-grid {
+  display: grid;
+  grid-template-rows: repeat(7, var(--year-cell));
+  grid-auto-flow: column;
+  gap: 3px;
+}
+
+.year-cell {
+  position: relative;
+  width: var(--year-cell);
+  height: var(--year-cell);
+  padding: 0;
+  background: var(--hair);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+.year-cell:hover {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.year-cell:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.year-cell.today::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.year-month-labels {
+  display: flex;
+  margin: 0 0 6px 38px;
+  font: 600 11px / 1 var(--font-text);
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.year-day-labels {
+  display: grid;
+  grid-template-rows: repeat(7, var(--year-cell));
+  gap: 3px;
+  width: 32px;
+  margin: 2px 6px 0 0;
+  font: 600 10px / 1 var(--font-text);
+  color: var(--mute);
+  align-items: center;
+}
+
+.habit-tooltip {
+  --c: 8px;
+  --in: var(--raise);
+  position: fixed;
+  z-index: 200;
+  padding: 10px 14px;
+  font-size: 13px;
+  pointer-events: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.habit-tooltip div {
+  color: var(--mute);
+}
+
+/* Month */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.month-day-header {
+  padding: 4px 0;
+  text-align: center;
+  font: 700 11px / 1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.month-cell {
+  --c: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 0;
+  font: 600 14px / 1 var(--font-text);
+  color: var(--ink);
+}
+
+button.month-cell:hover {
+  --in: var(--raise);
+}
+
+.month-cell.outside {
+  color: var(--disabled);
+}
+
+.month-cell.today {
+  --in: var(--raise);
+  font-weight: 800;
+}
+
+.month-cell.today span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.month-cell .completion-dot {
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.month-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mute);
+}
+
+/* Week */
+.week-cards {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .week-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.week-card {
+  --c: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 100px;
+  padding: 14px 8px;
+  border-top: 4px solid var(--habit);
+}
+
+@media (max-width: 600px) {
+  .week-card {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 8px 14px;
+  }
+
+  .week-card .ui-field {
+    max-width: 120px;
+  }
+}
+
+.week-card.today {
+  --in: var(--raise);
+}
+
+.week-card .day-name {
+  font: 700 12px / 1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.week-card .day-number {
+  font: 800 24px / 1 var(--font-display);
+  color: var(--ink);
+}
+
+.week-card.today .day-name::after {
+  content: " · today";
+}
+
+.week-card .ui-checkbox input:checked + svg .middle,
+.day-row .ui-checkbox input:checked + svg .middle {
+  fill: var(--habit);
+}
+
+.week-card .ui-field {
+  min-height: 44px;
+}
+
+.week-card .ui-field input {
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* List */
+.habit-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.habit-list-head h2 {
+  margin: 0;
+}
+
+.habit-list-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habit-row {
+  --c: 8px;
+}
+
+.habit-row.active {
+  --in: var(--raise);
+}
+
+.habit-row .head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 2px;
+}
+
+.habit-row .select {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 6px 4px 12px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.habit-color-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.habit-row .body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.habit-row .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 14px / 1.2 var(--font-text);
+}
+
+.habit-row .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.habit-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border-left: 3px solid;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.habit-row .actions {
+  display: flex;
+  flex: none;
+}
+
+.habit-row .chev.open svg {
+  transform: rotate(180deg);
+}
+
+.habit-row .drawer {
+  padding: 0 12px 12px;
+}
+
+.habit-undo {
+  margin: 0;
+}
+
+/* Modals */
+.modal-content:has(> .habit-modal) {
+  max-width: 440px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.habit-modal {
+  --in: var(--panel);
+  padding: 20px;
+}
+
+.habit-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.habit-sheet-title {
+  margin: 0 0 16px;
+  font: 800 20px / 1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.habit-sheet-head .habit-sheet-title {
+  margin: 0;
+}
+
+.habit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.habit-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.color-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.color-picker-swatch {
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  border: 3px solid var(--panel);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.color-picker-swatch.selected {
+  border-color: var(--ink);
+}
+
+.color-picker-swatch:focus-visible {
+  border-color: var(--focus);
+}
+
+.habit-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-row {
+  --c: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+}
+
+.day-row .name {
+  flex: 1;
+  min-width: 0;
+  font: 700 14px / 1.2 var(--font-text);
+  color: var(--ink);
+}
+
+.day-row .name.done {
+  color: var(--mute);
+  text-decoration: line-through;
+}
