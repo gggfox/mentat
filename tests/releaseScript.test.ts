@@ -1,0 +1,162 @@
+import { spawn } from "node:child_process";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+
+const SCRIPT = join(__dirname, "../.github/scripts/release.sh");
+const NEW_SHA = "a".repeat(40);
+const PREVIOUS_SHA = "b".repeat(40);
+const API_KEY = "stub-api-key";
+const POLLS_UNTIL_FINAL = 2;
+
+type Outcome = "done" | "error" | "cancelled" | "running";
+type Deployment = { deploymentId: string; title: string; status: string };
+type Options = { serving: string; outcomes?: Outcome[]; listAnswer?: { code: number; body: unknown } };
+
+let close: (() => Promise<void>) | undefined;
+let stopScript: (() => void) | undefined;
+
+afterEach(async () => {
+  stopScript?.();
+  stopScript = undefined;
+  await close?.();
+  close = undefined;
+});
+
+async function readJson(request: IncomingMessage) {
+  let text = "";
+  for await (const chunk of request) text += String(chunk);
+  return JSON.parse(text);
+}
+
+function send(response: ServerResponse, code: number, body: unknown) {
+  response.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body));
+}
+
+class FakeHost {
+  readonly images: string[] = [];
+  readonly healthAnswers: string[] = [];
+  readonly deployments: Deployment[] = [{ deploymentId: "old", title: "Manual deployment", status: "done" }];
+  private container: { name: string; sha: string };
+  private pollsLeft = 0;
+  private outcomes: Outcome[];
+
+  constructor(private readonly options: Options) {
+    this.container = { name: "old", sha: options.serving };
+    this.outcomes = [...(options.outcomes ?? ["done"])];
+  }
+
+  async handle(request: IncomingMessage, response: ServerResponse) {
+    const path = new URL(request.url ?? "/", "http://stub").pathname;
+    if (path === "/healthz") return this.health(response);
+    if (request.headers["x-api-key"] !== API_KEY) return send(response, 401, {});
+    if (path === "/api/application.update") {
+      this.images.push((await readJson(request)).dockerImage);
+      return send(response, 200, {});
+    }
+    if (path === "/api/application.deploy") {
+      const { title } = await readJson(request);
+      const deploymentId = `new-${this.images.length}`;
+      this.deployments.unshift({ deploymentId, title: title ?? "Manual deployment", status: "running" });
+      this.pollsLeft = POLLS_UNTIL_FINAL;
+      return send(response, 200, {});
+    }
+    if (path === "/api/deployment.allByType") return this.list(response);
+    return send(response, 404, {});
+  }
+
+  private health(response: ServerResponse) {
+    this.healthAnswers.push(this.container.name);
+    send(response, 200, { ok: true, sha: this.container.sha, env: "staging" });
+  }
+
+  private list(response: ServerResponse) {
+    const { listAnswer } = this.options;
+    if (listAnswer) return send(response, listAnswer.code, listAnswer.body);
+    const latest = this.deployments[0];
+    if (latest?.status === "running" && --this.pollsLeft <= 0) this.finish(latest);
+    send(response, 200, this.deployments);
+  }
+
+  private finish(latest: Deployment) {
+    if (this.outcomes[0] === "running") return;
+    latest.status = this.outcomes.shift() ?? "done";
+    const sha = this.images.at(-1)?.split(":").at(-1);
+    if (latest.status === "done" && sha) this.container = { name: latest.deploymentId, sha };
+  }
+}
+
+async function release(options: Options, env: Record<string, string> = {}) {
+  const host = new FakeHost(options);
+  const server = createServer((request, response) => void host.handle(request, response));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  close = () => new Promise((resolve) => server.close(() => resolve()));
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("The stub server has no port.");
+  const url = `http://127.0.0.1:${address.port}`;
+
+  const child = spawn("bash", [SCRIPT], {
+    detached: true,
+    env: {
+      PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+      DEPLOY_ENV: "staging",
+      HEALTH_BASE_URL: url,
+      NEW_SHA,
+      DOKPLOY_URL: url,
+      DOKPLOY_API_KEY: API_KEY,
+      DOKPLOY_APP_ID: "stub-app",
+      DEPLOY_TIMEOUT_SECONDS: "20",
+      DEPLOY_INTERVAL_SECONDS: "0.1",
+      GATE_TIMEOUT_SECONDS: "5",
+      TIMEOUT_SECONDS: "5",
+      INTERVAL_SECONDS: "0.1",
+      ...env,
+    },
+  });
+  stopScript = () => {
+    if (child.exitCode === null && child.pid !== undefined) process.kill(-child.pid);
+  };
+  let output = "";
+  child.stdout.on("data", (chunk) => (output += String(chunk)));
+  child.stderr.on("data", (chunk) => (output += String(chunk)));
+  const code = await new Promise<number | null>((resolve) => child.on("close", resolve));
+  expect(output).not.toContain(API_KEY);
+  return { code, output, host };
+}
+
+describe("release.sh", { timeout: 30_000 }, () => {
+  it("does not let the old container pass the gate when the same commit deploys again", async () => {
+    const { code, host } = await release({ serving: NEW_SHA });
+    expect(code).toBe(0);
+    expect(host.healthAnswers).toEqual(["new-1"]);
+  });
+
+  it.each(["error", "cancelled"] as const)("rolls back when the deployment ends with %s", async (outcome) => {
+    const { code, output, host } = await release({ serving: PREVIOUS_SHA, outcomes: [outcome] }, { PREVIOUS_SHA });
+    expect(code).toBe(1);
+    expect(output).toContain(`ended with the status ${outcome}`);
+    expect(output).toContain("title=Rolled back");
+    expect(host.images.map((image) => image.split(":").at(-1))).toEqual([NEW_SHA, PREVIOUS_SHA]);
+    expect(host.healthAnswers).toEqual(["new-2"]);
+  });
+
+  it("stops the wait at the limit", async () => {
+    const { code, output, host } = await release(
+      { serving: NEW_SHA, outcomes: ["running"] },
+      { DEPLOY_TIMEOUT_SECONDS: "1" },
+    );
+    expect(code).toBe(1);
+    expect(output).toContain("did not finish in 1 seconds. Last status: running.");
+    expect(host.healthAnswers).toEqual([]);
+  });
+
+  it.each([
+    { code: 403, body: {} },
+    { code: 200, body: { data: [] } },
+  ])("deploys nothing when the deployment list answers $code $body", async (listAnswer) => {
+    const { code, output, host } = await release({ serving: PREVIOUS_SHA, listAnswer }, { PREVIOUS_SHA });
+    expect(code).toBe(1);
+    expect(output).toContain("Nothing was deployed");
+    expect(host.images).toEqual([]);
+  });
+});

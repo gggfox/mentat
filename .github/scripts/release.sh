@@ -11,6 +11,9 @@ set -euo pipefail
 IMAGE_REPO="${IMAGE_REPO:-ghcr.io/gggfox/mentat}"
 PREVIOUS_SHA="${PREVIOUS_SHA:-}"
 API_URL="${DOKPLOY_URL%/}/api"
+DEPLOY_TIMEOUT_SECONDS="${DEPLOY_TIMEOUT_SECONDS:-420}"
+DEPLOY_INTERVAL_SECONDS="${DEPLOY_INTERVAL_SECONDS:-5}"
+GATE_TIMEOUT_SECONDS="${GATE_TIMEOUT_SECONDS:-180}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 sha_ok() {
@@ -31,23 +34,53 @@ trap 'rm -f "$headers"' EXIT
 printf 'x-api-key: %s\n' "$DOKPLOY_API_KEY" >"$headers"
 unset DOKPLOY_API_KEY
 
+list_deployments() {
+	curl -fsS --max-time 30 -H @"$headers" -G --data-urlencode "id=$DOKPLOY_APP_ID" --data-urlencode "type=application" "$API_URL/deployment.allByType"
+}
+
+wait_for_deployment() {
+	local title="$1" deadline=$((SECONDS + DEPLOY_TIMEOUT_SECONDS)) status="" last="not listed"
+	while [ "$SECONDS" -lt "$deadline" ]; do
+		if status="$(list_deployments | jq -r --arg title "$title" 'first(.[] | select(.title == $title) | .status) // "not listed"')"; then
+			last="$status"
+		else
+			last="no answer from Dokploy"
+		fi
+		case "$last" in
+		done)
+			echo "Dokploy finished the deployment '$title'."
+			return 0
+			;;
+		error | cancelled)
+			echo "::error title=Dokploy::The deployment '$title' ended with the status $last. Read its log in Dokploy."
+			return 1
+			;;
+		esac
+		sleep "$DEPLOY_INTERVAL_SECONDS"
+	done
+	echo "::error title=Dokploy::The deployment '$title' did not finish in $DEPLOY_TIMEOUT_SECONDS seconds. Last status: $last."
+	return 1
+}
+
 deploy() {
-	local image="$1"
+	local image="$1" title
+	title="Release ${image##*:} ($(uuidgen))"
 	if ! jq -nc --arg id "$DOKPLOY_APP_ID" --arg image "$image" '{applicationId: $id, dockerImage: $image}' |
 		curl -fsS --retry 3 --max-time 30 -o /dev/null -H @"$headers" -H 'content-type: application/json' --data @- "$API_URL/application.update"; then
 		echo "::error title=Dokploy::application.update failed for $image."
 		return 1
 	fi
-	if ! jq -nc --arg id "$DOKPLOY_APP_ID" '{applicationId: $id}' |
+	if ! jq -nc --arg id "$DOKPLOY_APP_ID" --arg title "$title" '{applicationId: $id, title: $title}' |
 		curl -fsS --max-time 30 -o /dev/null -H @"$headers" -H 'content-type: application/json' --data @- "$API_URL/application.deploy"; then
 		echo "::error title=Dokploy::application.deploy failed for $image."
 		return 1
 	fi
 	echo "Dokploy deploy queued for $image."
+	wait_for_deployment "$title"
 }
 
 gate() {
-	EXPECTED_SHA="$1" EXPECTED_ENV="$DEPLOY_ENV" HEALTH_BASE_URL="$HEALTH_BASE_URL" bash "$HERE/health-gate.sh"
+	TIMEOUT_SECONDS="$GATE_TIMEOUT_SECONDS" EXPECTED_SHA="$1" EXPECTED_ENV="$DEPLOY_ENV" HEALTH_BASE_URL="$HEALTH_BASE_URL" bash "$HERE/health-gate.sh"
 }
 
 rollback() {
@@ -63,6 +96,11 @@ rollback() {
 	fi
 	exit 1
 }
+
+if ! list_deployments | jq -e 'type == "array"' >/dev/null; then
+	echo "::error title=Dokploy::deployment.allByType did not return the deployment list. Nothing was deployed."
+	exit 1
+fi
 
 deploy "$IMAGE_REPO:$NEW_SHA" || rollback
 
