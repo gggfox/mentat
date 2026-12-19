@@ -1,9 +1,5 @@
 import type React from "react";
-import { useTheme } from "@/context/ThemeContext";
-
-// ---------------------------------------------------------------------------
-// FormField
-// ---------------------------------------------------------------------------
+import "@/components/ui/ui.css";
 
 interface FormFieldProps {
   label: string;
@@ -13,21 +9,9 @@ interface FormFieldProps {
 }
 
 export function FormField({ label, required, style, children }: Readonly<FormFieldProps>) {
-  const { colors } = useTheme();
-
   return (
     <div style={style}>
-      <label
-        style={{
-          display: "block",
-          fontSize: 13,
-          fontWeight: 600,
-          color: colors.textSecondary,
-          marginBottom: 6,
-          textTransform: "uppercase",
-          letterSpacing: 0.5,
-        }}
-      >
+      <label className="ui-label" style={{ display: "block", marginBottom: 6 }}>
         {label}
         {required ? " *" : ""}
       </label>

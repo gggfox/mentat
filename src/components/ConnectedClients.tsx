@@ -3,8 +3,7 @@ import { PlugZap, Trash2 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { ConnectedClient } from "../../convex/oauth/consent";
-import { useTheme } from "@/context/ThemeContext";
-import { IconButton } from "@/components/ui";
+import { IconButton, Panel } from "@/components/ui";
 
 const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 
@@ -27,45 +26,19 @@ export function ConnectedClientsView({
   clients: ConnectedClient[] | undefined;
   onRevoke: (grantId: Id<"oauthGrants">, clientName: string) => void;
 }>) {
-  const { colors } = useTheme();
-  const muted = { fontSize: 13, color: colors.textSecondary } as const;
-
   return (
-    <section style={{ marginTop: 40, width: "100%", maxWidth: 520 }}>
-      <p
-        style={{
-          fontSize: 14,
-          fontWeight: 600,
-          color: colors.textSecondary,
-          textTransform: "uppercase",
-          letterSpacing: 1,
-          marginBottom: 12,
-          textAlign: "center",
-        }}
-      >
-        Connected clients
-      </p>
-      <p style={{ ...muted, marginBottom: 12 }}>
-        Clients that you approved with OAuth, for example the claude.ai connector.
-      </p>
-      {clients && clients.length === 0 && <p style={muted}>No connected clients.</p>}
+    <Panel>
+      <h2 className="profile-heading">Connected clients</h2>
+      <p className="profile-note">Clients that you approved with OAuth, for example the claude.ai connector.</p>
+      {clients && clients.length === 0 && <p className="profile-note">No connected clients.</p>}
       {clients && clients.length > 0 && (
-        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ul className="profile-list" style={{ marginTop: 0 }}>
           {clients.map((client) => (
-            <li
-              key={client._id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                padding: "10px 0",
-                borderTop: `1px solid ${colors.border}`,
-              }}
-            >
-              <PlugZap size={18} color={colors.textSecondary} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ color: colors.text, fontWeight: 600, overflowWrap: "anywhere" }}>{client.clientName}</div>
-                <div style={muted}>
+            <li key={client._id} className="profile-row">
+              <PlugZap size={18} aria-hidden />
+              <div className="profile-row-main">
+                <div className="profile-row-title">{client.clientName}</div>
+                <div className="profile-row-meta">
                   {client.redirectHosts.join(", ") || "no redirect"}
                   {client.loopback ? " (this computer)" : ""} · connected {DATE.format(client._creationTime)} ·{" "}
                   {client.lastUsedAt ? `last used ${DATE.format(client.lastUsedAt)}` : "never used"}
@@ -81,6 +54,6 @@ export function ConnectedClientsView({
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }

@@ -7,32 +7,10 @@ export function ErrorNotice() {
   if (!message) return null;
 
   return (
-    <div
-      role="alert"
-      style={{
-        position: "fixed",
-        left: 16,
-        right: 16,
-        bottom: 90,
-        zIndex: 1000,
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: "12px 14px",
-        borderRadius: 10,
-        background: "var(--color-card)",
-        color: "var(--color-error)",
-        border: "1px solid var(--color-error)",
-        fontSize: 14,
-      }}
-    >
-      <span style={{ flex: 1 }}>{message}</span>
-      <button
-        type="button"
-        aria-label="Dismiss error"
-        onClick={clearNotice}
-        style={{ display: "flex", color: "inherit" }}
-      >
+    <div role="alert" className="notice">
+      <span className="notice-stripe" aria-hidden="true" />
+      <span>{message}</span>
+      <button type="button" aria-label="Dismiss error" onClick={clearNotice}>
         <X size={18} aria-hidden />
       </button>
     </div>

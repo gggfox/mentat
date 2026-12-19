@@ -29,7 +29,7 @@ function ConsentPage() {
 
   let body: React.ReactNode;
   if (isPending || !session || role === undefined) {
-    body = <Loader2 size={28} className="spin" role="status" aria-label="Loading" />;
+    body = <Loading />;
   } else if (role !== Role.Admin) {
     body = (
       <p className="auth-error" role="alert">
@@ -42,10 +42,18 @@ function ConsentPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card ch">
         <h1 className="auth-title">Connect a client</h1>
         {body}
       </div>
+    </div>
+  );
+}
+
+function Loading() {
+  return (
+    <div className="auth-loading">
+      <Loader2 size={28} className="spin" role="status" aria-label="Loading" />
     </div>
   );
 }
@@ -58,7 +66,7 @@ function ConsentRequest({ requestId }: Readonly<{ requestId: string }>) {
   const [error, setError] = useState<string | null>(null);
 
   if (details === undefined || (details === null && busy !== null)) {
-    return <Loader2 size={28} className="spin" role="status" aria-label="Loading" />;
+    return <Loading />;
   }
   if (details === null) {
     return (

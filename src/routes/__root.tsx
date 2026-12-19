@@ -1,9 +1,17 @@
 /// <reference types="vite/client" />
 import { type ReactNode, useEffect } from "react";
-import { Outlet, createRootRoute, HeadContent, type ErrorComponentProps, Scripts } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRoute,
+  HeadContent,
+  type ErrorComponentProps,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
 import { ConvexReactClient } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
+import { detailFlag } from "@/lib/errorDetail";
 import { getPublicConfig } from "@/lib/publicConfig";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { WeightProvider } from "@/context/WeightContext";
@@ -82,9 +90,10 @@ function RootComponent() {
 }
 
 function RootError(props: Readonly<ErrorComponentProps>) {
+  const showDetail = useRouterState({ select: (state) => detailFlag(state.matches[0]?.loaderData) });
   return (
     <RootDocument>
-      <RouteError {...props} />
+      <RouteError {...props} showDetail={showDetail} />
     </RootDocument>
   );
 }

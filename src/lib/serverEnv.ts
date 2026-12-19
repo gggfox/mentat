@@ -5,6 +5,7 @@ const SERVER_ENV_SHAPE = {
   VITE_CONVEX_URL: z.url(),
   VITE_CONVEX_SITE_URL: z.url(),
   APP_ENV: z.string().min(1).default("dev"),
+  SHOW_ERROR_DETAIL: z.enum(["true", "false"]).default("false"),
   SOURCE_COMMIT: z.string().min(1).optional(),
 };
 

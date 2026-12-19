@@ -17,7 +17,7 @@ function SuccessMessage() {
 
 function InvalidTokenMessage() {
   return (
-    <div className="auth-error" style={{ textAlign: "center" }}>
+    <div className="auth-error" role="alert">
       No valid reset token found. Please request a new reset link.
     </div>
   );
@@ -106,7 +106,7 @@ function ResetPasswordPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-card">
+      <div className="auth-card ch">
         <h1 className="auth-title">{success ? "Password reset" : "Set new password"}</h1>
         <p className="auth-subtitle">
           {success ? "Your password has been updated. Redirecting..." : "Enter your new password below"}

@@ -24,6 +24,11 @@
   cursor: default;
 }
 
+.ui-button:focus-visible,
+.ui-icon-button:focus-visible {
+  outline-offset: -5px;
+}
+
 .ui-button:not(:disabled):active {
   transform: translateY(1px);
 }
