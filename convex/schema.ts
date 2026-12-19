@@ -8,6 +8,7 @@ import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
 import { proposalStatusValidator, runStatusValidator } from "./review/proposalRules";
 import { gradeValidator, scheduleStateValidator, scheduleValidator } from "./review/validators";
+import { weightUnitValidator } from "./weightRules";
 
 export default defineSchema({
   userRoles: defineTable({
@@ -352,12 +353,14 @@ export default defineSchema({
 
   weightEntries: defineTable({
     weight: v.number(),
+    unit: v.optional(weightUnitValidator),
     recordedAt: v.number(),
     localId: v.optional(v.string()),
     userId: v.optional(v.string()),
   })
     .index("by_localId", ["localId"])
-    .index("by_userId", ["userId"]),
+    .index("by_userId", ["userId"])
+    .index("by_userId_and_unit", ["userId", "unit"]),
 
   habits: defineTable({
     name: v.string(),
