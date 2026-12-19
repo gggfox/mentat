@@ -76,6 +76,8 @@ interface GroceryState {
   _markSyncing: (localId: string) => void;
   _unmarkSyncing: (localId: string) => void;
 
+  _removedTripItemIds: string[];
+
   _mergeItems: (convexItems: any[]) => void;
   _mergeTrips: (convexTrips: any[]) => void;
   _mergeTripItems: (convexTripItems: any[]) => void;
@@ -121,6 +123,8 @@ const ITEM_KEYS: (keyof GroceryItem)[] = ["_id", "localId", "name", "emoji", "ca
 const TRIP_KEYS: (keyof Trip)[] = ["_id", "localId", "name", "createdAt", "status"];
 const TRIP_ITEM_KEYS: (keyof TripItem)[] = ["_id", "localId", "tripId", "itemId", "quantity", "price", "checked"];
 
+const MAX_REMOVED_TRIP_ITEM_IDS = 200;
+
 export const useGroceryStore = create<GroceryState>()(
   persist(
     (set, get) => ({
@@ -143,6 +147,8 @@ export const useGroceryStore = create<GroceryState>()(
         next.delete(localId);
         set({ _syncingIds: next });
       },
+
+      _removedTripItemIds: [],
 
       _mergeItems: (convexItems) => {
         set((s) => {
@@ -194,7 +200,16 @@ export const useGroceryStore = create<GroceryState>()(
         });
       },
 
-      _mergeTripItems: (convexTripItems) => {
+      _mergeTripItems: (allConvexTripItems) => {
+        const { _removedTripItemIds, _convex, _syncingIds, _markSyncing } = get();
+        const removed = new Set(_removedTripItemIds);
+        const convexTripItems = allConvexTripItems.filter((cti) => !removed.has(cti.localId));
+        for (const cti of allConvexTripItems) {
+          const key = `remove:${cti.localId}`;
+          if (!removed.has(cti.localId) || _syncingIds.has(key)) continue;
+          _markSyncing(key);
+          _convex.removeTripItem?.({ id: cti._id })?.catch(mutationFailed("remove the trip item"));
+        }
         set((s) => {
           const convexIds = new Set(convexTripItems.map((cti: { _id: string }) => cti._id));
           const merged: TripItem[] = s.tripItems.filter((ti) => !ti._id || convexIds.has(ti._id));
@@ -373,8 +388,10 @@ export const useGroceryStore = create<GroceryState>()(
         const ti = get().tripItems.find((t) => t.localId === localId);
         set((s) => ({
           tripItems: s.tripItems.filter((t) => t.localId !== localId),
+          _removedTripItemIds: [...s._removedTripItemIds, localId].slice(-MAX_REMOVED_TRIP_ITEM_IDS),
         }));
         if (ti?._id) {
+          get()._markSyncing(`remove:${localId}`);
           get()._convex.removeTripItem?.({ id: ti._id })?.catch(mutationFailed("remove the trip item"));
         }
       },
@@ -398,6 +415,7 @@ export const useGroceryStore = create<GroceryState>()(
         items: state.items,
         trips: state.trips,
         tripItems: state.tripItems,
+        _removedTripItemIds: state._removedTripItemIds,
       }),
       onRehydrateStorage: () => () => {
         useGroceryStore.setState({ isHydrated: true });

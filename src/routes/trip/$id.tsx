@@ -49,6 +49,7 @@ function TripDetailScreen() {
     handleCreateAndAddItem,
     handlePriceSave,
     handleEditSave,
+    handleRemoveItem,
     toggleTripItemChecked,
   } = useTripDetail(id);
 
@@ -207,7 +208,12 @@ function TripDetailScreen() {
           onCreateAndAddItem={handleCreateAndAddItem}
         />
 
-        <EditItemModal editing={editingContext} onDismiss={() => setEditingContext(null)} onSave={handleEditSave} />
+        <EditItemModal
+          editing={editingContext}
+          onDismiss={() => setEditingContext(null)}
+          onSave={handleEditSave}
+          onRemove={handleRemoveItem}
+        />
       </div>
     </AuthGuard>
   );

@@ -347,6 +347,24 @@ a {
   }
 }
 
+.trip-item-edit-button {
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: 4px;
+}
+
+.ui-button.variant-outline.trip-remove-button {
+  min-height: 44px;
+  margin-top: 20px;
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.ui-button.variant-outline.trip-remove-button:not(:disabled):hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
 /* ------------------------------------------------------------------ */
 /* Sort bar                                                            */
 /* ------------------------------------------------------------------ */

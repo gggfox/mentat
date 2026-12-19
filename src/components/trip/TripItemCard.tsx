@@ -1,4 +1,5 @@
-import { CheckCircle2, Circle } from "lucide-react";
+import { CheckCircle2, Circle, Pencil } from "lucide-react";
+import { IconButton } from "@/components/ui";
 import { useTheme } from "@/context/ThemeContext";
 import { isImeComposing } from "@/utils/isImeComposing";
 import type { TripStatus, GroceryItem, TripItem } from "@/stores/groceryStore";
@@ -127,6 +128,19 @@ export function TripItemCard({
             </p>
           )}
         </div>
+      )}
+
+      {ti.item && (
+        <IconButton
+          icon={Pencil}
+          label={`Edit ${itemName}`}
+          size={18}
+          className="trip-item-edit-button"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (ti.item) onEditItem(ti.item);
+          }}
+        />
       )}
     </div>
   );
