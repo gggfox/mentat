@@ -11,6 +11,7 @@ import {
 import { ConvexReactClient } from "convex/react";
 import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
+import { detailFlag } from "@/lib/errorDetail";
 import { getPublicConfig } from "@/lib/publicConfig";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { WeightProvider } from "@/context/WeightContext";
@@ -86,10 +87,6 @@ function RootComponent() {
       </ConvexBetterAuthProvider>
     </RootDocument>
   );
-}
-
-function detailFlag(data: unknown): boolean {
-  return typeof data === "object" && data !== null && "showErrorDetail" in data && data.showErrorDetail === true;
 }
 
 function RootError(props: Readonly<ErrorComponentProps>) {
