@@ -5,7 +5,7 @@ const DETAIL_LIMIT = 200;
 
 export function RouteError({ error, reset }: Readonly<ErrorComponentProps>) {
   console.error("Route error", error);
-  const detail = error instanceof Error ? error.message.slice(0, DETAIL_LIMIT) : "";
+  const detail = import.meta.env.DEV && error instanceof Error ? error.message.slice(0, DETAIL_LIMIT) : "";
   return (
     <div className="auth-page">
       <div className="fault ch">
