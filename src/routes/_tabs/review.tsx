@@ -1,130 +1,80 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery } from "convex/react";
-import { Flame, PartyPopper } from "lucide-react";
-import { api } from "../../../convex/_generated/api";
-import type { Grade } from "../../../convex/review/validators";
-import { nowMs } from "../../../convex/lib/time";
+import { Flame, Layers, PartyPopper, Plus } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { ScreenHeader } from "@/components/ScreenHeader";
-import { errorMessage } from "@/components/library/format";
 import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
 import { FactExport } from "@/components/review/FactExport";
 import { FactImport } from "@/components/review/FactImport";
 import { OfflineNotice } from "@/components/review/OfflineNotice";
-import { useOfflineReview } from "@/hooks/useOfflineReview";
-import { gradeOrTimeout, OfflineMessage } from "@/lib/offlineReview";
-import { buildQueue, queueTags } from "@/lib/review";
+import { ReviewProgress } from "@/components/review/ReviewProgress";
+import { useReviewSession } from "@/components/review/useReviewSession";
+import { Button, Panel, TitleBar, UndoRow } from "@/components/ui";
 import "@/components/review/review.css";
 
 export const Route = createFileRoute("/_tabs/review")({
   component: ReviewScreen,
 });
 
-const DAY_START_REFRESH_MS = 5 * 60 * 1000;
+const ADD_FACT_ID = "add-fact";
 
-function localDayStart(): number {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
+function dayCount(count: number): string {
+  return `${count} ${count === 1 ? "day" : "days"}`;
 }
 
-function useDayStart(): number {
-  const [dayStart, setDayStart] = useState(localDayStart);
-  useEffect(() => {
-    const timer = setInterval(() => setDayStart(localDayStart()), DAY_START_REFRESH_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return dayStart;
+function goToAddFact() {
+  const form = document.getElementById(ADD_FACT_ID);
+  form?.scrollIntoView({ behavior: "auto", block: "start" });
+  form?.focus();
 }
 
-function useOnline(): boolean {
-  const [online, setOnline] = useState(() => navigator.onLine);
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-  return online;
+type EmptyProps = { tag: string | null; done: number; streak: number };
+
+function EmptyQueue({ tag, done, streak }: Readonly<EmptyProps>) {
+  if (tag) {
+    return <EmptyState icon={PartyPopper} title="Done for today" subtitle="No Cards are due with this Tag." />;
+  }
+  if (done > 0) {
+    return <EmptyState icon={PartyPopper} title="Done for today" subtitle={`Streak: ${dayCount(streak)}.`} />;
+  }
+  return (
+    <>
+      <EmptyState
+        icon={Layers}
+        title="No Cards to review"
+        subtitle="No Card is due now. Make a Card with the form below: it adds a Fact, and each Fact makes its Cards. You can also import a Facts file. An admin can propose Facts from a Document in the Library."
+      />
+      <Button icon={Plus} fullWidth onClick={goToAddFact}>
+        Add a Fact
+      </Button>
+    </>
+  );
 }
 
 function ReviewScreen() {
-  const dayStart = useDayStart();
-  const online = useOnline();
-  const tzOffsetMinutes = useMemo(() => new Date().getTimezoneOffset(), []);
-  const serverQueue = useQuery(api.cards.due, { dayStart });
-  const offline = useOfflineReview({ online, queue: serverQueue });
-  const queue = offline.queue;
-  const streak = useQuery(api.reviews.streak, { tzOffsetMinutes });
-  const grade = useMutation(api.cards.grade);
-  const pause = useMutation(api.cards.pause);
-  const reset = useMutation(api.cards.reset);
-  const removeFact = useMutation(api.facts.remove);
-
-  const [tag, setTag] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const tags = useMemo(() => (queue ? queueTags(queue) : []), [queue]);
-  const cards = useMemo(() => (queue ? buildQueue(queue, tag) : []), [queue, tag]);
+  const session = useReviewSession();
+  const { cards, done, tag, streak } = session;
   const current = cards[0];
-
-  const run = useCallback(async (action: () => Promise<unknown>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-
-  const cardId = current?.cardId;
-  const factId = current?.factId;
-  const handleGrade = useCallback(
-    (value: Grade) => {
-      if (!cardId) return;
-      if (!online) {
-        setError(offline.gradeOffline(cardId, value) ? null : OfflineMessage.Full);
-        return;
-      }
-      const clickedAt = nowMs();
-      void run(async () => {
-        const outcome = await gradeOrTimeout(() => grade({ id: cardId, grade: value }));
-        if (outcome === "timeout" && !offline.gradeOffline(cardId, value, clickedAt))
-          throw new Error(OfflineMessage.Full);
-      });
-    },
-    [cardId, grade, run, online, offline.gradeOffline],
-  );
 
   return (
     <div className="screen">
-      <ScreenHeader title="Review" />
       <div className="scroll-area">
         <div className="review-column">
-          <OfflineNotice online={online} pendingCount={offline.pendingCount} />
+          <TitleBar title="Review" meta={session.loaded ? `${cards.length} left` : undefined} />
+          <OfflineNotice online={session.online} pendingCount={session.pendingCount} />
+          {session.loaded && <ReviewProgress done={done} left={cards.length} />}
           <div className="review-toolbar">
             <span className="review-streak" title="Days in a row with a Review">
               <Flame size={18} aria-hidden />
-              {streak ?? 0} {streak === 1 ? "day" : "days"}
+              {dayCount(streak)}
             </span>
-            {queue && <span>{cards.length} left</span>}
             <select
-              className="review-tag-select"
+              className="review-select"
               aria-label="Filter by Tag"
               value={tag ?? ""}
-              onChange={(event) => setTag(event.target.value || null)}
+              onChange={(event) => session.setTag(event.target.value || null)}
             >
               <option value="">All Tags</option>
-              {tags.map((name) => (
+              {session.tags.map((name) => (
                 <option key={name} value={name}>
                   {name}
                 </option>
@@ -132,42 +82,41 @@ function ReviewScreen() {
             </select>
           </div>
 
-          {error && <p className="review-error">{error}</p>}
+          {session.error && (
+            <p className="review-error" role="alert">
+              {session.error}
+            </p>
+          )}
+
+          {session.pending.map((entry) => (
+            <UndoRow key={entry.key} label={entry.label} onUndo={() => session.undo(entry.key)} />
+          ))}
 
           {current ? (
             <CardView
               key={current.cardId}
               card={current}
-              busy={busy}
-              offline={!online}
-              onGrade={handleGrade}
-              onPause={() => void run(() => pause({ id: current.cardId }))}
-              onReset={() => {
-                if (!window.confirm("Make this Card new again? Its Reviews stay.")) return;
-                void run(() => reset({ id: current.cardId }));
-              }}
-              onDeleteFact={() => {
-                if (!factId) return;
-                if (!window.confirm("Delete this Fact with all its Cards and Reviews? You cannot undo this.")) return;
-                void run(() => removeFact({ id: factId }));
-              }}
+              position={done + 1}
+              total={done + cards.length}
+              busy={session.busy}
+              offline={!session.online}
+              onGrade={session.handleGrade}
+              onPause={() => session.pause(current.cardId)}
+              onReset={() => session.reset(current.cardId)}
+              onDeleteFact={() => session.deleteFact(current.factId)}
             />
           ) : (
-            queue && (
+            session.loaded && (
               <div className="review-done">
-                <EmptyState
-                  icon={PartyPopper}
-                  title="Done for today"
-                  subtitle={
-                    tag ? "No Cards are due with this Tag." : `Streak: ${streak ?? 0} ${streak === 1 ? "day" : "days"}.`
-                  }
-                />
+                <EmptyQueue tag={tag} done={done} streak={streak} />
               </div>
             )
           )}
 
-          <span className="review-form-title">Add a Fact</span>
-          <AddFactForm />
+          <Panel className="review-form" id={ADD_FACT_ID} tabIndex={-1}>
+            <h2 className="review-form-title">Add a Fact</h2>
+            <AddFactForm />
+          </Panel>
           <FactImport />
           <FactExport />
         </div>

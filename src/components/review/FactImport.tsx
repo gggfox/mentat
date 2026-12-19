@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { Upload } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { IMPORT_BATCH_SIZE } from "../../../convex/review/factFile";
-import { Button } from "@/components/ui";
+import { Button, Panel } from "@/components/ui";
 import { errorMessage } from "@/components/library/format";
 import {
   FactFileMessage,
@@ -30,7 +30,12 @@ function ImportPreview({ loaded, onImported }: Readonly<{ loaded: Loaded; onImpo
     [statuses, parsed],
   );
 
-  if (!parsed.ok) return <p className="review-error">{parsed.error}</p>;
+  if (!parsed.ok)
+    return (
+      <p className="review-error" role="alert">
+        {parsed.error}
+      </p>
+    );
 
   const handleImport = async () => {
     setBusy(true);
@@ -102,9 +107,10 @@ export function FactImport() {
   };
 
   return (
-    <div className="review-form">
-      <span className="review-form-title">Import Facts</span>
+    <Panel className="review-form">
+      <h2 className="review-form-title">Import Facts</h2>
       <input
+        className="review-file"
         type="file"
         accept=".yaml,.yml,text/yaml"
         aria-label="Facts file"
@@ -122,6 +128,6 @@ export function FactImport() {
         />
       )}
       {done && <p role="status">{done}</p>}
-    </div>
+    </Panel>
   );
 }
