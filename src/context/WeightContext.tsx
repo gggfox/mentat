@@ -7,11 +7,13 @@ import { generateId } from "@/utils/generateId";
 import { authClient } from "@/lib/auth-client";
 import { mutationFailed, showError } from "@/lib/notice";
 import { safeSetItem } from "@/lib/safeStorage";
+import { readUnit, type WeightUnit } from "@/lib/weightUnits";
 
 export interface WeightEntry {
   _id?: Id<"weightEntries">;
   localId: string;
   weight: number;
+  unit: WeightUnit;
   recordedAt: number;
 }
 
@@ -19,8 +21,8 @@ const STORAGE_KEY = "weight-entries";
 
 interface WeightContextValue {
   entries: WeightEntry[];
-  addEntry: (weight: number) => WeightEntry;
-  updateEntry: (localId: string, weight: number) => void;
+  addEntry: (weight: number, unit: WeightUnit) => WeightEntry;
+  updateEntry: (localId: string, weight: number, unit: WeightUnit) => void;
   removeEntry: (localId: string) => void;
   isLoaded: boolean;
 }
@@ -30,7 +32,8 @@ const WeightContext = createContext<WeightContextValue | undefined>(undefined);
 function loadFromStorage(): WeightEntry[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : [];
+    const entries: WeightEntry[] = saved ? JSON.parse(saved) : [];
+    return entries.map((entry) => ({ ...entry, unit: readUnit(entry.unit) }));
   } catch {
     return [];
   }
@@ -42,7 +45,7 @@ function saveToStorage(data: WeightEntry[]) {
   }
 }
 
-const WEIGHT_KEYS: (keyof WeightEntry)[] = ["_id", "localId", "weight", "recordedAt"];
+const WEIGHT_KEYS: (keyof WeightEntry)[] = ["_id", "localId", "weight", "unit", "recordedAt"];
 
 function entriesMatch(prev: WeightEntry[], next: WeightEntry[]): boolean {
   if (prev.length !== next.length) return false;
@@ -83,6 +86,7 @@ export function WeightProvider({ children }: Readonly<{ children: React.ReactNod
           _id: ce._id,
           localId: ce.localId ?? ce._id,
           weight: ce.weight,
+          unit: readUnit(ce.unit),
           recordedAt: ce.recordedAt,
         };
         if (idx >= 0) {
@@ -98,10 +102,11 @@ export function WeightProvider({ children }: Readonly<{ children: React.ReactNod
   }, [convexEntries, isLoaded]);
 
   const addEntry = useCallback(
-    (weight: number): WeightEntry => {
+    (weight: number, unit: WeightUnit): WeightEntry => {
       const newEntry: WeightEntry = {
         localId: generateId(),
         weight,
+        unit,
         recordedAt: Date.now(),
       };
       const next = [...entriesRef.current, newEntry];
@@ -109,6 +114,7 @@ export function WeightProvider({ children }: Readonly<{ children: React.ReactNod
       saveToStorage(next);
       convexCreate({
         weight: newEntry.weight,
+        unit: newEntry.unit,
         recordedAt: newEntry.recordedAt,
         localId: newEntry.localId,
       }).catch(mutationFailed("save the weight entry"));
@@ -118,13 +124,13 @@ export function WeightProvider({ children }: Readonly<{ children: React.ReactNod
   );
 
   const updateEntry = useCallback(
-    (localId: string, weight: number) => {
-      const next = entriesRef.current.map((e) => (e.localId === localId ? { ...e, weight } : e));
+    (localId: string, weight: number, unit: WeightUnit) => {
+      const next = entriesRef.current.map((e) => (e.localId === localId ? { ...e, weight, unit } : e));
       setEntries(next);
       saveToStorage(next);
       const entry = entriesRef.current.find((e) => e.localId === localId);
       if (entry?._id) {
-        convexUpdate({ id: entry._id, weight }).catch(mutationFailed("update the weight entry"));
+        convexUpdate({ id: entry._id, weight, unit }).catch(mutationFailed("update the weight entry"));
       }
     },
     [convexUpdate],

@@ -98,6 +98,16 @@ _Avoid_: Pending, scheduled, overdue
 A short piece of the text of a Document, stored on a Fact to show the source of the Fact.
 _Avoid_: Excerpt, snippet, citation
 
+### Weight
+
+**Weight entry**:
+One weight that the user typed, with its Weight unit and its time.
+_Avoid_: Measurement, log, record
+
+**Weight unit**:
+The unit that the user typed a Weight entry in: `kg` or `lb`. A Weight entry without a unit is in `kg`. The app converts a weight only to show it.
+_Avoid_: Scale, measure, lbs
+
 ### Groceries
 
 **Trip**:

@@ -3,69 +3,87 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PlusCircle, Dumbbell, Scale, Trash2, Check, X } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip } from "recharts";
 import { useTheme } from "@/context/ThemeContext";
-import { useWeight } from "@/context/WeightContext";
+import { useWeight, type WeightEntry } from "@/context/WeightContext";
 import { isImeComposing } from "@/utils/isImeComposing";
-import { MAX_WEIGHT_LBS, parseBounded } from "@/utils/bounds";
+import {
+  convertWeight,
+  formatWeight,
+  parseWeight,
+  roundWeight,
+  WeightUnit,
+  weightLimitMessage,
+} from "@/lib/weightUnits";
+import { SegmentedControl, type SegmentOption } from "@/components/SegmentedControl";
 import { Button, IconButton, Input } from "@/components/ui";
 
 export const Route = createFileRoute("/_tabs/weight")({
   component: WeightScreen,
 });
 
+const UNIT_OPTIONS: SegmentOption<WeightUnit>[] = [
+  { value: WeightUnit.Kg, label: "kg" },
+  { value: WeightUnit.Lb, label: "lb" },
+];
+
+const PLACEHOLDERS: Record<WeightUnit, string> = { kg: "e.g. 75.5", lb: "e.g. 165.5" };
+
 function WeightScreen() {
   const { colors } = useTheme();
   const { entries, addEntry, updateEntry, removeEntry } = useWeight();
+  const [unit, setUnit] = useState<WeightUnit>(WeightUnit.Kg);
   const [weightInput, setWeightInput] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<WeightEntry | null>(null);
   const [editValue, setEditValue] = useState("");
   const editInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (editingId && editInputRef.current) {
+    if (editing && editInputRef.current) {
       editInputRef.current.focus();
       editInputRef.current.select();
     }
-  }, [editingId]);
+  }, [editing]);
+
+  const shown = (entry: WeightEntry) => convertWeight(entry.weight, entry.unit, unit);
 
   const sortedAsc = [...entries].sort((a, b) => a.recordedAt - b.recordedAt);
   const sortedDesc = [...entries].sort((a, b) => b.recordedAt - a.recordedAt);
   const chartEntries = sortedAsc.slice(-30);
 
   const handleLogWeight = () => {
-    const value = parseBounded(weightInput, MAX_WEIGHT_LBS);
+    const value = parseWeight(weightInput, unit);
     if (value === null) {
-      alert(`Please enter a weight between 0 and ${MAX_WEIGHT_LBS} lbs.`);
+      alert(`${weightLimitMessage(unit)}.`);
       return;
     }
-    addEntry(value);
+    addEntry(value, unit);
     setWeightInput("");
   };
 
-  const handleDeleteEntry = (localId: string, weight: number) => {
-    if (window.confirm(`Remove ${weight} lbs entry?`)) {
-      removeEntry(localId);
+  const handleDeleteEntry = (entry: WeightEntry) => {
+    if (window.confirm(`Remove ${formatWeight(shown(entry), unit)} entry?`)) {
+      removeEntry(entry.localId);
     }
   };
 
-  const startEditing = (localId: string, currentWeight: number) => {
-    setEditingId(localId);
-    setEditValue(currentWeight.toString());
+  const startEditing = (entry: WeightEntry) => {
+    setEditing(entry);
+    setEditValue(entry.weight.toString());
   };
 
   const confirmEdit = () => {
-    if (!editingId) return;
-    const value = parseBounded(editValue, MAX_WEIGHT_LBS);
+    if (!editing) return;
+    const value = parseWeight(editValue, editing.unit);
     if (value === null) {
       cancelEdit();
       return;
     }
-    updateEntry(editingId, value);
-    setEditingId(null);
+    updateEntry(editing.localId, value, editing.unit);
+    setEditing(null);
     setEditValue("");
   };
 
   const cancelEdit = () => {
-    setEditingId(null);
+    setEditing(null);
     setEditValue("");
   };
 
@@ -87,12 +105,12 @@ function WeightScreen() {
 
   const chartData = chartEntries.map((e) => ({
     date: formatDate(e.recordedAt),
-    weight: e.weight,
+    weight: roundWeight(shown(e)),
   }));
 
-  const latestWeight = sortedDesc.length > 0 ? sortedDesc[0].weight : null;
-  const minWeight = entries.length > 0 ? Math.min(...entries.map((e) => e.weight)) : null;
-  const maxWeight = entries.length > 0 ? Math.max(...entries.map((e) => e.weight)) : null;
+  const latestWeight = sortedDesc.length > 0 ? shown(sortedDesc[0]) : null;
+  const minWeight = entries.length > 0 ? Math.min(...entries.map(shown)) : null;
+  const maxWeight = entries.length > 0 ? Math.max(...entries.map(shown)) : null;
 
   return (
     <div className="screen">
@@ -110,12 +128,15 @@ function WeightScreen() {
           >
             Log Weight
           </span>
+          <div style={{ marginBottom: 12 }}>
+            <SegmentedControl options={UNIT_OPTIONS} value={unit} onChange={setUnit} />
+          </div>
           <div style={{ display: "flex", gap: 10 }}>
             <Input
               value={weightInput}
               onChange={(e) => setWeightInput(e.target.value)}
-              placeholder="e.g. 165.5"
-              aria-label="Weight in lbs"
+              placeholder={PLACEHOLDERS[unit]}
+              aria-label={`Weight in ${unit}`}
               inputMode="decimal"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !isImeComposing(e)) handleLogWeight();
@@ -134,7 +155,7 @@ function WeightScreen() {
               marginTop: 8,
             }}
           >
-            Weight in lbs - recorded with current time
+            Weight in {unit} - recorded with current time
           </p>
         </div>
 
@@ -172,7 +193,7 @@ function WeightScreen() {
                     marginTop: 4,
                   }}
                 >
-                  {stat.value?.toFixed(1)}
+                  {stat.value !== null && formatWeight(stat.value, unit)}
                 </p>
               </div>
             ))}
@@ -272,7 +293,7 @@ function WeightScreen() {
               History
             </span>
             {sortedDesc.map((entry) => {
-              const isEditing = editingId === entry.localId;
+              const isEditing = editing?.localId === entry.localId;
               return (
                 <div
                   key={entry.localId}
@@ -324,11 +345,11 @@ function WeightScreen() {
                               outline: "none",
                             }}
                           />
-                          <span style={{ fontSize: 14, color: colors.textSecondary }}>lbs</span>
+                          <span style={{ fontSize: 14, color: colors.textSecondary }}>{entry.unit}</span>
                         </div>
                       ) : (
                         <span
-                          onClick={() => startEditing(entry.localId, entry.weight)}
+                          onClick={() => startEditing(entry)}
                           style={{
                             fontSize: 18,
                             fontWeight: 700,
@@ -338,7 +359,7 @@ function WeightScreen() {
                             paddingBottom: 1,
                           }}
                         >
-                          {entry.weight.toFixed(1)} lbs
+                          {formatWeight(shown(entry), unit)}
                         </span>
                       )}
                       <p
@@ -374,7 +395,7 @@ function WeightScreen() {
                         icon={Trash2}
                         label="Delete entry"
                         tone="danger"
-                        onClick={() => handleDeleteEntry(entry.localId, entry.weight)}
+                        onClick={() => handleDeleteEntry(entry)}
                       />
                     )}
                   </div>
