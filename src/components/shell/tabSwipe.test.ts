@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { directionOf, dragOffset, lockAxis, shouldCommit } from "./tabSwipe";
+import { parseHTML } from "linkedom";
+import { blocksSwipe, directionOf, dragOffset, lockAxis, shouldCommit } from "./tabSwipe";
 
 describe("tab swipe", () => {
   it("waits for 10 px of movement before it picks an axis", () => {
@@ -23,5 +24,15 @@ describe("tab swipe", () => {
     expect(shouldCommit({ dx: -40, ms: 200, width: 375 })).toBe(true);
     expect(shouldCommit({ dx: -40, ms: 800, width: 375 })).toBe(false);
     expect(shouldCommit({ dx: 15, ms: 20, width: 375 })).toBe(false);
+  });
+
+  it("does not start a swipe inside a dialog, a form field or a canvas editor", () => {
+    const { document } = parseHTML(
+      '<main><p id="text">Text</p><div role="dialog"><canvas id="canvas"></canvas></div><input id="field" /></main>',
+    );
+    const find = (id: string) => document.getElementById(id) ?? document.body;
+    expect(blocksSwipe(find("text"))).toBe(false);
+    expect(blocksSwipe(find("canvas"))).toBe(true);
+    expect(blocksSwipe(find("field"))).toBe(true);
   });
 });

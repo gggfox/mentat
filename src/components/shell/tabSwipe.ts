@@ -35,3 +35,10 @@ export function shouldCommit({ dx, ms, width }: SwipeRelease): boolean {
   if (distance >= width * DISTANCE_SHARE) return true;
   return distance >= MIN_FLICK_PX && distance / Math.max(ms, 1) > FLICK_PX_PER_MS;
 }
+
+const NO_SWIPE =
+  'input, textarea, select, [contenteditable], [data-no-swipe], dialog, [role="dialog"], .modal-backdrop';
+
+export function blocksSwipe(target: Element): boolean {
+  return target.closest(NO_SWIPE) !== null;
+}

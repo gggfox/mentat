@@ -4,8 +4,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "dev": "node scripts/copy-excalidraw-assets.ts && vite dev",
+    "build": "node scripts/copy-excalidraw-assets.ts && vite build",
     "start": "node .output/server/index.mjs",
     "typecheck": "tsc --noEmit && tsc -p convex --noEmit && tsc -p worker/media --noEmit",
     "lint": "biome check --error-on-warnings",

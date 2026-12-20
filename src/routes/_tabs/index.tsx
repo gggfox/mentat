@@ -99,7 +99,7 @@ function TripsScreen() {
 
   return (
     <div className="screen">
-      <div className="scroll-area trip-page">
+      <div className="scroll-area page-width trip-page">
         <TitleBar
           title="Trips"
           meta={

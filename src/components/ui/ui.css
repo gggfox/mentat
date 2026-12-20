@@ -278,12 +278,21 @@
   height: 36px;
   margin: auto;
   overflow: visible;
+  transition: scale 120ms var(--ease-out);
+}
+
+.ui-checkbox path {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 .ui-checkbox .outer {
-  fill: none;
+  fill: transparent;
   stroke: currentColor;
   stroke-width: 2;
+  transition:
+    fill 160ms var(--ease-out),
+    stroke 160ms var(--ease-out);
 }
 
 .ui-checkbox .middle {
@@ -291,13 +300,23 @@
   stroke: currentColor;
   stroke-width: 1.4;
   transition:
-    fill 0.16s,
-    stroke 0.16s;
+    fill 160ms var(--ease-out),
+    stroke 160ms var(--ease-out);
 }
 
 .ui-checkbox .core {
   fill: transparent;
-  transition: fill 0.16s;
+  scale: 0;
+  transition:
+    fill 140ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+
+.ui-checkbox .ring {
+  fill: none;
+  stroke: var(--lead);
+  stroke-width: 2;
+  opacity: 0;
 }
 
 .ui-checkbox input {
@@ -325,22 +344,45 @@
 
 .ui-checkbox input:checked + svg .middle {
   fill: var(--iris);
+  transition:
+    fill 200ms var(--ease-out) 40ms,
+    stroke 200ms var(--ease-out);
 }
 
 .ui-checkbox input:checked + svg .core {
   fill: var(--lead);
+  scale: 1;
+  transition:
+    fill 200ms var(--ease-out) 110ms,
+    scale 360ms cubic-bezier(0.34, 1.7, 0.64, 1) 110ms;
+}
+
+.ui-checkbox[data-pop] input:checked + svg .middle {
+  animation: ui-check-middle 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 40ms backwards;
+}
+
+.ui-checkbox[data-pop] .ring {
+  animation: ui-check-ring 480ms var(--ease-out);
 }
 
 .ui-checkbox:active svg {
-  animation: ui-stamp 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+  scale: 0.86;
 }
 
-@keyframes ui-stamp {
-  0% {
-    transform: scale(1.5);
+@keyframes ui-check-middle {
+  from {
+    scale: 0.4;
   }
-  100% {
-    transform: scale(1);
+}
+
+@keyframes ui-check-ring {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.6;
   }
 }
 
@@ -431,15 +473,46 @@
 }
 
 .ui-undo {
+  --c: var(--cut);
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 56px;
-  padding: 6px 4px 6px 14px;
-  border: 2px solid var(--lead);
-  background: color-mix(in srgb, var(--lead) 14%, var(--panel));
+  padding: 6px 6px 6px 16px;
+  background: var(--lead);
   color: var(--ink);
-  animation: ui-undo-in 0.24s ease-out;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  animation: ui-undo-in 0.24s var(--ease-out);
+}
+
+.ui-undo::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--lead) 14%, var(--panel));
+  clip-path: polygon(
+    calc(var(--c) - 2px) 0,
+    100% 0,
+    100% calc(100% - var(--c) + 2px),
+    calc(100% - var(--c) + 2px) 100%,
+    0 100%,
+    0 calc(var(--c) - 2px)
+  );
+}
+
+.ui-undo::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: 3px;
+  background: var(--lead);
+  transform-origin: left;
+  animation: ui-undo-timer var(--undo-ms, 6s) linear forwards;
 }
 
 .ui-undo > span {
@@ -450,6 +523,8 @@
 }
 
 .ui-undo button {
+  --c: 8px;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
   min-height: 44px;
   min-width: 76px;
   padding: 0 14px;
@@ -469,6 +544,9 @@
   bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
   max-width: 520px;
   margin: 0 auto;
+}
+
+.ui-undo.toast::before {
   background: var(--panel);
 }
 
@@ -478,6 +556,12 @@
     right: 36px;
     bottom: 24px;
     margin: 0;
+  }
+}
+
+@keyframes ui-undo-timer {
+  to {
+    transform: scaleX(0);
   }
 }
 
@@ -576,4 +660,50 @@
   transition:
     opacity 220ms var(--ease-out) 40ms,
     translate 260ms var(--ease-out);
+}
+
+.ui-skeleton-group {
+  --skeleton-tone: color-mix(in oklab, var(--ink) 11%, var(--panel));
+  --skeleton-highlight: color-mix(in oklab, var(--ink) 3%, var(--panel));
+}
+
+.ui-skeleton {
+  display: block;
+  width: 100%;
+  height: 0.9em;
+  background-color: var(--skeleton-tone);
+}
+
+.ui-skeleton-lines {
+  display: grid;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-skeleton {
+    background-image: linear-gradient(110deg, transparent 35%, var(--skeleton-highlight) 50%, transparent 65%);
+    background-size: 200% 100%;
+    background-attachment: fixed;
+    animation: ui-skeleton 1.6s linear infinite;
+  }
+}
+
+@keyframes ui-skeleton {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .ui-skeleton-group {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+
+  .ui-skeleton {
+    forced-color-adjust: none;
+  }
 }

@@ -1,10 +1,8 @@
 /* Trips and trip detail: the blue design. Cut corners come from the .ch class. */
 
 .trip-page {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 16px 16px 24px;
+  --page-max: 760px;
+  padding-block: 16px 24px;
 }
 
 .trip-page.has-bar {
@@ -146,13 +144,22 @@
   border-bottom: 1px dashed var(--hair);
 }
 
+.trip-item .name,
+.trip-item .total {
+  text-decoration: line-through 2px transparent;
+  transition:
+    color 200ms var(--ease-out),
+    text-decoration-color 200ms var(--ease-out);
+}
+
 .trip-item.checked .name,
 .trip-item.checked .total {
   color: var(--mute);
+  transition-delay: 120ms;
 }
 
 .trip-item.checked .name {
-  text-decoration: line-through;
+  text-decoration-color: currentColor;
 }
 
 .trip-item .line {
@@ -321,6 +328,7 @@
 
 /* Trip list rows */
 .trip-list {
+  --trip-card-height: 112px;
   display: grid;
   gap: 12px;
 }
@@ -351,7 +359,7 @@
   column-gap: 14px;
   row-gap: 6px;
   align-content: start;
-  min-height: 112px;
+  min-height: var(--trip-card-height);
   padding: 16px 8px 16px 16px;
   text-align: left;
   color: inherit;
@@ -427,6 +435,20 @@
 
 .trip-undo {
   margin: 6px 0;
+}
+
+.trip-list > .trip-undo {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .trip-list > .trip-undo {
+    display: grid;
+  }
+
+  .trip-list > .trip-undo > .ui-undo {
+    min-height: var(--trip-card-height);
+  }
 }
 
 .trip-empty {

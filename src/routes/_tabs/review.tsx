@@ -9,7 +9,7 @@ import { FactImport } from "@/components/review/FactImport";
 import { OfflineNotice } from "@/components/review/OfflineNotice";
 import { ReviewProgress } from "@/components/review/ReviewProgress";
 import { useReviewSession } from "@/components/review/useReviewSession";
-import { ExpandButton, Expander, Panel, TitleBar, UndoRow } from "@/components/ui";
+import { ExpandButton, Expander, Panel, Skeleton, SkeletonGroup, TitleBar, UndoRow } from "@/components/ui";
 import "@/components/review/review.css";
 
 export const Route = createFileRoute("/_tabs/review")({
@@ -143,7 +143,7 @@ function ReviewScreen() {
             <UndoRow key={entry.key} label={entry.label} onUndo={() => session.undo(entry.key)} />
           ))}
 
-          {current ? (
+          {current && (
             <CardView
               key={current.cardId}
               card={current}
@@ -156,12 +156,12 @@ function ReviewScreen() {
               onReset={() => session.reset(current.cardId)}
               onDeleteFact={() => session.deleteFact(current.factId)}
             />
-          ) : (
-            session.loaded && (
-              <div className="review-done">
-                <EmptyQueue tag={tag} done={done} streak={streak} />
-              </div>
-            )
+          )}
+          {!current && !session.loaded && <CardSkeleton />}
+          {!current && session.loaded && (
+            <div className="review-done">
+              <EmptyQueue tag={tag} done={done} streak={streak} />
+            </div>
           )}
 
           <div className="review-tools">
@@ -199,5 +199,18 @@ function ReviewScreen() {
         </div>
       </div>
     </div>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <Panel className="review-card">
+      <SkeletonGroup label="Loading the Cards" className="review-card-skeleton">
+        <Skeleton width="30%" />
+        <Skeleton width="85%" height="1.6em" />
+        <Skeleton width="60%" height="1.6em" />
+        <Skeleton height={52} />
+      </SkeletonGroup>
+    </Panel>
   );
 }

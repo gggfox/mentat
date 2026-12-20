@@ -47,3 +47,5 @@ package-lock.json
 
 # retrieval eval runs
 evals/runs/
+
+public/excalidraw/

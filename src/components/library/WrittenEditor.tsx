@@ -4,7 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_WRITTEN_LENGTH, MAX_WRITTEN_TITLE_LENGTH } from "../../../convex/library/written";
 import { RichEditor } from "@/components/editor/RichEditor";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, Skeleton, SkeletonGroup } from "@/components/ui";
 import { errorMessage } from "./format";
 
 type DocumentId = Id<"documents">;
@@ -20,7 +20,12 @@ type WrittenEditorProps = {
 export function WrittenEditor({ documentId, onClose }: Readonly<WrittenEditorProps>) {
   const note = useQuery(api.written.get, documentId ? { id: documentId } : "skip");
   if (documentId && note === undefined) {
-    return <div className="library-written">Loading the note…</div>;
+    return (
+      <SkeletonGroup label="Loading the note" className="library-written">
+        <Skeleton height={44} />
+        <Skeleton height={120} />
+      </SkeletonGroup>
+    );
   }
   return <WrittenForm key={documentId ?? "new"} note={note ?? null} onClose={onClose} />;
 }

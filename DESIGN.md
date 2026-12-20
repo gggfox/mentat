@@ -37,10 +37,15 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - One corner shape: the top-left and bottom-right corners are cut (`--cut`, 10px). `.card` and `.ch` draw it with a 2px `--edge` line.
 - Inputs and modals are square with a 2px `--edge` line.
 - Every touch target is 44px or more.
-- Parts in `src/components/ui/`: `Button`, `IconButton`, `Input`, `Panel`, `TitleBar`, `Checkbox` (nested diamond), `HoldToRemove`, `UndoRow`, `useUndoableRemove`, `ExpandButton` and `Expander`.
+- Parts in `src/components/ui/`: `Button`, `IconButton`, `Input`, `Panel`, `TitleBar`, `Checkbox` (nested diamond), `HoldToRemove`, `UndoRow`, `useUndoableRemove`, `ExpandButton`, `Expander`, `Skeleton`, `SkeletonGroup` and `SkeletonLines`.
 - `ExpandButton` opens an `Expander` below it. Use it for secondary forms (Add a Fact, Import or export, the Tag filter, Log weight). The content stays mounted, so typed text stays.
 - Glyphs (`Glyph` in `src/components/shell/icons.tsx`) are angular, 2px stroke, square caps. Trips use them for state: an outline diamond is planned, a filled diamond with a check is done.
 - Hold to remove: hold 1.5 s. A keyboard or screen reader activates twice. `useUndoableRemove` hides the row, shows `UndoRow` for 6 s, then removes. It also removes when the page hides or the screen closes.
+- `UndoRow` has the cut-corner shape with a 2px `--lead` line. A 3px bar at the bottom shrinks for the 6 s. From 900px, in the trip grid, it has the height of a trip card (`--trip-card-height`, 112px).
+- Loading: a `SkeletonGroup` sets `aria-busy` and puts a status message for screen readers. `Skeleton` bars use `--skeleton-tone`. The shimmer runs only with `prefers-reduced-motion: no-preference`. In forced colors the bars use `GrayText`.
+- Scroll bars are thin. The thumb is `--scrollbar-thumb` and the track is transparent. The main vertical scroll bar sits at the right edge of the window, because each `.scroll-area` fills the content column and `.page-width` centers the content with padding (`--page-max`).
+- Rich editor (Milkdown Crepe): the frame is a 2px `--edge` line that changes to `--lead` on focus. The block handle sits inside the frame, in a 60px left gutter. Touch screens hide the block handle. The toolbar and the slash menu are square, with a 2px `--edge` line and no shadow.
+- Diagram editor (Excalidraw): `.diagram-dialog .excalidraw` maps the Excalidraw CSS variables to the theme tokens: square corners, 2px `--edge` lines, no shadows, `--lead` for the selected tool. In dark mode Excalidraw inverts the canvas on screen only; the saved SVG is always light. Only Clear canvas and Help stay in its menu. The Excalidraw library button is hidden. The dialog renders in a portal on `body`, so the tab bar cannot cover it.
 
 ## Shell
 
@@ -59,6 +64,8 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 | 1024px and up | The habit sidebar (280px) shows. Trip items use 3 columns. |
 | 1200px and up | Trips use 3 columns. |
 | Up to 600px | Week cards use 1 column. |
+| 900px and up | Profile uses 2 stacks (5fr and 6fr). |
+| 1100px and up | Library uses 2 equal columns. The right column is sticky and shows the detail, the empty state, Tags and Usage. |
 
 ## Motion
 
@@ -67,6 +74,7 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - The `spin` keyframes turn an element 360 degrees.
 - Easing tokens: `--ease-out` for things that enter or answer a tap, `--ease-in-out` for things that move on screen (the tab plate), `--ease-drawer` for the swipe.
 - Tab plate: 260ms. Tab view transition: 220ms, swipe: 280ms. An `Expander` opens in 260ms and closes in 200ms (`grid-template-rows` from `0fr` to `1fr`).
+- Checkbox: on check the middle diamond grows from 0.4, then the core diamond scales in with a small overshoot (360ms), and a ring fades out. The trip item text then turns `--mute` and gets a line through it (200ms, 120ms delay).
 - Habits: the period row (‹ title ›) is in the same place for year, month and week. The month grid always has 6 rows, so nothing moves when the period changes.
 
 ## Patterns in the CSS
