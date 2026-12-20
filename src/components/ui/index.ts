@@ -1,5 +1,6 @@
 export { Button, type ButtonSize, type ButtonVariant } from "./Button";
 export { Checkbox } from "./Checkbox";
+export { ExpandButton, Expander } from "./Expander";
 export { HoldToRemove } from "./HoldToRemove";
 export { IconButton } from "./IconButton";
 export { Input, TextArea } from "./Input";

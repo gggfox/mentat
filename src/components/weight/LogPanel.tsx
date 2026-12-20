@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button, Input, Panel } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
@@ -10,14 +10,20 @@ import "./weight.css";
 const PLACEHOLDERS: Record<WeightUnit, string> = { kg: "e.g. 75.5", lb: "e.g. 165.5" };
 
 type LogPanelProps = {
+  active: boolean;
   unit: WeightUnit;
   onUnitChange: (unit: WeightUnit) => void;
   onSave: (saved: SavedWeight) => void;
 };
 
-export function LogPanel({ unit, onUnitChange, onSave }: Readonly<LogPanelProps>) {
+export function LogPanel({ active, unit, onUnitChange, onSave }: Readonly<LogPanelProps>) {
   const [text, setText] = useState("");
   const [invalid, setInvalid] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (active) input.current?.focus({ preventScroll: true });
+  }, [active]);
 
   const save = () => {
     const saved = resolveSave(text, unit);
@@ -32,6 +38,7 @@ export function LogPanel({ unit, onUnitChange, onSave }: Readonly<LogPanelProps>
       <h2 className="ui-label">Log weight</h2>
       <div className="entry">
         <Input
+          ref={input}
           value={text}
           invalid={invalid}
           inputMode="decimal"

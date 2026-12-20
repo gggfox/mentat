@@ -165,7 +165,24 @@ select:focus-visible,
   min-height: 0;
 }
 
-.tabs-content > .screen {
+.tabs-content {
+  overflow-x: clip;
+  view-transition-name: tab-pane;
+}
+
+.tab-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  touch-action: pan-y pinch-zoom;
+}
+
+.tab-pane .scroll-area {
+  touch-action: pan-y pinch-zoom;
+}
+
+.tab-pane > .screen {
   flex: 1;
   min-height: 0;
   height: auto;
@@ -238,64 +255,38 @@ select:focus-visible,
   height: 26px;
 }
 
-.tab[aria-current="page"] {
-  color: var(--on-lead);
+.tab-track {
+  position: relative;
+  display: grid;
+  flex: 1;
 }
 
-.tab[aria-current="page"]::before {
-  background: var(--lead);
-  animation: tab-plate 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+.tab-track > .tab-list {
+  grid-area: 1 / 1;
 }
 
-.tab[aria-current="page"] svg {
-  animation: tab-icon 0.28s cubic-bezier(0.2, 1.5, 0.4, 1);
-}
-
-.tab[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(50% - 8px);
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
-  border: 2px solid var(--lead);
-  transform: rotate(45deg);
-  animation: tab-ripple 0.4s ease-out forwards;
+.tab-list-active {
+  --w: calc((100% - (var(--n) - 1) * 6px) / var(--n));
   pointer-events: none;
+  clip-path: inset(0 calc((var(--n) - 1 - var(--i)) * (var(--w) + 6px)) 0 calc(var(--i) * (var(--w) + 6px)));
+  transition: clip-path 260ms var(--ease-in-out);
 }
 
-@keyframes tab-plate {
-  from {
-    clip-path: polygon(
-      calc(var(--c) - 2px) 0,
-      calc(var(--c) - 2px) 0,
-      calc(var(--c) - 2px) calc(100% - var(--c) + 2px),
-      calc(var(--c) - 2px) 100%,
-      0 100%,
-      0 calc(var(--c) - 2px)
-    );
-  }
+.tab-list-active .tab {
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
-@keyframes tab-icon {
-  0% {
-    transform: scale(1.35) rotate(-8deg);
-  }
-  100% {
-    transform: none;
-  }
+.tab-list-active .tab::before {
+  background: var(--lead);
 }
 
-@keyframes tab-ripple {
-  from {
-    transform: rotate(45deg) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: rotate(45deg) scale(2.2);
-    opacity: 0;
-  }
+.tab:active svg {
+  scale: 0.92;
+}
+
+.tab svg {
+  transition: scale 120ms var(--ease-out);
 }
 
 @media (min-width: 900px) {
@@ -347,10 +338,130 @@ select:focus-visible,
     letter-spacing: 0.1em;
   }
 
-  .tab[aria-current="page"]::after {
-    left: 34px;
-    top: 50%;
-    margin-top: -11px;
+  .tab-list-active {
+    clip-path: inset(calc(var(--i) * 66px) 0 calc(100% - var(--i) * 66px - 56px) 0);
+  }
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(tab-pane) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(tab-pane),
+::view-transition-new(tab-pane) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(tab-pane) {
+  animation-name: pane-fade-out;
+  animation-duration: 120ms;
+}
+
+html:active-view-transition-type(tab-forward)::view-transition-new(tab-pane) {
+  animation-name: pane-in-forward;
+}
+
+html:active-view-transition-type(tab-back)::view-transition-new(tab-pane) {
+  animation-name: pane-in-back;
+}
+
+html:active-view-transition-type(swipe-forward)::view-transition-old(tab-pane),
+html:active-view-transition-type(swipe-back)::view-transition-old(tab-pane),
+html:active-view-transition-type(swipe-forward)::view-transition-new(tab-pane),
+html:active-view-transition-type(swipe-back)::view-transition-new(tab-pane) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+html:active-view-transition-type(swipe-forward)::view-transition-old(tab-pane) {
+  animation-name: swipe-out-forward;
+}
+
+html:active-view-transition-type(swipe-forward)::view-transition-new(tab-pane) {
+  animation-name: swipe-in-forward;
+}
+
+html:active-view-transition-type(swipe-back)::view-transition-old(tab-pane) {
+  animation-name: swipe-out-back;
+}
+
+html:active-view-transition-type(swipe-back)::view-transition-new(tab-pane) {
+  animation-name: swipe-in-back;
+}
+
+@keyframes pane-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pane-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes pane-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes swipe-out-forward {
+  to {
+    transform: translateX(calc(-100% - var(--swipe-dx, 0px)));
+  }
+}
+
+@keyframes swipe-in-forward {
+  from {
+    transform: translateX(calc(100% + var(--swipe-dx, 0px)));
+  }
+}
+
+@keyframes swipe-out-back {
+  to {
+    transform: translateX(calc(100% - var(--swipe-dx, 0px)));
+  }
+}
+
+@keyframes swipe-in-back {
+  from {
+    transform: translateX(calc(-100% + var(--swipe-dx, 0px)));
+  }
+}
+
+@media (min-width: 900px) {
+  @keyframes pane-in-forward {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+
+  @keyframes pane-in-back {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

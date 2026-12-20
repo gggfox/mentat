@@ -37,14 +37,18 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - One corner shape: the top-left and bottom-right corners are cut (`--cut`, 10px). `.card` and `.ch` draw it with a 2px `--edge` line.
 - Inputs and modals are square with a 2px `--edge` line.
 - Every touch target is 44px or more.
-- Parts in `src/components/ui/`: `Button`, `IconButton`, `Input`, `Panel`, `TitleBar`, `Checkbox` (nested diamond), `HoldToRemove`, `UndoRow`, `useUndoableRemove`.
+- Parts in `src/components/ui/`: `Button`, `IconButton`, `Input`, `Panel`, `TitleBar`, `Checkbox` (nested diamond), `HoldToRemove`, `UndoRow`, `useUndoableRemove`, `ExpandButton` and `Expander`.
+- `ExpandButton` opens an `Expander` below it. Use it for secondary forms (Add a Fact, Import or export, the Tag filter, Log weight). The content stays mounted, so typed text stays.
+- Glyphs (`Glyph` in `src/components/shell/icons.tsx`) are angular, 2px stroke, square caps. Trips use them for state: an outline diamond is planned, a filled diamond with a check is done.
 - Hold to remove: hold 1.5 s. A keyboard or screen reader activates twice. `useUndoableRemove` hides the row, shows `UndoRow` for 6 s, then removes. It also removes when the page hides or the screen closes.
 
 ## Shell
 
 - Below 900px a fixed bar with the tabs sits at the bottom. It adds the bottom safe area to its height.
 - From 900px the bar is a 232px rail on the left with the logo.
-- The active tab has `aria-current="page"`. Its plate, icon and ripple animate.
+- The active tab has `aria-current="page"`. One plate slides to the active tab. It is a copy of the tab list in `--lead`, cut with `clip-path` (`.tab-list-active`), so a fast second tap interrupts it.
+- A tab change uses a view transition on `.tabs-content`. The new screen moves in from the side of the new tab (from above or below on the rail).
+- Below 900px a horizontal swipe on a screen moves to the next or previous tab. The screen follows the finger. It changes tab at 30% of the width or on a fast flick, and returns otherwise. Inputs, dialogs and areas that scroll sideways do not start a swipe.
 - With `prefers-reduced-motion: reduce` no animation runs, except `.spin`.
 
 ## Layout
@@ -61,6 +65,9 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - Color and background changes take 0.15s.
 - Hover transforms take 0.12s. A year cell scales to 1.4. A week card moves up 2px.
 - The `spin` keyframes turn an element 360 degrees.
+- Easing tokens: `--ease-out` for things that enter or answer a tap, `--ease-in-out` for things that move on screen (the tab plate), `--ease-drawer` for the swipe.
+- Tab plate: 260ms. Tab view transition: 220ms, swipe: 280ms. An `Expander` opens in 260ms and closes in 200ms (`grid-template-rows` from `0fr` to `1fr`).
+- Habits: the period row (‹ title ›) is in the same place for year, month and week. The month grid always has 6 rows, so nothing moves when the period changes.
 
 ## Patterns in the CSS
 

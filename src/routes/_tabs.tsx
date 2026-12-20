@@ -1,6 +1,9 @@
-import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Outlet, useMatches, useNavigate } from "@tanstack/react-router";
 import { AuthGuard } from "@/components/AuthGuard";
-import { TabNav, type TabItem } from "@/components/shell/TabNav";
+import { activeTabIndex, TabNav, type TabItem } from "@/components/shell/TabNav";
+import type { SwipeDirection } from "@/components/shell/tabSwipe";
+import { useTabSwipe } from "@/components/shell/useTabSwipe";
 import { Role, useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_tabs")({
@@ -20,17 +23,40 @@ const TABS: readonly Tab[] = [
   { to: "/profile", label: "Profile", icon: "profile" },
 ];
 
+function neighbor(tabs: readonly TabItem[], current: number, direction: SwipeDirection): TabItem | undefined {
+  if (current < 0) return undefined;
+  return tabs[direction === "next" ? current + 1 : current - 1];
+}
+
 function TabsLayout() {
   const matches = useMatches();
+  const navigate = useNavigate();
   const currentPath = matches[matches.length - 1]?.pathname ?? "/";
   const isAdmin = useRole() === Role.Admin;
   const visibleTabs = TABS.filter((tab) => !tab.adminOnly || isAdmin);
+  const current = activeTabIndex(visibleTabs, currentPath);
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+
+  useTabSwipe(content, {
+    canMove: (direction) => neighbor(visibleTabs, current, direction) !== undefined,
+    onCommit: (direction, dx) => {
+      const target = neighbor(visibleTabs, current, direction);
+      if (!target) return;
+      document.documentElement.style.setProperty("--swipe-dx", `${dx}px`);
+      void navigate({
+        to: target.to,
+        viewTransition: { types: [direction === "next" ? "swipe-forward" : "swipe-back"] },
+      });
+    },
+  });
 
   return (
     <AuthGuard>
       <div className="screen tabs-layout">
-        <div className="tabs-content">
-          <Outlet />
+        <div className="tabs-content" ref={setContent}>
+          <div className="tab-pane" key={currentPath}>
+            <Outlet />
+          </div>
         </div>
         <TabNav tabs={visibleTabs} currentPath={currentPath} />
       </div>

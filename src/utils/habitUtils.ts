@@ -176,8 +176,6 @@ export function generateMonthGrid(year: number, month: number): MonthCell[] {
       dayOfWeek: (d.getDay() + 6) % 7,
       isCurrentMonth,
     });
-
-    if (i >= 35 && !isCurrentMonth) break;
   }
 
   return cells;

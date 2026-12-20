@@ -1,9 +1,8 @@
 import { useMemo } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { IconButton } from "@/components/ui";
 import { useHabitStore } from "@/stores/habitStore";
 import { generateMonthGrid, todayStr, formatMonthYear } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
+import { PeriodNav } from "./PeriodNav";
 
 interface MonthViewProps {
   habit: Habit;
@@ -32,11 +31,7 @@ export function MonthView({ habit, year, month, onPrev, onNext }: Readonly<Month
 
   return (
     <div>
-      <div className="habit-nav">
-        <IconButton icon={ChevronLeft} label="Previous month" size={20} tone="strong" onClick={onPrev} />
-        <h2 className="habit-nav-title">{formatMonthYear(year, month)}</h2>
-        <IconButton icon={ChevronRight} label="Next month" size={20} tone="strong" onClick={onNext} />
-      </div>
+      <PeriodNav unit="month" title={formatMonthYear(year, month)} onPrev={onPrev} onNext={onNext} />
 
       <div className="month-grid">
         {WEEKDAYS.map((d) => (

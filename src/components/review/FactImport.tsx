@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Upload } from "lucide-react";
+import { FileUp, Upload } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { IMPORT_BATCH_SIZE } from "../../../convex/review/factFile";
-import { Button, Panel } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { errorMessage } from "@/components/library/format";
 import {
   FactFileMessage,
@@ -107,15 +107,20 @@ export function FactImport() {
   };
 
   return (
-    <Panel className="review-form">
-      <h2 className="review-form-title">Import Facts</h2>
-      <input
-        className="review-file"
-        type="file"
-        accept=".yaml,.yml,text/yaml"
-        aria-label="Facts file"
-        onChange={(e) => void handleFile(e.target.files?.[0])}
-      />
+    <section className="review-file-part" aria-labelledby="fact-import-title">
+      <h3 id="fact-import-title">Import</h3>
+      <p className="review-file-hint">Add or update Facts from a YAML file. You see a preview first.</p>
+      <label className="review-file-pick">
+        <input
+          className="sr-only"
+          type="file"
+          accept=".yaml,.yml,text/yaml"
+          aria-label="Facts file"
+          onChange={(e) => void handleFile(e.target.files?.[0])}
+        />
+        <FileUp size={18} aria-hidden />
+        <span>{loaded ? loaded.name : "Choose a file"}</span>
+      </label>
       {error && <p className="review-error">{error}</p>}
       {loaded && (
         <ImportPreview
@@ -128,6 +133,6 @@ export function FactImport() {
         />
       )}
       {done && <p role="status">{done}</p>}
-    </Panel>
+    </section>
   );
 }

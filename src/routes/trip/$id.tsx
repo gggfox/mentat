@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2, ShoppingBag } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Glyph } from "@/components/shell/icons";
 import { useTripDetail } from "@/hooks/useTripDetail";
 import { AuthGuard } from "@/components/AuthGuard";
 import { TripItemList } from "@/components/trip/TripItemList";
@@ -77,10 +78,10 @@ function TripDetailScreen() {
             <Button
               variant={completed ? "primary" : "outline"}
               size="sm"
-              icon={CheckCircle2}
               aria-pressed={completed}
               onClick={() => handleStatusChange(completed ? "planning" : "completed")}
             >
+              <Glyph name={completed ? "done" : "planned"} size={16} />
               Completed
             </Button>
             <span className="date">{formatTripDate(trip.createdAt)}</span>
@@ -90,7 +91,7 @@ function TripDetailScreen() {
             <TripStatusBar itemCount={tripItems.length} checkedCount={checkedCount} total={runningTotal} />
             {allTripItems.length === 0 ? (
               <div className="trip-empty" style={{ paddingTop: 24 }}>
-                <ShoppingBag size={48} aria-hidden />
+                <Glyph name="bag" size={48} />
                 <h2>No items yet</h2>
                 <p>Add items to your grocery list</p>
               </div>
