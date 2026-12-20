@@ -5,7 +5,13 @@ export type TabIconName = "trips" | "habits" | "review" | "weight" | "library" |
 const STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinejoin: "miter" } as const;
 
 const PATHS: Record<TabIconName, React.ReactNode> = {
-  trips: <path d="M3 3h22v22H3z M8 8h12v17H8z M12 12h4v13h-4z" />,
+  trips: (
+    <>
+      <path d="M9 11l5-7 5 7" />
+      <path d="M3 11h22l-3 13H6z" />
+      <path d="M10 15v5 M14 15v5 M18 15v5" />
+    </>
+  ),
   habits: (
     <>
       <path d="M3 3h10v10H3z M15 3h10v10H15z M3 15h10v10H3z M15 15h10v10H15z" />
@@ -39,6 +45,38 @@ export function TabIcon({ name }: Readonly<{ name: TabIconName }>) {
   return (
     <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
       <g {...STROKE}>{PATHS[name]}</g>
+    </svg>
+  );
+}
+
+export type GlyphName = "basket" | "bag" | "planned" | "done";
+
+const GLYPHS: Record<GlyphName, React.ReactNode> = {
+  basket: PATHS.trips,
+  bag: (
+    <>
+      <path d="M5 9h18l2 16H3z" />
+      <path d="M10 12V6l2-2h4l2 2v6" />
+    </>
+  ),
+  planned: (
+    <>
+      <path d="M14 2l12 12-12 12L2 14z" />
+      <path d="M14 9l5 5-5 5-5-5z" />
+    </>
+  ),
+  done: (
+    <>
+      <path d="M14 2l12 12-12 12L2 14z" fill="currentColor" />
+      <path d="M8.5 14l4 4 7-8" stroke="var(--glyph-mark, var(--bg))" strokeWidth={2.5} />
+    </>
+  ),
+};
+
+export function Glyph({ name, size = 24 }: Readonly<{ name: GlyphName; size?: number }>) {
+  return (
+    <svg viewBox="0 0 28 28" width={size} height={size} aria-hidden="true" focusable="false" className="glyph">
+      <g {...STROKE}>{GLYPHS[name]}</g>
     </svg>
   );
 }

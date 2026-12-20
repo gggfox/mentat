@@ -3,7 +3,7 @@ import { useConvex } from "convex/react";
 import { Download } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import { MAX_FILE_FACTS } from "../../../convex/review/factFile";
-import { Button, Checkbox, Input, Panel } from "@/components/ui";
+import { Button, Checkbox, Input } from "@/components/ui";
 import { errorMessage } from "@/components/library/format";
 import { exportFileName, serializeFactFile } from "@/lib/factFile";
 
@@ -16,7 +16,7 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-export function FactExport() {
+export function FactExport({ tags }: Readonly<{ tags: readonly string[] }>) {
   const convex = useConvex();
   const [tag, setTag] = useState("");
   const [withSchedule, setWithSchedule] = useState(false);
@@ -48,14 +48,21 @@ export function FactExport() {
   };
 
   return (
-    <Panel className="review-form">
-      <h2 className="review-form-title">Export Facts</h2>
+    <section className="review-file-part" aria-labelledby="fact-export-title">
+      <h3 id="fact-export-title">Export</h3>
+      <p className="review-file-hint">Download your Facts as a YAML file.</p>
       <Input
         value={tag}
         onChange={(e) => setTag(e.target.value)}
         placeholder="Tag (empty exports all Facts)"
         aria-label="Export Tag"
+        list="fact-export-tags"
       />
+      <datalist id="fact-export-tags">
+        {tags.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       <div className="review-check">
         <Checkbox checked={withSchedule} onChange={setWithSchedule} label="Include the schedule of each Card" />
         <span>Include the schedule of each Card</span>
@@ -65,6 +72,6 @@ export function FactExport() {
       <Button icon={Download} loading={busy} onClick={() => void handleExport()}>
         Export file
       </Button>
-    </Panel>
+    </section>
   );
 }

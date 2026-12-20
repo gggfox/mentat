@@ -2,10 +2,13 @@ import { useMemo, useState, useCallback } from "react";
 import { useHabitStore } from "@/stores/habitStore";
 import { generateYearGrid, getIntensityLevel, todayStr, formatDate } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
+import { PeriodNav } from "./PeriodNav";
 
 interface YearViewProps {
   habit: Habit;
   year: number;
+  onPrev: () => void;
+  onNext: () => void;
 }
 
 const DAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", "Sun"];
@@ -22,7 +25,7 @@ function intensityImage(habit: Habit, level: 0 | 1 | 2 | 3 | 4): string {
   return `linear-gradient(${mix}, ${mix})`;
 }
 
-export function YearView({ habit, year }: Readonly<YearViewProps>) {
+export function YearView({ habit, year, onPrev, onNext }: Readonly<YearViewProps>) {
   const toggleEntry = useHabitStore((s) => s.toggleEntry);
   const allEntries = useHabitStore((s) => s.entries);
 
@@ -83,6 +86,7 @@ export function YearView({ habit, year }: Readonly<YearViewProps>) {
 
   return (
     <div>
+      <PeriodNav unit="year" title={String(year)} onPrev={onPrev} onNext={onNext} />
       <div className="year-body">
         <div className="year-day-labels">
           {DAY_LABELS.map((label, i) => (

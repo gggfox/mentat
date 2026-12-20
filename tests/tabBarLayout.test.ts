@@ -25,7 +25,7 @@ describe("mobile tab bar layout", () => {
   });
 
   it("makes the tab screen fill .tabs-content without a percentage height", () => {
-    const rule = declarations(".tabs-content > .screen");
+    const rule = declarations(".tab-pane > .screen");
     expect(rule.get("flex")).toBe("1");
     expect(rule.get("min-height")).toBe("0");
     expect(rule.get("height")).toBe("auto");
@@ -41,10 +41,16 @@ describe("mobile tab bar layout", () => {
     expect(declarations(".tab-bar").get("height")).toContain("env(safe-area-inset-bottom");
   });
 
-  it("marks the active tab with aria-current and animates it", () => {
-    const rule = declarations('.tab[aria-current="page"]::before');
-    expect(rule.get("background")).toBe("var(--lead)");
-    expect(rule.get("animation")).toContain("tab-plate");
+  it("slides one active plate between tabs with an interruptible clip-path transition", () => {
+    const rule = declarations(".tab-list-active");
+    expect(rule.get("clip-path")).toContain("var(--i)");
+    expect(rule.get("transition")).toContain("clip-path");
+    expect(declarations(".tab-list-active .tab").get("background")).toBe("var(--lead)");
+  });
+
+  it("names the tab content for view transitions and lets vertical scroll pass", () => {
+    expect(declarations(".tabs-content").get("view-transition-name")).toBe("tab-pane");
+    expect(declarations(".tab-pane").get("touch-action")).toBe("pan-y pinch-zoom");
   });
 
   it("turns the bar into a 232px rail from 900px", () => {

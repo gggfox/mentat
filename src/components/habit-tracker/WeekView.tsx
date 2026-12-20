@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Checkbox, IconButton, Input } from "@/components/ui";
+import { Checkbox, Input } from "@/components/ui";
 import { useHabitStore } from "@/stores/habitStore";
 import { getWeekDates, todayStr } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
+import { PeriodNav } from "./PeriodNav";
 import { habitStyle } from "./habitStyle";
 
 interface WeekViewProps {
@@ -35,11 +35,7 @@ export function WeekView({ habit, weekStart, onPrev, onNext }: Readonly<WeekView
 
   return (
     <div>
-      <div className="habit-nav">
-        <IconButton icon={ChevronLeft} label="Previous week" size={20} tone="strong" onClick={onPrev} />
-        <h2 className="habit-nav-title">{rangeLabel}</h2>
-        <IconButton icon={ChevronRight} label="Next week" size={20} tone="strong" onClick={onNext} />
-      </div>
+      <PeriodNav unit="week" title={rangeLabel} onPrev={onPrev} onNext={onNext} />
 
       <div className="week-cards">
         {dates.map((dateStr) => {

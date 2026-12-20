@@ -107,19 +107,6 @@ export function HabitTrackerPage() {
 
         <div className="habit-toolbar">
           <HabitSegments label="View" options={VIEW_OPTIONS} value={viewMode} onChange={setViewMode} />
-          {viewMode === "year" && (
-            <div className="habit-year-nav">
-              <Button variant="outline" size="xs" onClick={() => setYear((y) => y - 1)}>
-                {year - 1}
-              </Button>
-              <span className="habit-year" aria-live="polite">
-                {year}
-              </span>
-              <Button variant="outline" size="xs" onClick={() => setYear((y) => y + 1)}>
-                {year + 1}
-              </Button>
-            </div>
-          )}
         </div>
 
         <div className="habit-body">
@@ -159,7 +146,14 @@ export function HabitTrackerPage() {
                 </div>
 
                 <Panel className="habit-view">
-                  {viewMode === "year" && <YearView habit={selectedHabit} year={year} />}
+                  {viewMode === "year" && (
+                    <YearView
+                      habit={selectedHabit}
+                      year={year}
+                      onPrev={() => setYear((y) => y - 1)}
+                      onNext={() => setYear((y) => y + 1)}
+                    />
+                  )}
                   {viewMode === "month" && (
                     <MonthView
                       habit={selectedHabit}

@@ -64,20 +64,6 @@
   outline-offset: -5px;
 }
 
-.habit-year-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.habit-year {
-  min-width: 56px;
-  text-align: center;
-  font: 800 20px / 1 var(--font-display);
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-
 .habit-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -180,9 +166,15 @@
 }
 
 .habit-nav-title {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   text-align: center;
-  font: 800 18px / 1.2 var(--font-display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 800 clamp(14px, 4.2vw, 18px) / 1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);

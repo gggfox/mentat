@@ -6,6 +6,7 @@
   display: grid;
   gap: 14px;
   align-content: start;
+  --expander-gap: 14px;
 }
 
 .weight-page > * {

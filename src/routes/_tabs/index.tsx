@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Plus, ShoppingBasket } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
+import { Glyph } from "@/components/shell/icons";
 import { useShallow } from "zustand/react/shallow";
 import { useGroceryStore, type Trip } from "@/stores/groceryStore";
 import { STATUS_CONFIG } from "@/constants/TripStatus";
@@ -28,20 +29,24 @@ type TripRowProps = {
 function TripRow({ trip, itemCount, total, open, onOpenTrip, onToggle, onRemove }: Readonly<TripRowProps>) {
   const status = STATUS_CONFIG[trip.status] ?? STATUS_CONFIG.planning;
   const drawerId = `trip-row-${trip.localId}`;
+  const done = trip.status === "completed";
   return (
-    <li className={`ch trip-row${open ? " open" : ""}`}>
+    <li className={`ch trip-row${open ? " open" : ""}${done ? " done" : ""}`}>
       <div className="head">
         <button type="button" className="open" onClick={onOpenTrip}>
+          <span className="mark">
+            <Glyph name={done ? "done" : "planned"} size={28} />
+          </span>
           <span className="name">{trip.name}</span>
           <span className="meta">
-            <span>
-              {formatTripDate(trip.createdAt)} ·{" "}
-              <span className={`state${trip.status === "completed" ? " done" : ""}`}>{status.label}</span>
-            </span>
+            <span>{formatTripDate(trip.createdAt)}</span>
+            <span className="state">{status.label}</span>
+          </span>
+          <span className="meta">
             <span>
               {itemCount} {itemCount === 1 ? "item" : "items"}
-              {total > 0 && <b> · ${total.toFixed(2)}</b>}
             </span>
+            {total > 0 ? <b>${total.toFixed(2)}</b> : <span>No prices</span>}
           </span>
         </button>
         <button
@@ -106,7 +111,7 @@ function TripsScreen() {
 
         {sortedTrips.length === 0 ? (
           <div className="trip-empty">
-            <ShoppingBasket size={72} aria-hidden />
+            <Glyph name="basket" size={72} />
             <h2>No Trips Yet</h2>
             <p>Create your first grocery trip to get started.</p>
           </div>

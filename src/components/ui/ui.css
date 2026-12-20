@@ -527,3 +527,53 @@
   font-size: 14px;
   color: var(--mute);
 }
+
+.ui-expand-button .chev {
+  transition: rotate 200ms var(--ease-out);
+}
+
+.ui-expand-button[aria-expanded="true"] .chev {
+  rotate: 180deg;
+}
+
+.ui-expander {
+  margin-top: calc(-1 * var(--expander-gap, 0px));
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+
+.ui-expander[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 260ms var(--ease-out),
+    visibility 0s;
+}
+
+.ui-expander-inner {
+  min-height: 0;
+  overflow: hidden;
+  margin: -4px;
+  padding: 4px;
+}
+
+.ui-expander-body {
+  padding-top: var(--expander-gap, 0px);
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity 140ms var(--ease-out),
+    translate 200ms var(--ease-out);
+}
+
+.ui-expander[data-open] .ui-expander-body {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 220ms var(--ease-out) 40ms,
+    translate 260ms var(--ease-out);
+}

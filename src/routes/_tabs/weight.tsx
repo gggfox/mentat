@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Scale } from "lucide-react";
+import { Plus, Scale } from "lucide-react";
 import { useWeight } from "@/context/WeightContext";
-import { Panel, TitleBar, UndoRow, useUndoableRemove } from "@/components/ui";
+import { ExpandButton, Expander, Panel, TitleBar, UndoRow, useUndoableRemove } from "@/components/ui";
 import { HistoryRow } from "@/components/weight/HistoryRow";
 import { LogPanel } from "@/components/weight/LogPanel";
 import { useWeightUnit } from "@/components/weight/useWeightUnit";
@@ -11,6 +11,8 @@ import { WeightStats } from "@/components/weight/WeightStats";
 import { chartPoints, inUnit, newestFirst, summarize } from "@/components/weight/weightView";
 import { formatWeight } from "@/lib/weightUnits";
 import "@/components/weight/weight.css";
+
+const LOG_ID = "weight-log";
 
 export const Route = createFileRoute("/_tabs/weight")({
   component: WeightScreen,
@@ -21,6 +23,7 @@ function WeightScreen() {
   const [unit, changeUnit] = useWeightUnit();
   const undo = useUndoableRemove<string>(removeEntry);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [logging, setLogging] = useState(false);
 
   const visible = entries.filter((entry) => !undo.isPending(entry.localId));
   const summary = summarize(visible, unit);
@@ -29,16 +32,34 @@ function WeightScreen() {
   return (
     <div className="screen">
       <div className="scroll-area weight-page">
-        <TitleBar title="Weight" meta={visible.length > 0 ? `${visible.length} logged` : undefined} />
-
-        <LogPanel
-          unit={unit}
-          onUnitChange={changeUnit}
-          onSave={(saved) => {
-            addEntry(saved.weight, saved.unit);
-            changeUnit(saved.unit);
-          }}
+        <TitleBar
+          title="Weight"
+          meta={
+            <ExpandButton
+              controls={LOG_ID}
+              open={logging}
+              onToggle={() => setLogging((value) => !value)}
+              icon={Plus}
+              variant="primary"
+              size="sm"
+            >
+              Log
+            </ExpandButton>
+          }
         />
+
+        <Expander id={LOG_ID} open={logging} label="Log weight">
+          <LogPanel
+            active={logging}
+            unit={unit}
+            onUnitChange={changeUnit}
+            onSave={(saved) => {
+              addEntry(saved.weight, saved.unit);
+              changeUnit(saved.unit);
+              setLogging(false);
+            }}
+          />
+        </Expander>
 
         {summary && (
           <Panel className="weight-summary">
@@ -57,14 +78,14 @@ function WeightScreen() {
           <div className="weight-empty">
             <Scale size={72} aria-hidden />
             <h2>No Entries Yet</h2>
-            <p>Log your first weight above to start tracking.</p>
+            <p>Press Log above to add your first weight.</p>
           </div>
         )}
 
         {entries.length > 0 && (
           <section aria-labelledby="weight-history">
             <h2 className="ui-label" id="weight-history">
-              History
+              History · {visible.length} logged
             </h2>
             <ul className="weight-list">
               {newestFirst(entries).map((entry) =>

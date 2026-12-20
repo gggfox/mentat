@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Flame, Layers, PartyPopper, Plus } from "lucide-react";
+import { ArrowDownUp, Flame, Layers, PartyPopper, Plus, Tag } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
@@ -8,7 +9,7 @@ import { FactImport } from "@/components/review/FactImport";
 import { OfflineNotice } from "@/components/review/OfflineNotice";
 import { ReviewProgress } from "@/components/review/ReviewProgress";
 import { useReviewSession } from "@/components/review/useReviewSession";
-import { Button, Panel, TitleBar, UndoRow } from "@/components/ui";
+import { ExpandButton, Expander, Panel, TitleBar, UndoRow } from "@/components/ui";
 import "@/components/review/review.css";
 
 export const Route = createFileRoute("/_tabs/review")({
@@ -16,15 +17,11 @@ export const Route = createFileRoute("/_tabs/review")({
 });
 
 const ADD_FACT_ID = "add-fact";
+const FACT_FILES_ID = "fact-files";
+const TAGS_ID = "review-tags";
 
 function dayCount(count: number): string {
   return `${count} ${count === 1 ? "day" : "days"}`;
-}
-
-function goToAddFact() {
-  const form = document.getElementById(ADD_FACT_ID);
-  form?.scrollIntoView({ behavior: "auto", block: "start" });
-  form?.focus();
 }
 
 type EmptyProps = { tag: string | null; done: number; streak: number };
@@ -37,23 +34,72 @@ function EmptyQueue({ tag, done, streak }: Readonly<EmptyProps>) {
     return <EmptyState icon={PartyPopper} title="Done for today" subtitle={`Streak: ${dayCount(streak)}.`} />;
   }
   return (
-    <>
-      <EmptyState
-        icon={Layers}
-        title="No Cards to review"
-        subtitle="No Card is due now. Make a Card with the form below: it adds a Fact, and each Fact makes its Cards. You can also import a Facts file. An admin can propose Facts from a Document in the Library."
-      />
-      <Button icon={Plus} fullWidth onClick={goToAddFact}>
-        Add a Fact
-      </Button>
-    </>
+    <EmptyState
+      icon={Layers}
+      title="No Cards to review"
+      subtitle="No Card is due now. Use Add a Fact below: each Fact makes its Cards. You can also import a Facts file. An admin can propose Facts from a Document in the Library."
+    />
   );
+}
+
+type TagPickerProps = {
+  tags: readonly string[];
+  value: string | null;
+  open: boolean;
+  onPick: (tag: string | null) => void;
+};
+
+function TagPicker({ tags, value, open, onPick }: Readonly<TagPickerProps>) {
+  const options = [
+    { key: "", label: "All Tags", tag: null },
+    ...tags.map((name) => ({ key: name, label: name, tag: name })),
+  ];
+  return (
+    <Expander id={TAGS_ID} open={open} label="Filter by Tag">
+      <fieldset className="review-tag-picks">
+        <legend className="sr-only">Filter by Tag</legend>
+        {options.map((option) => (
+          <label key={option.key} className="review-tag-pick">
+            <input
+              className="sr-only"
+              type="radio"
+              name="review-tag"
+              checked={option.tag === value}
+              onChange={() => onPick(option.tag)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </fieldset>
+    </Expander>
+  );
+}
+
+type Section = "tags" | "add" | "files";
+
+function useSections() {
+  const [open, setOpen] = useState<ReadonlySet<Section>>(new Set());
+  const toggle = (section: Section) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
+  const close = (section: Section) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      next.delete(section);
+      return next;
+    });
+  return { isOpen: (section: Section) => open.has(section), toggle, close };
 }
 
 function ReviewScreen() {
   const session = useReviewSession();
   const { cards, done, tag, streak } = session;
   const current = cards[0];
+  const sections = useSections();
 
   return (
     <div className="screen">
@@ -67,20 +113,25 @@ function ReviewScreen() {
               <Flame size={18} aria-hidden />
               {dayCount(streak)}
             </span>
-            <select
-              className="review-select"
-              aria-label="Filter by Tag"
-              value={tag ?? ""}
-              onChange={(event) => session.setTag(event.target.value || null)}
+            <ExpandButton
+              controls={TAGS_ID}
+              open={sections.isOpen("tags")}
+              onToggle={() => sections.toggle("tags")}
+              icon={Tag}
+              size="sm"
             >
-              <option value="">All Tags</option>
-              {session.tags.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+              <span className="review-tag-current">{tag ?? "All Tags"}</span>
+            </ExpandButton>
           </div>
+          <TagPicker
+            tags={session.tags}
+            value={tag}
+            open={sections.isOpen("tags")}
+            onPick={(picked) => {
+              session.setTag(picked);
+              sections.close("tags");
+            }}
+          />
 
           {session.error && (
             <p className="review-error" role="alert">
@@ -113,12 +164,38 @@ function ReviewScreen() {
             )
           )}
 
-          <Panel className="review-form" id={ADD_FACT_ID} tabIndex={-1}>
-            <h2 className="review-form-title">Add a Fact</h2>
-            <AddFactForm />
-          </Panel>
-          <FactImport />
-          <FactExport />
+          <div className="review-tools">
+            <ExpandButton
+              controls={ADD_FACT_ID}
+              open={sections.isOpen("add")}
+              onToggle={() => sections.toggle("add")}
+              icon={Plus}
+              variant="primary"
+              fullWidth
+            >
+              Add a Fact
+            </ExpandButton>
+            <ExpandButton
+              controls={FACT_FILES_ID}
+              open={sections.isOpen("files")}
+              onToggle={() => sections.toggle("files")}
+              icon={ArrowDownUp}
+              fullWidth
+            >
+              Import or export
+            </ExpandButton>
+          </div>
+          <Expander id={ADD_FACT_ID} open={sections.isOpen("add")} label="Add a Fact">
+            <Panel className="review-form">
+              <AddFactForm />
+            </Panel>
+          </Expander>
+          <Expander id={FACT_FILES_ID} open={sections.isOpen("files")} label="Import or export Facts">
+            <Panel className="review-files">
+              <FactImport />
+              <FactExport tags={session.tags} />
+            </Panel>
+          </Expander>
         </div>
       </div>
     </div>
