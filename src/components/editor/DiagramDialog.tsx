@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Excalidraw, exportToSvg, loadFromBlob } from "@excalidraw/excalidraw";
-import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
+import { Excalidraw, exportToSvg, loadFromBlob, MainMenu } from "@excalidraw/excalidraw";
+import type { ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
 import { Button, Input } from "@/components/ui";
 import { useTheme } from "@/context/ThemeContext";
@@ -12,6 +12,18 @@ export type DiagramDialogProps = {
   onSave: (svg: Blob, alt: string) => Promise<void>;
   onClose: () => void;
 };
+
+const UI_OPTIONS = {
+  canvasActions: {
+    changeViewBackgroundColor: false,
+    export: false,
+    loadScene: false,
+    saveAsImage: false,
+    saveToActiveFile: false,
+    toggleTheme: false,
+  },
+  tools: { image: false },
+} satisfies NonNullable<ExcalidrawProps["UIOptions"]>;
 
 async function loadScene(diagram: DiagramLink, resolveUrl: DiagramDialogProps["resolveUrl"]) {
   const url = await resolveUrl(`mentat-file:${diagram.storageId}`);
@@ -79,8 +91,13 @@ export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: 
           excalidrawAPI={setExcalidraw}
           initialData={initialData}
           theme={isDark ? "dark" : "light"}
-          UIOptions={{ tools: { image: false } }}
-        />
+          UIOptions={UI_OPTIONS}
+        >
+          <MainMenu>
+            <MainMenu.DefaultItems.ClearCanvas />
+            <MainMenu.DefaultItems.Help />
+          </MainMenu>
+        </Excalidraw>
       </div>
     </div>
   );

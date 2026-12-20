@@ -8,3 +8,4 @@ export { Panel } from "./Panel";
 export { TitleBar } from "./TitleBar";
 export { UndoRow } from "./UndoRow";
 export { useUndoableRemove, type UndoableRemove } from "./useUndoableRemove";
+export { Skeleton, SkeletonGroup, SkeletonLines } from "./Skeleton";

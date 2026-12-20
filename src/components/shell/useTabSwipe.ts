@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
-import { directionOf, dragOffset, lockAxis, shouldCommit, type SwipeDirection } from "./tabSwipe";
+import { blocksSwipe, directionOf, dragOffset, lockAxis, shouldCommit, type SwipeDirection } from "./tabSwipe";
 
-const NO_SWIPE = "input, textarea, select, [contenteditable], [data-no-swipe], dialog, .modal-backdrop";
 const PHONE_QUERY = "(max-width: 899px)";
 const SNAP_BACK = "transform 200ms var(--ease-out)";
 
@@ -22,7 +21,7 @@ function startsSwipe(event: PointerEvent, root: HTMLElement): boolean {
   if (event.pointerType !== "touch" || !event.isPrimary) return false;
   if (!window.matchMedia(PHONE_QUERY).matches) return false;
   if (!(event.target instanceof Element)) return false;
-  if (event.target.closest(NO_SWIPE)) return false;
+  if (blocksSwipe(event.target)) return false;
   return !scrollsSideways(event.target, root);
 }
 

@@ -69,7 +69,7 @@ export default defineConfig({
     authProxyPlugin(),
     tsconfigPaths(),
     tanstackStart(),
-    nitro(),
+    nitro({ compressPublicAssets: { gzip: true, brotli: true } }),
     viteReact(),
     VitePWA({
       registerType: "autoUpdate",

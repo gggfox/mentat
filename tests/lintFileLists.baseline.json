@@ -61,7 +61,6 @@
   "src/hooks/useTripDetail.ts",
   "src/lib/review.test.ts",
   "src/routes/_tabs/index.tsx",
-  "src/routes/_tabs/library.tsx",
   "src/routes/_tabs/profile.tsx",
   "src/routes/_tabs/review.tsx",
   "src/routes/reset-password.tsx",

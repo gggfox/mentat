@@ -12,6 +12,8 @@ export type CrepeEditorProps = EditorFiles & {
   label: string;
 };
 
+const HANDLE_GAP_PX = 6;
+
 /** The Milkdown Crepe editor. It needs the DOM, so load it only on the client. */
 export default function CrepeEditor({
   value,
@@ -34,6 +36,7 @@ export default function CrepeEditor({
       defaultValue: shown.current,
       featureConfigs: {
         [Crepe.Feature.Placeholder]: { text: placeholder, mode: "doc" },
+        [Crepe.Feature.BlockEdit]: { blockHandle: { getOffset: () => HANDLE_GAP_PX } },
         [Crepe.Feature.ImageBlock]: {
           onUpload: async (file) => {
             try {

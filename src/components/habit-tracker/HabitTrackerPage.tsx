@@ -102,7 +102,7 @@ export function HabitTrackerPage() {
 
   return (
     <div className="screen">
-      <div className="scroll-area habit-page">
+      <div className="scroll-area page-width habit-page">
         <TitleBar title="Habits" />
 
         <div className="habit-toolbar">

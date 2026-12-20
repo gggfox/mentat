@@ -31,7 +31,7 @@ function WeightScreen() {
 
   return (
     <div className="screen">
-      <div className="scroll-area weight-page">
+      <div className="scroll-area page-width weight-page">
         <TitleBar
           title="Weight"
           meta={

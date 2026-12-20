@@ -590,3 +590,8 @@ ul.review-error {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+.review-card-skeleton {
+  display: grid;
+  gap: 14px;
+}

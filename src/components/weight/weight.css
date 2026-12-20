@@ -1,8 +1,6 @@
 .weight-page {
-  width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 16px 16px 24px;
+  --page-max: 760px;
+  padding-block: 16px 24px;
   display: grid;
   gap: 14px;
   align-content: start;
@@ -300,6 +298,6 @@
 
 @media (min-width: 900px) {
   .weight-page {
-    max-width: 880px;
+    --page-max: 880px;
   }
 }

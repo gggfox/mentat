@@ -11,15 +11,17 @@
   min-height: 96px;
 }
 
+.rich-editor-surface {
+  transition: border-color 0.15s;
+}
+
 .rich-editor-surface:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: -5px;
+  border-color: var(--lead);
+  box-shadow: inset 0 0 0 1px var(--lead);
 }
 
 .rich-editor-loading {
-  padding: 12px 14px;
-  color: var(--mute);
-  font-size: 14px;
+  padding: 16px 14px 16px 60px;
 }
 
 .rich-editor-surface .milkdown {
@@ -61,8 +63,60 @@
 }
 
 .rich-editor-surface .milkdown .ProseMirror {
-  padding: 12px 14px 12px 44px;
-  min-height: 96px;
+  padding: 12px 14px 12px 60px;
+  min-height: 92px;
+}
+
+.rich-editor-surface .milkdown .milkdown-block-handle {
+  gap: 2px;
+}
+
+.rich-editor-surface .milkdown .milkdown-block-handle .operation-item {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  color: var(--fg);
+  transition: background-color 0.15s;
+}
+
+.rich-editor-surface .milkdown .milkdown-block-handle .operation-item svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.rich-editor-surface .milkdown .milkdown-block-handle .operation-item:hover,
+.rich-editor-surface .milkdown .milkdown-block-handle .operation-item.active {
+  background: var(--raise);
+}
+
+.rich-editor-surface
+  .milkdown
+  :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-link-preview, .milkdown-link-edit) {
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.rich-editor-surface .milkdown .milkdown-toolbar .toolbar-item {
+  border-radius: 0;
+}
+
+.rich-editor-surface .milkdown .milkdown-slash-menu :is(li, .menu-groups .menu-group li) {
+  border-radius: 0;
+}
+
+@media (hover: none) {
+  .rich-editor-surface .milkdown .milkdown-block-handle {
+    display: none;
+  }
+
+  .rich-editor-surface .milkdown .ProseMirror,
+  .rich-editor-loading {
+    padding-left: 14px;
+  }
 }
 
 .rich-editor-footer {
@@ -116,8 +170,115 @@
 }
 
 .diagram-dialog-canvas {
+  position: relative;
   flex: 1;
   min-height: 0;
+}
+
+.diagram-dialog .excalidraw,
+.diagram-dialog .excalidraw.theme--dark {
+  --ui-font: var(--font-text);
+  --color-primary: var(--lead);
+  --color-primary-darker: color-mix(in srgb, var(--lead) 85%, var(--ink));
+  --color-primary-darkest: color-mix(in srgb, var(--lead) 70%, var(--ink));
+  --color-primary-hover: color-mix(in srgb, var(--lead) 85%, var(--ink));
+  --color-primary-light: color-mix(in srgb, var(--lead) 18%, var(--panel));
+  --color-primary-light-darker: color-mix(in srgb, var(--lead) 28%, var(--panel));
+  --color-brand-hover: color-mix(in srgb, var(--lead) 85%, var(--ink));
+  --color-brand-active: color-mix(in srgb, var(--lead) 70%, var(--ink));
+  --color-surface-primary-container: color-mix(in srgb, var(--lead) 18%, var(--panel));
+  --color-on-primary-container: var(--ink);
+  --color-surface-lowest: var(--panel);
+  --color-surface-low: var(--panel);
+  --color-surface-mid: var(--raise);
+  --color-surface-high: var(--raise);
+  --color-on-surface: var(--ink);
+  --color-selection: var(--lead);
+  --select-highlight-color: var(--lead);
+  --focus-highlight-color: var(--lead);
+  --island-bg-color: var(--panel);
+  --popup-bg-color: var(--panel);
+  --popup-text-color: var(--ink);
+  --input-bg-color: var(--panel);
+  --input-border-color: var(--edge);
+  --input-hover-bg-color: var(--raise);
+  --input-label-color: var(--mute);
+  --button-hover-bg: var(--raise);
+  --button-active-bg: var(--raise);
+  --button-active-border: var(--lead);
+  --default-border-color: var(--edge);
+  --dialog-border-color: var(--edge);
+  --sidebar-border-color: var(--edge);
+  --icon-fill-color: var(--fg);
+  --text-primary-color: var(--ink);
+  --keybinding-color: var(--mute);
+  --link-color: var(--lead);
+  --shadow-island: none;
+  --sidebar-shadow: none;
+  --modal-shadow: none;
+  --border-radius-md: 0;
+  --border-radius-lg: 0;
+}
+
+.diagram-dialog .excalidraw .Island {
+  border: 2px solid var(--edge);
+}
+
+.diagram-dialog .excalidraw .ToolIcon__icon,
+.diagram-dialog .excalidraw .dropdown-menu-button,
+.diagram-dialog .excalidraw .dropdown-menu-container {
+  border-radius: 0;
+}
+
+.diagram-dialog .excalidraw .ToolIcon_type_radio:checked + .ToolIcon__icon {
+  background: var(--lead);
+  --icon-fill-color: var(--on-lead);
+}
+
+.diagram-dialog .excalidraw .dropdown-menu-container {
+  border: 2px solid var(--edge);
+}
+
+.diagram-dialog .excalidraw .sidebar-trigger,
+.diagram-dialog .excalidraw .default-sidebar-trigger {
+  display: none;
+}
+
+.diagram-skeleton-tools {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  translate: -50% 0;
+}
+
+.diagram-skeleton-tools .ui-skeleton {
+  width: 36px;
+  height: 36px;
+}
+
+.diagram-skeleton-menu {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 730px) {
+  .diagram-skeleton-tools {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .diagram-skeleton-tools .ui-skeleton {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .markdown img {

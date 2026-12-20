@@ -50,7 +50,7 @@ function TripDetailScreen() {
     return (
       <AuthGuard>
         <div className="screen">
-          <div className="trip-page">
+          <div className="page-width trip-page">
             <div className="trip-empty">
               <h2>Trip not found</h2>
               <Button variant="link" onClick={goBack}>
@@ -68,7 +68,7 @@ function TripDetailScreen() {
   return (
     <AuthGuard>
       <div className="screen">
-        <div className={`scroll-area trip-page${completed ? "" : " has-bar"}`}>
+        <div className={`scroll-area page-width trip-page${completed ? "" : " has-bar"}`}>
           <div className="trip-head">
             <IconButton icon={ArrowLeft} label="Back to trips" size={24} tone="strong" onClick={goBack} />
             <TitleBar title={trip.name} />

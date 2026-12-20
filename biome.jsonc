@@ -65,7 +65,6 @@
         "!src/components/library/TagMergePanel.tsx",
         "!src/components/review/AddFactForm.tsx",
         "!src/lib/review.test.ts",
-        "!src/routes/_tabs/library.tsx",
         "!src/routes/reset-password.tsx",
         "!vite.config.ts"
       ],

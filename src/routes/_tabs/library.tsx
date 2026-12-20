@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { BookOpen, NotebookPen } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -12,7 +13,7 @@ import { SearchPanel } from "@/components/library/SearchPanel";
 import { TagMergePanel } from "@/components/library/TagMergePanel";
 import { UsagePanel } from "@/components/library/UsagePanel";
 import { WrittenEditor } from "@/components/library/WrittenEditor";
-import { Button, Panel } from "@/components/ui";
+import { Button, Panel, Skeleton, SkeletonGroup } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { errorMessage } from "@/components/library/format";
 import { Role, useRole } from "@/hooks/useRole";
@@ -28,7 +29,18 @@ const WIDE_QUERY = "(min-width: 1100px)";
 
 function LibraryScreen() {
   const role = useRole();
-  if (role === undefined) return null;
+  if (role === undefined) {
+    return (
+      <div className="screen">
+        <ScreenHeader title="Library" />
+        <div className="scroll-area">
+          <div className="library-column">
+            <DocumentListSkeleton />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (role !== Role.Admin) {
     return (
       <div className="screen">
@@ -48,13 +60,36 @@ function LibraryScreen() {
   return <Library />;
 }
 
+function useDocumentActions(onDeleted: (id: DocumentId) => void) {
+  const remove = useMutation(api.documents.remove);
+  const retry = useMutation(api.documents.retry);
+
+  const handleRetry = async (id: DocumentId) => {
+    try {
+      await retry({ id });
+    } catch (e) {
+      alert(errorMessage(e));
+    }
+  };
+
+  const handleDelete = async (id: DocumentId, title: string) => {
+    if (!window.confirm(`Delete "${title}" from the Library?`)) return;
+    try {
+      await remove({ id });
+      onDeleted(id);
+    } catch (e) {
+      alert(errorMessage(e));
+    }
+  };
+
+  return { handleRetry, handleDelete };
+}
+
 function Library() {
   const [tagFilter, setTagFilter] = useState<Id<"tags"> | null>(null);
   const documents = useQuery(api.documents.list, tagFilter ? { tagId: tagFilter } : {});
   const tags = useQuery(api.tags.list);
   const tagNames = tags?.map((tag) => tag.name) ?? [];
-  const remove = useMutation(api.documents.remove);
-  const retry = useMutation(api.documents.retry);
 
   const [duplicateId, setDuplicateId] = useState<DocumentId | null>(null);
   const [writing, setWriting] = useState<{ id: DocumentId | null } | null>(null);
@@ -77,23 +112,9 @@ function Library() {
 
   const selected = documents?.find((document) => document._id === selectedId) ?? (wide ? documents?.[0] : undefined);
 
-  const handleRetry = async (id: DocumentId) => {
-    try {
-      await retry({ id });
-    } catch (e) {
-      alert(errorMessage(e));
-    }
-  };
-
-  const handleDelete = async (id: DocumentId, title: string) => {
-    if (!window.confirm(`Delete "${title}" from the Library?`)) return;
-    try {
-      await remove({ id });
-      if (duplicateId === id) setDuplicateId(null);
-    } catch (e) {
-      alert(errorMessage(e));
-    }
-  };
+  const { handleRetry, handleDelete } = useDocumentActions((id) => {
+    if (duplicateId === id) setDuplicateId(null);
+  });
 
   const detail = (document: NonNullable<typeof selected>) => (
     <DocumentDetail
@@ -104,6 +125,14 @@ function Library() {
       onEditNote={() => setWriting({ id: document._id })}
       onDelete={() => handleDelete(document._id, document.title ?? document.url)}
     />
+  );
+
+  const isEmpty = documents?.length === 0 && !tagFilter;
+  const secondary = (
+    <>
+      {tags && <TagMergePanel tags={tags} />}
+      <UsagePanel />
+    </>
   );
 
   return (
@@ -126,60 +155,145 @@ function Library() {
 
             {documents && (documents.length > 0 || tagFilter) && (
               <>
-                <div className="library-list-header">
-                  <span>Documents</span>
-                  <select
-                    className="library-tag-select"
-                    aria-label="Filter by Tag"
-                    value={tagFilter ?? ""}
-                    onChange={(event) => setTagFilter((event.target.value || null) as Id<"tags"> | null)}
-                  >
-                    <option value="">All Tags</option>
-                    {tags?.map((tag) => (
-                      <option key={tag._id} value={tag._id}>
-                        {tag.name}
-                      </option>
-                    ))}
-                  </select>
-                  <span>{documents.length}</span>
-                </div>
-                <div className="library-list">
-                  {documents.map((document) => {
-                    const isSelected = selected?._id === document._id;
-                    return (
-                      <DocumentRow
-                        key={document._id}
-                        ref={(element) => {
-                          if (element) rowRefs.current.set(document._id, element);
-                          else rowRefs.current.delete(document._id);
-                        }}
-                        document={document}
-                        selected={isSelected}
-                        highlighted={highlightId === document._id}
-                        onSelect={() => setSelectedId(isSelected && !wide ? null : document._id)}
-                      >
-                        {isSelected && !wide && <div className="library-inline">{detail(document)}</div>}
-                      </DocumentRow>
-                    );
-                  })}
-                </div>
+                <DocumentListHeader
+                  tags={tags}
+                  tagFilter={tagFilter}
+                  onTagFilter={setTagFilter}
+                  count={documents.length}
+                />
+                <DocumentList
+                  documents={documents}
+                  selectedId={selected?._id}
+                  highlightId={highlightId}
+                  inlineDetail={!wide}
+                  rowRefs={rowRefs.current}
+                  onSelect={(id, isSelected) => setSelectedId(isSelected && !wide ? null : id)}
+                  renderDetail={detail}
+                />
               </>
             )}
 
-            {documents?.length === 0 && !tagFilter && <EmptyLibrary />}
-
-            {tags && <TagMergePanel tags={tags} />}
-            <UsagePanel />
+            {documents === undefined && <DocumentListSkeleton />}
+            {!wide && isEmpty && <EmptyLibrary />}
+            {!wide && secondary}
           </div>
 
-          {wide && documents && documents.length > 0 && (
-            <aside className="library-side" aria-label="Document details">
-              <Panel className="library-side-panel">{selected && detail(selected)}</Panel>
-            </aside>
+          {wide && (
+            <LibraryAside
+              detail={selected && detail(selected)}
+              hasDocuments={Boolean(documents?.length)}
+              isEmpty={isEmpty}
+            >
+              {secondary}
+            </LibraryAside>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+type LibraryDocument = NonNullable<FunctionReturnType<typeof api.documents.list>>[number];
+
+type DocumentListProps = {
+  documents: LibraryDocument[];
+  selectedId: DocumentId | undefined;
+  highlightId: DocumentId | null;
+  inlineDetail: boolean;
+  rowRefs: Map<DocumentId, HTMLDivElement>;
+  onSelect: (id: DocumentId, isSelected: boolean) => void;
+  renderDetail: (document: LibraryDocument) => ReactNode;
+};
+
+function DocumentList({
+  documents,
+  selectedId,
+  highlightId,
+  inlineDetail,
+  rowRefs,
+  onSelect,
+  renderDetail,
+}: Readonly<DocumentListProps>) {
+  return (
+    <div className="library-list">
+      {documents.map((document) => {
+        const isSelected = selectedId === document._id;
+        return (
+          <DocumentRow
+            key={document._id}
+            ref={(element) => {
+              if (element) rowRefs.set(document._id, element);
+              else rowRefs.delete(document._id);
+            }}
+            document={document}
+            selected={isSelected}
+            highlighted={highlightId === document._id}
+            onSelect={() => onSelect(document._id, isSelected)}
+          >
+            {isSelected && inlineDetail && <div className="library-inline">{renderDetail(document)}</div>}
+          </DocumentRow>
+        );
+      })}
+    </div>
+  );
+}
+
+type LibraryAsideProps = {
+  detail: ReactNode;
+  hasDocuments: boolean;
+  isEmpty: boolean;
+  children: ReactNode;
+};
+
+function LibraryAside({ detail, hasDocuments, isEmpty, children }: Readonly<LibraryAsideProps>) {
+  return (
+    <aside className="library-side" aria-label="Document details">
+      {hasDocuments && <Panel className="library-side-panel">{detail}</Panel>}
+      {isEmpty && <EmptyLibrary />}
+      {children}
+    </aside>
+  );
+}
+
+type DocumentListHeaderProps = {
+  tags: { _id: Id<"tags">; name: string }[] | undefined;
+  tagFilter: Id<"tags"> | null;
+  onTagFilter: (tagId: Id<"tags"> | null) => void;
+  count: number;
+};
+
+function DocumentListHeader({ tags, tagFilter, onTagFilter, count }: Readonly<DocumentListHeaderProps>) {
+  return (
+    <div className="library-list-header">
+      <span>Documents</span>
+      <select
+        className="library-tag-select"
+        aria-label="Filter by Tag"
+        value={tagFilter ?? ""}
+        onChange={(event) => onTagFilter(tags?.find((tag) => tag._id === event.target.value)?._id ?? null)}
+      >
+        <option value="">All Tags</option>
+        {tags?.map((tag) => (
+          <option key={tag._id} value={tag._id}>
+            {tag.name}
+          </option>
+        ))}
+      </select>
+      <span>{count}</span>
+    </div>
+  );
+}
+
+function DocumentListSkeleton() {
+  return (
+    <SkeletonGroup label="Loading the Documents" className="library-list">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="library-row-skeleton">
+          <Skeleton width="60%" height="1.1em" />
+          <Skeleton width="35%" />
+        </div>
+      ))}
+    </SkeletonGroup>
   );
 }
 
