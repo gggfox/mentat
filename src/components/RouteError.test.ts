@@ -4,11 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { detailFlag } from "@/lib/errorDetail";
 import { RouteError } from "./RouteError";
 
-function render(showDetail = false): string {
+function render(showDetail = false, error: Error = new Error("secret cause")): string {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   return renderToStaticMarkup(
     createElement(RouteError, {
-      error: new Error("secret cause"),
+      error,
       reset: () => undefined,
 
       showDetail,
@@ -17,6 +17,22 @@ function render(showDetail = false): string {
 }
 
 describe("RouteError", () => {
+  it("asks for a reload when a screen chunk of an old deployment is gone", () => {
+    const html = render(
+      false,
+      new TypeError(
+        "Failed to fetch dynamically imported module: https://mentat.gggfox.com/assets/library-Cfewce0u.js",
+      ),
+    );
+    expect(html).toContain("A new version of the app is available");
+    expect(html).toContain("Reload");
+    expect(html).not.toContain("Try again");
+  });
+
+  it("keeps Try again for other errors", () => {
+    expect(render()).toContain("Try again");
+  });
+
   it("hides the error message by default", () => {
     expect(render()).not.toContain("secret cause");
   });
