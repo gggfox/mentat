@@ -7,9 +7,23 @@ import { Role, useRole } from "@/hooks/useRole";
 import { Button, Page, Panel, SectionHeading, Skeleton, SkeletonGroup } from "@/components/ui";
 import { AccessTokens } from "@/components/AccessTokens";
 import { ConnectedClients } from "@/components/ConnectedClients";
+import { SignInMethods } from "@/components/SignInMethods";
+import { linkResultFromSearch } from "@/lib/signInMethods";
 import "@/styles/profile.css";
 
+type ProfileSearch = { link?: string; error?: string };
+
+function stringParam(search: Record<string, unknown>, key: string): string | undefined {
+  const value = search[key];
+  return typeof value === "string" ? value : undefined;
+}
+
 export const Route = createFileRoute("/_tabs/profile")({
+  validateSearch: (search: Record<string, unknown>): ProfileSearch => {
+    const link = stringParam(search, "link");
+    const error = stringParam(search, "error");
+    return { ...(link ? { link } : {}), ...(error ? { error } : {}) };
+  },
   component: ProfileScreen,
 });
 
@@ -43,6 +57,7 @@ function ProfileScreen() {
   const navigate = useNavigate();
   const { data: session, isPending } = authClient.useSession();
   const role = useRole();
+  const linkResult = linkResultFromSearch(Route.useSearch());
 
   const handleSignOut = async () => {
     await authClient.signOut({
@@ -112,6 +127,8 @@ function ProfileScreen() {
               </>
             )}
           </Panel>
+
+          {!isPending && user && <SignInMethods linkResult={linkResult} />}
 
           <Panel>
             <SectionHeading>Appearance</SectionHeading>

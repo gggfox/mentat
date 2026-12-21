@@ -4,18 +4,22 @@ import { authClient } from "@/lib/auth-client";
 import { GoogleOAuthButton } from "@/components/GoogleOAuthButton";
 import { AuthForm } from "@/components/AuthForm";
 import { safeRedirectPath } from "@/lib/safeRedirect";
+import { signInErrorMessage } from "@/lib/signInMethods";
 
 export const Route = createFileRoute("/sign-in")({
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } =>
-    typeof search["redirect"] === "string" ? { redirect: search["redirect"] } : {},
+  validateSearch: (search: Record<string, unknown>): { redirect?: string; error?: string } => ({
+    ...(typeof search["redirect"] === "string" ? { redirect: search["redirect"] } : {}),
+    ...(typeof search["error"] === "string" ? { error: search["error"] } : {}),
+  }),
   component: SignInPage,
 });
 
 function SignInPage() {
   const navigate = useNavigate();
-  const target = safeRedirectPath(Route.useSearch().redirect);
+  const search = Route.useSearch();
+  const target = safeRedirectPath(search.redirect);
   const { data: session, isPending } = authClient.useSession();
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => signInErrorMessage(search.error));
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
