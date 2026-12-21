@@ -260,7 +260,7 @@ async function candidateFacts(ctx: QueryCtx, userId: string, tag: string | undef
 
 /**
  * Finds Facts of one user, for the MCP server. `text` matches the Front or the Back, ignoring case.
- * `tag` keeps the Facts with that Tag. Facts in the Archive are not in the result. The search reads at most MAX_SCANNED_FACTS Facts.
+ * `tag` keeps the Facts with that Tag. The search reads at most MAX_SCANNED_FACTS Facts.
  */
 export const searchForUser = internalQuery({
   args: {
