@@ -11,7 +11,12 @@ const POLLS_UNTIL_FINAL = 2;
 
 type Outcome = "done" | "error" | "cancelled" | "running";
 type Deployment = { deploymentId: string; title: string; status: string };
-type Options = { serving: string; outcomes?: Outcome[]; listAnswer?: { code: number; body: unknown } };
+type Options = {
+  serving: string;
+  outcomes?: Outcome[];
+  listAnswer?: { code: number; body: unknown };
+  listFailures?: number;
+};
 
 let close: (() => Promise<void>) | undefined;
 let stopScript: (() => void) | undefined;
@@ -40,10 +45,12 @@ class FakeHost {
   private container: { name: string; sha: string };
   private pollsLeft = 0;
   private outcomes: Outcome[];
+  private listFailuresLeft: number;
 
   constructor(private readonly options: Options) {
     this.container = { name: "old", sha: options.serving };
     this.outcomes = [...(options.outcomes ?? ["done"])];
+    this.listFailuresLeft = options.listFailures ?? 0;
   }
 
   async handle(request: IncomingMessage, response: ServerResponse) {
@@ -73,6 +80,10 @@ class FakeHost {
   private list(response: ServerResponse) {
     const { listAnswer } = this.options;
     if (listAnswer) return send(response, listAnswer.code, listAnswer.body);
+    if (this.listFailuresLeft > 0) {
+      this.listFailuresLeft--;
+      return send(response, 503, {});
+    }
     const latest = this.deployments[0];
     if (latest?.status === "running" && --this.pollsLeft <= 0) this.finish(latest);
     send(response, 200, this.deployments);
@@ -86,7 +97,7 @@ class FakeHost {
   }
 }
 
-async function release(options: Options, env: Record<string, string> = {}) {
+async function release(options: Options, env: Record<string, string> = {}, args: string[] = []) {
   const host = new FakeHost(options);
   const server = createServer((request, response) => void host.handle(request, response));
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -95,7 +106,7 @@ async function release(options: Options, env: Record<string, string> = {}) {
   if (address === null || typeof address === "string") throw new Error("The stub server has no port.");
   const url = `http://127.0.0.1:${address.port}`;
 
-  const child = spawn("bash", [SCRIPT], {
+  const child = spawn("bash", [SCRIPT, ...args], {
     detached: true,
     env: {
       PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
@@ -110,6 +121,8 @@ async function release(options: Options, env: Record<string, string> = {}) {
       GATE_TIMEOUT_SECONDS: "5",
       TIMEOUT_SECONDS: "5",
       INTERVAL_SECONDS: "0.1",
+      REACH_ATTEMPTS: "3",
+      REACH_DELAY_SECONDS: "0.1",
       ...env,
     },
   });
@@ -158,5 +171,27 @@ describe("release.sh", { timeout: 30_000 }, () => {
     expect(code).toBe(1);
     expect(output).toContain("Nothing was deployed");
     expect(host.images).toEqual([]);
+  });
+
+  it("deploys when Dokploy answers again after a short outage", async () => {
+    const { code, output, host } = await release({ serving: PREVIOUS_SHA, listFailures: 2 }, { PREVIOUS_SHA });
+    expect(code).toBe(0);
+    expect(output).toContain("attempt 2 of 3");
+    expect(host.images).toEqual([`ghcr.io/gggfox/mentat:${NEW_SHA}`]);
+  });
+
+  it("deploys nothing when Dokploy does not answer in all attempts", async () => {
+    const { code, output, host } = await release({ serving: PREVIOUS_SHA, listFailures: 3 }, { PREVIOUS_SHA });
+    expect(code).toBe(1);
+    expect(output).toContain("after 3 attempts");
+    expect(host.images).toEqual([]);
+  });
+
+  it("only checks Dokploy in the preflight mode", async () => {
+    const { code, output, host } = await release({ serving: PREVIOUS_SHA }, {}, ["preflight"]);
+    expect(code).toBe(0);
+    expect(output).toContain("Dokploy answers");
+    expect(host.images).toEqual([]);
+    expect(host.healthAnswers).toEqual([]);
   });
 });
