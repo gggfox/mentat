@@ -589,6 +589,9 @@ ul.review-error {
   display: grid;
   gap: 8px;
   margin-top: 12px;
+}
+
+.review-source-row {
   justify-items: start;
 }
 
