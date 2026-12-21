@@ -20,7 +20,7 @@ importers:
         version: 0.13.1(@standard-schema/spec@1.1.0)(better-auth@1.7.30(@tanstack/react-start@1.168.61(@types/react@19.3.3)(crossws@0.4.17(srvx@0.10.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@2.80.0)(vite@7.3.8(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@5.8.3)))(convex@1.51.2(react@19.3.1))(hono@4.13.23)(prettier@3.10.2)(react@19.3.1)(typescript@5.8.3)
       '@excalidraw/excalidraw':
         specifier: 0.18.1
-        version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@milkdown/crepe':
         specifier: 7.25.0
         version: 7.25.0(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)(typescript@5.8.3)
@@ -70,8 +70,8 @@ importers:
         specifier: 10.1.0
         version: 10.1.0(@types/react@19.3.3)(react@19.3.1)
       recharts:
-        specifier: ^2.15.4
-        version: 2.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.11.3
+        version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(redux@5.0.1)
       rehype-katex:
         specifier: 7.0.1
         version: 7.0.1
@@ -98,7 +98,7 @@ importers:
         version: 4.6.7
       zustand:
         specifier: ^5.1.0
-        version: 5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+        version: 5.1.0(@types/react@19.3.3)(immer@11.2.15)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.10
@@ -161,6 +161,10 @@ packages:
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/code-frame@7.29.20':
+    resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
     engines: {node: '>=6.9.0'}
@@ -173,12 +177,20 @@ packages:
     resolution: {integrity: sha512-NX8UhmsppfWGTOgqJBs5XF4NopcF8/7kKvFm+1DieVDt+58Jg/rzHkERYvnipkQ/CaYuDlMOY0XpHLQuiAIRPw==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/core@7.29.20':
+    resolution: {integrity: sha512-jtsdQMo4rwKb5Bejuwd/gcKTD5KXN+SlTb2mFLoF0zOaX6S7J6szGR7ikBN2ZTc/P7ThlJXl+hY0Ffwp07SE0A==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/generator@7.29.17':
     resolution: {integrity: sha512-xjNUVINWex7s4U0vESYwa8ChCBnmvhCQ6nkAdnhM8WYPlhXvU9D9fPurOSYQLV4FwcNXacDkN/MWIPNHsTI2OA==}
     engines: {node: '>=6.9.0'}
 
   '@babel/generator@7.29.19':
     resolution: {integrity: sha512-P2hbWVD3zUH/mqEj1AfNmyVcyWsSlTP1UyEIY9rd1fGjtapJR07DHIOvAGvDsgownmx/TUGK47MB1hbl3hIf7g==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/generator@7.29.20':
+    resolution: {integrity: sha512-CP+d9PAZ0DAhU0XitSac0Nv8867k1NdTyR1z/YLha+kKLpW+E7NPciCK4nvV7H7rebRxpiWPoawM6FFT/61Buw==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-annotate-as-pure@7.29.17':
@@ -189,14 +201,14 @@ packages:
     resolution: {integrity: sha512-6uFqkZstBw0lSRaEr/7HNuqURHubX4BvnN0FbbIBNFa5/nUcKLp5AFubCcUlbik9mI/Ztsz3mdjjpqoF3dVqrA==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/helper-create-class-features-plugin@7.29.18':
-    resolution: {integrity: sha512-nQIZFPNQuvKRRBrRmzBuPDmU5kERphojLIqkPbiuA2f5gHSagxPyT5zBIj4JBSEbdGi8cxdqKqN6QEFhib14Rg==}
+  '@babel/helper-create-class-features-plugin@7.29.20':
+    resolution: {integrity: sha512-ei3VKQnLH30xusR3fDcpp3/jbaEibzwOIiJPrCT+nQHAQuWQVrTnrWhJMDPjO5eE3YM5wFnSJaBKBgAmTo4ZEA==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0
 
-  '@babel/helper-create-regexp-features-plugin@7.29.17':
-    resolution: {integrity: sha512-SjOQHRXd37vQXhvtfmWO84qZvqZtr193/5Lq2s+4rMuoXylhwt1WYylTaeI4x9Oy5NTVKWCMvN+KrtOf+ok8TQ==}
+  '@babel/helper-create-regexp-features-plugin@7.29.20':
+    resolution: {integrity: sha512-VV8kHpBHYpG7NivtWcr5dOz9QwBjWACcxYV0/LWP56PMU3TWl2w2h121ExKnEHKQuA5mov5cuEWlYOg1tEC9Aw==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0
@@ -220,6 +232,12 @@ packages:
 
   '@babel/helper-module-transforms@7.29.17':
     resolution: {integrity: sha512-eY/pAYlV7pC5biPmW0M7fDqv1D+opqI0Ioa6OQeg0AV3465b8K8g9I9fvZIV11u35f7jU6q5RXYlUD6k4QLC3w==}
+    engines: {node: '>=6.9.0'}
+    peerDependencies:
+      '@babel/core': ^7.0.0
+
+  '@babel/helper-module-transforms@7.29.20':
+    resolution: {integrity: sha512-rKaxCI9DAri2gcz+ha+Ck14stgOhrMtJ6GDbh5I2J21YjaR6pjlRG3hCrTmXk0NVmcDJXH0OYQgPanW3k9SI9A==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0
@@ -252,8 +270,16 @@ packages:
     resolution: {integrity: sha512-iY5lvqFhfgMXp4o4zWads4NvQZXizBxzCoADPOgFMcMwk1XefAdBJbc9i1y94aflY57lokjOjRTa3AOOW9R7BQ==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-string-parser@7.29.20':
+    resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-validator-identifier@7.29.17':
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-validator-identifier@7.29.20':
+    resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-validator-option@7.29.17':
@@ -268,6 +294,10 @@ packages:
     resolution: {integrity: sha512-osRuTm8SyA/jYg/+FlamAvYnCxFI89Br9nFOzDCCQrhS7pa/Z017V4E539cQux5AWtbFm4Od2SAqBAbbX2dA4w==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helpers@7.29.20':
+    resolution: {integrity: sha512-4XQ2h72x+yjcaUL1YSrHhd/OOzR5AKC6eIVS1goz1/4oGAMzRAyAiHPUKzHPmia/HWVna43J4IC148e6jEMIUg==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/parser@7.29.17':
     resolution: {integrity: sha512-I+0olVqWMm9bimQJc/5B3jn1nivNDXtnMtDVs07XdHzZLcWa2N/mlCTPmAsQg95QcKoXSuFD2Yz4fwdtoyk7DQ==}
     engines: {node: '>=6.0.0'}
@@ -280,6 +310,11 @@ packages:
 
   '@babel/parser@7.29.19':
     resolution: {integrity: sha512-zLFoY8ICIT25yZLAN+y6TwE6B2tCqS0N68EKlsIIaF+7l2uYt10aytozcrz8rd3NIyYSJmDPw1cGmsHj0ePprg==}
+    engines: {node: '>=6.0.0'}
+    hasBin: true
+
+  '@babel/parser@7.29.20':
+    resolution: {integrity: sha512-hp/uLQa2Si2A8J2gOh0q6rWHuJq3krhqPS9NiTUKj4VNZrnvNd+Dicy+Ot0uJTVKc63XLZnny0Rg9KdUZLvHKQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -367,8 +402,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  '@babel/plugin-transform-block-scoping@7.29.18':
-    resolution: {integrity: sha512-raoF5EFeMz1ljxpIW4xbDfJ/YovKg3yzsBGJBLyvmeObP2UF96B41noNQ10Z13nlmVLtC4evF0sT647oq7myiQ==}
+  '@babel/plugin-transform-block-scoping@7.29.20':
+    resolution: {integrity: sha512-IEEKxosWb6hbCoEY52Sgi/w1dX+g4d2c4PLMKYZenAUlExN7fj0b3/A004Zt+DWQey8qkKw1JmkrKSh/QY70/Q==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
@@ -385,8 +420,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.12.0
 
-  '@babel/plugin-transform-classes@7.29.19':
-    resolution: {integrity: sha512-ZgjdFrDOvaQLQT1xBdS6oZPsDXx/QIkBRE4w7bwfwhLmsbtDUPrQlRRKeVGn3XqywLIyaH/XYScx9zjMXt0y2g==}
+  '@babel/plugin-transform-classes@7.29.20':
+    resolution: {integrity: sha512-SBsHKsSl3O76My1ANc0xhNeSX8Dy3W5ahbC8I7yX1shnJLz3JUwFB4ivl0uBF79BvcnKzb3c0h5ddhIkx5LXrQ==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
@@ -553,8 +588,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  '@babel/plugin-transform-parameters@7.29.17':
-    resolution: {integrity: sha512-AB4p3TS9gGPJnVOWOTFzA0r6JZCQVIonmgBhuGaxUIRPIkR3H91mCxOyFy4nLx/6GxOQ+dVoav1I+aNeKEX4rA==}
+  '@babel/plugin-transform-parameters@7.29.20':
+    resolution: {integrity: sha512-XrqxH7NtbCgiuDNN47UOoaTu31zsbDTsKCIbZZPqW1ICHe3MTz6MJxSTM3HBXEoM5KfkYa+ZBEmIAFgCkXcI1Q==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
@@ -589,14 +624,14 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  '@babel/plugin-transform-regenerator@7.29.18':
-    resolution: {integrity: sha512-z8a3wSjZPb6lq8wH4iD+Q+UKvvx+Oku6ZK3J2dNJOqiB4vQuVPJ83Ywe9Ir+NZyZRT/hw8ub9AkqH257i5R1ow==}
+  '@babel/plugin-transform-regenerator@7.29.20':
+    resolution: {integrity: sha512-B6MTDbHfw5F3dEHldAQkziR+YJxnYzBGvbf4BoYMo+f/Vr8uih9HdcjkPwbJ/FV/I47C78AaJ/1Utjgj9hEqMw==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  '@babel/plugin-transform-regexp-modifiers@7.29.17':
-    resolution: {integrity: sha512-mPG8dYn4XF4s2UJjGiAJxUI0YhYRaE9W9OsX9YTSZXFymRaSiC3xOSkITw66ImmP+cam5qYa/W85MNDT4M+iPA==}
+  '@babel/plugin-transform-regexp-modifiers@7.29.20':
+    resolution: {integrity: sha512-FwsjcZsaVgwVVLyetX26KngMTjyLvArd8xIAihs7dv3KIVFDRgzdbZe8p9MnrXYmUYPqG5T6LnGgq8hdiZKZmQ==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0
@@ -637,8 +672,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  '@babel/plugin-transform-unicode-escapes@7.29.17':
-    resolution: {integrity: sha512-jYKefjRRdWw0lgwGTBE8DdC1c7cnZApeRPGxVkXJ+aDCmup4uyEdeMY/bzy/X3+aSg3Rlf3o30X3whqOedXCKw==}
+  '@babel/plugin-transform-unicode-escapes@7.29.20':
+    resolution: {integrity: sha512-GM/7Ppgmn6wsxfKcjgkVMOt8MA+V18XxqbIzCoBzN1c9D/s4YWZaPo9H3yz7EpaH/86uZCAy15P+y71zxsjuxA==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
@@ -661,8 +696,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0
 
-  '@babel/preset-env@7.29.17':
-    resolution: {integrity: sha512-LQ72QZm7CZDM/jFE+iDkREhftXu1RIMYz3XZ0W47bgemlfp9vYlLIu/22LE/FwOopTSOIqMheuOgwMlxD/TI/Q==}
+  '@babel/preset-env@7.29.20':
+    resolution: {integrity: sha512-e/MmiYoNsNTBIZ0OWxfcWAuU0FD6sWpDlRjaW/9m/jR6D3ta+/0oXoltKQv84J4kJ5RuNe+sfJgLivXO8mhqNw==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
@@ -676,8 +711,8 @@ packages:
     resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/runtime@7.29.19':
-    resolution: {integrity: sha512-+JezpAGYSxs8/Yd+4fNxF/LkLzqd/YXn6RGpTsU4peX1EhXkUUYJ/A4fgEDh74BRCaznV/1jaN7ovUS+xN/Hbg==}
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/template@7.29.17':
@@ -688,12 +723,20 @@ packages:
     resolution: {integrity: sha512-4d9bEGBJqWmJAih7+fkSQQIzcnmzhXhk4Y7s3iBNj+EMBN/IkmX//3wa0HG0hH4vzf0oJfbqg0FWCmVn7rTFAQ==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/traverse@7.29.20':
+    resolution: {integrity: sha512-yJWBUn9KwtMmRXwyAd0fSntKcxke1Mre5zP58Img03DpZnp1Rz/w4OFAn0y/7Jz3EaaonB8ENwe68URV8d8Rhg==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/types@7.29.17':
     resolution: {integrity: sha512-kzo3lZUbI0gARA4QvhmOTH/aws2SrZ880ECQRIjPPSrdfBM0bZCkj1U7UN2fB0GNeXayqCiLVXa2+1jAhn377Q==}
     engines: {node: '>=6.9.0'}
 
   '@babel/types@7.29.18':
     resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/types@7.29.20':
+    resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
 
   '@bcoe/v8-coverage@1.0.2':
@@ -2253,6 +2296,20 @@ packages:
   '@radix-ui/rect@1.1.0':
     resolution: {integrity: sha512-A9+lCBZoaMJlVKcRBz2YByCG+Cp2t6nAnMnNba+XiWxnj6r4JUFqfsgwocMBZU9LPtdxC6wB56ySYpc7LQIoJg==}
 
+  '@reduxjs/toolkit@2.16.0':
+    resolution: {integrity: sha512-MZAZNNvsNJrMttw/+rfBhay3+/zxPZNmuK/lFmahE+SAJTemxW643i+USptYg69guUohrtUu/4/XXbocOxVFIA==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.9.0 || ^17.0.0 || ^18 || ^19
+      react-redux: ^7.2.1 || ^8.1.3 || ^9.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
+      react-redux:
+        optional: true
+
   '@rolldown/pluginutils@1.0.0-rc.3':
     resolution: {integrity: sha512-eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q==}
 
@@ -2456,6 +2513,9 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
+  '@standard-schema/utils@0.3.0':
+    resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
 
   '@surma/rollup-plugin-off-main-thread@2.2.3':
     resolution: {integrity: sha512-lR8q/9W7hZpMWweNiAKU7NQerBnzQQLvi8qnTDU/fxItPhtZVMbPV3lbCwjhIlNBe9Bbr5V+KHshvWmVSG9cxQ==}
@@ -2787,6 +2847,9 @@ packages:
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
 
+  '@types/use-sync-external-store@0.0.6':
+    resolution: {integrity: sha512-zFDAD+tlpf2r4asuHEj0XH6pY6i0g5NeAHPn+15wk3BV6JA69eERFXC1gyGThDkVa1zCyKr5jox1+2LbV/AMLg==}
+
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -3037,8 +3100,8 @@ packages:
   brace-expansion@2.1.8:
     resolution: {integrity: sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==}
 
-  brace-expansion@5.1.4:
-    resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
+  brace-expansion@5.1.6:
+    resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
     engines: {node: 20 || >=22}
 
   braces@3.0.3:
@@ -3531,9 +3594,6 @@ packages:
     resolution: {integrity: sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==}
     engines: {node: '>=0.3.1'}
 
-  dom-helpers@5.2.1:
-    resolution: {integrity: sha512-nRCa7CK3VTrM2NmGkIy4cbK7IZlgBE/PYMn55rrXefr5xXDP0LdtfPnblFDoVdcAfslJ7or6iqAUnx0CCGIWQA==}
-
   dom-serializer@2.0.0:
     resolution: {integrity: sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==}
 
@@ -3628,8 +3688,8 @@ packages:
     resolution: {integrity: sha512-yPDz7wqpg1/mmHLmS3tcfTfbw5f1eryXvyghYBffGdERwe+mV7ZcWzTR8LR17Kvqt3qfPurjlonmnq3MKXIOXw==}
     engines: {node: '>= 0.4'}
 
-  es-toolkit@1.53.2:
-    resolution: {integrity: sha512-iUqZ+NlwH4jUgRmXZUxFBsV/9762TQEa1O4IXLFBmDEjVHScBytKuseX23I0+v9ShZ5MYxEx6WKNzm6IPnex8g==}
+  es-toolkit@1.54.0:
+    resolution: {integrity: sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==}
 
   es6-promise-pool@2.5.0:
     resolution: {integrity: sha512-VHErXfzR/6r/+yyzPKeBvO0lgjfC5cbDCQWjWwMZWSb6YU39TGIl51OUmCfWCq4ylMdJSB8zkz2vIuIeIxXApA==}
@@ -3681,8 +3741,8 @@ packages:
     resolution: {integrity: sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg==}
     engines: {node: '>= 0.6'}
 
-  eventemitter3@4.0.7:
-    resolution: {integrity: sha512-8guHBZCwKnFhYdHr2ysuRWErTwhoN2X8XELRlrRwpmfeY2jjuUN4taQMsULKUVo1K4DvZl+0pgfyoysHxvmvEw==}
+  eventemitter3@5.0.4:
+    resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
 
   eventsource-parser@3.1.1:
     resolution: {integrity: sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ==}
@@ -3714,10 +3774,6 @@ packages:
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
-
-  fast-equals@5.4.7:
-    resolution: {integrity: sha512-32wX5YDaEU+ItZrNqUCbvD4SlZmM4PDlMFy6Wr0KHKTuz3eU3Ux2+ywBmk6YxCSBVqjOT0GMnoiFhaVEGJhmCA==}
-    engines: {node: '>=6.0.0'}
 
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
@@ -3828,8 +3884,8 @@ packages:
     resolution: {integrity: sha512-w9UMqWwJxHNOvoNzSJ2oPF5wvYcvP7jUvYzhp67yEhTi17ZDBBC1z9pTdGuzjD+EFIqLSYRweZjqfiPzQ06Ebg==}
     engines: {node: '>= 0.4'}
 
-  get-tsconfig@4.14.7:
-    resolution: {integrity: sha512-uT5DTS9DxGH3MRSl+tqgUAeHHOG9eiJQQS6U3fWoP3W2o3qeo8EZTGXVy97+/0RGZTykasxCr2coaVs/vGsujA==}
+  get-tsconfig@4.14.8:
+    resolution: {integrity: sha512-aqQA2jGYL4N1yJe7hVWK/XqClvOfnRf5xfUU/cvML3TSVv57LBHrpJmFjnH/6WjNYY8K94nwD51VdtpSmIAfLg==}
 
   glob-parent@5.1.2:
     resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
@@ -3965,6 +4021,9 @@ packages:
   image-blob-reduce@3.0.1:
     resolution: {integrity: sha512-/VmmWgIryG/wcn4TVrV7cC4mlfUC/oyiKIfSg5eVM3Ten/c1c34RJhMYKCWTnoSMHSqXLt3tsrBR4Q2HInvN+Q==}
 
+  immer@11.2.15:
+    resolution: {integrity: sha512-KbRz5Jw/RH4d3OYZrRLqoSLS6E7/8HP2MN31oxO9ZnLaWgEEHIyR7cByB+JbfTCrir4m3CYsP079x5FVYMN7ug==}
+
   immutable@4.3.9:
     resolution: {integrity: sha512-ObHy4YN7ycwZOUCLI1/6svfyAFu7vL8RhAvVu/bh/RZW9EPlOyDaQ9jDQWCtdqzaXUjgXZCW1migtHE7YI7UGQ==}
 
@@ -4026,12 +4085,12 @@ packages:
     resolution: {integrity: sha512-1BC0BVFhS/p0qtw6enp8e+8OD0UrK0oFLztSjNzhcKA3WDuJxxAPXzPuPtKkjEY9UUoEWlX/8fgKeu2S8i9JTA==}
     engines: {node: '>= 0.4'}
 
-  is-core-module@2.18.0:
-    resolution: {integrity: sha512-qyax9fgaKOEC4qK8WZn7Q4IcoZC9RC1O1fFxRcRTq/oMMkWT/uXpqpXa12kzWR409zAt1drYN9N9BO26UmBCmw==}
+  is-core-module@2.19.0:
+    resolution: {integrity: sha512-9RFA8t3DI4yJRmG7MC+rbUmT7pRwW+YdIUdHqSmXgsjNdFNRqqWmlZm8iVxqL6SvuGXFK+MUhGZVPa68KUbZHw==}
     engines: {node: '>= 0.4'}
 
-  is-data-view@1.0.2:
-    resolution: {integrity: sha512-RKtWF8pGmS87i2D6gqQu/l7EYRlVdfzemCJN/P3UOs//x1QE7mfhvzHIApBTRf7axvT6DMGwSwBXYCT0nfB9xw==}
+  is-data-view@1.0.3:
+    resolution: {integrity: sha512-S6GyzbMh57fT6hRt6C6E9mRQFkt5GFoXjHNb1ZjP07qkaj4QqFuvPtsMDLOy94KcbqlH44x7ikUEOXuRn+c3lQ==}
     engines: {node: '>= 0.4'}
 
   is-date-object@1.1.0:
@@ -4344,10 +4403,6 @@ packages:
 
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
-
-  loose-envify@1.4.0:
-    resolution: {integrity: sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==}
-    hasBin: true
 
   lru-cache@11.6.0:
     resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
@@ -4806,9 +4861,6 @@ packages:
     resolution: {integrity: sha512-mQUvGU6aUFQ+rNvTIAcZuWGRT9a6f6Yrg9bHs4ImKF+HZCEK+plBvnAZYSIQztknZF2qnzNtr6F8s0+IuptdlQ==}
     engines: {node: ^14.13.1 || >=16.0.0}
 
-  prop-types@15.8.1:
-    resolution: {integrity: sha512-oj87CgZICdulUohogVAR7AjlC0327U4el4L6eAvOqCeudMDVU0NThNaV+b9Df4dXgSP1gXMTnPdhfe/2qDH5cg==}
-
   property-information@7.2.0:
     resolution: {integrity: sha512-IAtzIB6sUiWaJYrX9smp3V46pBGbBeLFRGdh25kg1334VcBlD8HzhPeNIWQH9zhGmo2itIe25EHt9dQP7G5hmg==}
 
@@ -4895,9 +4947,6 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-is@16.13.1:
-    resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
-
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
 
@@ -4906,6 +4955,18 @@ packages:
     peerDependencies:
       '@types/react': '>=18'
       react: '>=18'
+
+  react-redux@9.3.1:
+    resolution: {integrity: sha512-vxMLT0lalUjbZPkoTepWyKAZbjIIFssNx/CEL9lTfwQBU6XpkGSmCNdcCIrkOBUgB68uftZMnbXVb6DwGnhRKQ==}
+    peerDependencies:
+      '@types/react': ^18.2.25 || ^19
+      react: ^18.0 || ^19
+      redux: ^5.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      redux:
+        optional: true
 
   react-refresh@0.18.0:
     resolution: {integrity: sha512-QgT5//D3jfjJb6Gsjxv0Slpj23ip+HtOpnNgnb2S5zU3CB26G/IDPGoy4RJB42wzFE46DRsstbW6tKHoKbhAxw==}
@@ -4931,12 +4992,6 @@ packages:
       '@types/react':
         optional: true
 
-  react-smooth@4.0.4:
-    resolution: {integrity: sha512-gnGKTpYwqL0Iii09gHobNolvX4Kiq4PKx6eWBCYYix+8cdw+cGo3do906l1NBPKkSWx1DghC1dlWG9L2uGd61Q==}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-      react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
   react-style-singleton@2.2.3:
     resolution: {integrity: sha512-b6jSvxvVnyptAiLjbkWLE/lOnR4lfTtDAl+eUC7RZy+QQWc6wRzIV2CE6xBuMmDxc2qIihtDCZD5NPOFl7fRBQ==}
     engines: {node: '>=10'}
@@ -4946,12 +5001,6 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
-
-  react-transition-group@4.4.5:
-    resolution: {integrity: sha512-pZcd1MCJoiKiBR2NRxeCRg13uCXbydPnmB4EOeRrY7480qNWO8IIgQG6zlDkm6uRMsURXPuKq0GWtiM59a5Q6g==}
-    peerDependencies:
-      react: '>=16.6.0'
-      react-dom: '>=16.6.0'
 
   react@19.3.1:
     resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
@@ -4965,16 +5014,25 @@ packages:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
 
-  recharts-scale@0.4.5:
-    resolution: {integrity: sha512-kivNFO+0OcUNu7jQquLXAxz1FIwZj8nrj+YkOKc5694NbjCvcT6aSZiIzNzd2Kul4o4rTto8QVR9lMNtxD4G1w==}
-
-  recharts@2.15.4:
-    resolution: {integrity: sha512-UT/q6fwS3c1dHbXv2uFgYJ9BMFHu3fwnd7AYZaEQhXuYQ4hgsxLvsUXzGdKeZrW5xopzDCvuA2N41WJ88I7zIw==}
-    engines: {node: '>=14'}
-    deprecated: 1.x and 2.x branches are no longer active. Bump to Recharts v3 to receive latest features and bugfixes. See https://github.com/recharts/recharts/wiki/3.0-migration-guide
+  recharts@3.11.3:
+    resolution: {integrity: sha512-W/ofl60Bw7Catpq1RkAHqHTbYCddYj4zDno/ay4HOy4vYd3rvD+RmwFifNbs3XaU5s8Exbv2w5iLERBeCCrLeQ==}
+    engines: {node: '>=18'}
     peerDependencies:
-      react: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+      '@types/react': '*'
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+      react-is: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
+  redux-thunk@3.1.0:
+    resolution: {integrity: sha512-NW2r5T6ksUKXCabzhL9z+h206HQw/NJkcLm1GPImRQ8IzfXwRGqjVhKJGauHirT0DAuyy6hjdnMZaRoAcy0Klw==}
+    peerDependencies:
+      redux: ^5.0.0
+
+  redux@5.0.1:
+    resolution: {integrity: sha512-M9/ELqF6fy8FwmkpnF0S3YKOqMyoWJ4+CS5Efg2ct3oY9daQvd/Pc71FpGZsVsbl3Cpb+IIcjBDUnnyBdQbq4w==}
 
   reflect.getprototypeof@1.0.10:
     resolution: {integrity: sha512-00o4I+DVrefhv+nX0ulyi3biSHCPDe+yLv5o/p6d/UVlirijB8E16FtfwSAi4g3tcqrQ4lRAqQSoFEZJehYEcw==}
@@ -4991,15 +5049,15 @@ packages:
     resolution: {integrity: sha512-dYqgNSZbDwkaJ2ceRd9ojCGjBq+mOm9LmtXnAnEGyHhN/5R7iDW2TRw3h+o/jCFxus3P2LfWIIiwowAjANm7IA==}
     engines: {node: '>= 0.4'}
 
-  regexpu-core@6.5.5:
-    resolution: {integrity: sha512-NfnTxZioujrDAhcN0V+sBehScLHgt43JdRJzgoWbo+cJ4SxTvbFd4juBAUNfbVJqi+e1HCJhDiUOsSvXpbqy4Q==}
+  regexpu-core@6.6.0:
+    resolution: {integrity: sha512-GodY2m40pbFgnhR1Blr1uAJd1S0rmqeRA5tFxb4dwHb3bLoU7P+cOQzy30tqVMkY6AqGO7crQp4f1OxggfTlKQ==}
     engines: {node: '>=4'}
 
-  regjsgen@0.8.0:
-    resolution: {integrity: sha512-RvwtGe3d7LvWiDQXeQw8p5asZUmfU1G/l6WbUXeHta7Y2PEIvBTwH6E2EfmYUK8pxcxEdEmaomqyp0vZZ7C+3Q==}
+  regjsgen@0.9.0:
+    resolution: {integrity: sha512-pwLZFojXYxEAHCEolXbCHyNOzg/9aDFwdJsMLZOoodsozl6MvIIj75/g0tHk0yyxmu5Fc+1dusy/MyJC4VwD/g==}
 
-  regjsparser@1.0.1:
-    resolution: {integrity: sha512-ZBYo+KTM71P9fdt2tN1WQKGxx0r0VJ/UrVzBAN/x+gLxU8h+jA5D4Alhc66PkrNk/Ii3wP4rcZ1F3M98qxWnDQ==}
+  regjsparser@1.0.2:
+    resolution: {integrity: sha512-OP1rehDc1Ax1syIKcdPhl7ghmqwDIQ3TD8sTgE6ukKG+K1Z2Nj4twtKQmVwNiqjaLrk9rQTNSoK1iMSssxJ9CA==}
     hasBin: true
 
   rehype-katex@7.0.1:
@@ -5029,6 +5087,9 @@ packages:
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
+
+  reselect@5.2.0:
+    resolution: {integrity: sha512-AgZ3UOZm3YndfrJ4OYjgrT7bmCm/1iqkjvEfH/oYjzh6PD2qw4QuT3jjnXIrpdt4MTpMXclMT3lXbmRY+XRakw==}
 
   resend@6.43.2:
     resolution: {integrity: sha512-6p5d378EKr3oe2dmtwszFv0kWp3+dOlN61ztcxkdPyTF60h/AQ29k3HE4goSdzhgZjtsf9915UvpWaPHPOrNLQ==}
@@ -5579,8 +5640,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  victory-vendor@36.9.2:
-    resolution: {integrity: sha512-PnpQQMuxlwYdocC8fIJqVXvkeViHYzotI+NJrCuav0ZYFoq912ZHBk3mCeuj+5/VpodOjPe1z0Fk2ihgzlXqjQ==}
+  victory-vendor@38.2.1:
+    resolution: {integrity: sha512-AMD64YCnyRqgt5h8eGSgUgUcixKyS2mwb2cTbcrUvyuyn3I+tBloZIOtTN+yc2T4jLfy+GwydNGcRkGMOTeBpQ==}
 
   vite-plugin-pwa@2.0.0:
     resolution: {integrity: sha512-6G9dsPKT9QKYpeTuTLJM28zZL3HsXUTUM/QUZBEgQk2jbfrPJDq2i8gTewAKqi1c9Mt6MiidrL4SFI+HthiQMg==}
@@ -5896,6 +5957,12 @@ snapshots:
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
+  '@babel/code-frame@7.29.20':
+    dependencies:
+      '@babel/helper-validator-identifier': 7.29.20
+      js-tokens: 4.0.0
+      picocolors: 1.1.1
+
   '@babel/code-frame@7.29.7':
     dependencies:
       '@babel/helper-validator-identifier': 7.29.17
@@ -5924,6 +5991,26 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/core@7.29.20':
+    dependencies:
+      '@babel/code-frame': 7.29.20
+      '@babel/generator': 7.29.20
+      '@babel/helper-compilation-targets': 7.29.17
+      '@babel/helper-module-transforms': 7.29.20(@babel/core@7.29.20)
+      '@babel/helpers': 7.29.20
+      '@babel/parser': 7.29.20
+      '@babel/template': 7.29.17
+      '@babel/traverse': 7.29.20
+      '@babel/types': 7.29.20
+      '@jridgewell/remapping': 2.3.5
+      convert-source-map: 2.0.0
+      debug: 4.4.3
+      gensync: 1.0.0-beta.2
+      json5: 2.2.3
+      semver: 6.3.2
+    transitivePeerDependencies:
+      - supports-color
+
   '@babel/generator@7.29.17':
     dependencies:
       '@babel/parser': 7.29.19
@@ -5940,9 +6027,17 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       jsesc: 3.1.0
 
+  '@babel/generator@7.29.20':
+    dependencies:
+      '@babel/parser': 7.29.20
+      '@babel/types': 7.29.20
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
+      jsesc: 3.1.0
+
   '@babel/helper-annotate-as-pure@7.29.17':
     dependencies:
-      '@babel/types': 7.29.18
+      '@babel/types': 7.29.20
 
   '@babel/helper-compilation-targets@7.29.17':
     dependencies:
@@ -5952,29 +6047,29 @@ snapshots:
       lru-cache: 5.1.1
       semver: 6.3.2
 
-  '@babel/helper-create-class-features-plugin@7.29.18(@babel/core@7.29.19)':
+  '@babel/helper-create-class-features-plugin@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-annotate-as-pure': 7.29.17
       '@babel/helper-member-expression-to-functions': 7.29.18
       '@babel/helper-optimise-call-expression': 7.29.17
-      '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.19)
+      '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.20)
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
       semver: 6.3.2
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/helper-create-regexp-features-plugin@7.29.17(@babel/core@7.29.19)':
+  '@babel/helper-create-regexp-features-plugin@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-annotate-as-pure': 7.29.17
-      regexpu-core: 6.5.5
+      regexpu-core: 6.6.0
       semver: 6.3.2
 
-  '@babel/helper-define-polyfill-provider@0.6.8(@babel/core@7.29.19)':
+  '@babel/helper-define-polyfill-provider@0.6.8(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-compilation-targets': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
       debug: 4.4.3
@@ -5988,8 +6083,8 @@ snapshots:
   '@babel/helper-member-expression-to-functions@7.29.18':
     dependencies:
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
-      '@babel/traverse': 7.29.18
-      '@babel/types': 7.29.18
+      '@babel/traverse': 7.29.20
+      '@babel/types': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -6009,48 +6104,61 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/helper-optimise-call-expression@7.29.17':
+  '@babel/helper-module-transforms@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/types': 7.29.18
-
-  '@babel/helper-plugin-utils@7.29.17': {}
-
-  '@babel/helper-remap-async-to-generator@7.29.17(@babel/core@7.29.19)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-annotate-as-pure': 7.29.17
-      '@babel/helper-wrap-function': 7.29.18
-      '@babel/traverse': 7.29.18
+      '@babel/core': 7.29.20
+      '@babel/helper-module-imports': 7.29.17
+      '@babel/helper-validator-identifier': 7.29.20
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/helper-replace-supers@7.29.17(@babel/core@7.29.19)':
+  '@babel/helper-optimise-call-expression@7.29.17':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/types': 7.29.20
+
+  '@babel/helper-plugin-utils@7.29.17': {}
+
+  '@babel/helper-remap-async-to-generator@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
+      '@babel/helper-annotate-as-pure': 7.29.17
+      '@babel/helper-wrap-function': 7.29.18
+      '@babel/traverse': 7.29.20
+    transitivePeerDependencies:
+      - supports-color
+
+  '@babel/helper-replace-supers@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
       '@babel/helper-member-expression-to-functions': 7.29.18
       '@babel/helper-optimise-call-expression': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
   '@babel/helper-skip-transparent-expression-wrappers@7.29.17':
     dependencies:
-      '@babel/traverse': 7.29.18
-      '@babel/types': 7.29.18
+      '@babel/traverse': 7.29.20
+      '@babel/types': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
   '@babel/helper-string-parser@7.29.17': {}
 
+  '@babel/helper-string-parser@7.29.20': {}
+
   '@babel/helper-validator-identifier@7.29.17': {}
+
+  '@babel/helper-validator-identifier@7.29.20': {}
 
   '@babel/helper-validator-option@7.29.17': {}
 
   '@babel/helper-wrap-function@7.29.18':
     dependencies:
       '@babel/template': 7.29.17
-      '@babel/traverse': 7.29.18
-      '@babel/types': 7.29.18
+      '@babel/traverse': 7.29.20
+      '@babel/types': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
@@ -6058,6 +6166,11 @@ snapshots:
     dependencies:
       '@babel/template': 7.29.17
       '@babel/types': 7.29.18
+
+  '@babel/helpers@7.29.20':
+    dependencies:
+      '@babel/template': 7.29.17
+      '@babel/types': 7.29.20
 
   '@babel/parser@7.29.17':
     dependencies:
@@ -6071,333 +6184,337 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.18
 
-  '@babel/plugin-bugfix-firefox-class-in-computed-class-key@7.29.17(@babel/core@7.29.19)':
+  '@babel/parser@7.29.20':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/types': 7.29.20
+
+  '@babel/plugin-bugfix-firefox-class-in-computed-class-key@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-bugfix-safari-class-field-initializer-scope@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-bugfix-safari-class-field-initializer-scope@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-bugfix-safari-rest-destructuring-rhs-array@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-bugfix-safari-rest-destructuring-rhs-array@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-bugfix-v8-spread-parameters-in-optional-chaining@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-bugfix-v8-spread-parameters-in-optional-chaining@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
-      '@babel/plugin-transform-optional-chaining': 7.29.17(@babel/core@7.29.19)
+      '@babel/plugin-transform-optional-chaining': 7.29.17(@babel/core@7.29.20)
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-bugfix-v8-static-class-fields-redefine-readonly@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-bugfix-v8-static-class-fields-redefine-readonly@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-proposal-private-property-in-object@7.21.0-placeholder-for-preset-env.2(@babel/core@7.29.19)':
+  '@babel/plugin-proposal-private-property-in-object@7.21.0-placeholder-for-preset-env.2(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
 
-  '@babel/plugin-syntax-import-assertions@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-syntax-import-assertions@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-syntax-import-attributes@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-syntax-import-attributes@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-syntax-unicode-sets-regex@7.18.6(@babel/core@7.29.19)':
+  '@babel/plugin-syntax-unicode-sets-regex@7.18.6(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-arrow-functions@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-arrow-functions@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-async-generator-functions@7.29.18(@babel/core@7.29.19)':
+  '@babel/plugin-transform-async-generator-functions@7.29.18(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/helper-remap-async-to-generator': 7.29.17(@babel/core@7.29.19)
-      '@babel/traverse': 7.29.18
+      '@babel/helper-remap-async-to-generator': 7.29.17(@babel/core@7.29.20)
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-async-to-generator@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-async-to-generator@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-module-imports': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/helper-remap-async-to-generator': 7.29.17(@babel/core@7.29.19)
+      '@babel/helper-remap-async-to-generator': 7.29.17(@babel/core@7.29.20)
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-block-scoped-functions@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-block-scoped-functions@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-block-scoping@7.29.18(@babel/core@7.29.19)':
+  '@babel/plugin-transform-block-scoping@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-class-properties@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-class-properties@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-class-features-plugin': 7.29.18(@babel/core@7.29.19)
-      '@babel/helper-plugin-utils': 7.29.17
-    transitivePeerDependencies:
-      - supports-color
-
-  '@babel/plugin-transform-class-static-block@7.29.17(@babel/core@7.29.19)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-class-features-plugin': 7.29.18(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-class-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-classes@7.29.19(@babel/core@7.29.19)':
+  '@babel/plugin-transform-class-static-block@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
+      '@babel/helper-create-class-features-plugin': 7.29.20(@babel/core@7.29.20)
+      '@babel/helper-plugin-utils': 7.29.17
+    transitivePeerDependencies:
+      - supports-color
+
+  '@babel/plugin-transform-classes@7.29.20(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
       '@babel/helper-annotate-as-pure': 7.29.17
       '@babel/helper-compilation-targets': 7.29.17
       '@babel/helper-globals': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.19)
-      '@babel/traverse': 7.29.18
+      '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.20)
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-computed-properties@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-computed-properties@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/template': 7.29.17
 
-  '@babel/plugin-transform-destructuring@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-destructuring@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-dotall-regex@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-dotall-regex@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-duplicate-keys@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-duplicate-keys@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-duplicate-named-capturing-groups-regex@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-duplicate-named-capturing-groups-regex@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-dynamic-import@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-dynamic-import@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-explicit-resource-management@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-explicit-resource-management@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.19)
+      '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.20)
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-exponentiation-operator@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-exponentiation-operator@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-export-namespace-from@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-export-namespace-from@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-for-of@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-for-of@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-function-name@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-function-name@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-compilation-targets': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-json-strings@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-json-strings@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-literals@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-literals@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-logical-assignment-operators@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-logical-assignment-operators@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-member-expression-literals@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-member-expression-literals@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-modules-amd@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-modules-amd@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.19)
-      '@babel/helper-plugin-utils': 7.29.17
-    transitivePeerDependencies:
-      - supports-color
-
-  '@babel/plugin-transform-modules-commonjs@7.29.17(@babel/core@7.29.19)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-module-transforms': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-modules-systemjs@7.29.18(@babel/core@7.29.19)':
+  '@babel/plugin-transform-modules-commonjs@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.19)
-      '@babel/helper-plugin-utils': 7.29.17
-      '@babel/helper-validator-identifier': 7.29.17
-      '@babel/traverse': 7.29.18
-    transitivePeerDependencies:
-      - supports-color
-
-  '@babel/plugin-transform-modules-umd@7.29.17(@babel/core@7.29.19)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-module-transforms': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-module-transforms': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-named-capturing-groups-regex@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-modules-systemjs@7.29.18(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-module-transforms': 7.29.20(@babel/core@7.29.20)
+      '@babel/helper-plugin-utils': 7.29.17
+      '@babel/helper-validator-identifier': 7.29.20
+      '@babel/traverse': 7.29.20
+    transitivePeerDependencies:
+      - supports-color
+
+  '@babel/plugin-transform-modules-umd@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
+      '@babel/helper-module-transforms': 7.29.20(@babel/core@7.29.20)
+      '@babel/helper-plugin-utils': 7.29.17
+    transitivePeerDependencies:
+      - supports-color
+
+  '@babel/plugin-transform-named-capturing-groups-regex@7.29.17(@babel/core@7.29.20)':
+    dependencies:
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-new-target@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-new-target@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-nullish-coalescing-operator@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-nullish-coalescing-operator@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-numeric-separator@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-numeric-separator@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-object-rest-spread@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-object-rest-spread@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-compilation-targets': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-parameters': 7.29.17(@babel/core@7.29.19)
-      '@babel/traverse': 7.29.18
+      '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-parameters': 7.29.20(@babel/core@7.29.20)
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-object-super@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-object-super@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.19)
+      '@babel/helper-replace-supers': 7.29.17(@babel/core@7.29.20)
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-optional-catch-binding@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-optional-catch-binding@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-optional-chaining@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-optional-chaining@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-parameters@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-parameters@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-private-methods@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-private-methods@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-class-features-plugin': 7.29.18(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-class-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-private-property-in-object@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-private-property-in-object@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-annotate-as-pure': 7.29.17
-      '@babel/helper-create-class-features-plugin': 7.29.18(@babel/core@7.29.19)
+      '@babel/helper-create-class-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-property-literals@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-property-literals@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
   '@babel/plugin-transform-react-jsx-self@7.29.7(@babel/core@7.29.19)':
@@ -6410,163 +6527,163 @@ snapshots:
       '@babel/core': 7.29.19
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-regenerator@7.29.18(@babel/core@7.29.19)':
+  '@babel/plugin-transform-regenerator@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/traverse': 7.29.18
+      '@babel/traverse': 7.29.20
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-regexp-modifiers@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-regexp-modifiers@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-reserved-words@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-reserved-words@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-shorthand-properties@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-shorthand-properties@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-spread@7.29.18(@babel/core@7.29.19)':
+  '@babel/plugin-transform-spread@7.29.18(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-skip-transparent-expression-wrappers': 7.29.17
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/plugin-transform-sticky-regex@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-sticky-regex@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-template-literals@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-template-literals@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-typeof-symbol@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-typeof-symbol@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-unicode-escapes@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-unicode-escapes@7.29.20(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-unicode-property-regex@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-unicode-property-regex@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-unicode-regex@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-unicode-regex@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/plugin-transform-unicode-sets-regex@7.29.17(@babel/core@7.29.19)':
+  '@babel/plugin-transform-unicode-sets-regex@7.29.17(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-create-regexp-features-plugin': 7.29.17(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-create-regexp-features-plugin': 7.29.20(@babel/core@7.29.20)
       '@babel/helper-plugin-utils': 7.29.17
 
-  '@babel/preset-env@7.29.17(@babel/core@7.29.19)':
+  '@babel/preset-env@7.29.20(@babel/core@7.29.20)':
     dependencies:
       '@babel/compat-data': 7.29.17
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-compilation-targets': 7.29.17
       '@babel/helper-plugin-utils': 7.29.17
       '@babel/helper-validator-option': 7.29.17
-      '@babel/plugin-bugfix-firefox-class-in-computed-class-key': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-bugfix-safari-class-field-initializer-scope': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-bugfix-safari-rest-destructuring-rhs-array': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-bugfix-v8-spread-parameters-in-optional-chaining': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-bugfix-v8-static-class-fields-redefine-readonly': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-proposal-private-property-in-object': 7.21.0-placeholder-for-preset-env.2(@babel/core@7.29.19)
-      '@babel/plugin-syntax-import-assertions': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-syntax-import-attributes': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-syntax-unicode-sets-regex': 7.18.6(@babel/core@7.29.19)
-      '@babel/plugin-transform-arrow-functions': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-async-generator-functions': 7.29.18(@babel/core@7.29.19)
-      '@babel/plugin-transform-async-to-generator': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-block-scoped-functions': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-block-scoping': 7.29.18(@babel/core@7.29.19)
-      '@babel/plugin-transform-class-properties': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-class-static-block': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-classes': 7.29.19(@babel/core@7.29.19)
-      '@babel/plugin-transform-computed-properties': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-dotall-regex': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-duplicate-keys': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-duplicate-named-capturing-groups-regex': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-dynamic-import': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-explicit-resource-management': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-exponentiation-operator': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-export-namespace-from': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-for-of': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-function-name': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-json-strings': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-literals': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-logical-assignment-operators': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-member-expression-literals': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-modules-amd': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-modules-commonjs': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-modules-systemjs': 7.29.18(@babel/core@7.29.19)
-      '@babel/plugin-transform-modules-umd': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-named-capturing-groups-regex': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-new-target': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-nullish-coalescing-operator': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-numeric-separator': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-object-rest-spread': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-object-super': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-optional-catch-binding': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-optional-chaining': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-parameters': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-private-methods': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-private-property-in-object': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-property-literals': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-regenerator': 7.29.18(@babel/core@7.29.19)
-      '@babel/plugin-transform-regexp-modifiers': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-reserved-words': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-shorthand-properties': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-spread': 7.29.18(@babel/core@7.29.19)
-      '@babel/plugin-transform-sticky-regex': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-template-literals': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-typeof-symbol': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-unicode-escapes': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-unicode-property-regex': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-unicode-regex': 7.29.17(@babel/core@7.29.19)
-      '@babel/plugin-transform-unicode-sets-regex': 7.29.17(@babel/core@7.29.19)
-      '@babel/preset-modules': 0.1.6-no-external-plugins(@babel/core@7.29.19)
-      babel-plugin-polyfill-corejs2: 0.4.17(@babel/core@7.29.19)
-      babel-plugin-polyfill-corejs3: 0.14.2(@babel/core@7.29.19)
-      babel-plugin-polyfill-regenerator: 0.6.8(@babel/core@7.29.19)
+      '@babel/plugin-bugfix-firefox-class-in-computed-class-key': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-bugfix-safari-class-field-initializer-scope': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-bugfix-safari-rest-destructuring-rhs-array': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-bugfix-v8-spread-parameters-in-optional-chaining': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-bugfix-v8-static-class-fields-redefine-readonly': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-proposal-private-property-in-object': 7.21.0-placeholder-for-preset-env.2(@babel/core@7.29.20)
+      '@babel/plugin-syntax-import-assertions': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-syntax-import-attributes': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-syntax-unicode-sets-regex': 7.18.6(@babel/core@7.29.20)
+      '@babel/plugin-transform-arrow-functions': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-async-generator-functions': 7.29.18(@babel/core@7.29.20)
+      '@babel/plugin-transform-async-to-generator': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-block-scoped-functions': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-block-scoping': 7.29.20(@babel/core@7.29.20)
+      '@babel/plugin-transform-class-properties': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-class-static-block': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-classes': 7.29.20(@babel/core@7.29.20)
+      '@babel/plugin-transform-computed-properties': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-destructuring': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-dotall-regex': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-duplicate-keys': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-duplicate-named-capturing-groups-regex': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-dynamic-import': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-explicit-resource-management': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-exponentiation-operator': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-export-namespace-from': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-for-of': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-function-name': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-json-strings': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-literals': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-logical-assignment-operators': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-member-expression-literals': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-modules-amd': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-modules-commonjs': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-modules-systemjs': 7.29.18(@babel/core@7.29.20)
+      '@babel/plugin-transform-modules-umd': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-named-capturing-groups-regex': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-new-target': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-nullish-coalescing-operator': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-numeric-separator': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-object-rest-spread': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-object-super': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-optional-catch-binding': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-optional-chaining': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-parameters': 7.29.20(@babel/core@7.29.20)
+      '@babel/plugin-transform-private-methods': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-private-property-in-object': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-property-literals': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-regenerator': 7.29.20(@babel/core@7.29.20)
+      '@babel/plugin-transform-regexp-modifiers': 7.29.20(@babel/core@7.29.20)
+      '@babel/plugin-transform-reserved-words': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-shorthand-properties': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-spread': 7.29.18(@babel/core@7.29.20)
+      '@babel/plugin-transform-sticky-regex': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-template-literals': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-typeof-symbol': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-unicode-escapes': 7.29.20(@babel/core@7.29.20)
+      '@babel/plugin-transform-unicode-property-regex': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-unicode-regex': 7.29.17(@babel/core@7.29.20)
+      '@babel/plugin-transform-unicode-sets-regex': 7.29.17(@babel/core@7.29.20)
+      '@babel/preset-modules': 0.1.6-no-external-plugins(@babel/core@7.29.20)
+      babel-plugin-polyfill-corejs2: 0.4.17(@babel/core@7.29.20)
+      babel-plugin-polyfill-corejs3: 0.14.2(@babel/core@7.29.20)
+      babel-plugin-polyfill-regenerator: 0.6.8(@babel/core@7.29.20)
       core-js-compat: 3.51.0
       semver: 6.3.2
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/preset-modules@0.1.6-no-external-plugins(@babel/core@7.29.19)':
+  '@babel/preset-modules@0.1.6-no-external-plugins(@babel/core@7.29.20)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
-      '@babel/types': 7.29.18
+      '@babel/types': 7.29.20
       esutils: 2.0.3
 
   '@babel/runtime@7.29.17': {}
 
-  '@babel/runtime@7.29.19': {}
+  '@babel/runtime@7.29.20': {}
 
   '@babel/template@7.29.17':
     dependencies:
@@ -6586,6 +6703,18 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@babel/traverse@7.29.20':
+    dependencies:
+      '@babel/code-frame': 7.29.20
+      '@babel/generator': 7.29.20
+      '@babel/helper-globals': 7.29.17
+      '@babel/parser': 7.29.20
+      '@babel/template': 7.29.17
+      '@babel/types': 7.29.20
+      debug: 4.4.3
+    transitivePeerDependencies:
+      - supports-color
+
   '@babel/types@7.29.17':
     dependencies:
       '@babel/helper-string-parser': 7.29.17
@@ -6595,6 +6724,11 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
+
+  '@babel/types@7.29.20':
+    dependencies:
+      '@babel/helper-string-parser': 7.29.20
+      '@babel/helper-validator-identifier': 7.29.20
 
   '@bcoe/v8-coverage@1.0.2': {}
 
@@ -7249,7 +7383,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@excalidraw/excalidraw@0.18.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@excalidraw/excalidraw@0.18.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@braintree/sanitize-url': 6.0.2
       '@excalidraw/laser-pointer': 1.3.1
@@ -7283,7 +7417,7 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       roughjs: 4.6.4
       sass: 1.51.0
-      tunnel-rat: 0.1.2(@types/react@19.3.3)(react@19.3.1)
+      tunnel-rat: 0.1.2(@types/react@19.3.3)(immer@11.2.15)(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
@@ -8236,13 +8370,26 @@ snapshots:
 
   '@radix-ui/rect@1.1.0': {}
 
+  '@reduxjs/toolkit@2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      '@standard-schema/utils': 0.3.0
+      immer: 11.2.15
+      redux: 5.0.1
+      redux-thunk: 3.1.0(redux@5.0.1)
+      reselect: 5.2.0
+    optionalDependencies:
+      '@types/react': 19.3.3
+      react: 19.3.1
+      react-redux: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
+
   '@rolldown/pluginutils@1.0.0-rc.3': {}
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@rollup/plugin-babel@5.3.1(@babel/core@7.29.19)(@types/babel__core@7.20.5)(rollup@2.80.0)':
+  '@rollup/plugin-babel@5.3.1(@babel/core@7.29.20)(@types/babel__core@7.20.5)(rollup@2.80.0)':
     dependencies:
-      '@babel/core': 7.29.19
+      '@babel/core': 7.29.20
       '@babel/helper-module-imports': 7.29.17
       '@rollup/pluginutils': 3.1.0(rollup@2.80.0)
       rollup: 2.80.0
@@ -8371,6 +8518,8 @@ snapshots:
   '@stablelib/base64@1.0.1': {}
 
   '@standard-schema/spec@1.1.0': {}
+
+  '@standard-schema/utils@0.3.0': {}
 
   '@surma/rollup-plugin-off-main-thread@2.2.3':
     dependencies:
@@ -8827,6 +8976,8 @@ snapshots:
 
   '@types/unist@3.0.3': {}
 
+  '@types/use-sync-external-store@0.0.6': {}
+
   '@ungap/structured-clone@1.4.0': {}
 
   '@upsetjs/venn.js@2.0.0':
@@ -9002,27 +9153,27 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  babel-plugin-polyfill-corejs2@0.4.17(@babel/core@7.29.19):
+  babel-plugin-polyfill-corejs2@0.4.17(@babel/core@7.29.20):
     dependencies:
       '@babel/compat-data': 7.29.17
-      '@babel/core': 7.29.19
-      '@babel/helper-define-polyfill-provider': 0.6.8(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-define-polyfill-provider': 0.6.8(@babel/core@7.29.20)
       semver: 6.3.2
     transitivePeerDependencies:
       - supports-color
 
-  babel-plugin-polyfill-corejs3@0.14.2(@babel/core@7.29.19):
+  babel-plugin-polyfill-corejs3@0.14.2(@babel/core@7.29.20):
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-define-polyfill-provider': 0.6.8(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-define-polyfill-provider': 0.6.8(@babel/core@7.29.20)
       core-js-compat: 3.51.0
     transitivePeerDependencies:
       - supports-color
 
-  babel-plugin-polyfill-regenerator@0.6.8(@babel/core@7.29.19):
+  babel-plugin-polyfill-regenerator@0.6.8(@babel/core@7.29.20):
     dependencies:
-      '@babel/core': 7.29.19
-      '@babel/helper-define-polyfill-provider': 0.6.8(@babel/core@7.29.19)
+      '@babel/core': 7.29.20
+      '@babel/helper-define-polyfill-provider': 0.6.8(@babel/core@7.29.20)
     transitivePeerDependencies:
       - supports-color
 
@@ -9093,7 +9244,7 @@ snapshots:
     dependencies:
       balanced-match: 1.0.2
 
-  brace-expansion@5.1.4:
+  brace-expansion@5.1.6:
     dependencies:
       balanced-match: 4.0.4
 
@@ -9486,19 +9637,19 @@ snapshots:
     dependencies:
       call-bound: 1.0.4
       es-errors: 1.3.0
-      is-data-view: 1.0.2
+      is-data-view: 1.0.3
 
   data-view-byte-length@1.0.2:
     dependencies:
       call-bound: 1.0.4
       es-errors: 1.3.0
-      is-data-view: 1.0.2
+      is-data-view: 1.0.3
 
   data-view-byte-offset@1.0.1:
     dependencies:
       call-bound: 1.0.4
       es-errors: 1.3.0
-      is-data-view: 1.0.2
+      is-data-view: 1.0.3
 
   dayjs@1.11.23: {}
 
@@ -9547,11 +9698,6 @@ snapshots:
       dequal: 2.0.3
 
   diff@8.0.4: {}
-
-  dom-helpers@5.2.1:
-    dependencies:
-      '@babel/runtime': 7.29.17
-      csstype: 3.2.4
 
   dom-serializer@2.0.0:
     dependencies:
@@ -9650,7 +9796,7 @@ snapshots:
       internal-slot: 1.1.0
       is-array-buffer: 3.0.5
       is-callable: 1.2.7
-      is-data-view: 1.0.2
+      is-data-view: 1.0.3
       is-negative-zero: 2.0.3
       is-regex: 1.2.1
       is-set: 2.0.3
@@ -9705,7 +9851,7 @@ snapshots:
       is-date-object: 1.1.0
       is-symbol: 1.1.1
 
-  es-toolkit@1.53.2: {}
+  es-toolkit@1.54.0: {}
 
   es6-promise-pool@2.5.0: {}
 
@@ -9817,7 +9963,7 @@ snapshots:
 
   etag@1.8.1: {}
 
-  eventemitter3@4.0.7: {}
+  eventemitter3@5.0.4: {}
 
   eventsource-parser@3.1.1: {}
 
@@ -9873,8 +10019,6 @@ snapshots:
   extend@3.0.2: {}
 
   fast-deep-equal@3.1.3: {}
-
-  fast-equals@5.4.7: {}
 
   fast-json-stable-stringify@2.1.0: {}
 
@@ -9988,7 +10132,7 @@ snapshots:
       es-errors: 1.3.0
       get-intrinsic: 1.3.0
 
-  get-tsconfig@4.14.7:
+  get-tsconfig@4.14.8:
     dependencies:
       resolve-pkg-maps: 1.0.0
     optional: true
@@ -10163,6 +10307,8 @@ snapshots:
     dependencies:
       pica: 7.1.1
 
+  immer@11.2.15: {}
+
   immutable@4.3.9: {}
 
   import-meta-resolve@4.2.0: {}
@@ -10221,11 +10367,11 @@ snapshots:
 
   is-callable@1.2.7: {}
 
-  is-core-module@2.18.0:
+  is-core-module@2.19.0:
     dependencies:
       hasown: 2.0.4
 
-  is-data-view@1.0.2:
+  is-data-view@1.0.3:
     dependencies:
       call-bound: 1.0.4
       get-intrinsic: 1.3.0
@@ -10473,10 +10619,6 @@ snapshots:
 
   longest-streak@3.1.0: {}
 
-  loose-envify@1.4.0:
-    dependencies:
-      js-tokens: 4.0.0
-
   lru-cache@11.6.0: {}
 
   lru-cache@5.1.1:
@@ -10713,7 +10855,7 @@ snapshots:
       dagre-d3-es: 7.0.14
       dayjs: 1.11.23
       dompurify: 3.5.1
-      es-toolkit: 1.53.2
+      es-toolkit: 1.54.0
       fastdom: 1.0.12
       katex: 0.16.47
       khroma: 2.1.0
@@ -10957,7 +11099,7 @@ snapshots:
 
   minimatch@10.2.6:
     dependencies:
-      brace-expansion: 5.1.4
+      brace-expansion: 5.1.6
 
   minimatch@5.1.9:
     dependencies:
@@ -11222,12 +11364,6 @@ snapshots:
 
   pretty-bytes@6.1.1: {}
 
-  prop-types@15.8.1:
-    dependencies:
-      loose-envify: 1.4.0
-      object-assign: 4.1.1
-      react-is: 16.13.1
-
   property-information@7.2.0: {}
 
   prosemirror-changeset@2.4.7:
@@ -11348,8 +11484,6 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-is@16.13.1: {}
-
   react-is@18.3.1: {}
 
   react-markdown@10.1.0(@types/react@19.3.3)(react@19.3.1):
@@ -11369,6 +11503,15 @@ snapshots:
       vfile: 6.0.3
     transitivePeerDependencies:
       - supports-color
+
+  react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1):
+    dependencies:
+      '@types/use-sync-external-store': 0.0.6
+      react: 19.3.1
+      use-sync-external-store: 1.7.0(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.3
+      redux: 5.0.1
 
   react-refresh@0.18.0: {}
 
@@ -11391,14 +11534,6 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  react-smooth@4.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      fast-equals: 5.4.7
-      prop-types: 15.8.1
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      react-transition-group: 4.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-
   react-style-singleton@2.2.3(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       get-nonce: 1.0.1
@@ -11406,15 +11541,6 @@ snapshots:
       tslib: 2.9.1
     optionalDependencies:
       '@types/react': 19.3.3
-
-  react-transition-group@4.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      '@babel/runtime': 7.29.17
-      dom-helpers: 5.2.1
-      loose-envify: 1.4.0
-      prop-types: 15.8.1
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   react@19.3.1: {}
 
@@ -11424,22 +11550,31 @@ snapshots:
 
   readdirp@5.1.1: {}
 
-  recharts-scale@0.4.5:
+  recharts@3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(redux@5.0.1):
     dependencies:
+      '@reduxjs/toolkit': 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       decimal.js-light: 2.5.1
-
-  recharts@2.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      clsx: 2.1.1
-      eventemitter3: 4.0.7
-      lodash: 4.18.1
+      es-toolkit: 1.54.0
+      eventemitter3: 5.0.4
+      immer: 11.2.15
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-is: 18.3.1
-      react-smooth: 4.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      recharts-scale: 0.4.5
+      react-redux: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
+      reselect: 5.2.0
       tiny-invariant: 1.3.3
-      victory-vendor: 36.9.2
+      use-sync-external-store: 1.7.0(react@19.3.1)
+      victory-vendor: 38.2.1
+    optionalDependencies:
+      '@types/react': 19.3.3
+    transitivePeerDependencies:
+      - redux
+
+  redux-thunk@3.1.0(redux@5.0.1):
+    dependencies:
+      redux: 5.0.1
+
+  redux@5.0.1: {}
 
   reflect.getprototypeof@1.0.10:
     dependencies:
@@ -11467,18 +11602,18 @@ snapshots:
       gopd: 1.2.0
       set-function-name: 2.0.2
 
-  regexpu-core@6.5.5:
+  regexpu-core@6.6.0:
     dependencies:
       regenerate: 1.5.0
       regenerate-unicode-properties: 10.3.0
-      regjsgen: 0.8.0
-      regjsparser: 1.0.1
+      regjsgen: 0.9.0
+      regjsparser: 1.0.2
       unicode-match-property-ecmascript: 2.0.0
       unicode-match-property-value-ecmascript: 2.2.1
 
-  regjsgen@0.8.0: {}
+  regjsgen@0.9.0: {}
 
-  regjsparser@1.0.1:
+  regjsparser@1.0.2:
     dependencies:
       jsesc: 3.1.0
 
@@ -11552,6 +11687,8 @@ snapshots:
 
   require-from-string@2.0.2: {}
 
+  reselect@5.2.0: {}
+
   resend@6.43.2:
     dependencies:
       postal-mime: 2.7.6
@@ -11563,7 +11700,7 @@ snapshots:
   resolve@1.22.14:
     dependencies:
       es-errors: 1.3.0
-      is-core-module: 2.18.0
+      is-core-module: 2.19.0
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
 
@@ -11931,14 +12068,14 @@ snapshots:
   tsx@4.21.0:
     dependencies:
       esbuild: 0.27.7
-      get-tsconfig: 4.14.7
+      get-tsconfig: 4.14.8
     optionalDependencies:
       fsevents: 2.3.3
     optional: true
 
-  tunnel-rat@0.1.2(@types/react@19.3.3)(react@19.3.1):
+  tunnel-rat@0.1.2(@types/react@19.3.3)(immer@11.2.15)(react@19.3.1):
     dependencies:
-      zustand: 4.5.7(@types/react@19.3.3)(react@19.3.1)
+      zustand: 4.5.7(@types/react@19.3.3)(immer@11.2.15)(react@19.3.1)
     transitivePeerDependencies:
       - '@types/react'
       - immer
@@ -12127,7 +12264,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  victory-vendor@36.9.2:
+  victory-vendor@38.2.1:
     dependencies:
       '@types/d3-array': 3.2.2
       '@types/d3-ease': 3.0.2
@@ -12304,10 +12441,10 @@ snapshots:
   workbox-build@7.4.0(@types/babel__core@7.20.5):
     dependencies:
       '@apideck/better-ajv-errors': 0.3.7(ajv@8.20.0)
-      '@babel/core': 7.29.19
-      '@babel/preset-env': 7.29.17(@babel/core@7.29.19)
-      '@babel/runtime': 7.29.19
-      '@rollup/plugin-babel': 5.3.1(@babel/core@7.29.19)(@types/babel__core@7.20.5)(rollup@2.80.0)
+      '@babel/core': 7.29.20
+      '@babel/preset-env': 7.29.20(@babel/core@7.29.20)
+      '@babel/runtime': 7.29.20
+      '@rollup/plugin-babel': 5.3.1(@babel/core@7.29.20)(@types/babel__core@7.20.5)(rollup@2.80.0)
       '@rollup/plugin-node-resolve': 15.3.1(rollup@2.80.0)
       '@rollup/plugin-replace': 2.4.2(rollup@2.80.0)
       '@rollup/plugin-terser': 0.4.4(rollup@2.80.0)
@@ -12427,16 +12564,18 @@ snapshots:
 
   zod@4.6.7: {}
 
-  zustand@4.5.7(@types/react@19.3.3)(react@19.3.1):
+  zustand@4.5.7(@types/react@19.3.3)(immer@11.2.15)(react@19.3.1):
     dependencies:
       use-sync-external-store: 1.7.0(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.3
+      immer: 11.2.15
       react: 19.3.1
 
-  zustand@5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)):
+  zustand@5.1.0(@types/react@19.3.3)(immer@11.2.15)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)):
     optionalDependencies:
       '@types/react': 19.3.3
+      immer: 11.2.15
       react: 19.3.1
       use-sync-external-store: 1.7.0(react@19.3.1)
 
