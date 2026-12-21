@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -59,6 +60,26 @@ function authProxyPlugin(): Plugin {
   };
 }
 
+const EXCALIDRAW_SERVER_STUB = fileURLToPath(
+  new URL("./src/components/editor/excalidrawServerStub.ts", import.meta.url),
+);
+
+function excalidrawServerStubPlugin(): Plugin {
+  return {
+    name: "excalidraw-server-stub",
+    enforce: "pre",
+    resolveId(source) {
+      if (this.environment.config.consumer !== "server") return null;
+      if (source === "@excalidraw/excalidraw") return EXCALIDRAW_SERVER_STUB;
+      if (source.startsWith("@excalidraw/excalidraw/") && source.endsWith(".css")) return "\0empty-css";
+      return null;
+    },
+    load(id) {
+      return id === "\0empty-css" ? "export default {};" : null;
+    },
+  };
+}
+
 export default defineConfig({
   server: { port: 3000 },
   define: { "process.env.IS_PREACT": JSON.stringify("false") },
@@ -67,6 +88,7 @@ export default defineConfig({
   },
   plugins: [
     authProxyPlugin(),
+    excalidrawServerStubPlugin(),
     tsconfigPaths(),
     tanstackStart(),
     nitro({ compressPublicAssets: { gzip: true, brotli: true } }),

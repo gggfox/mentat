@@ -6,9 +6,15 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # @types/node must match the Node major in the Dockerfile (node:24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+      major:
+        update-types: [major]
 
   - package-ecosystem: github-actions
     directory: /
