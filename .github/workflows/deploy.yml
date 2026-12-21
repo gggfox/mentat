@@ -99,17 +99,20 @@ jobs:
 
       - name: Find the release that runs now
         id: previous
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_APP_ID: ${{ inputs.environment == 'production' && secrets.DOKPLOY_PRODUCTION_APP_ID || secrets.DOKPLOY_STAGING_APP_ID }}
+          NEW_SHA: ${{ inputs.sha }}
         run: |
-          previous="$(curl -fsS --connect-timeout 10 --max-time 15 --retry 5 --retry-all-errors --retry-delay 10 "$HEALTH_BASE_URL/healthz" | jq -r '.sha // empty' || true)"
-          if [[ "$previous" =~ ^[0-9a-f]{40}$ ]] && [ "$previous" != "$DEPLOY_SHA" ] && docker buildx imagetools inspect "$IMAGE_REPO:$previous" >/dev/null 2>&1; then
-            echo "sha=$previous" >> "$GITHUB_OUTPUT"
-          fi
+          previous="$(bash .github/scripts/release.sh previous)"
+          echo "sha=$previous" >> "$GITHUB_OUTPUT"
           {
             echo "### Release to $DEPLOY_ENV"
             echo ""
             echo "| | Commit |"
             echo "| --- | --- |"
-            echo "| Serving before | ${previous:-unknown} |"
+            echo "| Rollback target | ${previous:-none: $DEPLOY_SHA runs already} |"
             echo "| New | $DEPLOY_SHA |"
           } >> "$GITHUB_STEP_SUMMARY"
 

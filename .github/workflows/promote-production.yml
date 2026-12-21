@@ -29,15 +29,23 @@ jobs:
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Pick the commit
         id: sha
         env:
           INPUT_SHA: ${{ inputs.sha }}
-          STAGING_URL: ${{ vars.HEALTH_BASE_URL }}
+          DEPLOY_ENV: staging
+          HEALTH_BASE_URL: ${{ vars.HEALTH_BASE_URL }}
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_APP_ID: ${{ secrets.DOKPLOY_STAGING_APP_ID }}
         run: |
           sha="$INPUT_SHA"
-          if [ -z "$sha" ] && [ -n "$STAGING_URL" ]; then
-            sha="$(curl -fsS --connect-timeout 10 --max-time 15 --retry 5 --retry-all-errors --retry-delay 10 "$STAGING_URL/healthz" | jq -r '.sha // empty' || true)"
+          if [ -z "$sha" ]; then
+            sha="$(bash .github/scripts/release.sh running || true)"
             echo "Staging serves ${sha:-nothing}."
           fi
           if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
