@@ -35,8 +35,7 @@ export function isImageUpload(contentType: string | undefined): boolean {
 }
 
 export type RegisterResult =
-  | { rejected: false; documentId: Id<"documents">; duplicate: boolean }
-  | { rejected: true; reason: string };
+  { rejected: false; documentId: Id<"documents">; duplicate: boolean } | { rejected: true; reason: string };
 
 export const generateUploadUrl = mutation({
   args: {},

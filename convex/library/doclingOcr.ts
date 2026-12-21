@@ -33,7 +33,7 @@ export function createDoclingOcrClient(baseUrl: string, token: string): OcrClien
     async recognize(pdf, pageCount) {
       const started = nowMs();
       const form = new FormData();
-      form.append("file", new Blob([pdf], { type: "application/pdf" }), "pages.pdf");
+      form.append("file", new Blob([new Uint8Array(pdf)], { type: "application/pdf" }), "pages.pdf");
       const response = await fetch(url, {
         method: "POST",
         signal: AbortSignal.timeout(DOCLING_CONFIG.timeoutMs),
