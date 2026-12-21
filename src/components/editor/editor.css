@@ -244,6 +244,27 @@
   display: none;
 }
 
+.diagram-dialog .excalidraw.excalidraw--mobile {
+  --default-button-size: 2.75rem;
+}
+
+.diagram-dialog .excalidraw--mobile .App-toolbar-container .ToolIcon__icon {
+  width: 1.875rem;
+  height: 2.75rem;
+}
+
+.diagram-dialog .excalidraw--mobile .mobile-misc-tools-container .ToolIcon__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.diagram-skeleton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .diagram-skeleton-tools {
   position: absolute;
   top: 16px;
