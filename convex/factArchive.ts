@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
-import { deleteFactForever, getCards, getOwnFact } from "./facts";
+import { deleteFactForever, deleteFactWithinLimit, getCards, getOwnFact } from "./facts";
 import { ErrorMessage, requireAdmin, requireUser } from "./lib";
 import { nowMs } from "./lib/time";
 import {
@@ -120,13 +120,25 @@ export const deleteExpired = internalMutation({
         .query("facts")
         .withIndex("by_archivedAt", (q) => q.gt("archivedAt", 0).lt("archivedAt", cutoff))
         .take(ARCHIVE_LIMITS.deleteBatchSize);
-      for (const fact of expired) await deleteFactForever(ctx, fact._id);
-      const scheduled = expired.length === ARCHIVE_LIMITS.deleteBatchSize && batch < ARCHIVE_LIMITS.deleteBatchesPerRun;
+      let rows = 0;
+      let deletedCount = 0;
+      let full = expired.length === ARCHIVE_LIMITS.deleteBatchSize;
+      for (const fact of expired) {
+        const result = await deleteFactWithinLimit(ctx, fact._id, ARCHIVE_LIMITS.deletedRowsPerBatch - rows);
+        rows += result.deleted;
+        if (!result.done) {
+          full = true;
+          break;
+        }
+        deletedCount += 1;
+      }
+      const scheduled = full && batch < ARCHIVE_LIMITS.deleteBatchesPerRun;
       if (scheduled) await ctx.scheduler.runAfter(0, internal.factArchive.deleteExpired, { batch: batch + 1 });
       enrich({
         archive_cleanup: {
           batch,
-          deleted_count: expired.length,
+          deleted_count: deletedCount,
+          deleted_rows: rows,
           batch_size: ARCHIVE_LIMITS.deleteBatchSize,
           batch_limit: ARCHIVE_LIMITS.deleteBatchesPerRun,
           scheduled_next: scheduled,

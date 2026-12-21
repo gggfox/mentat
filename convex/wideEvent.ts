@@ -38,6 +38,7 @@ export type Enrichment = {
   archive_cleanup?: {
     batch: number;
     deleted_count: number;
+    deleted_rows: number;
     batch_size: number;
     batch_limit: number;
     scheduled_next: boolean;

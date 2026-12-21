@@ -287,6 +287,32 @@ describe("factArchive.deleteExpired", () => {
     expect((await countRows(t)).cards).toBe(2);
   });
 
+  it("splits a Fact with many Reviews across batches", async () => {
+    const { t } = setup();
+    await archiveMany(t, 1);
+    const reviewCount = ARCHIVE_LIMITS.deletedRowsPerBatch + 500;
+    await t.run(async (ctx) => {
+      const card = await ctx.db.query("cards").first();
+      if (!card) throw new Error("No Card");
+      for (let index = 0; index < reviewCount; index++) {
+        await ctx.db.insert("reviews", {
+          userId: USER,
+          cardId: card._id,
+          grade: "good",
+          reviewedAt: NOW,
+          stateBefore: 0,
+        });
+      }
+    });
+    vi.setSystemTime(NOW + (ARCHIVE_LIMITS.keepDays + 1) * DAY_MS);
+
+    await t.mutation(internal.factArchive.deleteExpired, { batch: 1 });
+    expect((await countRows(t)).reviews).toBe(500);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+    expect(await countRows(t)).toEqual({ facts: 0, cards: 0, reviews: 0, factTags: 0 });
+  });
+
   it("deletes in batches and stops at the batch limit", async () => {
     const { t } = setup();
     const { deleteBatchSize, deleteBatchesPerRun } = ARCHIVE_LIMITS;

@@ -195,6 +195,26 @@ export async function deleteFactForever(ctx: MutationCtx, id: Id<"facts">): Prom
   await ctx.db.delete(id);
 }
 
+export type PartialDelete = { done: boolean; deleted: number };
+
+export async function deleteFactWithinLimit(ctx: MutationCtx, id: Id<"facts">, limit: number): Promise<PartialDelete> {
+  let deleted = 0;
+  for (const card of await getCards(ctx, id)) {
+    const reviews = await ctx.db
+      .query("reviews")
+      .withIndex("by_cardId", (q) => q.eq("cardId", card._id))
+      .take(limit - deleted);
+    for (const review of reviews) await ctx.db.delete(review._id);
+    deleted += reviews.length;
+    if (deleted >= limit) return { done: false, deleted };
+    await ctx.db.delete(card._id);
+    deleted += 1;
+  }
+  await deleteFactTags(ctx, id);
+  await ctx.db.delete(id);
+  return { done: true, deleted: deleted + 1 };
+}
+
 export const remove = mutation({
   args: { id: v.id("facts") },
   handler: async (ctx, { id }) => {

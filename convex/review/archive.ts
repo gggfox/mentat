@@ -14,6 +14,7 @@ export const ARCHIVE_LIMITS = {
   countLimit: 999,
   deleteBatchSize: 100,
   deleteBatchesPerRun: 20,
+  deletedRowsPerBatch: 4000,
 } as const;
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
