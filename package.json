@@ -58,7 +58,7 @@
     "convex-test": "^0.0.76",
     "esbuild": "0.28.2",
     "postcss": "^8.5.34",
-    "typescript": "~5.8.3",
+    "typescript": "~5.9.3",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vite-tsconfig-paths": "^4.3.2",
