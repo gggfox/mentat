@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Scale } from "lucide-react";
+import { Plus, Scale } from "@/components/ui/icons";
 import { useWeight } from "@/context/WeightContext";
 import {
   EmptyState,

@@ -1,9 +1,9 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@/components/ui/icons";
 
 export interface SegmentOption<T extends string> {
   value: T;
   label: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
 }
 
 interface HabitSegmentsProps<T extends string> {

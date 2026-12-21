@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/ui/icons";
 import { Button, HoldToRemove, Input } from "@/components/ui";
 import type { WeightEntry } from "@/context/WeightContext";
 import { isImeComposing } from "@/utils/isImeComposing";

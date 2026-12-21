@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Sun, Moon, Monitor, LogOut, type LucideIcon } from "lucide-react";
+import { Sun, Moon, Monitor, LogOut, type IconComponent } from "@/components/ui/icons";
 import { useTheme, type ThemeMode } from "@/context/ThemeContext";
 import { authClient } from "@/lib/auth-client";
 import { useGroceryStore } from "@/stores/groceryStore";
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_tabs/profile")({
   component: ProfileScreen,
 });
 
-const themeModes: { value: ThemeMode; label: string; icon: LucideIcon }[] = [
+const themeModes: { value: ThemeMode; label: string; icon: IconComponent }[] = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
   { value: "system", label: "System", icon: Monitor },

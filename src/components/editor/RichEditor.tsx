@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ClientOnly } from "@tanstack/react-router";
-import { PenTool } from "lucide-react";
+import { PenTool } from "@/components/ui/icons";
 import { Button } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { appendDiagram, diagramMarkdown, type DiagramLink, findDiagrams, replaceDiagram } from "@/lib/editorMarkdown";

@@ -1,7 +1,7 @@
 import type React from "react";
 import { useState } from "react";
 import { useMutation } from "convex/react";
-import { ExternalLink, GraduationCap, Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "lucide-react";
+import { ExternalLink, GraduationCap, Loader2, Pencil, RotateCw, Sparkles, Trash2 } from "@/components/ui/icons";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";

@@ -40,6 +40,11 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - The shared parts are in `src/components/ui/`. See "Components" below.
 - `ExpandButton` opens an `Expander` below it. Use it for secondary forms (Add a Fact, Import or export, the Tag filter, Log weight). The content stays mounted, so typed text stays.
 - Glyphs (`Glyph` in `src/components/shell/icons.tsx`) are angular, 2px stroke, square caps. Trips use them for state: an outline diamond is planned, a filled diamond with a check is done.
+- Icons come from one angular set. Do not add an icon library.
+  - Tab icons and Glyphs: `src/components/shell/icons.tsx` (28px grid).
+  - Icons in screens: `src/components/ui/icons.tsx` (24px grid). Each icon is one path with a 2px stroke, miter joins and `non-scaling-stroke`, so the line is 2px at every size.
+  - Draw with straight lines, diamonds, octagons and cut corners. Do not use circles, arcs or round ends.
+  - An icon without `aria-label` is hidden from screen readers. An icon that is the only content of a control gets its name from the control (`IconButton` `label`).
 - Hold to remove: hold 1.5 s. A keyboard or screen reader activates twice. `useUndoableRemove` hides the row, shows `UndoRow` for 6 s, then removes. It also removes when the page hides or the screen closes.
 - `UndoRow` has the cut-corner shape with a 2px `--lead` line. A 3px bar at the bottom shrinks for the 6 s. From 900px, in the trip grid, it has the height of a trip card (`--trip-card-height`, 112px).
 - Loading: a `SkeletonGroup` sets `aria-busy`. It stays hidden for 250 ms (`SKELETON_DELAY_MS`), so a fast load shows no skeleton. Then it fades in (240ms) and puts a status message for screen readers. `Skeleton` bars are static, with no shimmer, in `--skeleton-tone` (`--fg` 9% on `--panel`). In forced colors the bars use `GrayText`.
@@ -57,6 +62,7 @@ All shared parts are in `src/components/ui/`. Import them from `@/components/ui`
 | `TitleBar` | The page title: a `--lead` plate with a cut corner. Only `Page` uses it. |
 | `SectionHeading` | An `h2` or `h3` heading in a panel or a section: Oxanium, 14px, upper case, `--fg`. |
 | `Panel` | A cut-corner card with a 2px `--edge` line. |
+| `icons` (`Plus`, `Trash2`, …) | The angular icon set. `IconComponent` is the type for an `icon` prop. |
 | `Button`, `IconButton` | Text button (`primary`, `secondary`, `outline`, `ghost`, `link`, `danger`) and icon-only button with an accessible `label`. |
 | `Input`, `TextArea` | Square text boxes with a 2px `--edge` line. `leading` puts an icon in front of the text. |
 | `InputGroup` | A text box and its button in one row. They share one border and one focus ring around the group. The button fills the full height and has only the bottom-right cut. Use it for every "type, then press" action (Save a link, Search, Create a token, Add a Tag, Copy the token). Do not put a button inside a text box. |

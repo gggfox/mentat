@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { useTheme } from "@/context/ThemeContext";
 import type { GroceryItem, PricingType } from "@/stores/groceryStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";

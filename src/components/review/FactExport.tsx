@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useConvex } from "convex/react";
-import { Download } from "lucide-react";
+import { Download } from "@/components/ui/icons";
 import { api } from "../../../convex/_generated/api";
 import { MAX_FILE_FACTS } from "../../../convex/review/factFile";
 import { Button, Checkbox, Input } from "@/components/ui";

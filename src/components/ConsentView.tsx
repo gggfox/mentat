@@ -1,4 +1,4 @@
-import { Check, TriangleAlert, X } from "lucide-react";
+import { Check, AlertTriangle, X } from "@/components/ui/icons";
 import { Button } from "@/components/ui";
 
 export type Decision = "approve" | "deny";
@@ -30,7 +30,7 @@ export function ConsentView({
       </dl>
       {details.loopback && (
         <div className="auth-error" role="alert">
-          <TriangleAlert size={16} aria-hidden="true" /> The code goes to a program on this computer, not to a website.
+          <AlertTriangle size={16} aria-hidden="true" /> The code goes to a program on this computer, not to a website.
           Any local program can claim this name. Approve only if you started this connection in Claude Code on this
           computer just now.
         </div>

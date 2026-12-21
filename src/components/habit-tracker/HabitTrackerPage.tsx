@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { CalendarDays, LayoutGrid, CalendarRange, Plus } from "lucide-react";
+import { CalendarDays, LayoutGrid, CalendarRange, Plus } from "@/components/ui/icons";
 import { useHabitStore } from "@/stores/habitStore";
 import { Button, EmptyState, Page, Panel } from "@/components/ui";
 import { HabitSegments } from "./HabitSegments";

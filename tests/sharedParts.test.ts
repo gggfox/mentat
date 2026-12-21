@@ -27,4 +27,10 @@ describe("shared UI parts", () => {
   it("builds each screen with Page, so every title sits in the same place", () => {
     expect(offenders(/className="screen"|page-width|ScreenHeader/, [PAGE])).toEqual([]);
   });
+
+  it("uses the angular icon set, not an icon library", () => {
+    expect(offenders(/from "lucide-react"/)).toEqual([]);
+    const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })).not.toContain("lucide-react");
+  });
 });

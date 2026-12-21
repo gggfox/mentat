@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/ui/icons";
 import { Glyph } from "@/components/shell/icons";
 import { useTripDetail } from "@/hooks/useTripDetail";
 import { AuthGuard } from "@/components/AuthGuard";

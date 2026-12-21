@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDownUp, Flame, Layers, PartyPopper, Plus, Tag } from "lucide-react";
+import { ArrowDownUp, Flame, Layers, PartyPopper, Plus, Tag } from "@/components/ui/icons";
 import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
 import { FactExport } from "@/components/review/FactExport";

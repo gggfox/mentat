@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation } from "convex/react";
-import { AlertTriangle, ImagePlus, Link2, Plus, X } from "lucide-react";
+import { AlertTriangle, ImagePlus, Link2, Plus, X } from "@/components/ui/icons";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_NOTE_LENGTH } from "../../../convex/library/document";

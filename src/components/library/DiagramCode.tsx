@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@/components/ui/icons";
 import { Button } from "@/components/ui";
 
 type DiagramCodeProps = { diagramUrl: string };

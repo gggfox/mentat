@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "@/components/ui/icons";
 import { Glyph } from "@/components/shell/icons";
 import { useShallow } from "zustand/react/shallow";
 import { useGroceryStore, type Trip } from "@/stores/groceryStore";

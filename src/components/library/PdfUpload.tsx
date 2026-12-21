@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation } from "convex/react";
-import { AlertTriangle, FileUp } from "lucide-react";
+import { AlertTriangle, FileUp } from "@/components/ui/icons";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { PDF_LIMITS } from "../../../convex/library/pdfPlan";

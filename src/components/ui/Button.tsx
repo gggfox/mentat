@@ -1,5 +1,5 @@
 import type React from "react";
-import { Loader2, type LucideIcon } from "lucide-react";
+import { Loader2, type IconComponent } from "./icons";
 import { cx } from "./cx";
 import "./ui.css";
 
@@ -14,7 +14,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** An icon in front of the text. */
-  icon?: LucideIcon;
+  icon?: IconComponent;
   /** Shows a spinner in place of the icon and disables the button. */
   loading?: boolean;
   fullWidth?: boolean;

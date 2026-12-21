@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pause, RotateCcw, Trash2 } from "lucide-react";
+import { Pause, RotateCcw, Trash2 } from "@/components/ui/icons";
 import { Button, HoldToRemove, Panel } from "@/components/ui";
 import { MarkdownView } from "@/components/editor/MarkdownView";
 import { GradeButtons } from "./GradeButtons";

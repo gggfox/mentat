@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/ui/icons";
 import { Button, Input, Panel, SectionHeading } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { weightLimitMessage, type WeightUnit } from "@/lib/weightUnits";

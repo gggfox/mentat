@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
-import { AlertTriangle, Check, Flag, Loader2, Pencil, Plus, X } from "lucide-react";
+import { AlertTriangle, Check, Flag, Loader2, Pencil, Plus, X } from "@/components/ui/icons";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { RunStatus } from "../../../convex/review/proposalRules";
