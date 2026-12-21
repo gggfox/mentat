@@ -1,14 +1,8 @@
-.habit-page {
-  --page-max: 1120px;
-  padding-block: 16px 24px;
-}
-
 .habit-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin: 0 0 14px;
 }
 
 .habit-segments {
@@ -127,32 +121,6 @@
   text-align: center;
   font-size: 13px;
   color: var(--mute);
-}
-
-.habit-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 48px 0 0;
-  text-align: center;
-  color: var(--mute);
-}
-
-.habit-empty svg {
-  color: var(--edge);
-}
-
-.habit-empty h2 {
-  margin: 8px 0 0;
-  font: 800 20px / 1.2 var(--font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.habit-empty p {
-  margin: 0 0 12px;
 }
 
 .habit-nav {
@@ -531,15 +499,7 @@ button.month-cell:hover {
   margin: 0 0 16px;
 }
 
-.habit-sheet-title {
-  margin: 0 0 16px;
-  font: 800 20px / 1.2 var(--font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.habit-sheet-head .habit-sheet-title {
+.habit-sheet-head .ui-dialog-title {
   margin: 0;
 }
 

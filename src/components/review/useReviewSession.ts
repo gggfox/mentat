@@ -5,7 +5,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { Grade } from "../../../convex/review/validators";
 import { nowMs, toDate } from "../../../convex/lib/time";
 import { errorMessage } from "@/components/library/format";
-import { useUndoableRemove } from "@/components/ui";
+import { useDialog, useUndoableRemove } from "@/components/ui";
 import { useOfflineReview } from "@/hooks/useOfflineReview";
 import { gradeOrTimeout, OfflineMessage } from "@/lib/offlineReview";
 import { buildQueue, queueTags } from "@/lib/review";
@@ -94,6 +94,7 @@ export function useReviewSession() {
   const streak = useQuery(api.reviews.streak, { tzOffsetMinutes });
   const grade = useMutation(api.cards.grade);
   const pause = useMutation(api.cards.pause);
+  const dialog = useDialog();
   const reset = useMutation(api.cards.reset);
   const { busy, error, setError, run } = useAction();
   const { removal, isHidden } = useFactRemoval(run);
@@ -150,8 +151,11 @@ export function useReviewSession() {
     handleGrade,
     pause: (id: Id<"cards">) => void run(() => pause({ id })),
     reset: (id: Id<"cards">) => {
-      if (!window.confirm("Make this Card new again? Its Reviews stay.")) return;
-      void run(() => reset({ id }));
+      void dialog
+        .confirm({ title: "Make this Card new again?", message: "Its Reviews stay.", confirmLabel: "Reset" })
+        .then((ok) => {
+          if (ok) void run(() => reset({ id }));
+        });
     },
     deleteFact: (id: Id<"facts">) => removal.remove(id, "this Fact"),
   };

@@ -1,29 +1,7 @@
 /* Trips and trip detail: the blue design. Cut corners come from the .ch class. */
 
-.trip-page {
-  --page-max: 760px;
-  padding-block: 16px 24px;
-}
-
-.trip-page.has-bar {
+.ui-page.has-bar {
   padding-bottom: 150px;
-}
-
-.trip-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.trip-head .ui-title-bar {
-  flex: 1;
-  min-width: 0;
-}
-
-.trip-head .ui-icon-button {
-  min-width: 48px;
-  min-height: 52px;
 }
 
 .trip-toolbar {
@@ -32,7 +10,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 0 0 12px;
 }
 
 /* Status bar: count, total and a segmented progress bar. */
@@ -329,6 +306,9 @@
 /* Trip list rows */
 .trip-list {
   --trip-card-height: 112px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   gap: 12px;
 }
@@ -336,6 +316,12 @@
 @media (min-width: 900px) {
   .trip-list {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1200px) {
+  .trip-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -449,25 +435,6 @@
   .trip-list > .trip-undo > .ui-undo {
     min-height: var(--trip-card-height);
   }
-}
-
-.trip-empty {
-  padding: 56px 0 0;
-  text-align: center;
-  color: var(--mute);
-}
-
-.trip-empty h2 {
-  margin: 14px 0 6px;
-  font: 800 20px / 1.2 var(--font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-
-.trip-empty .glyph {
-  margin: 0 auto;
-  color: var(--edge);
 }
 
 /* Add item bar */

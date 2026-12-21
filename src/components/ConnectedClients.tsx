@@ -3,16 +3,23 @@ import { PlugZap, Trash2 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { ConnectedClient } from "../../convex/oauth/consent";
-import { IconButton, Panel } from "@/components/ui";
+import { IconButton, Panel, SectionHeading, useDialog } from "@/components/ui";
 
 const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 
 export function ConnectedClients() {
   const clients = useQuery(api.oauth.consent.listGrants);
   const revoke = useMutation(api.oauth.consent.revokeGrant);
+  const dialog = useDialog();
 
   const handleRevoke = async (grantId: Id<"oauthGrants">, clientName: string) => {
-    if (!confirm(`Revoke "${clientName}"? The client stops working at once.`)) return;
+    const ok = await dialog.confirm({
+      title: `Revoke "${clientName}"?`,
+      message: "The client stops working at once.",
+      confirmLabel: "Revoke",
+      danger: true,
+    });
+    if (!ok) return;
     await revoke({ grantId });
   };
 
@@ -28,7 +35,7 @@ export function ConnectedClientsView({
 }>) {
   return (
     <Panel>
-      <h2 className="profile-heading">Connected clients</h2>
+      <SectionHeading>Connected clients</SectionHeading>
       <p className="profile-note">Clients that you approved with OAuth, for example the claude.ai connector.</p>
       {clients && clients.length === 0 && <p className="profile-note">No connected clients.</p>}
       {clients && clients.length > 0 && (

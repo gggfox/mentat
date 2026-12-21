@@ -5,7 +5,7 @@ import { AlertTriangle, Check, Flag, Loader2, Pencil, Plus, X } from "lucide-rea
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { RunStatus } from "../../../convex/review/proposalRules";
-import { Button, Input, TextArea } from "@/components/ui";
+import { Button, Input, TextArea, useDialog } from "@/components/ui";
 import { MarkdownView } from "@/components/editor/MarkdownView";
 import { errorMessage } from "./format";
 
@@ -15,6 +15,7 @@ type Proposal = View["proposals"][number];
 export function FactProposals({ documentId }: Readonly<{ documentId: Id<"documents"> }>) {
   const view = useQuery(api.factProposals.forDocument, { documentId });
   const make = useMutation(api.factProposals.make);
+  const dialog = useDialog();
   const [starting, setStarting] = useState(false);
 
   if (!view) {
@@ -31,7 +32,7 @@ export function FactProposals({ documentId }: Readonly<{ documentId: Id<"documen
     try {
       await make({ documentId });
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "No Fact proposals were made", message: errorMessage(e) });
     } finally {
       setStarting(false);
     }
@@ -87,6 +88,7 @@ function ProposalCard({ proposal }: Readonly<{ proposal: Proposal }>) {
   const accept = useMutation(api.factProposals.accept);
   const reject = useMutation(api.factProposals.reject);
   const flag = useMutation(api.factProposals.flag);
+  const dialog = useDialog();
   const [editing, setEditing] = useState(false);
   const [flagging, setFlagging] = useState(false);
   const [front, setFront] = useState(proposal.front);
@@ -100,7 +102,7 @@ function ProposalCard({ proposal }: Readonly<{ proposal: Proposal }>) {
     try {
       await action();
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "The action failed", message: errorMessage(e) });
       setBusy(false);
     }
   };

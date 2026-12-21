@@ -1,18 +1,3 @@
-.review-column {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 16px 16px 100px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  --expander-gap: 16px;
-}
-
-.review-column > .ui-title-bar {
-  margin-bottom: 0;
-}
-
 .review-progress {
   display: grid;
   grid-auto-flow: column;
@@ -365,15 +350,6 @@ ul.review-error {
   background: color-mix(in srgb, var(--lead) 14%, var(--panel));
   color: var(--ink);
   font: 500 14px / 1.4 var(--font-text);
-}
-
-.review-done {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  text-align: center;
-  padding: 8px 0 16px;
-  color: var(--mute);
 }
 
 .review-choices {

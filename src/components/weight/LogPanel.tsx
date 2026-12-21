@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
-import { Button, Input, Panel } from "@/components/ui";
+import { Button, Input, Panel, SectionHeading } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { weightLimitMessage, type WeightUnit } from "@/lib/weightUnits";
 import { resolveSave, type SavedWeight } from "./weightView";
@@ -35,7 +35,7 @@ export function LogPanel({ active, unit, onUnitChange, onSave }: Readonly<LogPan
 
   return (
     <Panel className="weight-log">
-      <h2 className="ui-label">Log weight</h2>
+      <SectionHeading>Log weight</SectionHeading>
       <div className="entry">
         <Input
           ref={input}

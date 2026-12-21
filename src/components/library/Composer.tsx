@@ -6,7 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_NOTE_LENGTH } from "../../../convex/library/document";
 import { ALLOWED_IMAGE_TYPES, PICTURE_CONFIG } from "../../../convex/library/picture";
 import { BLOCKED_PLATFORM_LABEL, blockedPlatform, isMediaLink } from "../../../convex/library/linkKind";
-import { Button, Input, TextArea } from "@/components/ui";
+import { Button, Input, InputGroup, TextArea } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { errorMessage } from "./format";
 
@@ -88,26 +88,26 @@ export function Composer({ duplicateId, onDuplicate, onShowDuplicate }: Readonly
 
   return (
     <div className="library-composer">
-      <Input
-        value={url}
-        onChange={(e) => {
-          setUrl(e.target.value);
-          setError(null);
-          onDuplicate(null);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !isImeComposing(e)) void handleSave();
-        }}
-        placeholder="Paste a link to save"
-        inputMode="url"
-        aria-label="Link"
-        leading={<Link2 size={18} />}
-        trailing={
-          <Button size="sm" onClick={handleSave} disabled={!url.trim() || noteMissing} loading={saving}>
-            Save
-          </Button>
-        }
-      />
+      <InputGroup>
+        <Input
+          value={url}
+          onChange={(e) => {
+            setUrl(e.target.value);
+            setError(null);
+            onDuplicate(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !isImeComposing(e)) void handleSave();
+          }}
+          placeholder="Paste a link to save"
+          inputMode="url"
+          aria-label="Link"
+          leading={<Link2 size={18} aria-hidden />}
+        />
+        <Button onClick={handleSave} disabled={!url.trim() || noteMissing} loading={saving}>
+          Save
+        </Button>
+      </InputGroup>
 
       {(showNote || noteRequired) && (
         <TextArea

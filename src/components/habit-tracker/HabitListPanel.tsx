@@ -3,7 +3,7 @@ import { Plus, Archive, ChevronDown, Flame, Pencil } from "lucide-react";
 import { useHabitStore } from "@/stores/habitStore";
 import { getHabitStats } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
-import { Button, HoldToRemove, IconButton, UndoRow, useUndoableRemove } from "@/components/ui";
+import { Button, HoldToRemove, IconButton, SectionHeading, UndoRow, useUndoableRemove } from "@/components/ui";
 
 interface HabitListPanelProps {
   selectedHabitId: string | null;
@@ -112,7 +112,7 @@ export function HabitListPanel({
   return (
     <section aria-label={showArchived ? "Archived habits" : "Habits"}>
       <div className="habit-list-head">
-        <h2 className="ui-label">{showArchived ? "Archived" : "Habits"}</h2>
+        <SectionHeading>{showArchived ? "Archived" : "Habits"}</SectionHeading>
         <div className="habit-list-buttons">
           <Button variant="outline" size="xs" onClick={onToggleArchived}>
             {showArchived ? "Active" : "Archived"}

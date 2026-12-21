@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import { useAction } from "convex/react";
 import { Search } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, InputGroup } from "@/components/ui";
 import { MAX_SEARCH_QUESTION_LENGTH, runSearch, type SearchState } from "@/lib/librarySearch";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { formatTimestamp } from "./format";
@@ -31,24 +31,24 @@ export function SearchPanel() {
             void submit();
           }}
         >
-          <Input
-            type="search"
-            aria-label="Search the Library"
-            aria-describedby={statusId}
-            placeholder="Search the Library"
-            leading={<Search size={18} aria-hidden />}
-            value={question}
-            maxLength={MAX_SEARCH_QUESTION_LENGTH}
-            onChange={(event) => setQuestion(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && isImeComposing(event)) event.preventDefault();
-            }}
-            trailing={
-              <Button type="submit" disabled={!question.trim() || state.status === "loading"}>
-                Search
-              </Button>
-            }
-          />
+          <InputGroup>
+            <Input
+              type="search"
+              aria-label="Search the Library"
+              aria-describedby={statusId}
+              placeholder="Search the Library"
+              leading={<Search size={18} aria-hidden />}
+              value={question}
+              maxLength={MAX_SEARCH_QUESTION_LENGTH}
+              onChange={(event) => setQuestion(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && isImeComposing(event)) event.preventDefault();
+              }}
+            />
+            <Button type="submit" disabled={!question.trim() || state.status === "loading"}>
+              Search
+            </Button>
+          </InputGroup>
         </form>
       </search>
       <div id={statusId} role="status" aria-live="polite">

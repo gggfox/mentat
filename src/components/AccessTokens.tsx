@@ -3,7 +3,7 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import { Copy, KeyRound, Plus, Trash2 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { Button, IconButton, Input, Panel } from "@/components/ui";
+import { Button, IconButton, Input, InputGroup, Panel, SectionHeading, useDialog } from "@/components/ui";
 
 const DATE = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 
@@ -15,6 +15,7 @@ export function AccessTokens() {
   const [newToken, setNewToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const dialog = useDialog();
 
   const handleCreate = async (event: FormEvent) => {
     event.preventDefault();
@@ -32,28 +33,34 @@ export function AccessTokens() {
   };
 
   const handleRevoke = async (id: Id<"accessTokens">, tokenName: string) => {
-    if (!confirm(`Revoke "${tokenName}"? Clients that use it stop working.`)) {
-      return;
-    }
+    const ok = await dialog.confirm({
+      title: `Revoke "${tokenName}"?`,
+      message: "Clients that use this token stop working at once.",
+      confirmLabel: "Revoke",
+      danger: true,
+    });
+    if (!ok) return;
     await revoke({ id });
   };
 
   return (
     <Panel>
-      <h2 className="profile-heading">Access tokens</h2>
+      <SectionHeading>Access tokens</SectionHeading>
       <p className="profile-note">A token lets Claude search and fill your Library through the MCP server.</p>
 
-      <form onSubmit={handleCreate} className="profile-form">
-        <Input
-          aria-label="Token name"
-          placeholder="Name, for example Claude Code on my laptop"
-          value={name}
-          maxLength={100}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <Button type="submit" icon={Plus} loading={creating} disabled={!name.trim()}>
-          Create
-        </Button>
+      <form onSubmit={handleCreate}>
+        <InputGroup>
+          <Input
+            aria-label="Token name"
+            placeholder="Name, for example Claude Code on my laptop"
+            value={name}
+            maxLength={100}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <Button type="submit" icon={Plus} loading={creating} disabled={!name.trim()}>
+            Create
+          </Button>
+        </InputGroup>
       </form>
       {error && (
         <p role="alert" className="profile-error">
@@ -64,10 +71,10 @@ export function AccessTokens() {
       {newToken && (
         <div role="status" className="profile-secret">
           <p>Copy the token now. The app does not show it again.</p>
-          <div className="profile-secret-row">
+          <InputGroup>
             <Input aria-label="New token" readOnly value={newToken} onFocus={(event) => event.target.select()} />
             <IconButton icon={Copy} label="Copy the token" onClick={() => navigator.clipboard.writeText(newToken)} />
-          </div>
+          </InputGroup>
           <Button variant="ghost" size="sm" onClick={() => setNewToken(null)} style={{ marginTop: 8 }}>
             Done
           </Button>

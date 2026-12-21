@@ -26,7 +26,7 @@ export function DayDetailPanel({ visible, onDismiss, date }: Readonly<DayDetailP
     <BottomSheetModal visible={visible} onDismiss={onDismiss} position="center">
       <Panel className="habit-modal">
         <div className="habit-sheet-head">
-          <h2 className="habit-sheet-title">{formatDate(date)}</h2>
+          <h2 className="ui-dialog-title">{formatDate(date)}</h2>
           <IconButton icon={X} label="Close" size={20} onClick={onDismiss} />
         </div>
 
