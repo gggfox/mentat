@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { UndoRow, type UndoableRemove } from "@/components/ui";
 import { TripItemCard } from "./TripItemCard";
+import type { PriceChange } from "@/utils/priceChange";
 import type { GroceryItem, TripItem, TripStatus } from "@/stores/groceryStore";
 import "./trip.css";
 
@@ -37,6 +38,7 @@ type TripItemListProps = {
   tripStatus: TripStatus;
   undo: UndoableRemove<string>;
   getLastPrice: (itemLocalId: string) => number | undefined;
+  priceChanges: Map<string, PriceChange>;
   onPriceSave: (localId: string, text: string) => boolean;
   onQuantityChange: (localId: string, quantity: number) => void;
   onToggleChecked: (localId: string) => void;
@@ -49,6 +51,7 @@ export function TripItemList({
   tripStatus,
   undo,
   getLastPrice,
+  priceChanges,
   onPriceSave,
   onQuantityChange,
   onToggleChecked,
@@ -89,6 +92,7 @@ export function TripItemList({
               tripItem={ti}
               tripStatus={tripStatus}
               lastPrice={ti.item ? getLastPrice(ti.item.localId) : undefined}
+              priceChange={priceChanges.get(ti.localId)}
               open={openId === ti.localId}
               onToggleOpen={(localId) => setOpenId(openId === localId ? null : localId)}
               onPriceSave={onPriceSave}
