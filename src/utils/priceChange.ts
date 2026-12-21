@@ -1,7 +1,5 @@
 import type { Trip, TripItem } from "@/stores/groceryStore";
 
-export const MAX_EARLIER_PRICES = 20;
-
 export type PriceChange =
   | { kind: "new" }
   | { kind: "same"; last: number }
@@ -32,7 +30,7 @@ function lastEarlierPrices(trip: Trip, trips: Trip[], tripItems: TripItem[]): Ma
   }
   const last = new Map<string, number>();
   for (const [itemId, rows] of byItem) {
-    const newest = rows.sort((a, b) => b.date - a.date).slice(0, MAX_EARLIER_PRICES)[0];
+    const newest = rows.sort((a, b) => b.date - a.date)[0];
     if (newest) last.set(itemId, newest.price);
   }
   return last;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Trip, TripItem } from "@/stores/groceryStore";
-import { computePriceChanges, type PriceChange, formatPriceChange, MAX_EARLIER_PRICES } from "./priceChange";
+import { computePriceChanges, type PriceChange, formatPriceChange } from "./priceChange";
 
 const trip = (localId: string, createdAt: number): Trip => ({ localId, name: localId, createdAt, status: "completed" });
 const line = (localId: string, tripId: string, itemId: string, price?: number): TripItem => ({
@@ -68,12 +68,5 @@ describe("computePriceChanges", () => {
       trips,
     );
     expect(changes.get("c")).toMatchObject({ kind: "up", last: 20 });
-  });
-
-  it("reads at most 20 earlier prices", () => {
-    const trips = Array.from({ length: MAX_EARLIER_PRICES + 1 }, (_, i) => trip(`t${i}`, i));
-    const rows = trips.map((t, i) => line(`l${i}`, t.localId, "milk", i + 1));
-    const { changes } = run([...rows, line("b", "now", "milk", 100)], [...trips, current]);
-    expect(changes.get("b")).toMatchObject({ last: MAX_EARLIER_PRICES + 1 });
   });
 });
