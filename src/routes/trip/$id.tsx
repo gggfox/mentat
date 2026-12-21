@@ -33,6 +33,7 @@ function TripDetailScreen() {
     runningTotal,
     checkedCount,
     getLastPrice,
+    prices,
     handleStatusChange,
     handleAddExistingItem,
     handleCreateAndAddItem,
@@ -100,7 +101,12 @@ function TripDetailScreen() {
         </div>
 
         <Panel>
-          <TripStatusBar itemCount={tripItems.length} checkedCount={checkedCount} total={runningTotal} />
+          <TripStatusBar
+            itemCount={tripItems.length}
+            checkedCount={checkedCount}
+            total={runningTotal}
+            priceSummary={prices.summary}
+          />
           {allTripItems.length === 0 ? (
             <EmptyState icon={<Glyph name="bag" size={48} />} title="No items yet">
               Add items to your grocery list
@@ -111,6 +117,7 @@ function TripDetailScreen() {
               tripStatus={trip.status}
               undo={undo}
               getLastPrice={getLastPrice}
+              priceChanges={prices.changes}
               onPriceSave={handlePriceSave}
               onQuantityChange={handleQuantityChange}
               onToggleChecked={toggleTripItemChecked}

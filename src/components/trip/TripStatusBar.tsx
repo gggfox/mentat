@@ -1,3 +1,4 @@
+import type { PriceChangeSummary } from "@/utils/priceChange";
 import "./trip.css";
 
 const MAX_SEGMENTS = 24;
@@ -6,9 +7,10 @@ interface TripStatusBarProps {
   itemCount: number;
   checkedCount: number;
   total: number;
+  priceSummary?: PriceChangeSummary;
 }
 
-export function TripStatusBar({ itemCount, checkedCount, total }: Readonly<TripStatusBarProps>) {
+export function TripStatusBar({ itemCount, checkedCount, total, priceSummary }: Readonly<TripStatusBarProps>) {
   const segments = Math.min(itemCount, MAX_SEGMENTS);
   const lit = itemCount === 0 ? 0 : Math.round((checkedCount / itemCount) * segments);
   const marks = Array.from({ length: segments }, (_, id) => ({ id, on: id < lit }));
@@ -24,6 +26,12 @@ export function TripStatusBar({ itemCount, checkedCount, total }: Readonly<TripS
         ${total.toFixed(2)}
         <small>total</small>
       </div>
+      {priceSummary && (
+        <div className="changes">
+          <span>▲ {priceSummary.up} up</span>
+          <span>▼ {priceSummary.down} down</span>
+        </div>
+      )}
       {segments > 0 && (
         <div className="segments" aria-hidden="true">
           {marks.map((mark) => (

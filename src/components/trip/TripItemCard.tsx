@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronDown, Pencil } from "@/components/ui/icons";
 import { Button, Checkbox, HoldToRemove, Input } from "@/components/ui";
 import { QuantityControl } from "@/components/QuantityControl";
+import { formatPriceChange, type PriceChange } from "@/utils/priceChange";
 import { isImeComposing } from "@/utils/isImeComposing";
 import type { TripStatus, GroceryItem, TripItem } from "@/stores/groceryStore";
 import "./trip.css";
@@ -10,6 +11,7 @@ interface TripItemCardProps {
   tripItem: TripItem & { item?: GroceryItem };
   tripStatus: TripStatus;
   lastPrice?: number;
+  priceChange?: PriceChange | undefined;
   open: boolean;
   onToggleOpen: (localId: string) => void;
   onPriceSave: (localId: string, text: string) => boolean;
@@ -23,6 +25,7 @@ export function TripItemCard({
   tripItem: ti,
   tripStatus,
   lastPrice,
+  priceChange,
   open,
   onToggleOpen,
   onPriceSave,
@@ -70,6 +73,12 @@ export function TripItemCard({
           <ChevronDown className="chev" aria-hidden />
         </button>
       </div>
+      {priceChange && (
+        <p className="price-change">
+          {formatPriceChange(priceChange)}
+          {priceChange.kind !== "new" && ` · was $${priceChange.last.toFixed(2)}`}
+        </p>
+      )}
 
       {open && (
         <ItemDrawer

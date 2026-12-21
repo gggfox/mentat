@@ -533,3 +533,20 @@ fieldset.trip-sort {
 .trip-toolbar .variant-primary .glyph {
   --glyph-mark: var(--lead);
 }
+
+.trip-item .price-change {
+  margin: 0;
+  padding: 0 4px 10px 52px;
+  font: 600 13px / 1.2 var(--font-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.trip-status .changes {
+  grid-column: 1 / 3;
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+  font: 600 13px / 1.2 var(--font-text);
+  color: var(--ink);
+}

@@ -3,10 +3,13 @@ import { useShallow } from "zustand/react/shallow";
 import { useGroceryStore, type TripStatus, type GroceryItem, type PricingType } from "@/stores/groceryStore";
 import type { EditingContext } from "@/components/trip/EditItemModal";
 import { useUndoableRemove } from "@/components/ui/useUndoableRemove";
+import { computePriceChanges } from "@/utils/priceChange";
 import { MAX_PRICE, parseBounded } from "@/utils/bounds";
 
 export function useTripDetail(tripId: string) {
   const {
+    trips,
+    tripItems: storeTripItems,
     getTrip,
     getTripItems,
     updateTripStatus,
@@ -42,6 +45,14 @@ export function useTripDetail(tripId: string) {
   const tripItems = useMemo(
     () => allTripItems.filter((ti) => !undo.isPending(ti.localId)),
     [allTripItems, undo.isPending],
+  );
+
+  const prices = useMemo(
+    () =>
+      trip
+        ? computePriceChanges({ trip, trips, tripItems: storeTripItems })
+        : { changes: new Map(), summary: { up: 0, down: 0 } },
+    [trip, trips, storeTripItems],
   );
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -137,6 +148,7 @@ export function useTripDetail(tripId: string) {
     runningTotal,
     checkedCount,
     getLastPrice,
+    prices,
     handleStatusChange,
     handleAddExistingItem,
     handleCreateAndAddItem,
