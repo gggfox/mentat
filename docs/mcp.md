@@ -1,6 +1,6 @@
 # The MCP server
 
-The MCP server lets Claude search and fill the Library, work with Facts, and change a grocery Trip. It runs as a Convex HTTP action at `/mcp`.
+The MCP server lets Claude search and fill the Library, work with Facts, change a grocery Trip, and work with diagrams. It runs as a Convex HTTP action at `/mcp`.
 
 ```mermaid
 flowchart LR
@@ -70,6 +70,34 @@ flowchart TD
 - The Items of a completed Trip do not change. Open the Trip again first.
 - No tool deletes a Trip or an Item. Use the app to delete a Trip.
 - Each new row gets a `localId`. The app uses it to merge rows without a duplicate.
+
+## Diagram tools
+
+With these tools, Claude can read, make and change a diagram in a Fact or in a written Document. The app shows the diagram as an image, and the user can open it in the diagram editor.
+
+| Tool | Result | Limit |
+|---|---|---|
+| `list_diagrams(factId? \| documentId?)` | The diagrams in the text: `storageId`, `alt` and `field` | Give `factId` or `documentId`, not both. 100 diagrams at most |
+| `get_diagram(storageId, factId? \| documentId?)` | The `scene` (`{ elements }`), the `format` and the `alt`. `alt` is `null` when you give no Fact or Document | The file is 2 MB at most |
+| `create_diagram(factId? \| documentId?, field?, alt, scene)` | The new `storageId`, the `field` and the Markdown `link`. The tool adds the link at the end of the text | `alt` is 200 characters at most. `scene` is 2000 elements and 500 kB at most |
+| `update_diagram(factId? \| documentId?, storageId, scene, alt?)` | The new `storageId`, the `field` and the `link` | Same limits. If you give no `alt`, the old `alt` stays |
+
+```mermaid
+flowchart LR
+  A[Agent] -->|scene| B[create_diagram or update_diagram]
+  B --> C[Makes an SVG file with the scene in it]
+  C --> D[(File storage and editorFiles)]
+  B --> E[Adds or replaces the link in the Fact or the Document]
+  F[Diagram dialog in the app] -->|reads the scene from the SVG| D
+```
+
+- The `scene` is Excalidraw elements JSON: `{ "format": "excalidraw", "scene": { "elements": [...] } }`. A later diagram tool keeps the same tool names.
+- Each element needs `id`, `type`, `x` and `y`. A rectangle, an ellipse or a diamond also needs `width` and `height`. A line or an arrow needs `points`. A text needs `text`.
+- The tool draws the picture of rectangles, ellipses, diamonds, lines, arrows, free draws and texts. The scene also keeps other elements, and the app draws them when the user opens the diagram.
+- A Fact has the fields `front`, `back` and `explanation`. The default field is `back`, and `explanation` for a Multiple choice Fact. A written Document has the field `body`.
+- `update_diagram` stores a new file and replaces the link. The old file stays until the cleanup of unused files removes it. No tool deletes a diagram.
+- The tools use the file limits of the app: 50 MB and 5000 files for each user. A text that gets too long for its field is refused.
+- A change of a written Document makes the Document index again, the same as an edit in the app.
 
 ## Add the server to Claude Code
 

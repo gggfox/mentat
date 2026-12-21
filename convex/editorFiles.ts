@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, type MutationCtx, query } from "./_generated/server";
 import { requireUser } from "./lib";
 import { DocumentKind } from "./library/document";
@@ -34,6 +35,28 @@ async function usedBytes(ctx: MutationCtx, userId: string): Promise<number> {
   return files.reduce((sum, file) => sum + file.size, 0);
 }
 
+export async function registerEditorFile(
+  ctx: MutationCtx,
+  userId: string,
+  storageId: Id<"_storage">,
+): Promise<RegisterEditorFileResult> {
+  const file = await ctx.db.system.get(storageId);
+  if (!file) throw new Error(EditorFileError.Missing);
+  const reject = async (reason: string): Promise<RegisterEditorFileResult> => {
+    await ctx.storage.delete(storageId);
+    enrich({ editor_file: { size: file.size, rejected: reason } });
+    return { rejected: true, reason };
+  };
+  if (!isEditorImage(file.contentType)) return await reject(EditorFileError.NotImage);
+  const used = await usedBytes(ctx, userId);
+  enrich({ editor_file: { size: file.size, user_bytes: used } });
+  if (used + file.size > EDITOR_FILE_LIMITS.maxBytesPerUser) {
+    return await reject(EditorFileError.LimitReached);
+  }
+  await ctx.db.insert("editorFiles", { userId, storageId, size: file.size });
+  return { rejected: false, src: mentatFileLink(storageId) };
+}
+
 /**
  * Records an uploaded image or diagram of the current user and returns its Markdown link.
  * A file that is not an image, or that takes the user past `EDITOR_FILE_LIMITS.maxBytesPerUser`, is deleted, and the result holds the reason.
@@ -42,24 +65,9 @@ async function usedBytes(ctx: MutationCtx, userId: string): Promise<number> {
 export const register = mutation({
   args: { storageId: v.id("_storage") },
   handler: async (ctx, { storageId }): Promise<RegisterEditorFileResult> =>
-    withWideEvent({ kind: "mutation", function: "editorFiles:register", auth: ctx.auth }, async () => {
-      const userId = await requireUser(ctx);
-      const file = await ctx.db.system.get(storageId);
-      if (!file) throw new Error(EditorFileError.Missing);
-      const reject = async (reason: string): Promise<RegisterEditorFileResult> => {
-        await ctx.storage.delete(storageId);
-        enrich({ editor_file: { size: file.size, rejected: reason } });
-        return { rejected: true, reason };
-      };
-      if (!isEditorImage(file.contentType)) return await reject(EditorFileError.NotImage);
-      const used = await usedBytes(ctx, userId);
-      enrich({ editor_file: { size: file.size, user_bytes: used } });
-      if (used + file.size > EDITOR_FILE_LIMITS.maxBytesPerUser) {
-        return await reject(EditorFileError.LimitReached);
-      }
-      await ctx.db.insert("editorFiles", { userId, storageId, size: file.size });
-      return { rejected: false, src: mentatFileLink(storageId) };
-    }),
+    withWideEvent({ kind: "mutation", function: "editorFiles:register", auth: ctx.auth }, async () =>
+      registerEditorFile(ctx, await requireUser(ctx), storageId),
+    ),
 });
 
 /** Gets the display URL of an image of the current user, or null for an unknown file. */

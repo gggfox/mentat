@@ -198,6 +198,10 @@ describe("the MCP server access", () => {
       "update_trip_item",
       "remove_trip_item",
       "set_trip_status",
+      "list_diagrams",
+      "get_diagram",
+      "create_diagram",
+      "update_diagram",
     ]);
   });
 });
