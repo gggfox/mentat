@@ -9,3 +9,8 @@ export { TitleBar } from "./TitleBar";
 export { UndoRow } from "./UndoRow";
 export { useUndoableRemove, type UndoableRemove } from "./useUndoableRemove";
 export { Skeleton, SkeletonGroup, SkeletonLines } from "./Skeleton";
+export { DialogProvider, useDialog, type ConfirmOptions, type DialogApi } from "./Dialog";
+export { EmptyState } from "./EmptyState";
+export { InputGroup } from "./InputGroup";
+export { Page, type PageWidth } from "./Page";
+export { SectionHeading } from "./SectionHeading";

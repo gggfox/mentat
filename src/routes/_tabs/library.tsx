@@ -5,7 +5,6 @@ import type { FunctionReturnType } from "convex/server";
 import { BookOpen, NotebookPen } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { ScreenHeader } from "@/components/ScreenHeader";
 import { Composer } from "@/components/library/Composer";
 import { DocumentDetail, DocumentRow } from "@/components/library/DocumentRow";
 import { PdfUpload } from "@/components/library/PdfUpload";
@@ -13,7 +12,7 @@ import { SearchPanel } from "@/components/library/SearchPanel";
 import { TagMergePanel } from "@/components/library/TagMergePanel";
 import { UsagePanel } from "@/components/library/UsagePanel";
 import { WrittenEditor } from "@/components/library/WrittenEditor";
-import { Button, Panel, Skeleton, SkeletonGroup } from "@/components/ui";
+import { Button, EmptyState, Page, Panel, Skeleton, SkeletonGroup, useDialog } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { errorMessage } from "@/components/library/format";
 import { Role, useRole } from "@/hooks/useRole";
@@ -31,30 +30,18 @@ function LibraryScreen() {
   const role = useRole();
   if (role === undefined) {
     return (
-      <div className="screen">
-        <ScreenHeader title="Library" />
-        <div className="scroll-area">
-          <div className="library-column">
-            <DocumentListSkeleton />
-          </div>
-        </div>
-      </div>
+      <Page title="Library" width="wide">
+        <DocumentListSkeleton />
+      </Page>
     );
   }
   if (role !== Role.Admin) {
     return (
-      <div className="screen">
-        <ScreenHeader title="Library" />
-        <div className="scroll-area">
-          <div className="library-column">
-            <Panel className="library-empty" role="alert">
-              <BookOpen size={44} strokeWidth={1.5} aria-hidden />
-              <p>No access</p>
-              <p>Only an admin can use the Library.</p>
-            </Panel>
-          </div>
-        </div>
-      </div>
+      <Page title="Library" width="wide">
+        <EmptyState icon={<BookOpen size={48} />} title="No access" framed role="alert">
+          Only an admin can use the Library.
+        </EmptyState>
+      </Page>
     );
   }
   return <Library />;
@@ -63,22 +50,29 @@ function LibraryScreen() {
 function useDocumentActions(onDeleted: (id: DocumentId) => void) {
   const remove = useMutation(api.documents.remove);
   const retry = useMutation(api.documents.retry);
+  const dialog = useDialog();
 
   const handleRetry = async (id: DocumentId) => {
     try {
       await retry({ id });
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "The retry failed", message: errorMessage(e) });
     }
   };
 
   const handleDelete = async (id: DocumentId, title: string) => {
-    if (!window.confirm(`Delete "${title}" from the Library?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete this Document?",
+      message: `"${title}" is removed from the Library.`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await remove({ id });
       onDeleted(id);
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "The delete failed", message: errorMessage(e) });
     }
   };
 
@@ -136,60 +130,57 @@ function Library() {
   );
 
   return (
-    <div className="screen">
-      <ScreenHeader title="Library" />
-      <div className="scroll-area">
-        <div className="library-layout">
-          <div className="library-main">
-            <Composer duplicateId={duplicateId} onDuplicate={setDuplicateId} onShowDuplicate={showDuplicate} />
-            <PdfUpload onShowDuplicate={showDuplicate} />
-            {writing ? (
-              <WrittenEditor documentId={writing.id} onClose={() => setWriting(null)} />
-            ) : (
-              <Button variant="outline" icon={NotebookPen} onClick={() => setWriting({ id: null })}>
-                Write a note
-              </Button>
-            )}
-
-            <SearchPanel />
-
-            {documents && (documents.length > 0 || tagFilter) && (
-              <>
-                <DocumentListHeader
-                  tags={tags}
-                  tagFilter={tagFilter}
-                  onTagFilter={setTagFilter}
-                  count={documents.length}
-                />
-                <DocumentList
-                  documents={documents}
-                  selectedId={selected?._id}
-                  highlightId={highlightId}
-                  inlineDetail={!wide}
-                  rowRefs={rowRefs.current}
-                  onSelect={(id, isSelected) => setSelectedId(isSelected && !wide ? null : id)}
-                  renderDetail={detail}
-                />
-              </>
-            )}
-
-            {documents === undefined && <DocumentListSkeleton />}
-            {!wide && isEmpty && <EmptyLibrary />}
-            {!wide && secondary}
-          </div>
-
-          {wide && (
-            <LibraryAside
-              detail={selected && detail(selected)}
-              hasDocuments={Boolean(documents?.length)}
-              isEmpty={isEmpty}
-            >
-              {secondary}
-            </LibraryAside>
+    <Page title="Library" width="wide">
+      <div className="library-layout">
+        <div className="library-main">
+          <Composer duplicateId={duplicateId} onDuplicate={setDuplicateId} onShowDuplicate={showDuplicate} />
+          <PdfUpload onShowDuplicate={showDuplicate} />
+          {writing ? (
+            <WrittenEditor documentId={writing.id} onClose={() => setWriting(null)} />
+          ) : (
+            <Button variant="outline" icon={NotebookPen} onClick={() => setWriting({ id: null })}>
+              Write a note
+            </Button>
           )}
+
+          <SearchPanel />
+
+          {documents && (documents.length > 0 || tagFilter) && (
+            <>
+              <DocumentListHeader
+                tags={tags}
+                tagFilter={tagFilter}
+                onTagFilter={setTagFilter}
+                count={documents.length}
+              />
+              <DocumentList
+                documents={documents}
+                selectedId={selected?._id}
+                highlightId={highlightId}
+                inlineDetail={!wide}
+                rowRefs={rowRefs.current}
+                onSelect={(id, isSelected) => setSelectedId(isSelected && !wide ? null : id)}
+                renderDetail={detail}
+              />
+            </>
+          )}
+
+          {documents === undefined && <DocumentListSkeleton />}
+          {!wide && isEmpty && <EmptyLibrary />}
+          {!wide && secondary}
         </div>
+
+        {wide && (
+          <LibraryAside
+            detail={selected && detail(selected)}
+            hasDocuments={Boolean(documents?.length)}
+            isEmpty={isEmpty}
+          >
+            {secondary}
+          </LibraryAside>
+        )}
       </div>
-    </div>
+    </Page>
   );
 }
 
@@ -299,10 +290,8 @@ function DocumentListSkeleton() {
 
 function EmptyLibrary() {
   return (
-    <Panel className="library-empty">
-      <BookOpen size={44} strokeWidth={1.5} aria-hidden />
-      <p>Your Library is empty</p>
-      <p>Paste a link to an article. The app keeps its text for search.</p>
-    </Panel>
+    <EmptyState icon={<BookOpen size={48} />} title="Your Library is empty" framed>
+      Paste a link to an article. The app keeps its text for search.
+    </EmptyState>
   );
 }

@@ -7,7 +7,16 @@ import { useGroceryStore, type Trip } from "@/stores/groceryStore";
 import { STATUS_CONFIG } from "@/constants/TripStatus";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { FormField } from "@/components/FormField";
-import { Button, HoldToRemove, Input, TitleBar, UndoRow, useUndoableRemove } from "@/components/ui";
+import {
+  Button,
+  EmptyState,
+  HoldToRemove,
+  Input,
+  Page,
+  SectionHeading,
+  UndoRow,
+  useUndoableRemove,
+} from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { formatTripDate } from "@/lib/tripDate";
 import "@/components/trip/trip.css";
@@ -97,94 +106,87 @@ function TripsScreen() {
     void navigate({ to: "/trip/$id", params: { id: trip.localId } });
   };
 
-  return (
-    <div className="screen">
-      <div className="scroll-area page-width trip-page">
-        <TitleBar
-          title="Trips"
-          meta={
-            <Button size="sm" icon={Plus} onClick={() => setShowModal(true)}>
-              New trip
-            </Button>
-          }
+  const newTripModal = (
+    <BottomSheetModal visible={showModal} onDismiss={() => setShowModal(false)} position="center">
+      <h2 className="ui-dialog-title">New Grocery Trip</h2>
+      <FormField label="Trip Name" required>
+        <Input
+          value={newTripName}
+          onChange={(e) => setNewTripName(e.target.value)}
+          placeholder="e.g. Weekly Groceries, Costco Run"
+          autoFocus
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !isImeComposing(e)) handleCreateTrip();
+          }}
         />
-
-        {sortedTrips.length === 0 ? (
-          <div className="trip-empty">
-            <Glyph name="basket" size={72} />
-            <h2>No Trips Yet</h2>
-            <p>Create your first grocery trip to get started.</p>
-          </div>
-        ) : (
-          <>
-            <p className="ui-label" style={{ margin: "0 0 10px" }}>
-              {visibleCount} {visibleCount === 1 ? "trip" : "trips"}
-            </p>
-            <ul className="trip-list" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {sortedTrips.map((trip) => {
-                if (undo.isPending(trip.localId)) {
-                  return (
-                    <li key={trip.localId} className="trip-undo">
-                      <UndoRow label={trip.name} onUndo={() => undo.undo(trip.localId)} />
-                    </li>
-                  );
-                }
-                const items = getTripItems(trip.localId);
-                const total = items.reduce(
-                  (sum, ti) => (ti.price !== undefined ? sum + ti.quantity * ti.price : sum),
-                  0,
-                );
-                return (
-                  <TripRow
-                    key={trip.localId}
-                    trip={trip}
-                    itemCount={items.length}
-                    total={total}
-                    open={openId === trip.localId}
-                    onOpenTrip={() => void navigate({ to: "/trip/$id", params: { id: trip.localId } })}
-                    onToggle={() => setOpenId(openId === trip.localId ? null : trip.localId)}
-                    onRemove={() => {
-                      setOpenId(null);
-                      undo.remove(trip.localId, trip.name);
-                    }}
-                  />
-                );
-              })}
-            </ul>
-          </>
-        )}
+      </FormField>
+      <div className="ui-dialog-actions">
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setShowModal(false);
+            setNewTripName("");
+          }}
+        >
+          Cancel
+        </Button>
+        <Button onClick={handleCreateTrip} disabled={!newTripName.trim()}>
+          Create
+        </Button>
       </div>
+    </BottomSheetModal>
+  );
 
-      <BottomSheetModal visible={showModal} onDismiss={() => setShowModal(false)} position="center">
-        <h2 className="ui-label" style={{ margin: "0 0 16px", fontSize: 16, color: "var(--ink)" }}>
-          New Grocery Trip
-        </h2>
-        <FormField label="Trip Name" required>
-          <Input
-            value={newTripName}
-            onChange={(e) => setNewTripName(e.target.value)}
-            placeholder="e.g. Weekly Groceries, Costco Run"
-            autoFocus
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !isImeComposing(e)) handleCreateTrip();
-            }}
-          />
-        </FormField>
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 20, gap: 12 }}>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setShowModal(false);
-              setNewTripName("");
-            }}
-          >
-            Cancel
-          </Button>
-          <Button onClick={handleCreateTrip} disabled={!newTripName.trim()}>
-            Create
-          </Button>
-        </div>
-      </BottomSheetModal>
-    </div>
+  return (
+    <Page
+      title="Trips"
+      width="wide"
+      meta={
+        <Button size="sm" icon={Plus} onClick={() => setShowModal(true)}>
+          New trip
+        </Button>
+      }
+      overlay={newTripModal}
+    >
+      {sortedTrips.length === 0 ? (
+        <EmptyState icon={<Glyph name="basket" size={72} />} title="No Trips Yet">
+          Create your first grocery trip to get started.
+        </EmptyState>
+      ) : (
+        <section aria-labelledby="trip-count">
+          <SectionHeading id="trip-count">
+            {visibleCount} {visibleCount === 1 ? "trip" : "trips"}
+          </SectionHeading>
+          <ul className="trip-list">
+            {sortedTrips.map((trip) => {
+              if (undo.isPending(trip.localId)) {
+                return (
+                  <li key={trip.localId} className="trip-undo">
+                    <UndoRow label={trip.name} onUndo={() => undo.undo(trip.localId)} />
+                  </li>
+                );
+              }
+              const items = getTripItems(trip.localId);
+              const total = items.reduce((sum, ti) => (ti.price !== undefined ? sum + ti.quantity * ti.price : sum), 0);
+              return (
+                <TripRow
+                  key={trip.localId}
+                  trip={trip}
+                  itemCount={items.length}
+                  total={total}
+                  open={openId === trip.localId}
+                  onOpenTrip={() => void navigate({ to: "/trip/$id", params: { id: trip.localId } })}
+                  onToggle={() => setOpenId(openId === trip.localId ? null : trip.localId)}
+                  onRemove={() => {
+                    setOpenId(null);
+                    undo.remove(trip.localId, trip.name);
+                  }}
+                />
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </Page>
   );
 }

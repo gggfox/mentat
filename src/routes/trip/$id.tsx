@@ -9,7 +9,7 @@ import { TripBottomBar } from "@/components/trip/TripBottomBar";
 import { TripStatusBar } from "@/components/trip/TripStatusBar";
 import { AddItemModal } from "@/components/trip/AddItemModal";
 import { EditItemModal } from "@/components/trip/EditItemModal";
-import { Button, IconButton, TitleBar } from "@/components/ui";
+import { Button, EmptyState, IconButton, Page, Panel } from "@/components/ui";
 import { formatTripDate } from "@/lib/tripDate";
 import "@/components/trip/trip.css";
 
@@ -49,16 +49,17 @@ function TripDetailScreen() {
   if (!trip) {
     return (
       <AuthGuard>
-        <div className="screen">
-          <div className="page-width trip-page">
-            <div className="trip-empty">
-              <h2>Trip not found</h2>
+        <Page title="Trip">
+          <EmptyState
+            icon={<Glyph name="basket" size={72} />}
+            title="Trip not found"
+            action={
               <Button variant="link" onClick={goBack}>
                 Go Back
               </Button>
-            </div>
-          </div>
-        </div>
+            }
+          />
+        </Page>
       </AuthGuard>
     );
   }
@@ -67,64 +68,58 @@ function TripDetailScreen() {
 
   return (
     <AuthGuard>
-      <div className="screen">
-        <div className={`scroll-area page-width trip-page${completed ? "" : " has-bar"}`}>
-          <div className="trip-head">
-            <IconButton icon={ArrowLeft} label="Back to trips" size={24} tone="strong" onClick={goBack} />
-            <TitleBar title={trip.name} />
-          </div>
-
-          <div className="trip-toolbar">
-            <Button
-              variant={completed ? "primary" : "outline"}
-              size="sm"
-              aria-pressed={completed}
-              onClick={() => handleStatusChange(completed ? "planning" : "completed")}
-            >
-              <Glyph name={completed ? "done" : "planned"} size={16} />
-              Completed
-            </Button>
-            <span className="date">{formatTripDate(trip.createdAt)}</span>
-          </div>
-
-          <div className="ch ui-panel" style={{ marginBottom: 12 }}>
-            <TripStatusBar itemCount={tripItems.length} checkedCount={checkedCount} total={runningTotal} />
-            {allTripItems.length === 0 ? (
-              <div className="trip-empty" style={{ paddingTop: 24 }}>
-                <Glyph name="bag" size={48} />
-                <h2>No items yet</h2>
-                <p>Add items to your grocery list</p>
-              </div>
-            ) : (
-              <TripItemList
-                items={allTripItems}
-                tripStatus={trip.status}
-                undo={undo}
-                getLastPrice={getLastPrice}
-                onPriceSave={handlePriceSave}
-                onQuantityChange={handleQuantityChange}
-                onToggleChecked={toggleTripItemChecked}
-                onEditItem={(item, ti) =>
-                  setEditingContext({ item, tripItemLocalId: ti.localId, quantity: ti.quantity })
-                }
-                onRemove={handleRemoveItem}
-              />
-            )}
-          </div>
+      <Page
+        title={trip.name}
+        className={completed ? "" : "has-bar"}
+        leading={<IconButton icon={ArrowLeft} label="Back to trips" size={24} tone="strong" onClick={goBack} />}
+        overlay={
+          <>
+            <TripBottomBar tripStatus={trip.status} onAddPress={() => setShowAddModal(true)} />
+            <AddItemModal
+              visible={showAddModal}
+              onDismiss={() => setShowAddModal(false)}
+              existingItemIds={existingItemIds}
+              onAddExistingItem={handleAddExistingItem}
+              onCreateAndAddItem={handleCreateAndAddItem}
+            />
+            <EditItemModal editing={editingContext} onDismiss={() => setEditingContext(null)} onSave={handleEditSave} />
+          </>
+        }
+      >
+        <div className="trip-toolbar">
+          <Button
+            variant={completed ? "primary" : "outline"}
+            size="sm"
+            aria-pressed={completed}
+            onClick={() => handleStatusChange(completed ? "planning" : "completed")}
+          >
+            <Glyph name={completed ? "done" : "planned"} size={16} />
+            Completed
+          </Button>
+          <span className="date">{formatTripDate(trip.createdAt)}</span>
         </div>
 
-        <TripBottomBar tripStatus={trip.status} onAddPress={() => setShowAddModal(true)} />
-
-        <AddItemModal
-          visible={showAddModal}
-          onDismiss={() => setShowAddModal(false)}
-          existingItemIds={existingItemIds}
-          onAddExistingItem={handleAddExistingItem}
-          onCreateAndAddItem={handleCreateAndAddItem}
-        />
-
-        <EditItemModal editing={editingContext} onDismiss={() => setEditingContext(null)} onSave={handleEditSave} />
-      </div>
+        <Panel>
+          <TripStatusBar itemCount={tripItems.length} checkedCount={checkedCount} total={runningTotal} />
+          {allTripItems.length === 0 ? (
+            <EmptyState icon={<Glyph name="bag" size={48} />} title="No items yet">
+              Add items to your grocery list
+            </EmptyState>
+          ) : (
+            <TripItemList
+              items={allTripItems}
+              tripStatus={trip.status}
+              undo={undo}
+              getLastPrice={getLastPrice}
+              onPriceSave={handlePriceSave}
+              onQuantityChange={handleQuantityChange}
+              onToggleChecked={toggleTripItemChecked}
+              onEditItem={(item, ti) => setEditingContext({ item, tripItemLocalId: ti.localId, quantity: ti.quantity })}
+              onRemove={handleRemoveItem}
+            />
+          )}
+        </Panel>
+      </Page>
     </AuthGuard>
   );
 }

@@ -85,7 +85,7 @@ export function HabitFormModal({ visible, onDismiss, editHabit }: Readonly<Habit
   return (
     <BottomSheetModal visible={visible} onDismiss={onDismiss} position="center">
       <Panel className="habit-modal">
-        <h2 className="habit-sheet-title">{editHabit ? "Edit habit" : "New habit"}</h2>
+        <h2 className="ui-dialog-title">{editHabit ? "Edit habit" : "New habit"}</h2>
 
         <div className="habit-form">
           <FormField label="Name" required>

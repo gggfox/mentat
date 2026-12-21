@@ -37,7 +37,7 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - One corner shape: the top-left and bottom-right corners are cut (`--cut`, 10px). `.card` and `.ch` draw it with a 2px `--edge` line.
 - Inputs and modals are square with a 2px `--edge` line.
 - Every touch target is 44px or more.
-- Parts in `src/components/ui/`: `Button`, `IconButton`, `Input`, `Panel`, `TitleBar`, `Checkbox` (nested diamond), `HoldToRemove`, `UndoRow`, `useUndoableRemove`, `ExpandButton`, `Expander`, `Skeleton`, `SkeletonGroup` and `SkeletonLines`.
+- The shared parts are in `src/components/ui/`. See "Components" below.
 - `ExpandButton` opens an `Expander` below it. Use it for secondary forms (Add a Fact, Import or export, the Tag filter, Log weight). The content stays mounted, so typed text stays.
 - Glyphs (`Glyph` in `src/components/shell/icons.tsx`) are angular, 2px stroke, square caps. Trips use them for state: an outline diamond is planned, a filled diamond with a check is done.
 - Hold to remove: hold 1.5 s. A keyboard or screen reader activates twice. `useUndoableRemove` hides the row, shows `UndoRow` for 6 s, then removes. It also removes when the page hides or the screen closes.
@@ -46,6 +46,35 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - Scroll bars are thin. The thumb is `--scrollbar-thumb` and the track is transparent. The main vertical scroll bar sits at the right edge of the window, because each `.scroll-area` fills the content column and `.page-width` centers the content with padding (`--page-max`).
 - Rich editor (Milkdown Crepe): the frame is a 2px `--edge` line that changes to `--lead` on focus. The block handle sits inside the frame, in a 60px left gutter. Touch screens hide the block handle. The toolbar and the slash menu are square, with a 2px `--edge` line and no shadow.
 - Diagram editor (Excalidraw): `.diagram-dialog .excalidraw` maps the Excalidraw CSS variables to the theme tokens: square corners, 2px `--edge` lines, no shadows, `--lead` for the selected tool. In dark mode Excalidraw inverts the canvas on screen only; the saved SVG is always light. Only Clear canvas and Help stay in its menu. The Excalidraw library button is hidden. The dialog renders in a portal on `body`, so the tab bar cannot cover it.
+
+## Components
+
+All shared parts are in `src/components/ui/`. Import them from `@/components/ui`. `src/components/ui/ui.css` holds their styles. A screen folder (`trip/`, `habit-tracker/`, `library/`, `review/`, `weight/`) holds only the parts of that screen. Do not make a second version of a shared part in a screen folder. Change the shared part.
+
+| Part | Use |
+| --- | --- |
+| `Page` | The frame of each screen: `.screen`, the scroll area, the `TitleBar` and the content column. Props: `title`, `meta` (right side of the title row), `leading` (for example a back button), `width` (`narrow` or `wide`), `overlay` (fixed bars and modals). |
+| `TitleBar` | The page title: a `--lead` plate with a cut corner. Only `Page` uses it. |
+| `SectionHeading` | An `h2` or `h3` heading in a panel or a section: Oxanium, 14px, upper case, `--fg`. |
+| `Panel` | A cut-corner card with a 2px `--edge` line. |
+| `Button`, `IconButton` | Text button (`primary`, `secondary`, `outline`, `ghost`, `link`, `danger`) and icon-only button with an accessible `label`. |
+| `Input`, `TextArea` | Square text boxes with a 2px `--edge` line. `leading` puts an icon in front of the text. |
+| `InputGroup` | A text box and its button in one row. They share one border and one focus ring around the group. The button fills the full height and has only the bottom-right cut. Use it for every "type, then press" action (Save a link, Search, Create a token, Add a Tag, Copy the token). Do not put a button inside a text box. |
+| `EmptyState` | Icon, title, text and an optional action for an empty list. `framed` puts it in a panel. |
+| `DialogProvider`, `useDialog` | In-app dialogs. `useDialog().confirm({ title, message, confirmLabel, danger })` returns a `Promise<boolean>`. `notice({ title, message })` shows an error or a message. They use the native `<dialog>` with `showModal()`: focus stays in the dialog, Escape cancels, and the first button gets focus. Do not use `window.alert`, `confirm` or `prompt`. `tests/sharedParts.test.ts` fails on them. |
+| `ExpandButton`, `Expander` | A button that opens a secondary form below it. |
+| `Checkbox`, `HoldToRemove`, `UndoRow`, `useUndoableRemove` | Done state and safe remove with undo. |
+| `Skeleton`, `SkeletonGroup`, `SkeletonLines` | Loading placeholders. |
+
+Modals (`BottomSheetModal`) and dialogs are square or cut-corner with a 2px `--edge` line. Their title uses `.ui-dialog-title`. Their buttons sit in `.ui-dialog-actions`, at the right.
+
+## Page frame
+
+- Every screen uses `Page`. `tests/sharedParts.test.ts` fails on a screen that builds its own `.screen` or uses `page-width`.
+- The frame is left aligned in the content column. The title has the same x-position on every tab: 16px from the left edge on a phone, 24px from the rail from 900px.
+- Padding: 16px on a phone, 24px from 900px. The top padding is the same as the side padding. The bottom padding is 48px.
+- Width: `narrow` is 760px of content (Review, Weight, Trip). `wide` is 1200px (Trips, Habits, Library, Profile).
+- The page is a flex column with a 16px gap. The title row, toolbars, panels and sections use this gap, not their own margins.
 
 ## Shell
 
@@ -61,7 +90,8 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 | Breakpoint | Change |
 | --- | --- |
 | Below 900px | The tab bar is a bar at the bottom. |
-| 1024px and up | The habit sidebar (280px) shows. Trip items use 3 columns. |
+| 900px and up | Trips use 2 columns. The page padding is 24px. |
+| 1024px and up | The habit sidebar (280px) shows. |
 | 1200px and up | Trips use 3 columns. |
 | Up to 600px | Week cards use 1 column. |
 | 900px and up | Profile uses 2 stacks (5fr and 6fr). |
@@ -80,4 +110,4 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 ## Patterns in the CSS
 
 - Tinted backgrounds use `color-mix(in srgb, <token> 10%, transparent)`. Their borders use 27% (see `.auth-error` and `.auth-success`).
-- A focus ring is a 2px `--color-accent` outline.
+- A text box shows focus with a 3px `--focus` outline inside its border. An `InputGroup` shows one 2px `--focus` outline 2px outside the group.

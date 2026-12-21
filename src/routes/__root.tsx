@@ -13,6 +13,7 @@ import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
 import { detailFlag } from "@/lib/errorDetail";
 import { getPublicConfig } from "@/lib/publicConfig";
+import { DialogProvider } from "@/components/ui/Dialog";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { WeightProvider } from "@/context/WeightContext";
 import { useGrocerySync } from "@/hooks/useGrocerySync";
@@ -79,10 +80,12 @@ function RootComponent() {
         <ThemeProvider>
           <GrocerySync />
           <HabitSync />
-          <WeightProvider>
-            <Outlet />
-          </WeightProvider>
-          <ErrorNotice />
+          <DialogProvider>
+            <WeightProvider>
+              <Outlet />
+            </WeightProvider>
+            <ErrorNotice />
+          </DialogProvider>
         </ThemeProvider>
       </ConvexBetterAuthProvider>
     </RootDocument>

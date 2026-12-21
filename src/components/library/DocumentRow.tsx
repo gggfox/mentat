@@ -8,7 +8,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { DocumentKind, DocumentStatus, ProgressStage } from "../../../convex/library/document";
 import { MediaJobStatus } from "../../../convex/library/media";
 import { BLOCKED_PLATFORM_LABEL } from "../../../convex/library/linkKind";
-import { Button, IconButton } from "@/components/ui";
+import { Button, IconButton, useDialog } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { DiagramCode } from "./DiagramCode";
 import { FactProposals } from "./FactProposals";
@@ -74,6 +74,7 @@ export function DocumentDetail({
   const hasLink = document.kind !== DocumentKind.Pdf && !isWritten;
   const suggestTags = useMutation(api.documents.suggestTags);
   const refresh = useMutation(api.documents.refresh);
+  const dialog = useDialog();
   const [editing, setEditing] = useState(false);
   const [showProposals, setShowProposals] = useState(false);
 
@@ -81,7 +82,7 @@ export function DocumentDetail({
     try {
       await suggestTags({ id: document._id });
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "No Tags were suggested", message: errorMessage(e) });
     }
   };
 
@@ -89,7 +90,7 @@ export function DocumentDetail({
     try {
       await refresh({ id: document._id });
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "The refresh failed", message: errorMessage(e) });
     }
   };
 

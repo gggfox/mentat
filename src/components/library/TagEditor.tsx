@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_TAGS, MAX_TAG_LENGTH, tagKey } from "../../../convex/library/tag";
-import { Button, IconButton, Input } from "@/components/ui";
+import { Button, IconButton, Input, InputGroup, useDialog } from "@/components/ui";
 import { errorMessage } from "./format";
 
 type TagEditorProps = {
@@ -16,6 +16,7 @@ type TagEditorProps = {
 
 export function TagEditor({ documentId, tags, allTags, onClose }: Readonly<TagEditorProps>) {
   const setTags = useMutation(api.documents.setTags);
+  const dialog = useDialog();
   const [draft, setDraft] = useState<string[]>([...tags]);
   const [newTag, setNewTag] = useState("");
   const [saving, setSaving] = useState(false);
@@ -40,7 +41,7 @@ export function TagEditor({ documentId, tags, allTags, onClose }: Readonly<TagEd
       await setTags({ id: documentId, tags: draft });
       onClose();
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "The Tags were not saved", message: errorMessage(e) });
     } finally {
       setSaving(false);
     }
@@ -85,20 +86,22 @@ export function TagEditor({ documentId, tags, allTags, onClose }: Readonly<TagEd
             add();
           }}
         >
-          <Input
-            value={newTag}
-            onChange={(event) => setNewTag(event.target.value)}
-            placeholder="Add a Tag"
-            aria-label="New Tag"
-            maxLength={MAX_TAG_LENGTH}
-            list={listId}
-          />
+          <InputGroup>
+            <Input
+              value={newTag}
+              onChange={(event) => setNewTag(event.target.value)}
+              placeholder="Add a Tag"
+              aria-label="New Tag"
+              maxLength={MAX_TAG_LENGTH}
+              list={listId}
+            />
+            <IconButton icon={Plus} label="Add the Tag" type="submit" tone="accent" />
+          </InputGroup>
           <datalist id={listId}>
             {allTags.map((tag) => (
               <option key={tag} value={tag} />
             ))}
           </datalist>
-          <IconButton icon={Plus} label="Add the Tag" type="submit" tone="accent" />
         </form>
       )}
       <div className="library-tag-editor-actions">

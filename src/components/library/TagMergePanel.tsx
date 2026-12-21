@@ -4,11 +4,12 @@ import { Merge } from "lucide-react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { TagSummary } from "../../../convex/tags";
-import { Button } from "@/components/ui";
+import { Button, useDialog } from "@/components/ui";
 import { errorMessage } from "./format";
 
 export function TagMergePanel({ tags }: Readonly<{ tags: readonly TagSummary[] }>) {
   const merge = useMutation(api.tags.merge);
+  const dialog = useDialog();
   const [from, setFrom] = useState<Id<"tags"> | "">("");
   const [into, setInto] = useState<Id<"tags"> | "">("");
   const [merging, setMerging] = useState(false);
@@ -18,16 +19,20 @@ export function TagMergePanel({ tags }: Readonly<{ tags: readonly TagSummary[] }
 
   const handleMerge = async () => {
     if (!from || !into) return;
-    if (!window.confirm(`Merge "${name(from)}" into "${name(into)}"? "${name(from)}" is deleted.`)) {
-      return;
-    }
+    const ok = await dialog.confirm({
+      title: `Merge "${name(from)}" into "${name(into)}"?`,
+      message: `The Tag "${name(from)}" is deleted.`,
+      confirmLabel: "Merge",
+      danger: true,
+    });
+    if (!ok) return;
     setMerging(true);
     try {
       await merge({ from, into });
       setFrom("");
       setInto("");
     } catch (e) {
-      alert(errorMessage(e));
+      await dialog.notice({ title: "The merge failed", message: errorMessage(e) });
     } finally {
       setMerging(false);
     }

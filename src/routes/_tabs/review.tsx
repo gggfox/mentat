@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDownUp, Flame, Layers, PartyPopper, Plus, Tag } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
 import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
 import { FactExport } from "@/components/review/FactExport";
@@ -9,7 +8,7 @@ import { FactImport } from "@/components/review/FactImport";
 import { OfflineNotice } from "@/components/review/OfflineNotice";
 import { ReviewProgress } from "@/components/review/ReviewProgress";
 import { useReviewSession } from "@/components/review/useReviewSession";
-import { ExpandButton, Expander, Panel, Skeleton, SkeletonGroup, TitleBar, UndoRow } from "@/components/ui";
+import { EmptyState, ExpandButton, Expander, Page, Panel, Skeleton, SkeletonGroup, UndoRow } from "@/components/ui";
 import "@/components/review/review.css";
 
 export const Route = createFileRoute("/_tabs/review")({
@@ -28,17 +27,24 @@ type EmptyProps = { tag: string | null; done: number; streak: number };
 
 function EmptyQueue({ tag, done, streak }: Readonly<EmptyProps>) {
   if (tag) {
-    return <EmptyState icon={PartyPopper} title="Done for today" subtitle="No Cards are due with this Tag." />;
+    return (
+      <EmptyState icon={<PartyPopper size={72} />} title="Done for today">
+        No Cards are due with this Tag.
+      </EmptyState>
+    );
   }
   if (done > 0) {
-    return <EmptyState icon={PartyPopper} title="Done for today" subtitle={`Streak: ${dayCount(streak)}.`} />;
+    return (
+      <EmptyState icon={<PartyPopper size={72} />} title="Done for today">
+        Streak: {dayCount(streak)}.
+      </EmptyState>
+    );
   }
   return (
-    <EmptyState
-      icon={Layers}
-      title="No Cards to review"
-      subtitle="No Card is due now. Use Add a Fact below: each Fact makes its Cards. You can also import a Facts file. An admin can propose Facts from a Document in the Library."
-    />
+    <EmptyState icon={<Layers size={72} />} title="No Cards to review">
+      No Card is due now. Use Add a Fact below: each Fact makes its Cards. You can also import a Facts file. An admin
+      can propose Facts from a Document in the Library.
+    </EmptyState>
   );
 }
 
@@ -102,103 +108,94 @@ function ReviewScreen() {
   const sections = useSections();
 
   return (
-    <div className="screen">
-      <div className="scroll-area">
-        <div className="review-column">
-          <TitleBar title="Review" meta={session.loaded ? `${cards.length} left` : undefined} />
-          <OfflineNotice online={session.online} pendingCount={session.pendingCount} />
-          {session.loaded && <ReviewProgress done={done} left={cards.length} />}
-          <div className="review-toolbar">
-            <span className="review-streak" title="Days in a row with a Review">
-              <Flame size={18} aria-hidden />
-              {dayCount(streak)}
-            </span>
-            <ExpandButton
-              controls={TAGS_ID}
-              open={sections.isOpen("tags")}
-              onToggle={() => sections.toggle("tags")}
-              icon={Tag}
-              size="sm"
-            >
-              <span className="review-tag-current">{tag ?? "All Tags"}</span>
-            </ExpandButton>
-          </div>
-          <TagPicker
-            tags={session.tags}
-            value={tag}
-            open={sections.isOpen("tags")}
-            onPick={(picked) => {
-              session.setTag(picked);
-              sections.close("tags");
-            }}
-          />
-
-          {session.error && (
-            <p className="review-error" role="alert">
-              {session.error}
-            </p>
-          )}
-
-          {session.pending.map((entry) => (
-            <UndoRow key={entry.key} label={entry.label} onUndo={() => session.undo(entry.key)} />
-          ))}
-
-          {current && (
-            <CardView
-              key={current.cardId}
-              card={current}
-              position={done + 1}
-              total={done + cards.length}
-              busy={session.busy}
-              offline={!session.online}
-              onGrade={session.handleGrade}
-              onPause={() => session.pause(current.cardId)}
-              onReset={() => session.reset(current.cardId)}
-              onDeleteFact={() => session.deleteFact(current.factId)}
-            />
-          )}
-          {!current && !session.loaded && <CardSkeleton />}
-          {!current && session.loaded && (
-            <div className="review-done">
-              <EmptyQueue tag={tag} done={done} streak={streak} />
-            </div>
-          )}
-
-          <div className="review-tools">
-            <ExpandButton
-              controls={ADD_FACT_ID}
-              open={sections.isOpen("add")}
-              onToggle={() => sections.toggle("add")}
-              icon={Plus}
-              variant="primary"
-              fullWidth
-            >
-              Add a Fact
-            </ExpandButton>
-            <ExpandButton
-              controls={FACT_FILES_ID}
-              open={sections.isOpen("files")}
-              onToggle={() => sections.toggle("files")}
-              icon={ArrowDownUp}
-              fullWidth
-            >
-              Import or export
-            </ExpandButton>
-          </div>
-          <Expander id={ADD_FACT_ID} open={sections.isOpen("add")} label="Add a Fact">
-            <Panel className="review-form">
-              <AddFactForm />
-            </Panel>
-          </Expander>
-          <Expander id={FACT_FILES_ID} open={sections.isOpen("files")} label="Import or export Facts">
-            <Panel className="review-files">
-              <FactImport />
-              <FactExport tags={session.tags} />
-            </Panel>
-          </Expander>
-        </div>
+    <Page title="Review" className="review-page" meta={session.loaded ? `${cards.length} left` : undefined}>
+      <OfflineNotice online={session.online} pendingCount={session.pendingCount} />
+      {session.loaded && <ReviewProgress done={done} left={cards.length} />}
+      <div className="review-toolbar">
+        <span className="review-streak" title="Days in a row with a Review">
+          <Flame size={18} aria-hidden />
+          {dayCount(streak)}
+        </span>
+        <ExpandButton
+          controls={TAGS_ID}
+          open={sections.isOpen("tags")}
+          onToggle={() => sections.toggle("tags")}
+          icon={Tag}
+          size="sm"
+        >
+          <span className="review-tag-current">{tag ?? "All Tags"}</span>
+        </ExpandButton>
       </div>
-    </div>
+      <TagPicker
+        tags={session.tags}
+        value={tag}
+        open={sections.isOpen("tags")}
+        onPick={(picked) => {
+          session.setTag(picked);
+          sections.close("tags");
+        }}
+      />
+
+      {session.error && (
+        <p className="review-error" role="alert">
+          {session.error}
+        </p>
+      )}
+
+      {session.pending.map((entry) => (
+        <UndoRow key={entry.key} label={entry.label} onUndo={() => session.undo(entry.key)} />
+      ))}
+
+      {current && (
+        <CardView
+          key={current.cardId}
+          card={current}
+          position={done + 1}
+          total={done + cards.length}
+          busy={session.busy}
+          offline={!session.online}
+          onGrade={session.handleGrade}
+          onPause={() => session.pause(current.cardId)}
+          onReset={() => session.reset(current.cardId)}
+          onDeleteFact={() => session.deleteFact(current.factId)}
+        />
+      )}
+      {!current && !session.loaded && <CardSkeleton />}
+      {!current && session.loaded && <EmptyQueue tag={tag} done={done} streak={streak} />}
+
+      <div className="review-tools">
+        <ExpandButton
+          controls={ADD_FACT_ID}
+          open={sections.isOpen("add")}
+          onToggle={() => sections.toggle("add")}
+          icon={Plus}
+          variant="primary"
+          fullWidth
+        >
+          Add a Fact
+        </ExpandButton>
+        <ExpandButton
+          controls={FACT_FILES_ID}
+          open={sections.isOpen("files")}
+          onToggle={() => sections.toggle("files")}
+          icon={ArrowDownUp}
+          fullWidth
+        >
+          Import or export
+        </ExpandButton>
+      </div>
+      <Expander id={ADD_FACT_ID} open={sections.isOpen("add")} label="Add a Fact">
+        <Panel className="review-form">
+          <AddFactForm />
+        </Panel>
+      </Expander>
+      <Expander id={FACT_FILES_ID} open={sections.isOpen("files")} label="Import or export Facts">
+        <Panel className="review-files">
+          <FactImport />
+          <FactExport tags={session.tags} />
+        </Panel>
+      </Expander>
+    </Page>
   );
 }
 

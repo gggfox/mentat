@@ -177,11 +177,6 @@ select:focus-visible,
   -webkit-overflow-scrolling: touch;
 }
 
-.page-width {
-  width: 100%;
-  padding-inline: max(16px, calc((100% - var(--page-max, 760px)) / 2 + 16px));
-}
-
 /* ------------------------------------------------------------------ */
 /* Screen layout – full-height flex column                             */
 /* ------------------------------------------------------------------ */
@@ -510,7 +505,7 @@ html:active-view-transition-type(swipe-back)::view-transition-new(tab-pane) {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
   display: flex;
   z-index: 100;
 }
@@ -527,44 +522,21 @@ html:active-view-transition-type(swipe-back)::view-transition-new(tab-pane) {
 }
 
 .modal-content {
-  background: var(--color-card);
+  background: var(--panel);
+  border: 2px solid var(--edge);
   max-height: 80vh;
   overflow-y: auto;
 }
 
 .modal-content.center {
-  border-radius: 16px;
   padding: 24px;
   width: 100%;
   max-width: 420px;
 }
 
 .modal-content.bottom {
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
+  border-width: 2px 0 0;
   min-height: 400px;
-}
-
-/* ------------------------------------------------------------------ */
-/* Form inputs                                                         */
-/* ------------------------------------------------------------------ */
-.input {
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 16px;
-  color: var(--color-text);
-  width: 100%;
-  outline: none;
-}
-
-.input:focus {
-  border-color: var(--color-accent);
-}
-
-.input::placeholder {
-  color: var(--color-disabled);
 }
 
 /* ------------------------------------------------------------------ */

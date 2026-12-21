@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { CalendarDays, LayoutGrid, CalendarRange, Plus } from "lucide-react";
 import { useHabitStore } from "@/stores/habitStore";
-import { Button, Panel, TitleBar } from "@/components/ui";
+import { Button, EmptyState, Page, Panel } from "@/components/ui";
 import { HabitSegments } from "./HabitSegments";
 import { YearView } from "./YearView";
 import { MonthView } from "./MonthView";
@@ -101,97 +101,105 @@ export function HabitTrackerPage() {
   }, []);
 
   return (
-    <div className="screen">
-      <div className="scroll-area page-width habit-page">
-        <TitleBar title="Habits" />
+    <Page
+      title="Habits"
+      width="wide"
+      overlay={
+        <>
+          <HabitFormModal visible={showForm} onDismiss={() => setShowForm(false)} editHabit={editHabit} />
+          <DayDetailPanel
+            visible={!!dayDetailDate}
+            onDismiss={() => setDayDetailDate(null)}
+            date={dayDetailDate ?? ""}
+          />
+        </>
+      }
+    >
+      <div className="habit-toolbar">
+        <HabitSegments label="View" options={VIEW_OPTIONS} value={viewMode} onChange={setViewMode} />
+      </div>
 
-        <div className="habit-toolbar">
-          <HabitSegments label="View" options={VIEW_OPTIONS} value={viewMode} onChange={setViewMode} />
-        </div>
-
-        <div className="habit-body">
-          <div className="habit-main">
-            {activeHabits.length === 0 ? (
-              <div className="habit-empty">
-                <CalendarDays size={72} aria-hidden />
-                <h2>No habits yet</h2>
-                <p>Create your first habit to start tracking.</p>
+      <div className="habit-body">
+        <div className="habit-main">
+          {activeHabits.length === 0 ? (
+            <EmptyState
+              icon={<CalendarDays size={72} />}
+              title="No habits yet"
+              action={
                 <Button size="lg" icon={Plus} onClick={handleAdd}>
                   New habit
                 </Button>
+              }
+            >
+              Create your first habit to start tracking.
+            </EmptyState>
+          ) : !selectedHabit ? (
+            <p className="habit-hint">Select a habit from the list</p>
+          ) : (
+            <>
+              <div className="habit-chips">
+                {activeHabits.map((h) => {
+                  const selected = h.localId === selectedHabit.localId;
+                  return (
+                    <button
+                      type="button"
+                      key={h.localId}
+                      className="ch habit-chip"
+                      aria-pressed={selected}
+                      style={selected ? { background: h.color } : undefined}
+                      onClick={() => handleSelect(h.localId)}
+                    >
+                      {h.name}
+                    </button>
+                  );
+                })}
+                <button type="button" className="ch habit-chip add" onClick={handleAdd}>
+                  <Plus size={14} aria-hidden /> Add
+                </button>
               </div>
-            ) : !selectedHabit ? (
-              <p className="habit-hint">Select a habit from the list</p>
-            ) : (
-              <>
-                <div className="habit-chips">
-                  {activeHabits.map((h) => {
-                    const selected = h.localId === selectedHabit.localId;
-                    return (
-                      <button
-                        type="button"
-                        key={h.localId}
-                        className="ch habit-chip"
-                        aria-pressed={selected}
-                        style={selected ? { background: h.color } : undefined}
-                        onClick={() => handleSelect(h.localId)}
-                      >
-                        {h.name}
-                      </button>
-                    );
-                  })}
-                  <button type="button" className="ch habit-chip add" onClick={handleAdd}>
-                    <Plus size={14} aria-hidden /> Add
-                  </button>
-                </div>
 
-                <Panel className="habit-view">
-                  {viewMode === "year" && (
-                    <YearView
-                      habit={selectedHabit}
-                      year={year}
-                      onPrev={() => setYear((y) => y - 1)}
-                      onNext={() => setYear((y) => y + 1)}
-                    />
-                  )}
-                  {viewMode === "month" && (
-                    <MonthView
-                      habit={selectedHabit}
-                      year={year}
-                      month={month}
-                      onPrev={handlePrevMonth}
-                      onNext={handleNextMonth}
-                    />
-                  )}
-                  {viewMode === "week" && (
-                    <WeekView
-                      habit={selectedHabit}
-                      weekStart={weekStart}
-                      onPrev={handlePrevWeek}
-                      onNext={handleNextWeek}
-                    />
-                  )}
-                </Panel>
-              </>
-            )}
-          </div>
+              <Panel className="habit-view">
+                {viewMode === "year" && (
+                  <YearView
+                    habit={selectedHabit}
+                    year={year}
+                    onPrev={() => setYear((y) => y - 1)}
+                    onNext={() => setYear((y) => y + 1)}
+                  />
+                )}
+                {viewMode === "month" && (
+                  <MonthView
+                    habit={selectedHabit}
+                    year={year}
+                    month={month}
+                    onPrev={handlePrevMonth}
+                    onNext={handleNextMonth}
+                  />
+                )}
+                {viewMode === "week" && (
+                  <WeekView
+                    habit={selectedHabit}
+                    weekStart={weekStart}
+                    onPrev={handlePrevWeek}
+                    onNext={handleNextWeek}
+                  />
+                )}
+              </Panel>
+            </>
+          )}
+        </div>
 
-          <div className="habit-sidebar">
-            <HabitListPanel
-              selectedHabitId={selectedHabit?.localId ?? null}
-              onSelect={handleSelect}
-              onAdd={handleAdd}
-              onEdit={handleEdit}
-              showArchived={showArchived}
-              onToggleArchived={() => setShowArchived((v) => !v)}
-            />
-          </div>
+        <div className="habit-sidebar">
+          <HabitListPanel
+            selectedHabitId={selectedHabit?.localId ?? null}
+            onSelect={handleSelect}
+            onAdd={handleAdd}
+            onEdit={handleEdit}
+            showArchived={showArchived}
+            onToggleArchived={() => setShowArchived((v) => !v)}
+          />
         </div>
       </div>
-
-      <HabitFormModal visible={showForm} onDismiss={() => setShowForm(false)} editHabit={editHabit} />
-
-      <DayDetailPanel visible={!!dayDetailDate} onDismiss={() => setDayDetailDate(null)} date={dayDetailDate ?? ""} />
-    </div>
+    </Page>
   );
 }
