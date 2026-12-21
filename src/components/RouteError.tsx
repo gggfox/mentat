@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Button } from "@/components/ui";
 import { isStaleChunkError, reloadOnceForStaleChunk } from "@/lib/staleChunk";
+import { captureClientError } from "@/lib/analytics/client";
 
 const DETAIL_LIMIT = 200;
 
@@ -19,8 +20,9 @@ export function RouteError({
   const detail = showDetail && error instanceof Error ? error.message.slice(0, DETAIL_LIMIT) : "";
 
   useEffect(() => {
+    if (!stale) captureClientError(error);
     reloadOnceForStaleChunk(error, { storage: window.sessionStorage, reload: reloadPage });
-  }, [error]);
+  }, [error, stale]);
 
   return (
     <div className="auth-page">

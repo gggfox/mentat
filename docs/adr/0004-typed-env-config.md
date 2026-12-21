@@ -21,7 +21,7 @@ flowchart LR
 | --- | --- | --- |
 | Convex | `convex/env.ts` | At the first use, in the function that needs the variable |
 | App server | `src/lib/serverEnv.ts` | At the first auth request |
-| Client | none | The root route loader gets the Convex URL from `src/lib/publicConfig.ts`. The image holds no URL (#160) |
+| Client | none | The root route loader gets the Convex URL and the PostHog config from `src/lib/publicConfig.ts`. The image holds no URL and no key (#160, #163) |
 
 1. Each module validates its variables with `zod`. `parseEnv` is a pure function, so a test gives it a plain object.
 2. A bad or missing variable throws one `EnvError`. The error names each bad variable and never shows a value.
