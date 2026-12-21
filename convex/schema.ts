@@ -7,6 +7,7 @@ import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
 import { proposalStatusValidator, runStatusValidator } from "./review/proposalRules";
+import { reviewSourceValidator } from "./review/voiceGrade";
 import { gradeValidator, scheduleStateValidator, scheduleValidator } from "./review/validators";
 import { weightUnitValidator } from "./weightRules";
 
@@ -311,6 +312,9 @@ export default defineSchema({
     grade: gradeValidator,
     reviewedAt: v.number(),
     stateBefore: scheduleStateValidator,
+    source: v.optional(reviewSourceValidator),
+    suggestedGrade: v.optional(gradeValidator),
+    answerTranscript: v.optional(v.string()),
   })
     .index("by_cardId", ["cardId"])
     .index("by_userId_and_reviewedAt", ["userId", "reviewedAt"]),
