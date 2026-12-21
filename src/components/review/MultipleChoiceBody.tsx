@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { MarkdownView } from "@/components/editor/MarkdownView";
 import { GradeButtons } from "./GradeButtons";
 import {
@@ -16,10 +16,11 @@ type MultipleChoiceBodyProps = {
   multipleChoice: MultipleChoice;
   busy: boolean;
   onGrade: (grade: Grade) => void;
+  back?: ReactNode;
 };
 
 /** The body of a Multiple choice Card. The Choices have a new order each time this mounts. */
-export function MultipleChoiceBody({ card, multipleChoice, busy, onGrade }: Readonly<MultipleChoiceBodyProps>) {
+export function MultipleChoiceBody({ card, multipleChoice, busy, onGrade, back }: Readonly<MultipleChoiceBodyProps>) {
   const { explanation } = multipleChoice;
   const [shuffled] = useState(() => shuffleChoices(multipleChoice));
   const [picked, setPicked] = useState<number | null>(null);
@@ -82,6 +83,7 @@ export function MultipleChoiceBody({ card, multipleChoice, busy, onGrade }: Read
         <div className="review-side review-back" role="status">
           <span className="review-tag">{correct ? "Correct" : "Wrong"}</span>
           {explanation && <MarkdownView source={explanation} />}
+          {back}
         </div>
       )}
       {answered && <GradeButtons busy={busy} onGrade={onGrade} selected={selected} />}

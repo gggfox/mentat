@@ -98,6 +98,14 @@ _Avoid_: Pending, scheduled, overdue
 A short piece of the text of a Document, stored on a Fact to show the source of the Fact.
 _Avoid_: Excerpt, snippet, citation
 
+**Source**:
+Where a Fact comes from: a book, a website, a YouTube video, or other. It has a title, an optional link and an optional location, such as a chapter path or a timestamp. A Source is separate from the Document and the Quote.
+_Avoid_: Reference, origin, citation
+
+**Archive**:
+The place for Facts that an agent deletes through MCP. An archived Fact keeps its Cards, Reviews and Tags, but its Cards are not Due. The owner can restore it or delete it forever. A daily job deletes it after 183 days.
+_Avoid_: Trash, recycle bin, soft delete
+
 ### Weight
 
 **Weight entry**:

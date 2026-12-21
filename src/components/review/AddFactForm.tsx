@@ -9,6 +9,8 @@ import { Button, Input, TextArea } from "@/components/ui";
 import { Role, useRole } from "@/hooks/useRole";
 import { errorMessage } from "@/components/library/format";
 import { parseChoiceLines, parseTagInput } from "@/lib/review";
+import { EMPTY_SOURCE_DRAFT, fromSourceDraft, isSourceDraftComplete, type SourceDraft } from "@/lib/source";
+import { SourceFields } from "./FactSource";
 
 const TYPE_OPTIONS = [
   { value: FactType.Basic, label: "Basic" },
@@ -51,6 +53,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
   const [answer, setAnswer] = useState("1");
   const [explanation, setExplanation] = useState("");
   const [tags, setTags] = useState("");
+  const [source, setSource] = useState<SourceDraft>(EMPTY_SOURCE_DRAFT);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -61,7 +64,8 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
   const answerIndex = Math.min(Number(answer), choices.length) - 1;
   const hasBody = multipleChoice ? choices.length >= 2 : cloze || back.trim();
   const fieldsFit = [front, back, explanation].every((field) => field.length <= MAX_FIELD_LENGTH);
-  const canSave = front.trim() && hasBody && fieldsFit && parseTagInput(tags).length > 0;
+  const canSave =
+    front.trim() && hasBody && fieldsFit && parseTagInput(tags).length > 0 && isSourceDraftComplete(source);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -74,6 +78,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
         front,
         tags: parseTagInput(tags),
         documentId: documentId || undefined,
+        source: fromSourceDraft(source),
         ...(multipleChoice
           ? {
               choices,
@@ -87,6 +92,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
       setChoicesText("");
       setAnswer("1");
       setExplanation("");
+      setSource(EMPTY_SOURCE_DRAFT);
       onAdded?.();
     } catch (e) {
       setError(errorMessage(e));
@@ -158,6 +164,7 @@ export function AddFactForm({ onAdded }: Readonly<{ onAdded?: () => void }>) {
           ))}
         </select>
       )}
+      <SourceFields value={source} onChange={setSource} />
       <Input
         value={tags}
         onChange={(e) => setTags(e.target.value)}

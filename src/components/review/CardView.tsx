@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pause, RotateCcw, Trash2 } from "@/components/ui/icons";
 import { Button, HoldToRemove, Panel } from "@/components/ui";
 import { MarkdownView } from "@/components/editor/MarkdownView";
+import { SourceEditor } from "./FactSource";
 import { GradeButtons } from "./GradeButtons";
 import { MultipleChoiceBody } from "./MultipleChoiceBody";
 import { isTypingTarget, reviewKeyAction, type QueueCard } from "@/lib/review";
@@ -23,9 +24,10 @@ type BodyProps = {
   card: QueueCard;
   busy: boolean;
   onGrade: (grade: Grade) => void;
+  back?: ReactNode;
 };
 
-function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
+function BasicBody({ card, busy, onGrade, back }: Readonly<BodyProps>) {
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
@@ -53,6 +55,7 @@ function BasicBody({ card, busy, onGrade }: Readonly<BodyProps>) {
         <div className="review-side review-back">
           <span className="review-tag">Answer</span>
           <MarkdownView source={card.answer} />
+          {back}
         </div>
       ) : (
         <Button size="lg" fullWidth onClick={() => setRevealed(true)}>
@@ -76,6 +79,7 @@ export function CardView({
   onReset,
   onDeleteFact,
 }: Readonly<CardViewProps>) {
+  const back = <SourceEditor factId={card.factId} source={card.source} offline={offline} />;
   return (
     <Panel className="review-card">
       <div className="review-card-head">
@@ -85,9 +89,15 @@ export function CardView({
         {card.tags.length > 0 && <span className="review-card-tags">{card.tags.join(" · ")}</span>}
       </div>
       {card.multipleChoice ? (
-        <MultipleChoiceBody card={card} multipleChoice={card.multipleChoice} busy={busy} onGrade={onGrade} />
+        <MultipleChoiceBody
+          card={card}
+          multipleChoice={card.multipleChoice}
+          busy={busy}
+          onGrade={onGrade}
+          back={back}
+        />
       ) : (
-        <BasicBody card={card} busy={busy} onGrade={onGrade} />
+        <BasicBody card={card} busy={busy} onGrade={onGrade} back={back} />
       )}
       <div className="review-actions">
         <Button variant="ghost" size="sm" icon={Pause} disabled={offline} onClick={onPause}>

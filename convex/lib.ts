@@ -36,6 +36,8 @@ export const ErrorMessage = {
   PictureTypeNotAllowed: "Use a PNG, JPEG, WebP, or GIF picture",
   PictureTooLarge: "The picture is larger than 5 MB",
   FactNotFound: "Fact not found",
+  FactArchived: "This Fact is in the Archive. Restore it first",
+  FactNotArchived: "This Fact is not in the Archive",
   CardNotFound: "Card not found",
   CardPaused: "Unpause the Card before you grade it",
   InvalidDayStart: "The start of the day must be in the last 25 hours",

@@ -35,6 +35,13 @@ export type Enrichment = {
   };
   refresh_run?: { enabled: boolean; limit: number; due_count: number };
   rebuild_run?: { rebuilt: number; skipped: number; failed: number; limit: number };
+  archive_cleanup?: {
+    batch: number;
+    deleted_count: number;
+    batch_size: number;
+    batch_limit: number;
+    scheduled_next: boolean;
+  };
   refresh?: { outcome: "unchanged" | "changed" | "failed" | "skipped"; fetch_ms: number };
   ocr?: {
     outcome: "success" | "refused_limit" | "error";

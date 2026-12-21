@@ -6,6 +6,8 @@ import { mediaJobStatusValidator } from "./library/media";
 import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
+import { archivedByValidator } from "./review/archive";
+import { sourceValidator } from "./review/source";
 import { proposalStatusValidator, runStatusValidator } from "./review/proposalRules";
 import { gradeValidator, scheduleStateValidator, scheduleValidator } from "./review/validators";
 import { weightUnitValidator } from "./weightRules";
@@ -246,9 +248,15 @@ export default defineSchema({
     /** Multiple choice only. Markdown, shown after the user answers. */
     explanation: v.optional(v.string()),
     importId: v.optional(v.string()),
+    source: v.optional(sourceValidator),
+    archivedAt: v.optional(v.number()),
+    archiveReason: v.optional(v.string()),
+    archivedBy: v.optional(archivedByValidator),
   })
     .index("by_userId", ["userId"])
-    .index("by_userId_and_importId", ["userId", "importId"]),
+    .index("by_userId_and_importId", ["userId", "importId"])
+    .index("by_userId_and_archivedAt", ["userId", "archivedAt"])
+    .index("by_archivedAt", ["archivedAt"]),
 
   /** One Tag on one Fact. The positions of a Fact go from 0, the most relevant Tag first. */
   factTags: defineTable({
@@ -267,10 +275,17 @@ export default defineSchema({
     direction: cardDirectionValidator,
     clozeIndex: v.optional(v.number()),
     paused: v.boolean(),
+    archived: v.optional(v.boolean()),
     schedule: scheduleValidator,
   })
     .index("by_factId", ["factId"])
-    .index("by_userId_and_paused_and_state_and_dueAt", ["userId", "paused", "schedule.state", "schedule.dueAt"]),
+    .index("by_userId_and_archived_and_paused_and_state_and_dueAt", [
+      "userId",
+      "archived",
+      "paused",
+      "schedule.state",
+      "schedule.dueAt",
+    ]),
 
   /** A Fact that an LLM proposes from a Document. See GLOSSARY.md. Flagged proposals stay for a later eval set. */
   factProposals: defineTable({

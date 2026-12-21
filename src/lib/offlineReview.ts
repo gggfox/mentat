@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Id } from "../../convex/_generated/dataModel";
 import { MAX_REPLAY_REVIEWS } from "../../convex/review/replayLimits";
+import { toSource } from "../../convex/review/source";
 import type { Grade } from "../../convex/review/validators";
 import type { ReviewQueue } from "./review";
 
@@ -39,6 +40,15 @@ const queueCardSchema = z.object({
       answerIndex: z.number(),
       explanation: z.string().optional(),
     })
+    .optional(),
+  source: z
+    .object({
+      kind: z.enum(["book", "website", "youtube", "other"]),
+      title: z.string(),
+      url: z.string().optional(),
+      location: z.string().optional(),
+    })
+    .transform(toSource)
     .optional(),
 });
 
