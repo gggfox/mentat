@@ -55,7 +55,7 @@ jobs:
       - name: Review
         id: claude
         if: steps.decide.outputs.review == 'true'
-        uses: anthropics/claude-code-action@bd762ea3c47508afadd19f72d0c31fa7f6de95ce # v1.0.291
+        uses: anthropics/claude-code-action@b316733c35db57a22f891345e735bf74e2ed4ac8 # v1.0.291
         env:
           GH_TOKEN: ${{ github.token }}
         with:
