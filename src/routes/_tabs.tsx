@@ -4,7 +4,7 @@ import { AuthGuard } from "@/components/AuthGuard";
 import { activeTabIndex, TabNav, type TabItem } from "@/components/shell/TabNav";
 import type { SwipeDirection } from "@/components/shell/tabSwipe";
 import { useTabSwipe } from "@/components/shell/useTabSwipe";
-import { Role, useRole } from "@/hooks/useRole";
+import { Role, useDisplayRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_tabs")({
   component: TabsLayout,
@@ -32,7 +32,7 @@ function TabsLayout() {
   const matches = useMatches();
   const navigate = useNavigate();
   const currentPath = matches[matches.length - 1]?.pathname ?? "/";
-  const isAdmin = useRole() === Role.Admin;
+  const isAdmin = useDisplayRole() === Role.Admin;
   const visibleTabs = TABS.filter((tab) => !tab.adminOnly || isAdmin);
   const current = activeTabIndex(visibleTabs, currentPath);
   const [content, setContent] = useState<HTMLDivElement | null>(null);
