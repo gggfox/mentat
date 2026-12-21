@@ -17,11 +17,18 @@ export function convexOrigins(env: { VITE_CONVEX_URL?: string; VITE_CONVEX_SITE_
   return { client: httpsHost(env.VITE_CONVEX_URL), site: httpsHost(env.VITE_CONVEX_SITE_URL) };
 }
 
+export function analyticsOrigins(host: string | null | undefined): string[] {
+  const origin = host ? httpsHost(host) : null;
+  if (!origin) return [];
+  const assets = /^(us|eu)\.i\.posthog\.com$/.exec(origin);
+  return assets ? [`https://${origin}`, `https://${assets[1]}-assets.i.posthog.com`] : [`https://${origin}`];
+}
+
 export function generateNonce(): string {
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
 }
 
-export function buildCsp(origins: ConvexOrigins, nonce: string): string {
+export function buildCsp(origins: ConvexOrigins, nonce: string, analytics: readonly string[] = []): string {
   const client = origins.client ?? FALLBACK_CLIENT;
   const site = origins.site ?? FALLBACK_SITE;
   const directives: [string, string[]][] = [
@@ -31,7 +38,7 @@ export function buildCsp(origins: ConvexOrigins, nonce: string): string {
     ["font-src", ["'self'", "data:"]],
     ["img-src", ["'self'", "data:", "blob:", "https:"]],
     ["media-src", ["'self'", "blob:", `https://${client}`, `https://${site}`]],
-    ["connect-src", ["'self'", `https://${client}`, `wss://${client}`, `https://${site}`]],
+    ["connect-src", ["'self'", `https://${client}`, `wss://${client}`, `https://${site}`, ...analytics]],
     ["worker-src", ["'self'", "blob:"]],
     ["manifest-src", ["'self'"]],
     ["object-src", ["'none'"]],
@@ -42,9 +49,13 @@ export function buildCsp(origins: ConvexOrigins, nonce: string): string {
   return directives.map(([name, values]) => [name, ...values].join(" ")).join("; ");
 }
 
-export function buildSecurityHeaders(origins: ConvexOrigins, nonce: string): Record<string, string> {
+export function buildSecurityHeaders(
+  origins: ConvexOrigins,
+  nonce: string,
+  analytics: readonly string[] = [],
+): Record<string, string> {
   return {
-    "Content-Security-Policy": buildCsp(origins, nonce),
+    "Content-Security-Policy": buildCsp(origins, nonce, analytics),
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",

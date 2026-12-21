@@ -13,6 +13,7 @@ import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
 import { authClient } from "@/lib/auth-client";
 import { detailFlag } from "@/lib/errorDetail";
 import { getPublicConfig } from "@/lib/publicConfig";
+import { startClientAnalytics } from "@/lib/analytics/client";
 import { DialogProvider } from "@/components/ui/Dialog";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { WeightProvider } from "@/context/WeightContext";
@@ -73,7 +74,8 @@ function convexClient(url: string): ConvexReactClient {
 }
 
 function RootComponent() {
-  const { convexUrl } = Route.useLoaderData();
+  const { convexUrl, analytics } = Route.useLoaderData();
+  useEffect(() => startClientAnalytics(analytics), [analytics]);
   return (
     <RootDocument>
       <ConvexBetterAuthProvider client={convexClient(convexUrl)} authClient={authClient}>

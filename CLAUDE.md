@@ -58,13 +58,15 @@ Tests for Convex functions use `convex-test`. Put `// @vitest-environment edge-r
 
 Do not commit values. `.env*.local` is in `.gitignore`. `.env.example` lists each name. Read a variable only through its env module: `convex/env.ts` or `src/lib/serverEnv.ts`. `tests/envReads.test.ts` fails on other reads. See [ADR 0004](docs/adr/0004-typed-env-config.md).
 
-App variables, in `.env.local` and in the runtime env of each Dokploy app. `src/lib/serverEnv.ts` reads them at runtime. The client gets the Convex URL from the root route loader, so the image holds no Convex URL:
+App variables, in `.env.local` and in the runtime env of each Dokploy app. `src/lib/serverEnv.ts` reads them at runtime. The client gets the Convex URL and the PostHog config from the root route loader, so the image holds no Convex URL and no key:
 
 | Name | Use |
 | --- | --- |
 | `CONVEX_DEPLOYMENT` | The Convex dev deployment. `convex dev` writes it. |
 | `VITE_CONVEX_URL` | The Convex client URL (`*.convex.cloud`). |
 | `VITE_CONVEX_SITE_URL` | The Convex HTTP actions URL (`*.convex.site`). The `/api/auth` proxy in `vite.config.ts` and `src/lib/auth-server.ts` use it. |
+| `POSTHOG_KEY` | Optional PostHog project API key. Page views and errors go to PostHog only when it is set. See `src/lib/analytics/`. |
+| `POSTHOG_HOST` | Optional PostHog ingestion host. The default is `https://us.i.posthog.com`. |
 
 Convex variables, set with `pnpm exec convex env set <NAME> <value>`. `convex/env.ts` reads them at the first use:
 
