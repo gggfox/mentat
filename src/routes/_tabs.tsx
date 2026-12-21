@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { createFileRoute, Outlet, useMatches, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation, useMatches, useNavigate } from "@tanstack/react-router";
 import { AuthGuard } from "@/components/AuthGuard";
 import { activeTabIndex, TabNav, type TabItem } from "@/components/shell/TabNav";
 import type { SwipeDirection } from "@/components/shell/tabSwipe";
+import { usePreloadTabs } from "@/components/shell/usePreloadTabs";
 import { useTabSwipe } from "@/components/shell/useTabSwipe";
 import { Role, useDisplayRole } from "@/hooks/useRole";
 
@@ -32,9 +33,11 @@ function TabsLayout() {
   const matches = useMatches();
   const navigate = useNavigate();
   const currentPath = matches[matches.length - 1]?.pathname ?? "/";
+  const targetPath = useLocation({ select: (location) => location.pathname });
   const isAdmin = useDisplayRole() === Role.Admin;
   const visibleTabs = TABS.filter((tab) => !tab.adminOnly || isAdmin);
-  const current = activeTabIndex(visibleTabs, currentPath);
+  const current = activeTabIndex(visibleTabs, targetPath);
+  usePreloadTabs(visibleTabs);
   const [content, setContent] = useState<HTMLDivElement | null>(null);
 
   useTabSwipe(content, {
@@ -58,7 +61,7 @@ function TabsLayout() {
             <Outlet />
           </div>
         </div>
-        <TabNav tabs={visibleTabs} currentPath={currentPath} />
+        <TabNav tabs={visibleTabs} currentPath={targetPath} />
       </div>
     </AuthGuard>
   );

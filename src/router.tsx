@@ -12,6 +12,7 @@ export function getRouter() {
   const nonce = currentNonce();
   const router = createRouter({
     routeTree,
+    defaultPreload: "intent",
     scrollRestoration: true,
     ...(nonce ? { ssr: { nonce } } : {}),
   });

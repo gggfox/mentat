@@ -42,10 +42,10 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 - Glyphs (`Glyph` in `src/components/shell/icons.tsx`) are angular, 2px stroke, square caps. Trips use them for state: an outline diamond is planned, a filled diamond with a check is done.
 - Hold to remove: hold 1.5 s. A keyboard or screen reader activates twice. `useUndoableRemove` hides the row, shows `UndoRow` for 6 s, then removes. It also removes when the page hides or the screen closes.
 - `UndoRow` has the cut-corner shape with a 2px `--lead` line. A 3px bar at the bottom shrinks for the 6 s. From 900px, in the trip grid, it has the height of a trip card (`--trip-card-height`, 112px).
-- Loading: a `SkeletonGroup` sets `aria-busy` and puts a status message for screen readers. `Skeleton` bars use `--skeleton-tone`. The shimmer runs only with `prefers-reduced-motion: no-preference`. In forced colors the bars use `GrayText`.
+- Loading: a `SkeletonGroup` sets `aria-busy`. It stays hidden for 250 ms (`SKELETON_DELAY_MS`), so a fast load shows no skeleton. Then it fades in (240ms) and puts a status message for screen readers. `Skeleton` bars are static, with no shimmer, in `--skeleton-tone` (`--fg` 9% on `--panel`). In forced colors the bars use `GrayText`.
 - Scroll bars are thin. The thumb is `--scrollbar-thumb` and the track is transparent. The main vertical scroll bar sits at the right edge of the window, because each `.scroll-area` fills the content column and `.page-width` centers the content with padding (`--page-max`).
 - Rich editor (Milkdown Crepe): the frame is a 2px `--edge` line that changes to `--lead` on focus. The block handle sits inside the frame, in a 60px left gutter. Touch screens hide the block handle. The toolbar and the slash menu are square, with a 2px `--edge` line and no shadow.
-- Diagram editor (Excalidraw): `.diagram-dialog .excalidraw` maps the Excalidraw CSS variables to the theme tokens: square corners, 2px `--edge` lines, no shadows, `--lead` for the selected tool. In dark mode Excalidraw inverts the canvas on screen only; the saved SVG is always light. Only Clear canvas and Help stay in its menu. The Excalidraw library button is hidden. The dialog renders in a portal on `body`, so the tab bar cannot cover it.
+- Diagram editor (Excalidraw): `.diagram-dialog .excalidraw` maps the Excalidraw CSS variables to the theme tokens: square corners, 2px `--edge` lines, no shadows, `--lead` for the selected tool. In dark mode Excalidraw inverts the canvas on screen only; the saved SVG is always light. Only Clear canvas and Help stay in its menu. The Excalidraw library button is hidden. The dialog renders in a portal on `body`, so the tab bar cannot cover it. New elements use the Mentat look: `--edge` light stroke (`#1d3f9e`), 1px stroke, no roughness (architect), sharp corners, sharp arrows, and the Nunito font (`MENTAT_ITEM_DEFAULTS` in `DiagramDialog.tsx`). Below 730px the toolbar tools are 30px by 44px and the other buttons are 44px.
 
 ## Components
 
@@ -80,9 +80,11 @@ Modals (`BottomSheetModal`) and dialogs are square or cut-corner with a 2px `--e
 
 - Below 900px a fixed bar with the tabs sits at the bottom. It adds the bottom safe area to its height.
 - From 900px the bar is a 232px rail on the left with the logo.
-- The active tab has `aria-current="page"`. One plate slides to the active tab. It is a copy of the tab list in `--lead`, cut with `clip-path` (`.tab-list-active`), so a fast second tap interrupts it.
+- The active tab has `aria-current="page"`. It follows the router location, so the plate moves on the tap, before the new screen loads. One plate slides to the active tab. It is a copy of the tab list in `--lead`, cut with `clip-path` (`.tab-list-active`), so a fast second tap interrupts it.
 - A tab change uses a view transition on `.tabs-content`. The new screen moves in from the side of the new tab (from above or below on the rail).
 - Below 900px a horizontal swipe on a screen moves to the next or previous tab. The screen follows the finger. It changes tab at 30% of the width or on a fast flick, and returns otherwise. Inputs, dialogs and areas that scroll sideways do not start a swipe.
+- A pressed tab gets a `--lead` tint (28%) at once and its icon scales to 0.88. With a mouse, a hovered tab is `--raise`.
+- The router preloads a route on hover or touch (`defaultPreload: "intent"`). The tab routes also preload when the browser is idle (`usePreloadTabs`).
 - With `prefers-reduced-motion: reduce` no animation runs, except `.spin`.
 
 ## Layout
