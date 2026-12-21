@@ -663,8 +663,11 @@
 }
 
 .ui-skeleton-group {
-  --skeleton-tone: color-mix(in oklab, var(--ink) 11%, var(--panel));
-  --skeleton-highlight: color-mix(in oklab, var(--ink) 3%, var(--panel));
+  --skeleton-tone: color-mix(in oklab, var(--fg) 9%, var(--panel));
+}
+
+.ui-skeleton-group:not([data-shown]) {
+  visibility: hidden;
 }
 
 .ui-skeleton {
@@ -680,27 +683,20 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ui-skeleton {
-    background-image: linear-gradient(110deg, transparent 35%, var(--skeleton-highlight) 50%, transparent 65%);
-    background-size: 200% 100%;
-    background-attachment: fixed;
-    animation: ui-skeleton 1.6s linear infinite;
+  .ui-skeleton-group[data-shown] {
+    animation: ui-skeleton-in 240ms var(--ease-out) both;
   }
 }
 
-@keyframes ui-skeleton {
+@keyframes ui-skeleton-in {
   from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
+    opacity: 0;
   }
 }
 
 @media (forced-colors: active) {
   .ui-skeleton-group {
     --skeleton-tone: GrayText;
-    --skeleton-highlight: GrayText;
   }
 
   .ui-skeleton {

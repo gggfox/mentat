@@ -320,12 +320,28 @@ select:focus-visible,
   background: var(--lead);
 }
 
-.tab:active svg {
-  scale: 0.92;
+.tab::before {
+  transition: background-color 120ms var(--ease-out);
 }
 
 .tab svg {
   transition: scale 120ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .tab:hover::before {
+    background: var(--raise);
+  }
+}
+
+.tab:active::before {
+  background: color-mix(in srgb, var(--lead) 28%, var(--bg));
+  transition-duration: 0s;
+}
+
+.tab:active svg {
+  scale: 0.88;
+  transition-duration: 60ms;
 }
 
 @media (min-width: 900px) {

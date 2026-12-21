@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Excalidraw, exportToSvg, loadFromBlob, MainMenu } from "@excalidraw/excalidraw";
-import type { ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excalidraw/types";
+import { Excalidraw, exportToSvg, FONT_FAMILY, loadFromBlob, MainMenu } from "@excalidraw/excalidraw";
+import type { AppState, ExcalidrawImperativeAPI, ExcalidrawProps } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
 import { Button, Input } from "@/components/ui";
 import { useTheme } from "@/context/ThemeContext";
@@ -25,12 +25,28 @@ const UI_OPTIONS = {
   tools: { image: false },
 } satisfies NonNullable<ExcalidrawProps["UIOptions"]>;
 
+const MENTAT_STROKE = "#1d3f9e";
+
+const MENTAT_ITEM_DEFAULTS = {
+  currentItemStrokeColor: MENTAT_STROKE,
+  currentItemBackgroundColor: "transparent",
+  currentItemFillStyle: "solid",
+  currentItemStrokeWidth: 1,
+  currentItemStrokeStyle: "solid",
+  currentItemRoughness: 0,
+  currentItemRoundness: "sharp",
+  currentItemArrowType: "sharp",
+  currentItemFontFamily: FONT_FAMILY.Nunito,
+} satisfies Partial<AppState>;
+
 async function loadScene(diagram: DiagramLink, resolveUrl: DiagramDialogProps["resolveUrl"]) {
   const url = await resolveUrl(`mentat-file:${diagram.storageId}`);
   const blob = await (await fetch(url)).blob();
   const scene = await loadFromBlob(blob, null, null);
-  return { elements: scene.elements, appState: scene.appState, files: scene.files };
+  return { elements: scene.elements, appState: { ...scene.appState, ...MENTAT_ITEM_DEFAULTS }, files: scene.files };
 }
+
+const NEW_SCENE = { appState: MENTAT_ITEM_DEFAULTS };
 
 /** A full-screen Excalidraw canvas. Save exports an SVG file with the scene in it. */
 export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: Readonly<DiagramDialogProps>) {
@@ -39,7 +55,7 @@ export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: 
   const [alt, setAlt] = useState(diagram?.alt.replace(/\|\d+\.\d{2}$/, "") ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const initialData = useMemo(() => (diagram ? loadScene(diagram, resolveUrl) : null), [diagram, resolveUrl]);
+  const initialData = useMemo(() => (diagram ? loadScene(diagram, resolveUrl) : NEW_SCENE), [diagram, resolveUrl]);
 
   const handleSave = async () => {
     if (!excalidraw) return;
