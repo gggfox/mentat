@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Pencil } from "lucide-react";
+import { ChevronDown, Pencil } from "@/components/ui/icons";
 import { Button, Checkbox, HoldToRemove, Input } from "@/components/ui";
 import { QuantityControl } from "@/components/QuantityControl";
 import { isImeComposing } from "@/utils/isImeComposing";

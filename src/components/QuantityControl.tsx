@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/ui/icons";
 import { IconButton } from "@/components/ui";
 import { MAX_QUANTITY } from "@/utils/bounds";
 import "@/components/trip/trip.css";

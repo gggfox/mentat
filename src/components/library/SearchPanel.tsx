@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useAction } from "convex/react";
-import { Search } from "lucide-react";
+import { Search } from "@/components/ui/icons";
 import { api } from "../../../convex/_generated/api";
 import { Button, Input, InputGroup } from "@/components/ui";
 import { MAX_SEARCH_QUESTION_LENGTH, runSearch, type SearchState } from "@/lib/librarySearch";

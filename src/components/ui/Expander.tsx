@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { ChevronDown, type IconComponent } from "./icons";
 import { Button, type ButtonSize, type ButtonVariant } from "./Button";
 import { cx } from "./cx";
 import "./ui.css";
@@ -11,7 +11,7 @@ type ExpandButtonProps = {
   controls: string;
   open: boolean;
   onToggle: () => void;
-  icon?: LucideIcon;
+  icon?: IconComponent;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;

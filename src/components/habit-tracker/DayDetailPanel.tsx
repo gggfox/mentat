@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { useHabitStore } from "@/stores/habitStore";
 import { BottomSheetModal } from "@/components/BottomSheetModal";
 import { Checkbox, IconButton, Input, Panel } from "@/components/ui";

@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useMutation } from "convex/react";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, X } from "@/components/ui/icons";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_TAGS, MAX_TAG_LENGTH, tagKey } from "../../../convex/library/tag";

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { FileUp, Upload } from "lucide-react";
+import { FileUp, Upload } from "@/components/ui/icons";
 import { api } from "../../../convex/_generated/api";
 import { IMPORT_BATCH_SIZE } from "../../../convex/review/factFile";
 import { Button } from "@/components/ui";

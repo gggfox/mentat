@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 import { clearNotice, getNotice, subscribeNotice } from "@/lib/notice";
 
 export function ErrorNotice() {

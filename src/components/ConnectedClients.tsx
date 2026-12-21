@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "convex/react";
-import { PlugZap, Trash2 } from "lucide-react";
+import { PlugZap, Trash2 } from "@/components/ui/icons";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import type { ConnectedClient } from "../../convex/oauth/consent";

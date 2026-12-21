@@ -1,10 +1,10 @@
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@/components/ui/icons";
 import { useTheme } from "@/context/ThemeContext";
 
 export interface SegmentOption<T extends string = string> {
   value: T;
   label: string;
-  icon?: LucideIcon;
+  icon?: IconComponent;
 }
 
 interface SegmentedControlProps<T extends string = string> {

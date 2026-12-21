@@ -1,6 +1,6 @@
 import "./trip.css";
 import { useState, useMemo } from "react";
-import { Search, X, PlusCircle, ArrowLeft } from "lucide-react";
+import { Search, X, PlusCircle, ArrowLeft } from "@/components/ui/icons";
 import { useShallow } from "zustand/react/shallow";
 import { useTheme } from "@/context/ThemeContext";
 import { useGroceryStore, type GroceryItem, type PricingType } from "@/stores/groceryStore";

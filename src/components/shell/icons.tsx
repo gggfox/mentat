@@ -14,8 +14,8 @@ const PATHS: Record<TabIconName, React.ReactNode> = {
   ),
   habits: (
     <>
-      <path d="M3 3h10v10H3z M15 3h10v10H15z M3 15h10v10H3z M15 15h10v10H15z" />
-      <path d="M18 20l2 2 3-4" />
+      <path d="M7 16l4 4-4 4-4-4z M14 9l4 4-4 4-4-4z" />
+      <path d="M21 2l4 4-4 4-4-4z" fill="currentColor" />
     </>
   ),
   review: (

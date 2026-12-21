@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Plus, Archive, ChevronDown, Flame, Pencil } from "lucide-react";
+import { Plus, Archive, ChevronDown, Flame, Pencil } from "@/components/ui/icons";
 import { useHabitStore } from "@/stores/habitStore";
 import { getHabitStats } from "@/utils/habitUtils";
 import type { Habit, HabitEntry } from "@/types/habit";
