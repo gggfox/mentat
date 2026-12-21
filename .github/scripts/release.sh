@@ -14,6 +14,9 @@ API_URL="${DOKPLOY_URL%/}/api"
 DEPLOY_TIMEOUT_SECONDS="${DEPLOY_TIMEOUT_SECONDS:-420}"
 DEPLOY_INTERVAL_SECONDS="${DEPLOY_INTERVAL_SECONDS:-5}"
 GATE_TIMEOUT_SECONDS="${GATE_TIMEOUT_SECONDS:-180}"
+REACH_ATTEMPTS="${REACH_ATTEMPTS:-8}"
+REACH_DELAY_SECONDS="${REACH_DELAY_SECONDS:-15}"
+MODE="${1:-release}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 sha_ok() {
@@ -35,7 +38,7 @@ printf 'x-api-key: %s\n' "$DOKPLOY_API_KEY" >"$headers"
 unset DOKPLOY_API_KEY
 
 list_deployments() {
-	curl -fsS --max-time 30 -H @"$headers" -G --data-urlencode "id=$DOKPLOY_APP_ID" --data-urlencode "type=application" "$API_URL/deployment.allByType"
+	curl -fsS --connect-timeout 10 --max-time 30 -H @"$headers" -G --data-urlencode "id=$DOKPLOY_APP_ID" --data-urlencode "type=application" "$API_URL/deployment.allByType"
 }
 
 wait_for_deployment() {
@@ -97,9 +100,37 @@ rollback() {
 	exit 1
 }
 
-if ! list_deployments | jq -e 'type == "array"' >/dev/null; then
-	echo "::error title=Dokploy::deployment.allByType did not return the deployment list. Nothing was deployed."
+reach_dokploy() {
+	local attempt
+	for ((attempt = 1; attempt <= REACH_ATTEMPTS; attempt++)); do
+		if list_deployments | jq -e 'type == "array"' >/dev/null; then
+			return 0
+		fi
+		echo "Dokploy did not return the deployment list (attempt $attempt of $REACH_ATTEMPTS)."
+		if [ "$attempt" -lt "$REACH_ATTEMPTS" ]; then
+			sleep "$REACH_DELAY_SECONDS"
+		fi
+	done
+	local runner_ip="unknown"
+	if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+		runner_ip="$(curl -fsS --max-time 10 https://api.ipify.org 2>/dev/null || echo unknown)"
+	fi
+	echo "::error title=Dokploy::deployment.allByType did not return the deployment list after $REACH_ATTEMPTS attempts. Runner IP: $runner_ip. Nothing was deployed."
+	return 1
+}
+
+case "$MODE" in
+release | preflight) ;;
+*)
+	echo "::error title=Release::Unknown mode '$MODE'. Use release or preflight. Nothing was deployed."
 	exit 1
+	;;
+esac
+
+reach_dokploy || exit 1
+if [ "$MODE" = "preflight" ]; then
+	echo "Dokploy answers. The release can continue."
+	exit 0
 fi
 
 deploy "$IMAGE_REPO:$NEW_SHA" || rollback

@@ -23,10 +23,11 @@ flowchart LR
 2. When the Image workflow passes, `promote-staging.yml` deploys that tag to staging.
 3. The owner starts "Promote to production" by hand. A required reviewer approves the environment `production`.
 4. The production deploy uses the tag that staging serves. It does not build again.
-5. `.github/scripts/release.sh` sets the image tag in Dokploy and deploys. It gives the deployment a unique title.
-6. The script waits until Dokploy reports that deployment as `done`. The limit is 420 seconds.
-7. `.github/scripts/health-gate.sh` then waits until `/healthz` reports the new `sha` and the right `env`. The limit is 180 seconds.
-8. When the deployment or the gate fails, the script deploys the previous tag and the run stays red. The same wait and the same gate apply to that deploy.
+5. Before the Convex deploy, `release.sh preflight` checks that Dokploy answers. It tries 8 times, 15 seconds apart. When Dokploy does not answer, nothing changes.
+6. `.github/scripts/release.sh` sets the image tag in Dokploy and deploys. It gives the deployment a unique title.
+7. The script waits until Dokploy reports that deployment as `done`. The limit is 420 seconds.
+8. `.github/scripts/health-gate.sh` then waits until `/healthz` reports the new `sha` and the right `env`. The limit is 180 seconds.
+9. When the deployment or the gate fails, the script deploys the previous tag and the run stays red. The same wait and the same gate apply to that deploy.
 
 The wait is necessary because the old container reports the same `sha` when the same commit deploys again. `done` proves that the new container runs only on Dokploy v0.31.8 or later. Earlier versions report `done` before Docker Swarm replaces the container.
 

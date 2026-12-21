@@ -42,7 +42,15 @@ describe("each environment has its own Convex deployment", () => {
   });
 
   it("deploys the functions before the image", () => {
-    expect(deploy.indexOf("pnpm exec convex deploy")).toBeLessThan(deploy.indexOf("release.sh"));
+    expect(deploy.indexOf("pnpm exec convex deploy")).toBeLessThan(
+      deploy.indexOf("run: bash .github/scripts/release.sh\n"),
+    );
+  });
+
+  it("checks that Dokploy answers before it deploys the functions", () => {
+    const preflight = deploy.indexOf("run: bash .github/scripts/release.sh preflight");
+    expect(preflight).toBeGreaterThan(-1);
+    expect(preflight).toBeLessThan(deploy.indexOf("pnpm exec convex deploy"));
   });
 
   it("fails the smoke check when the auth endpoint does not answer", () => {

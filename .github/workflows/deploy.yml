@@ -89,20 +89,18 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Deploy the Convex functions
+      - name: Check that Dokploy answers
         env:
-          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
-        run: |
-          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
-            echo "::error title=Convex::Set the secret CONVEX_DEPLOY_KEY in the GitHub Environment $DEPLOY_ENV. Run .owner/setup-convex-staging.sh."
-            exit 1
-          fi
-          pnpm exec convex deploy
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_APP_ID: ${{ inputs.environment == 'production' && secrets.DOKPLOY_PRODUCTION_APP_ID || secrets.DOKPLOY_STAGING_APP_ID }}
+          NEW_SHA: ${{ inputs.sha }}
+        run: bash .github/scripts/release.sh preflight
 
       - name: Find the release that runs now
         id: previous
         run: |
-          previous="$(curl -fsS --max-time 10 "$HEALTH_BASE_URL/healthz" | jq -r '.sha // empty' || true)"
+          previous="$(curl -fsS --connect-timeout 10 --max-time 15 --retry 5 --retry-all-errors --retry-delay 10 "$HEALTH_BASE_URL/healthz" | jq -r '.sha // empty' || true)"
           if [[ "$previous" =~ ^[0-9a-f]{40}$ ]] && [ "$previous" != "$DEPLOY_SHA" ] && docker buildx imagetools inspect "$IMAGE_REPO:$previous" >/dev/null 2>&1; then
             echo "sha=$previous" >> "$GITHUB_OUTPUT"
           fi
@@ -114,6 +112,16 @@ jobs:
             echo "| Serving before | ${previous:-unknown} |"
             echo "| New | $DEPLOY_SHA |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy the Convex functions
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "::error title=Convex::Set the secret CONVEX_DEPLOY_KEY in the GitHub Environment $DEPLOY_ENV. Run .owner/setup-convex-staging.sh."
+            exit 1
+          fi
+          pnpm exec convex deploy
 
       - name: Deploy the image and run the health gate
         env:
