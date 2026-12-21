@@ -75,7 +75,9 @@ async function setup() {
 type Setup = Awaited<ReturnType<typeof setup>>;
 
 async function upload({ t, admin }: Setup, bytes: Uint8Array, fileName = "book.pdf") {
-  const storageId = await t.run((ctx) => ctx.storage.store(new Blob([bytes], { type: "application/pdf" })));
+  const storageId = await t.run((ctx) =>
+    ctx.storage.store(new Blob([new Uint8Array(bytes)], { type: "application/pdf" })),
+  );
   return await admin.mutation(api.documentsPdf.register, { storageId, fileName });
 }
 

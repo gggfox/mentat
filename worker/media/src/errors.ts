@@ -1,13 +1,5 @@
 export type JobErrorKind =
-  | "too_long"
-  | "youtube_blocked"
-  | "download"
-  | "convert"
-  | "too_big"
-  | "stt"
-  | "no_speech"
-  | "timeout"
-  | "internal";
+  "too_long" | "youtube_blocked" | "download" | "convert" | "too_big" | "stt" | "no_speech" | "timeout" | "internal";
 
 export class JobError extends Error {
   readonly kind: JobErrorKind;

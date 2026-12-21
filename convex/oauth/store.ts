@@ -8,10 +8,7 @@ import { OAUTH_CONFIG, sameResource } from "./protocol";
 export type TokenGrantResult = { ok: true; scope: string } | { ok: false; error: "invalid_grant" | "invalid_target" };
 
 export type OAuthTokenCheck =
-  | { status: "valid"; userId: string }
-  | { status: "unknown" }
-  | { status: "wrongAudience" }
-  | { status: "notAdmin" };
+  { status: "valid"; userId: string } | { status: "unknown" } | { status: "wrongAudience" } | { status: "notAdmin" };
 
 export const getClient = internalQuery({
   args: { clientId: v.string() },

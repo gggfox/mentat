@@ -88,9 +88,7 @@ export function preselectedGrade(correct: boolean): Grade {
 }
 
 export type MultipleChoiceKeyAction =
-  | { type: "pick"; index: number }
-  | { type: "grade"; grade: Grade }
-  | { type: "confirm" };
+  { type: "pick"; index: number } | { type: "grade"; grade: Grade } | { type: "confirm" };
 
 /** Maps a key press to an action. Keys 1 to 6 pick a Choice. After that, keys 1 to 4 grade and Enter keeps the selected grade. */
 export function multipleChoiceKeyAction(
