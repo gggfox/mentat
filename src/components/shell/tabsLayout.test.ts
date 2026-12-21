@@ -2,7 +2,10 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted((): { role: string | null | undefined } => ({ role: undefined }));
+const state = vi.hoisted((): { role: string | null | undefined; pins: string[] | null } => ({
+  role: undefined,
+  pins: ["trips", "habits", "library", "profile"],
+}));
 
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: unknown) => ({ options }),
@@ -14,7 +17,13 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => () => undefined,
   Link: ({ children, to }: { children: ReactNode; to: string }) => createElement("a", { href: to }, children),
 }));
-vi.mock("convex/react", () => ({ useQuery: () => state.role }));
+vi.mock("convex/react", async () => {
+  const { getFunctionName } = await import("convex/server");
+  return {
+    useQuery: (ref: Parameters<typeof getFunctionName>[0]) =>
+      getFunctionName(ref) === "tabPreferences:getPinned" ? state.pins : state.role,
+  };
+});
 vi.mock("@/lib/auth-client", () => ({
   authClient: { useSession: () => ({ data: { user: { id: "user-1" } }, isPending: false }) },
 }));
@@ -44,6 +53,17 @@ function memoryStorage(): Storage {
     setItem: (key, value) => items.set(key, value),
   };
 }
+
+describe("tab bar", () => {
+  it("shows four pinned tabs and More", () => {
+    state.role = "admin";
+    state.pins = null;
+    const html = renderTabs();
+    for (const href of ["/", "/habits", "/review", "/weight", "/more"]) expect(html).toContain(`href="${href}"`);
+    expect(html).not.toContain('href="/profile"');
+    state.pins = ["trips", "habits", "library", "profile"];
+  });
+});
 
 describe("tab bar Library tab", () => {
   beforeEach(() => {

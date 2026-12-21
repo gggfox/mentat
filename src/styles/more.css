@@ -1,0 +1,78 @@
+.more-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+
+.more-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 12px 8px;
+  color: var(--fg);
+  font: 700 12px / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  cursor: pointer;
+}
+
+.more-tile svg {
+  width: 30px;
+  height: 30px;
+}
+
+.more-tile[aria-pressed="true"] {
+  color: var(--on-lead);
+  background: var(--lead);
+}
+
+.more-pins {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.more-pin {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.more-pin-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--fg);
+  font: 700 13px / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--bg);
+  border: 2px solid var(--edge);
+}
+
+.more-pin-slot:not(:disabled) {
+  cursor: pointer;
+  border-style: dashed;
+}
+
+.more-pin-slot svg {
+  width: 24px;
+  height: 24px;
+}
+
+.more-hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--mute);
+}

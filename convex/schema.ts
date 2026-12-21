@@ -389,4 +389,9 @@ export default defineSchema({
     .index("by_date", ["date"])
     .index("by_localId", ["localId"])
     .index("by_userId", ["userId"]),
+
+  tabPreferences: defineTable({
+    userId: v.string(),
+    pinned: v.array(v.string()),
+  }).index("by_userId", ["userId"]),
 });
