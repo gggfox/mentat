@@ -128,6 +128,16 @@
   font-size: 13px;
 }
 
+.profile-success {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 2px solid var(--lead);
+  border-left-width: 6px;
+  background: color-mix(in srgb, var(--lead) 12%, var(--panel));
+  color: var(--ink);
+  font-size: 13px;
+}
+
 .profile-secret {
   margin-top: 12px;
   padding: 12px;

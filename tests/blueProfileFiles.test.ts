@@ -6,6 +6,7 @@ const SCREENS = [
   "src/routes/_tabs/profile.tsx",
   "src/components/AccessTokens.tsx",
   "src/components/ConnectedClients.tsx",
+  "src/components/SignInMethods.tsx",
   "src/components/ConsentView.tsx",
   "src/components/AuthForm.tsx",
   "src/components/AuthGuard.tsx",
