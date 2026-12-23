@@ -25,7 +25,7 @@ export function allowReport(now: number): boolean {
 }
 
 export const reportClientError = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => reportSchema.parse(data))
+  .validator((data: unknown) => reportSchema.parse(data))
   .handler(({ data }) => {
     if (!allowReport(nowMs())) return { recorded: false };
     console.error(
