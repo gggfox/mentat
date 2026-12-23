@@ -53,6 +53,13 @@ describe("each environment has its own Convex deployment", () => {
     expect(preflight).toBeLessThan(deploy.indexOf("pnpm exec convex deploy"));
   });
 
+  it("finds the rollback target before it deploys the functions", () => {
+    const previous = deploy.indexOf("bash .github/scripts/release.sh previous");
+    expect(previous).toBeGreaterThan(-1);
+    expect(previous).toBeLessThan(deploy.indexOf("pnpm exec convex deploy"));
+    expect(deploy).not.toMatch(/\|\| true/);
+  });
+
   it("fails the smoke check when the auth endpoint does not answer", () => {
     expect(read("scripts/smoke.sh")).toMatch(/\/api\/auth\/get-session/);
   });

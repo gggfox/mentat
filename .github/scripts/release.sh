@@ -3,7 +3,6 @@ set -euo pipefail
 
 : "${DEPLOY_ENV:?DEPLOY_ENV is required}"
 : "${HEALTH_BASE_URL:?HEALTH_BASE_URL is required}"
-: "${NEW_SHA:?NEW_SHA is required}"
 : "${DOKPLOY_URL:?DOKPLOY_URL is required}"
 : "${DOKPLOY_API_KEY:?DOKPLOY_API_KEY is required}"
 : "${DOKPLOY_APP_ID:?DOKPLOY_APP_ID is required}"
@@ -16,14 +15,25 @@ DEPLOY_INTERVAL_SECONDS="${DEPLOY_INTERVAL_SECONDS:-5}"
 GATE_TIMEOUT_SECONDS="${GATE_TIMEOUT_SECONDS:-180}"
 REACH_ATTEMPTS="${REACH_ATTEMPTS:-8}"
 REACH_DELAY_SECONDS="${REACH_DELAY_SECONDS:-15}"
+HEALTH_ATTEMPTS="${HEALTH_ATTEMPTS:-5}"
+HEALTH_DELAY_SECONDS="${HEALTH_DELAY_SECONDS:-10}"
 MODE="${1:-release}"
+NEW_SHA="${NEW_SHA:-}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 sha_ok() {
 	[[ "$1" =~ ^[0-9a-f]{40}$ ]]
 }
 
-if ! sha_ok "$NEW_SHA"; then
+case "$MODE" in
+release | preflight | previous | running) ;;
+*)
+	echo "::error title=Release::Unknown mode '$MODE'. Use release, preflight, previous or running. Nothing was deployed."
+	exit 1
+	;;
+esac
+
+if [ "$MODE" != "running" ] && ! sha_ok "$NEW_SHA"; then
 	echo "::error title=Release::NEW_SHA must be a full 40-character commit SHA. Nothing was deployed."
 	exit 1
 fi
@@ -119,13 +129,77 @@ reach_dokploy() {
 	return 1
 }
 
-case "$MODE" in
-release | preflight) ;;
-*)
-	echo "::error title=Release::Unknown mode '$MODE'. Use release or preflight. Nothing was deployed."
-	exit 1
-	;;
-esac
+health_sha() {
+	local attempt sha
+	for ((attempt = 1; attempt <= HEALTH_ATTEMPTS; attempt++)); do
+		sha="$(curl -fsS --connect-timeout 10 --max-time 15 "${HEALTH_BASE_URL%/}/healthz" 2>/dev/null | jq -r '.sha // empty' 2>/dev/null || true)"
+		if sha_ok "$sha"; then
+			echo "$sha"
+			return 0
+		fi
+		echo "/healthz did not give a commit SHA (attempt $attempt of $HEALTH_ATTEMPTS)." >&2
+		if [ "$attempt" -lt "$HEALTH_ATTEMPTS" ]; then
+			sleep "$HEALTH_DELAY_SECONDS"
+		fi
+	done
+	return 1
+}
+
+dokploy_sha() {
+	local latest sha image pattern='^Release ([0-9a-f]{40}) '
+	reach_dokploy >&2 || return 1
+	latest="$(list_deployments | jq -r '[.[] | select(.status == "done")] | sort_by(.createdAt // "") | last | .title // ""')" || return 1
+	if [[ "$latest" =~ $pattern ]]; then
+		echo "${BASH_REMATCH[1]}"
+		return 0
+	fi
+	image="$(curl -fsS --connect-timeout 10 --max-time 30 -H @"$headers" -G --data-urlencode "applicationId=$DOKPLOY_APP_ID" "$API_URL/application.one" | jq -r '.dockerImage // ""')" || return 1
+	sha="${image##*:}"
+	if sha_ok "$sha"; then
+		echo "$sha"
+		return 0
+	fi
+	return 1
+}
+
+running_sha() {
+	local sha
+	if sha="$(health_sha)"; then
+		echo "/healthz reports $sha." >&2
+		echo "$sha"
+		return 0
+	fi
+	if sha="$(dokploy_sha)"; then
+		echo "Dokploy reports $sha as the last finished release." >&2
+		echo "$sha"
+		return 0
+	fi
+	echo "::error title=Release::Neither /healthz nor Dokploy gives the commit that $DEPLOY_ENV serves. Nothing was deployed." >&2
+	return 1
+}
+
+image_exists() {
+	docker buildx imagetools inspect "$IMAGE_REPO:$1" >/dev/null 2>&1
+}
+
+if [ "$MODE" = "running" ]; then
+	running_sha
+	exit
+fi
+
+if [ "$MODE" = "previous" ]; then
+	running="$(running_sha)" || exit 1
+	if [ "$running" = "$NEW_SHA" ]; then
+		echo "$DEPLOY_ENV serves $NEW_SHA already. No other release is a rollback target." >&2
+		exit 0
+	fi
+	if ! image_exists "$running"; then
+		echo "::error title=Release::The image $IMAGE_REPO:$running of the running release does not exist. No rollback is possible. Nothing was deployed." >&2
+		exit 1
+	fi
+	echo "$running"
+	exit 0
+fi
 
 reach_dokploy || exit 1
 if [ "$MODE" = "preflight" ]; then

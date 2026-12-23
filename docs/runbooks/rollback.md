@@ -22,12 +22,13 @@ flowchart LR
 1. Each push to `main` builds `ghcr.io/gggfox/mentat:<sha>`.
 2. When the Image workflow passes, `promote-staging.yml` deploys that tag to staging.
 3. The owner starts "Promote to production" by hand. A required reviewer approves the environment `production`.
-4. The production deploy uses the tag that staging serves. It does not build again.
+4. The production deploy uses the tag that staging serves. It does not build again. `release.sh running` gets that commit from the staging `/healthz`, or from Dokploy when `/healthz` does not answer.
 5. Before the Convex deploy, `release.sh preflight` checks that Dokploy answers. It tries 8 times, 15 seconds apart. When Dokploy does not answer, nothing changes.
-6. `.github/scripts/release.sh` sets the image tag in Dokploy and deploys. It gives the deployment a unique title.
-7. The script waits until Dokploy reports that deployment as `done`. The limit is 420 seconds.
-8. `.github/scripts/health-gate.sh` then waits until `/healthz` reports the new `sha` and the right `env`. The limit is 180 seconds.
-9. When the deployment or the gate fails, the script deploys the previous tag and the run stays red. The same wait and the same gate apply to that deploy.
+6. `release.sh previous` then finds the rollback target: the commit that runs now. It asks `/healthz` 5 times, 10 seconds apart. When `/healthz` does not answer, it uses the last `done` Dokploy deployment with a `Release <sha>` title, and then the image tag of the Dokploy app. The image of that commit must exist. When no source gives a commit, the run stops before the Convex deploy and nothing changes.
+7. `.github/scripts/release.sh` sets the image tag in Dokploy and deploys. It gives the deployment a unique title.
+8. The script waits until Dokploy reports that deployment as `done`. The limit is 420 seconds.
+9. `.github/scripts/health-gate.sh` then waits until `/healthz` reports the new `sha` and the right `env`. The limit is 180 seconds.
+10. When the deployment or the gate fails, the script deploys the previous tag and the run stays red. The same wait and the same gate apply to that deploy.
 
 The wait is necessary because the old container reports the same `sha` when the same commit deploys again. `done` proves that the new container runs only on Dokploy v0.31.8 or later. Earlier versions report `done` before Docker Swarm replaces the container.
 
@@ -49,6 +50,8 @@ HEALTH_BASE_URL=<app-url> EXPECTED_SHA=<good-sha> EXPECTED_ENV=production bash .
 
 | Message | Meaning | Check |
 | --- | --- | --- |
+| `Neither /healthz nor Dokploy gives the commit` | No source gives the running commit, so no rollback target is known. Nothing was deployed. | The `/healthz` route and the Dokploy host. Run again when one answers. |
+| `No rollback is possible` | The image of the running commit is not in the registry. Nothing was deployed. | The tags of `ghcr.io/gggfox/mentat`. |
 | `did not return the deployment list` | Dokploy did not answer, or the API key cannot read deployments. Nothing was deployed. | The Dokploy host and the permissions of the API key. |
 | `ended with the status error` | The pull or the start of the container failed. | The deployment log in Dokploy. Search for the title in the message. |
 | `did not finish in <n> seconds` | The deployment waits in the queue, or it is slow. | The deployment queue in Dokploy. |

@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -7,12 +9,19 @@ const SCRIPT = join(__dirname, "../.github/scripts/release.sh");
 const NEW_SHA = "a".repeat(40);
 const PREVIOUS_SHA = "b".repeat(40);
 const API_KEY = "stub-api-key";
+const MISSING_SHA = "c".repeat(40);
+const FAKE_BIN = mkdtempSync(join(tmpdir(), "release-bin-"));
+writeFileSync(join(FAKE_BIN, "docker"), `#!/bin/sh\ncase "$*" in *${MISSING_SHA}*) exit 1 ;; esac\nexit 0\n`);
+chmodSync(join(FAKE_BIN, "docker"), 0o755);
 const POLLS_UNTIL_FINAL = 2;
 
 type Outcome = "done" | "error" | "cancelled" | "running";
-type Deployment = { deploymentId: string; title: string; status: string };
+type Deployment = { deploymentId: string; title: string; status: string; createdAt?: string };
 type Options = {
   serving: string;
+  healthDown?: boolean;
+  dockerImage?: string;
+  history?: Deployment[];
   outcomes?: Outcome[];
   listAnswer?: { code: number; body: unknown };
   listFailures?: number;
@@ -51,6 +60,7 @@ class FakeHost {
     this.container = { name: "old", sha: options.serving };
     this.outcomes = [...(options.outcomes ?? ["done"])];
     this.listFailuresLeft = options.listFailures ?? 0;
+    this.deployments.push(...(options.history ?? []));
   }
 
   async handle(request: IncomingMessage, response: ServerResponse) {
@@ -69,11 +79,13 @@ class FakeHost {
       return send(response, 200, {});
     }
     if (path === "/api/deployment.allByType") return this.list(response);
+    if (path === "/api/application.one") return send(response, 200, { dockerImage: this.options.dockerImage ?? "" });
     return send(response, 404, {});
   }
 
   private health(response: ServerResponse) {
     this.healthAnswers.push(this.container.name);
+    if (this.options.healthDown) return send(response, 504, {});
     send(response, 200, { ok: true, sha: this.container.sha, env: "staging" });
   }
 
@@ -109,7 +121,7 @@ async function release(options: Options, env: Record<string, string> = {}, args:
   const child = spawn("bash", [SCRIPT, ...args], {
     detached: true,
     env: {
-      PATH: "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+      PATH: `${FAKE_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`,
       DEPLOY_ENV: "staging",
       HEALTH_BASE_URL: url,
       NEW_SHA,
@@ -123,6 +135,8 @@ async function release(options: Options, env: Record<string, string> = {}, args:
       INTERVAL_SECONDS: "0.1",
       REACH_ATTEMPTS: "3",
       REACH_DELAY_SECONDS: "0.1",
+      HEALTH_ATTEMPTS: "2",
+      HEALTH_DELAY_SECONDS: "0.1",
       ...env,
     },
   });
@@ -130,11 +144,15 @@ async function release(options: Options, env: Record<string, string> = {}, args:
     if (child.exitCode === null && child.pid !== undefined) process.kill(-child.pid);
   };
   let output = "";
-  child.stdout.on("data", (chunk) => (output += String(chunk)));
+  let stdout = "";
+  child.stdout.on("data", (chunk) => {
+    output += String(chunk);
+    stdout += String(chunk);
+  });
   child.stderr.on("data", (chunk) => (output += String(chunk)));
   const code = await new Promise<number | null>((resolve) => child.on("close", resolve));
   expect(output).not.toContain(API_KEY);
-  return { code, output, host };
+  return { code, output, stdout: stdout.trim(), host };
 }
 
 describe("release.sh", { timeout: 30_000 }, () => {
@@ -193,5 +211,75 @@ describe("release.sh", { timeout: 30_000 }, () => {
     expect(output).toContain("Dokploy answers");
     expect(host.images).toEqual([]);
     expect(host.healthAnswers).toEqual([]);
+  });
+});
+
+const pastRelease = (sha: string, createdAt: string, status = "done") => ({
+  deploymentId: `d-${createdAt}`,
+  title: `Release ${sha} (stub-uuid)`,
+  status,
+  createdAt,
+});
+
+describe("release.sh previous", { timeout: 30_000 }, () => {
+  it("gives the sha of /healthz as the rollback target", async () => {
+    const { code, stdout } = await release({ serving: PREVIOUS_SHA }, {}, ["previous"]);
+    expect(code).toBe(0);
+    expect(stdout).toBe(PREVIOUS_SHA);
+  });
+
+  it("gives the last finished Dokploy release when /healthz does not answer", async () => {
+    const history = [
+      pastRelease(MISSING_SHA, "2026-12-19T00:00:00Z"),
+      pastRelease(PREVIOUS_SHA, "2026-12-20T00:00:00Z"),
+      pastRelease(NEW_SHA, "2026-12-21T00:00:00Z", "error"),
+    ];
+    const { code, output, stdout, host } = await release(
+      { serving: PREVIOUS_SHA, healthDown: true, history, dockerImage: `ghcr.io/gggfox/mentat:${NEW_SHA}` },
+      {},
+      ["previous"],
+    );
+    expect(code).toBe(0);
+    expect(output).toContain("attempt 2 of 2");
+    expect(stdout).toBe(PREVIOUS_SHA);
+    expect(host.images).toEqual([]);
+  });
+
+  it("uses the Dokploy image tag when no finished deployment names a release", async () => {
+    const { code, stdout } = await release(
+      { serving: PREVIOUS_SHA, healthDown: true, dockerImage: `ghcr.io/gggfox/mentat:${PREVIOUS_SHA}` },
+      {},
+      ["previous"],
+    );
+    expect(code).toBe(0);
+    expect(stdout).toBe(PREVIOUS_SHA);
+  });
+
+  it("stops when no source gives the running release", async () => {
+    const { code, output, stdout } = await release({ serving: PREVIOUS_SHA, healthDown: true }, {}, ["previous"]);
+    expect(code).toBe(1);
+    expect(output).toContain("Neither /healthz nor Dokploy");
+    expect(stdout).toBe("");
+  });
+
+  it("stops when the image of the running release does not exist", async () => {
+    const { code, output } = await release({ serving: MISSING_SHA }, {}, ["previous"]);
+    expect(code).toBe(1);
+    expect(output).toContain("No rollback is possible");
+  });
+
+  it("gives no target and passes when the new commit runs already", async () => {
+    const { code, stdout } = await release({ serving: NEW_SHA }, {}, ["previous"]);
+    expect(code).toBe(0);
+    expect(stdout).toBe("");
+  });
+
+  it("gives the running sha without NEW_SHA in the running mode", async () => {
+    const history = [pastRelease(PREVIOUS_SHA, "2026-12-20T00:00:00Z")];
+    const { code, stdout } = await release({ serving: PREVIOUS_SHA, healthDown: true, history }, { NEW_SHA: "" }, [
+      "running",
+    ]);
+    expect(code).toBe(0);
+    expect(stdout).toBe(PREVIOUS_SHA);
   });
 });
