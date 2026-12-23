@@ -8,6 +8,8 @@ import { convexEnv } from "./env";
 import { tripTools } from "./groceries/mcpTools";
 import { diagramTools } from "./library/diagramMcpTools";
 import { libraryTools } from "./library/mcpTools";
+import { archiveTools } from "./review/archiveMcpTools";
+import { linkQueueTools } from "./review/linkQueueMcpTools";
 import { factTools } from "./review/mcpTools";
 import type { McpTool, McpToolContext } from "./mcpTool";
 import { bearerChallenge, mcpResource } from "./oauth/protocol";
@@ -18,7 +20,14 @@ const rpcSchema = z.object({
   params: z.object({ name: z.string().max(64).optional() }).optional(),
 });
 
-const TOOLS: McpTool[] = [...libraryTools, ...factTools, ...tripTools, ...diagramTools];
+const TOOLS: McpTool[] = [
+  ...libraryTools,
+  ...factTools,
+  ...archiveTools,
+  ...linkQueueTools,
+  ...tripTools,
+  ...diagramTools,
+];
 
 /** Makes a new server for each request. Convex keeps no state between requests. */
 function createServer(context: McpToolContext): McpServer {
@@ -101,7 +110,7 @@ async function handleMcp(ctx: ActionCtx, request: Request): Promise<Response> {
     enableJsonResponse: true,
   });
   enrich({ mcp: await rpcFields(request) });
-  const server = createServer({ ctx, userId: check.userId });
+  const server = createServer({ ctx, userId: check.userId, caller: check.caller });
   await server.connect(transport);
   try {
     return await transport.handleRequest(request);

@@ -15,6 +15,7 @@ import { tagKey } from "./library/tag";
 import { newSchedule } from "./review/schedule";
 import { deleteFactTags, getFactTagNames, setFactTagNames } from "./tags";
 import { nowMs } from "./lib/time";
+import { toArchiveState } from "./review/archive";
 import { parseSource, sourceValidator } from "./review/source";
 
 async function parseFields(ctx: MutationCtx, userId: string, input: FactFieldsInput<Id<"documents">>) {
@@ -28,8 +29,9 @@ async function parseFields(ctx: MutationCtx, userId: string, input: FactFieldsIn
   return fields;
 }
 
-export async function getOwnFact(ctx: MutationCtx, userId: string, id: Id<"facts">): Promise<Doc<"facts">> {
-  const fact = await ctx.db.get(id);
+export async function getOwnFact(ctx: QueryCtx, userId: string, id: string): Promise<Doc<"facts">> {
+  const factId = ctx.db.normalizeId("facts", id);
+  const fact = factId ? await ctx.db.get(factId) : null;
   if (fact?.userId !== userId) throw new Error(ErrorMessage.FactNotFound);
   return fact;
 }
@@ -146,6 +148,7 @@ export const createForUser = internalMutation({
     explanation: v.optional(v.string()),
     tags: v.array(v.string()),
     quote: v.optional(v.string()),
+    source: sourceValidator,
   },
   handler: async (ctx, { userId, documentId, ...args }) =>
     await createFact(ctx, userId, { ...args, documentId: toDocumentId(ctx, documentId) }),
@@ -164,15 +167,14 @@ export const updateForUser = internalMutation({
     explanation: v.optional(v.string()),
     tags: v.optional(v.array(v.string())),
     quote: v.optional(v.string()),
+    source: v.optional(sourceValidator),
   },
   handler: async (ctx, { userId, id, documentId, ...changes }) => {
-    const factId = ctx.db.normalizeId("facts", id);
-    if (!factId) throw new Error(ErrorMessage.FactNotFound);
-    const fact = await getOwnFact(ctx, userId, factId);
+    const fact = await getOwnFact(ctx, userId, id);
     if (fact.archivedAt !== undefined) throw new Error(ErrorMessage.FactArchived);
     const type = changes.type ?? fact.type;
     const keepsChoices = type === FactType.MultipleChoice && fact.type === FactType.MultipleChoice;
-    await updateFact(ctx, userId, factId, {
+    await updateFact(ctx, userId, fact._id, {
       type,
       front: changes.front ?? fact.front,
       back: changes.back ?? fact.back,
@@ -182,9 +184,9 @@ export const updateForUser = internalMutation({
       tags: changes.tags ?? (await getFactTagNames(ctx, fact._id)),
       documentId: toDocumentId(ctx, documentId) ?? fact.documentId,
       quote: changes.quote ?? fact.quote,
-      source: fact.source,
+      source: changes.source ?? fact.source,
     });
-    return factId;
+    return fact._id;
   },
 });
 
@@ -307,9 +309,7 @@ export const searchForUser = internalQuery({
 export const getForUser = internalQuery({
   args: { userId: v.string(), id: v.string() },
   handler: async (ctx, { userId, id }) => {
-    const factId = ctx.db.normalizeId("facts", id);
-    const fact = factId ? await ctx.db.get(factId) : null;
-    if (fact?.userId !== userId) throw new Error(ErrorMessage.FactNotFound);
-    return await toFactView(ctx, fact);
+    const fact = await getOwnFact(ctx, userId, id);
+    return { ...(await toFactView(ctx, fact)), archive: toArchiveState(fact) };
   },
 });

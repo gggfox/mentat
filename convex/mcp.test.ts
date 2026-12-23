@@ -9,6 +9,9 @@ import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
 import { FactError, MAX_FIELD_LENGTH } from "./review/fact";
 import { LIBRARY_MCP_CONFIG } from "./library/mcpTools";
+import { hashAccessToken } from "./accessTokens";
+import { LinkQueueError } from "./review/linkQueue";
+import { SourceError } from "./review/source";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -189,10 +192,18 @@ describe("the MCP server access", () => {
       "get_section",
       "create_fact",
       "update_fact",
+      "get_fact",
       "search_facts",
       "list_due",
       "next_review_card",
       "grade_card",
+      "archive_fact",
+      "list_archive",
+      "restore_fact",
+      "list_queue",
+      "start_queue_item",
+      "finish_queue_item",
+      "fail_queue_item",
       "list_trips",
       "get_trip",
       "create_trip",
@@ -556,12 +567,15 @@ type FactView = {
   quote?: string;
 };
 
+const SOURCE = { kind: "book", title: "Pets", location: "Ch. 1" };
+
 async function createFact(t: Test, token: string, args: Record<string, unknown> = {}) {
   const { id } = await callToolJson<{ id: string }>(t, token, "create_fact", {
     type: "basic",
     front: "What is a cat?",
     back: "An animal",
     tags: ["general"],
+    source: SOURCE,
     ...args,
   });
   return id;
@@ -602,6 +616,7 @@ describe("the create_fact tool", () => {
   it("refuses an empty Front, an empty Back, and a field that is too long", async () => {
     const { t, adminToken } = await setup();
     const empty = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       tags: ["general"],
       type: "basic",
       front: "  ",
@@ -610,6 +625,7 @@ describe("the create_fact tool", () => {
     expect(empty.isError).toBe(true);
     expect(empty.content[0].text).toContain(FactError.EmptyFront);
     const emptyBack = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       tags: ["general"],
       type: "basic",
       front: "x",
@@ -617,6 +633,7 @@ describe("the create_fact tool", () => {
     });
     expect(emptyBack.content[0].text).toContain(FactError.EmptyBack);
     const long = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       tags: ["general"],
       type: "basic",
       front: "x".repeat(MAX_FIELD_LENGTH + 1),
@@ -628,6 +645,7 @@ describe("the create_fact tool", () => {
   it("refuses a Quote with no Document, an unknown type, and too many Tags", async () => {
     const { t, adminToken } = await setup();
     const quote = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       tags: ["general"],
       type: "basic",
       front: "x",
@@ -636,6 +654,7 @@ describe("the create_fact tool", () => {
     });
     expect(quote.content[0].text).toContain(FactError.QuoteWithoutDocument);
     const type = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       tags: ["general"],
       type: "nope",
       front: "x",
@@ -643,6 +662,7 @@ describe("the create_fact tool", () => {
     });
     expect(type.isError).toBe(true);
     const tags = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       type: "basic",
       front: "x",
       back: "y",
@@ -655,6 +675,7 @@ describe("the create_fact tool", () => {
     const { t, adminToken } = await setup();
     const otherDocumentId = await indexedDocument(t, OTHER_ADMIN, PETS_TEXT);
     const result = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       tags: ["general"],
       type: "basic",
       front: "x",
@@ -931,12 +952,14 @@ describe("the Fact tools with a Multiple choice Fact", () => {
   it("refuses an answer index outside the Choices and Choices on a Basic Fact", async () => {
     const { t, adminToken } = await setup();
     const badIndex = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       ...multipleChoice,
       answerIndex: 3,
       tags: ["general"],
     });
     expect(badIndex.isError).toBe(true);
     const basicWithChoices = await callTool(t, adminToken, "create_fact", {
+      source: SOURCE,
       type: "basic",
       front: "Q",
       back: "A",
@@ -945,5 +968,292 @@ describe("the Fact tools with a Multiple choice Fact", () => {
       tags: ["general"],
     });
     expect(basicWithChoices.isError).toBe(true);
+  });
+});
+
+type ArchiveState = { reason: string; archivedBy: string; archivedAt: number; removeAt: number };
+type FullFact = FactView & { source?: typeof SOURCE; archive: ArchiveState | null };
+type ArchiveRow = ArchiveState & { id: string; front: string };
+type QueueItem = {
+  id: string;
+  url: string;
+  note: string | null;
+  status: string;
+  factIds: string[];
+  error: string | null;
+};
+
+async function toolError(t: Test, token: string, name: string, args: Record<string, unknown>): Promise<string> {
+  const result = await callTool(t, token, name, args);
+  expect(result.isError, name).toBe(true);
+  return result.content[0]?.text ?? "";
+}
+
+async function addLink(t: Test, userId: string, url: string): Promise<string> {
+  const { id } = await t.withIdentity({ subject: userId }).mutation(api.linkQueue.add, { url });
+  return id;
+}
+
+describe("the Source in the Fact tools", () => {
+  const FACT = { type: "basic", front: "Q", back: "A", tags: ["general"] };
+
+  it("refuses create_fact without a source, with a clear error, and saves nothing", async () => {
+    const { t, adminToken } = await setup();
+    expect(await toolError(t, adminToken, "create_fact", FACT)).toContain("create_fact needs a source");
+    expect(await t.run((ctx) => ctx.db.query("facts").collect())).toEqual([]);
+  });
+
+  it("applies the Source rules of the app", async () => {
+    const { t, adminToken } = await setup();
+    const create = (source: Record<string, unknown>) => callTool(t, adminToken, "create_fact", { ...FACT, source });
+    expect((await create({ kind: "website", title: "Blog" })).content[0]?.text).toContain(SourceError.UrlRequired);
+    expect((await create({ kind: "book", title: " " })).content[0]?.text).toContain(SourceError.EmptyTitle);
+    const badUrl = await create({ kind: "website", title: "Blog", url: "javascript:alert(1)" });
+    expect(badUrl.content[0]?.text).toContain(SourceError.InvalidUrl);
+    expect((await create({ kind: "podcast", title: "Talk" })).isError).toBe(true);
+    expect((await create({ kind: "book", title: "x".repeat(501) })).isError).toBe(true);
+  });
+
+  it("returns the Source from search_facts and get_fact, and update_fact replaces it", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken);
+    const [found] = await callToolJson<FullFact[]>(t, adminToken, "search_facts", { text: "cat" });
+    expect(found?.source).toEqual(SOURCE);
+    expect(await callToolJson<FullFact>(t, adminToken, "get_fact", { id })).toMatchObject({
+      id,
+      tags: ["general"],
+      source: SOURCE,
+      archive: null,
+    });
+
+    const kept = await callToolJson<FullFact>(t, adminToken, "update_fact", { id, back: "A pet" });
+    expect(kept.source).toEqual(SOURCE);
+    const source = { kind: "youtube", title: "A talk", url: "https://youtu.be/dQw4w9WgXcQ" };
+    const changed = await callToolJson<FullFact>(t, adminToken, "update_fact", { id, source });
+    expect(changed.source).toEqual(source);
+  });
+});
+
+describe("the archive tools", () => {
+  it("archives a Fact with the reason and the token name, and the app shows them", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken);
+
+    const fact = await callToolJson<FullFact>(t, adminToken, "archive_fact", { id, reason: " Wrong date " });
+    expect(fact).toMatchObject({ id, archive: { reason: "Wrong date", archivedBy: "Test" } });
+
+    expect(await callToolJson<unknown[]>(t, adminToken, "search_facts", { text: "cat" })).toEqual([]);
+    expect(await callToolJson<unknown[]>(t, adminToken, "list_due", {})).toEqual([]);
+    const { page } = await t
+      .withIdentity({ subject: ADMIN })
+      .query(api.factArchive.list, { paginationOpts: { numItems: 50, cursor: null } });
+    expect(page).toEqual([expect.objectContaining({ id, reason: "Wrong date", archivedBy: "Test" })]);
+  });
+
+  it("stores the token ID and name as the caller, and no token or hash", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken);
+    await callToolJson(t, adminToken, "archive_fact", { id, reason: "Old" });
+
+    const { fact, token } = await t.run(async (ctx) => ({
+      fact: await ctx.db.query("facts").first(),
+      token: await ctx.db
+        .query("accessTokens")
+        .withIndex("by_userId", (q) => q.eq("userId", ADMIN))
+        .unique(),
+    }));
+    expect(fact?.archivedBy).toEqual({ kind: "accessToken", id: token?._id, name: "Test" });
+  });
+
+  it("lists the newest first, applies the limit, and restores a Fact", async () => {
+    const { t, adminToken } = await setup();
+    const ids: string[] = [];
+    for (const front of ["First", "Second"]) {
+      const id = await createFact(t, adminToken, { front });
+      await callToolJson(t, adminToken, "archive_fact", { id, reason: "Old" });
+      ids.push(id);
+      vi.advanceTimersByTime(1000);
+    }
+    const all = await callToolJson<ArchiveRow[]>(t, adminToken, "list_archive", {});
+    expect(all.map((row) => row.front)).toEqual(["Second", "First"]);
+    expect(await callToolJson<ArchiveRow[]>(t, adminToken, "list_archive", { limit: 1 })).toHaveLength(1);
+
+    const restored = await callToolJson<FullFact>(t, adminToken, "restore_fact", { id: ids[0] });
+    expect(restored).toMatchObject({ front: "First", archive: null });
+    const left = await callToolJson<ArchiveRow[]>(t, adminToken, "list_archive", {});
+    expect(left.map((row) => row.front)).toEqual(["Second"]);
+    expect(await callToolJson<unknown[]>(t, adminToken, "list_due", {})).toHaveLength(1);
+  });
+
+  it("refuses a bad reason, a bad limit, and a Fact in the wrong state", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken);
+    for (const reason of [undefined, "  ", "x".repeat(501)]) {
+      expect((await callTool(t, adminToken, "archive_fact", { id, reason })).isError).toBe(true);
+    }
+    expect((await callTool(t, adminToken, "list_archive", { limit: 51 })).isError).toBe(true);
+    expect((await callTool(t, adminToken, "list_archive", { limit: 0 })).isError).toBe(true);
+    expect(await toolError(t, adminToken, "restore_fact", { id })).toContain(ErrorMessage.FactNotArchived);
+    await callToolJson(t, adminToken, "archive_fact", { id, reason: "Old" });
+    expect(await toolError(t, adminToken, "archive_fact", { id, reason: "Again" })).toContain(
+      ErrorMessage.FactArchived,
+    );
+    expect(await toolError(t, adminToken, "get_fact", { id: "nope" })).toContain(ErrorMessage.FactNotFound);
+  });
+});
+
+describe("the Link queue tools", () => {
+  it("processes a link from queued to done with its Facts", async () => {
+    const { t, adminToken } = await setup();
+    const id = await addLink(t, ADMIN, "https://example.com/a");
+    await addLink(t, ADMIN, "https://example.com/b");
+
+    const queued = await callToolJson<QueueItem[]>(t, adminToken, "list_queue", { status: "queued" });
+    expect(queued.map((item) => item.url)).toEqual(["https://example.com/a", "https://example.com/b"]);
+    const started = await callToolJson<QueueItem>(t, adminToken, "start_queue_item", { id });
+    expect(started).toMatchObject({ id, status: "inProgress" });
+    const factId = await createFact(t, adminToken);
+    const done = await callToolJson<unknown>(t, adminToken, "finish_queue_item", { id, factIds: [factId] });
+    expect(done).toEqual({ id, status: "done" });
+
+    const [item] = await callToolJson<QueueItem[]>(t, adminToken, "list_queue", { status: "done" });
+    expect(item).toMatchObject({ id, factIds: [factId] });
+    expect(await callToolJson<QueueItem[]>(t, adminToken, "list_queue", { limit: 1 })).toHaveLength(1);
+  });
+
+  it("fails a link with an error", async () => {
+    const { t, adminToken } = await setup();
+    const id = await addLink(t, ADMIN, "https://example.com/a");
+    await callToolJson(t, adminToken, "start_queue_item", { id });
+    expect(await callToolJson(t, adminToken, "fail_queue_item", { id, error: "No transcript" })).toEqual({
+      id,
+      status: "failed",
+    });
+    const [item] = await callToolJson<QueueItem[]>(t, adminToken, "list_queue", { status: "failed" });
+    expect(item).toMatchObject({ id, error: "No transcript" });
+  });
+
+  it("refuses a value over a limit and a wrong status change", async () => {
+    const { t, adminToken } = await setup();
+    const id = await addLink(t, ADMIN, "https://example.com/a");
+    expect(await toolError(t, adminToken, "finish_queue_item", { id, factIds: [] })).toContain(
+      LinkQueueError.NotInProgress,
+    );
+    expect(await toolError(t, adminToken, "fail_queue_item", { id, error: "x" })).toContain(
+      LinkQueueError.NotInProgress,
+    );
+    expect((await callTool(t, adminToken, "start_queue_item", {})).isError).toBe(true);
+    await callToolJson(t, adminToken, "start_queue_item", { id });
+    expect(await toolError(t, adminToken, "start_queue_item", { id })).toContain(LinkQueueError.NotQueued);
+    const refused: [string, Record<string, unknown>][] = [
+      ["list_queue", { limit: 51 }],
+      ["list_queue", { status: "nope" }],
+      ["finish_queue_item", { id, factIds: Array.from({ length: 201 }, () => "x") }],
+      ["fail_queue_item", { id, error: " " }],
+      ["fail_queue_item", { id, error: "x".repeat(1001) }],
+    ];
+    for (const [name, args] of refused) expect((await callTool(t, adminToken, name, args)).isError, name).toBe(true);
+    const [item] = await callToolJson<QueueItem[]>(t, adminToken, "list_queue", {});
+    expect(item).toMatchObject({ id, status: "inProgress" });
+  });
+});
+
+describe("a token of another user and the Facts, the Archive and the Link queue", () => {
+  async function snapshot(t: Test) {
+    return await t.run(async (ctx) => ({
+      facts: await ctx.db.query("facts").collect(),
+      cards: await ctx.db.query("cards").collect(),
+      factTags: await ctx.db.query("factTags").collect(),
+      linkQueue: await ctx.db.query("linkQueue").collect(),
+    }));
+  }
+
+  it("reads nothing and changes nothing", async () => {
+    const { t, adminToken, otherAdminToken } = await setup();
+    const active = await createFact(t, adminToken);
+    const archived = await createFact(t, adminToken, { front: "Archived cat" });
+    await callToolJson(t, adminToken, "archive_fact", { id: archived, reason: "Old" });
+    const queued = await addLink(t, ADMIN, "https://example.com/queued");
+    const started = await addLink(t, ADMIN, "https://example.com/started");
+    await callToolJson(t, adminToken, "start_queue_item", { id: started });
+    const before = await snapshot(t);
+
+    for (const [name, args] of [
+      ["search_facts", { text: "cat" }],
+      ["list_archive", {}],
+      ["list_queue", {}],
+      ["list_queue", { status: "queued" }],
+      ["list_queue", { status: "inProgress" }],
+    ] as const) {
+      expect(await callToolJson(t, otherAdminToken, name, args), name).toEqual([]);
+    }
+
+    const factCalls: [string, Record<string, unknown>][] = [
+      ["get_fact", { id: active }],
+      ["get_fact", { id: archived }],
+      ["update_fact", { id: active, source: SOURCE }],
+      ["archive_fact", { id: active, reason: "Mine now" }],
+      ["restore_fact", { id: archived }],
+    ];
+    for (const [name, args] of factCalls) {
+      expect(await toolError(t, otherAdminToken, name, args)).toContain(ErrorMessage.FactNotFound);
+    }
+    const queueCalls: [string, Record<string, unknown>][] = [
+      ["start_queue_item", { id: queued }],
+      ["finish_queue_item", { id: started, factIds: [] }],
+      ["fail_queue_item", { id: started, error: "Mine now" }],
+    ];
+    for (const [name, args] of queueCalls) {
+      expect(await toolError(t, otherAdminToken, name, args)).toContain(LinkQueueError.NotFound);
+    }
+
+    expect(await snapshot(t)).toEqual(before);
+  });
+
+  it("cannot link a Fact of another user to its own link", async () => {
+    const { t, adminToken, otherAdminToken } = await setup();
+    const factId = await createFact(t, adminToken);
+    const id = await addLink(t, OTHER_ADMIN, "https://example.com/a");
+    await callToolJson(t, otherAdminToken, "start_queue_item", { id });
+    expect(await toolError(t, otherAdminToken, "finish_queue_item", { id, factIds: [factId] })).toContain(
+      ErrorMessage.FactNotFound,
+    );
+    const [item] = await callToolJson<QueueItem[]>(t, otherAdminToken, "list_queue", {});
+    expect(item).toMatchObject({ status: "inProgress", factIds: [] });
+  });
+
+  it("ignores a userId or a caller in the arguments", async () => {
+    const { t, adminToken, otherAdminToken } = await setup();
+    const id = await createFact(t, adminToken);
+    const claim = { userId: ADMIN, by: { kind: "accessToken", id: "x", name: "Fake" } };
+    expect(await callToolJson(t, otherAdminToken, "list_archive", claim)).toEqual([]);
+    expect(await toolError(t, otherAdminToken, "archive_fact", { id, reason: "Old", ...claim })).toContain(
+      ErrorMessage.FactNotFound,
+    );
+    const fact = await callToolJson<FullFact>(t, adminToken, "archive_fact", { id, reason: "Old", ...claim });
+    expect(fact.archive?.archivedBy).toBe("Test");
+  });
+});
+
+describe("the caller and secrets", () => {
+  it("puts no token and no hash in a log or a tool result", async () => {
+    const { t, adminToken } = await setup();
+    const id = await createFact(t, adminToken);
+    const output: string[] = [];
+    const spies = (["info", "log", "warn", "error"] as const).map((level) =>
+      vi.spyOn(console, level).mockImplementation((...args: unknown[]) => {
+        output.push(args.map(String).join(" "));
+      }),
+    );
+    const results = [
+      await callTool(t, adminToken, "archive_fact", { id, reason: "Old" }),
+      await callTool(t, adminToken, "archive_fact", { id, reason: "Again" }),
+      await callTool(t, adminToken, "list_archive", {}),
+    ];
+    for (const spy of spies) spy.mockRestore();
+    const text = output.join("\n") + JSON.stringify(results);
+    expect(output.length).toBeGreaterThan(0);
+    expect(text).not.toContain(adminToken);
+    expect(text).not.toContain(await hashAccessToken(adminToken));
   });
 });

@@ -11,6 +11,7 @@ export const ARCHIVE_LIMITS = {
   keepDays: 183,
   reasonLength: 500,
   pageSize: 50,
+  toolPageSize: 20,
   countLimit: 999,
   deleteBatchSize: 100,
   deleteBatchesPerRun: 20,
@@ -33,6 +34,16 @@ export function parseArchiveReason(reason: string): string {
 
 export function archivedByName(by: ArchivedBy): string {
   return by.kind === "accessToken" ? by.name : by.clientName;
+}
+
+export function toArchiveState(fact: { archivedAt?: number; archiveReason?: string; archivedBy?: ArchivedBy }) {
+  if (fact.archivedAt === undefined) return null;
+  return {
+    reason: fact.archiveReason ?? "",
+    archivedBy: fact.archivedBy ? archivedByName(fact.archivedBy) : "",
+    archivedAt: fact.archivedAt,
+    removeAt: removalTime(fact.archivedAt),
+  };
 }
 
 export function removalTime(archivedAt: number): number {

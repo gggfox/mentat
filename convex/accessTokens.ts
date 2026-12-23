@@ -4,6 +4,7 @@ import type { Id } from "./_generated/dataModel";
 import { action, internalMutation, mutation, query } from "./_generated/server";
 import { ErrorMessage, requireAdmin, requireAdminRole } from "./lib";
 import { nowMs } from "./lib/time";
+import type { McpCaller } from "./mcpTool";
 
 const MARKER = "mentat_";
 const SHOWN_RANDOM_CHARS = 5;
@@ -107,7 +108,8 @@ export const revoke = mutation({
   },
 });
 
-export type AccessTokenCheck = { status: "valid"; userId: string } | { status: "unknown" } | { status: "notAdmin" };
+export type AccessTokenCheck =
+  { status: "valid"; userId: string; caller: McpCaller } | { status: "unknown" } | { status: "notAdmin" };
 
 export const authenticateAndRecordUse = internalMutation({
   args: { tokenHash: v.string() },
@@ -126,6 +128,10 @@ export const authenticateAndRecordUse = internalMutation({
     if (token.lastUsedAt === undefined || now - token.lastUsedAt >= ACCESS_TOKEN_CONFIG.lastUsedWriteIntervalMs) {
       await ctx.db.patch(token._id, { lastUsedAt: now });
     }
-    return { status: "valid", userId: token.userId };
+    return {
+      status: "valid",
+      userId: token.userId,
+      caller: { kind: "accessToken", id: token._id, name: token.name },
+    };
   },
 });

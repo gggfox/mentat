@@ -136,7 +136,11 @@ describe("accessTokens.authenticateAndRecordUse", () => {
       tokenHash: await hashAccessToken(token),
     });
 
-    expect(check).toEqual({ status: "valid", userId: ADMIN });
+    expect(check).toEqual({
+      status: "valid",
+      userId: ADMIN,
+      caller: { kind: "accessToken", id, name: "Laptop" },
+    });
     const stored = await t.run((ctx) => ctx.db.get(id));
     expect(stored?.lastUsedAt).toEqual(expect.any(Number));
   });
