@@ -21,8 +21,8 @@ const STORAGE_KEY = "weight-entries";
 
 interface WeightContextValue {
   entries: WeightEntry[];
-  addEntry: (weight: number, unit: WeightUnit) => WeightEntry;
-  updateEntry: (localId: string, weight: number, unit: WeightUnit) => void;
+  addEntry: (weight: number, unit: WeightUnit, recordedAt: number) => WeightEntry;
+  updateEntry: (localId: string, weight: number, unit: WeightUnit, recordedAt: number) => void;
   removeEntry: (localId: string) => void;
   isLoaded: boolean;
 }
@@ -102,12 +102,12 @@ export function WeightProvider({ children }: Readonly<{ children: React.ReactNod
   }, [convexEntries, isLoaded]);
 
   const addEntry = useCallback(
-    (weight: number, unit: WeightUnit): WeightEntry => {
+    (weight: number, unit: WeightUnit, recordedAt: number): WeightEntry => {
       const newEntry: WeightEntry = {
         localId: generateId(),
         weight,
         unit,
-        recordedAt: Date.now(),
+        recordedAt,
       };
       const next = [...entriesRef.current, newEntry];
       setEntries(next);
@@ -124,13 +124,13 @@ export function WeightProvider({ children }: Readonly<{ children: React.ReactNod
   );
 
   const updateEntry = useCallback(
-    (localId: string, weight: number, unit: WeightUnit) => {
-      const next = entriesRef.current.map((e) => (e.localId === localId ? { ...e, weight, unit } : e));
+    (localId: string, weight: number, unit: WeightUnit, recordedAt: number) => {
+      const next = entriesRef.current.map((e) => (e.localId === localId ? { ...e, weight, unit, recordedAt } : e));
       setEntries(next);
       saveToStorage(next);
       const entry = entriesRef.current.find((e) => e.localId === localId);
       if (entry?._id) {
-        convexUpdate({ id: entry._id, weight, unit }).catch(mutationFailed("update the weight entry"));
+        convexUpdate({ id: entry._id, weight, unit, recordedAt }).catch(mutationFailed("update the weight entry"));
       }
     },
     [convexUpdate],

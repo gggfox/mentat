@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { formatLocalInput } from "../../../convex/lib/time";
 import type { WeightEntry } from "@/context/WeightContext";
 import { createUndoQueue, UNDO_MS, type UndoQueue } from "@/components/ui/undoQueue";
 import { WeightUnit } from "@/lib/weightUnits";
 import {
+  assessSave,
   chartPoints,
   editDraft,
   formatChange,
   inUnit,
   loadUnit,
   newestFirst,
+  nowInput,
   resolveSave,
   summarize,
   UNIT_STORAGE_KEY,
@@ -44,9 +47,10 @@ describe("unit switch", () => {
   });
 
   it("checks the typed number against the limits of the chosen unit", () => {
-    expect(resolveSave("700", WeightUnit.Kg)).toBeNull();
-    expect(resolveSave("700", WeightUnit.Lb)).toEqual({ weight: 700, unit: "lb" });
-    expect(resolveSave("9", WeightUnit.Lb)).toBeNull();
+    const now = nowInput();
+    expect(resolveSave("700", WeightUnit.Kg, now)).toEqual({ invalid: "weight" });
+    expect(resolveSave("700", WeightUnit.Lb, now)).toMatchObject({ saved: { weight: 700, unit: "lb" } });
+    expect(resolveSave("9", WeightUnit.Lb, now)).toEqual({ invalid: "weight" });
   });
 
   it("shows list, chart, current, low and high in one unit", () => {
@@ -87,19 +91,30 @@ describe("unit switch", () => {
 describe("edit keeps the unit", () => {
   it("opens the number and the unit as typed, also when the list shows the other unit", () => {
     const pounds = entry("p", 135.2, WeightUnit.Lb, 5);
-    expect(editDraft(pounds)).toEqual({ text: "135.2", unit: "lb" });
+    expect(editDraft(pounds)).toMatchObject({ text: "135.2", unit: "lb" });
     expect(inUnit(pounds, WeightUnit.Kg)).toBeCloseTo(61.3, 1);
   });
 
   it("saves an edit of a pound entry in pounds, with the typed number", () => {
     const pounds = entry("p", 135.2, WeightUnit.Lb, 5);
     const draft = editDraft(pounds);
-    expect(resolveSave("136.4", draft.unit)).toEqual({ weight: 136.4, unit: "lb" });
+    expect(resolveSave("136.4", draft.unit, nowInput())).toMatchObject({ saved: { weight: 136.4, unit: "lb" } });
   });
 
   it("refuses a number outside the limits of the entry unit", () => {
     const draft = editDraft(entry("p", 135.2, WeightUnit.Lb, 5));
-    expect(resolveSave("1354", draft.unit)).toBeNull();
+    expect(resolveSave("1354", draft.unit, draft.date)).toEqual({ invalid: "weight" });
+  });
+
+  it("refuses a date in the future or a missing date", () => {
+    const future = formatLocalInput(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    expect(resolveSave("80", WeightUnit.Kg, future)).toEqual({ invalid: "date" });
+    expect(resolveSave("80", WeightUnit.Kg, "")).toEqual({ invalid: "date" });
+  });
+
+  it("keeps the date that the user typed", () => {
+    const saved = resolveSave("80", WeightUnit.Kg, "2026-01-02T08:30");
+    expect(saved).toEqual({ saved: { weight: 80, unit: "kg", recordedAt: new Date(2026, 0, 2, 8, 30).getTime() } });
   });
 });
 
@@ -157,5 +172,37 @@ describe("delete with Undo", () => {
 
   it("sorts the newest entry first", () => {
     expect(newestFirst(MIXED).map((e) => e.localId)).toEqual(["c", "b", "a"]);
+  });
+});
+
+describe("assess a save", () => {
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+  const saved = (weight: number, unit: WeightUnit, recordedAt: number) => ({ weight, unit, recordedAt });
+
+  it("accepts the first entry", () => {
+    expect(assessSave([], saved(80, WeightUnit.Kg, 10), null)).toEqual({ unlikely: false });
+  });
+
+  it("checks a past date against both neighbours", () => {
+    const entries = [entry("a", 80, WeightUnit.Kg, 0), entry("b", 90, WeightUnit.Kg, 2 * WEEK)];
+    expect(assessSave(entries, saved(85, WeightUnit.Kg, WEEK), null).unlikely).toBe(true);
+  });
+
+  it("does not compare an edited entry with itself", () => {
+    const a = entry("a", 80, WeightUnit.Kg, 0);
+    expect(assessSave([a], saved(90, WeightUnit.Kg, 0), a)).toEqual({ unlikely: false });
+  });
+
+  it("offers a unit fix", () => {
+    const entries = [entry("a", 80, WeightUnit.Kg, 0)];
+    expect(assessSave(entries, saved(80, WeightUnit.Lb, 10), null)).toEqual({
+      unlikely: true,
+      unitFix: { weight: 80, unit: "kg" },
+    });
+  });
+
+  it("sorts the list by the entry date, so that a new date moves the entry", () => {
+    const moved = [entry("a", 80, WeightUnit.Kg, 5), { ...entry("b", 81, WeightUnit.Kg, 1), recordedAt: 9 }];
+    expect(newestFirst(moved).map((e) => e.localId)).toEqual(["b", "a"]);
   });
 });
