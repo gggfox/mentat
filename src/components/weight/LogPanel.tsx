@@ -32,7 +32,9 @@ export function LogPanel({ active, unit, onUnitChange, onSave }: Readonly<LogPan
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (active) input.current?.focus({ preventScroll: true });
+    if (!active) return;
+    setDate(nowInput());
+    input.current?.focus({ preventScroll: true });
   }, [active]);
 
   const save = () => {
