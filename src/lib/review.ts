@@ -1,4 +1,5 @@
 import type { Id } from "../../convex/_generated/dataModel";
+import type { Source } from "../../convex/review/source";
 import type { Grade } from "../../convex/review/validators";
 
 export type MultipleChoice = {
@@ -14,6 +15,7 @@ export type QueueCard = {
   answer: string;
   tags: string[];
   multipleChoice?: MultipleChoice | undefined;
+  source?: Source | undefined;
 };
 
 export type ReviewQueue = {

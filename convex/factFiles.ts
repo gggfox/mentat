@@ -48,6 +48,7 @@ async function toFileFact(ctx: QueryCtx, fact: Doc<"facts">, withSchedule: boole
     ...(fact.choices === undefined ? {} : { choices: fact.choices }),
     ...(fact.answerIndex === undefined ? {} : { answerIndex: fact.answerIndex }),
     ...(fact.explanation === undefined ? {} : { explanation: fact.explanation }),
+    ...(fact.source === undefined ? {} : { source: fact.source }),
     ...(withSchedule ? { schedule: await getFileSchedule(ctx, fact._id) } : {}),
   };
 }
@@ -73,7 +74,7 @@ async function exportCandidates(ctx: QueryCtx, userId: string, tag: string | und
   if (tag === undefined) {
     return await ctx.db
       .query("facts")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .withIndex("by_userId_and_archivedAt", (q) => q.eq("userId", userId).eq("archivedAt", undefined))
       .take(limit);
   }
   const tagDoc = await ctx.db
@@ -88,7 +89,7 @@ async function exportCandidates(ctx: QueryCtx, userId: string, tag: string | und
   const facts: Doc<"facts">[] = [];
   for (const link of links) {
     const fact = await ctx.db.get(link.factId);
-    if (fact?.userId === userId) facts.push(fact);
+    if (fact?.userId === userId && fact.archivedAt === undefined) facts.push(fact);
   }
   return facts;
 }
@@ -146,6 +147,7 @@ async function importOne(ctx: MutationCtx, userId: string, incoming: FileFact): 
     choices: incoming.choices,
     answerIndex: incoming.answerIndex,
     explanation: incoming.explanation,
+    source: incoming.source ?? existing?.source,
   };
   if (!existing) {
     const factId = await createFact(ctx, userId, input);

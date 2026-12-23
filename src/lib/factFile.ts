@@ -1,6 +1,7 @@
 import { parseDocument, stringify } from "yaml";
 import { z } from "zod";
 import { FactType, parseFactFields } from "../../convex/review/fact";
+import { toSource } from "../../convex/review/source";
 import {
   FACT_ID_PATTERN,
   ImportStatus,
@@ -59,6 +60,14 @@ const entrySchema = z.strictObject({
   answer: z.union([z.string(), z.number()]).optional(),
   choices: z.array(z.string()).optional(),
   explanation: z.string().optional(),
+  source: z
+    .strictObject({
+      kind: z.enum(["book", "website", "youtube", "other"]),
+      title: z.string(),
+      url: z.string().optional(),
+      location: z.string().optional(),
+    })
+    .optional(),
   schedule: z
     .strictObject({ frontToBack: scheduleSchema.optional(), backToFront: scheduleSchema.optional() })
     .optional(),
@@ -111,6 +120,7 @@ function toFileFact(entry: Entry): FileFact {
       ? { choices: entry.choices, answerIndex: Number(entry.answer) }
       : { back: entry.answer === undefined ? "" : String(entry.answer) }),
     ...(entry.explanation === undefined ? {} : { explanation: entry.explanation }),
+    ...(entry.source === undefined ? {} : { source: toSource(entry.source) }),
   });
   return {
     id: entry.id.trim(),
@@ -121,6 +131,7 @@ function toFileFact(entry: Entry): FileFact {
     ...(parsed.choices === undefined ? {} : { choices: parsed.choices }),
     ...(parsed.answerIndex === undefined ? {} : { answerIndex: parsed.answerIndex }),
     ...(parsed.explanation === undefined ? {} : { explanation: parsed.explanation }),
+    ...(parsed.source === undefined ? {} : { source: parsed.source }),
     ...(entry.schedule === undefined ? {} : { schedule: toFileSchedule(entry.schedule) }),
   };
 }
@@ -192,6 +203,7 @@ function toEntry(fact: FileFact) {
     answer: multipleChoice ? fact.answerIndex : fact.back,
     ...(fact.choices === undefined ? {} : { choices: fact.choices }),
     ...(fact.explanation === undefined ? {} : { explanation: fact.explanation }),
+    ...(fact.source === undefined ? {} : { source: fact.source }),
     ...(fact.schedule === undefined ? {} : { schedule: fact.schedule }),
   };
 }

@@ -15,6 +15,7 @@ import { tagKey } from "./library/tag";
 import { newSchedule } from "./review/schedule";
 import { deleteFactTags, getFactTagNames, setFactTagNames } from "./tags";
 import { nowMs } from "./lib/time";
+import { parseSource, sourceValidator } from "./review/source";
 
 async function parseFields(ctx: MutationCtx, userId: string, input: FactFieldsInput<Id<"documents">>) {
   const fields = parseFactFields(input);
@@ -27,7 +28,7 @@ async function parseFields(ctx: MutationCtx, userId: string, input: FactFieldsIn
   return fields;
 }
 
-async function getOwnFact(ctx: MutationCtx, userId: string, id: Id<"facts">): Promise<Doc<"facts">> {
+export async function getOwnFact(ctx: MutationCtx, userId: string, id: Id<"facts">): Promise<Doc<"facts">> {
   const fact = await ctx.db.get(id);
   if (fact?.userId !== userId) throw new Error(ErrorMessage.FactNotFound);
   return fact;
@@ -37,12 +38,13 @@ function isSpec(card: Pick<Doc<"cards">, "direction" | "clozeIndex">, spec: Card
   return card.direction === spec.direction && card.clozeIndex === spec.clozeIndex;
 }
 
-async function insertCard(ctx: MutationCtx, fact: Pick<Doc<"facts">, "_id" | "userId">, spec: CardSpec) {
+async function insertCard(ctx: MutationCtx, fact: Pick<Doc<"facts">, "_id" | "userId" | "archivedAt">, spec: CardSpec) {
   await ctx.db.insert("cards", {
     userId: fact.userId,
     factId: fact._id,
     ...spec,
     paused: false,
+    ...(fact.archivedAt === undefined ? {} : { archived: true }),
     schedule: await newSchedule(nowMs()),
   });
 }
@@ -56,7 +58,7 @@ async function deleteCard(ctx: MutationCtx, cardId: Id<"cards">) {
   await ctx.db.delete(cardId);
 }
 
-async function getCards(ctx: MutationCtx, factId: Id<"facts">) {
+export async function getCards(ctx: MutationCtx, factId: Id<"facts">) {
   return ctx.db
     .query("cards")
     .withIndex("by_factId", (q) => q.eq("factId", factId))
@@ -85,10 +87,12 @@ export async function updateFact(
 ): Promise<void> {
   const fact = await getOwnFact(ctx, userId, id);
   const { tags, ...fields } = await parseFields(ctx, userId, input);
+  const { importId, archivedAt, archiveReason, archivedBy } = fact;
   await ctx.db.replace(id, {
     userId,
     ...fields,
-    ...(fact.importId === undefined ? {} : { importId: fact.importId }),
+    ...(importId === undefined ? {} : { importId }),
+    ...(archivedAt === undefined ? {} : { archivedAt, archiveReason, archivedBy }),
   });
   await setFactTagNames(ctx, userId, id, tags);
 
@@ -165,6 +169,7 @@ export const updateForUser = internalMutation({
     const factId = ctx.db.normalizeId("facts", id);
     if (!factId) throw new Error(ErrorMessage.FactNotFound);
     const fact = await getOwnFact(ctx, userId, factId);
+    if (fact.archivedAt !== undefined) throw new Error(ErrorMessage.FactArchived);
     const type = changes.type ?? fact.type;
     const keepsChoices = type === FactType.MultipleChoice && fact.type === FactType.MultipleChoice;
     await updateFact(ctx, userId, factId, {
@@ -177,20 +182,55 @@ export const updateForUser = internalMutation({
       tags: changes.tags ?? (await getFactTagNames(ctx, fact._id)),
       documentId: toDocumentId(ctx, documentId) ?? fact.documentId,
       quote: changes.quote ?? fact.quote,
+      source: fact.source,
     });
     return factId;
   },
 });
 
 /** Deletes a Fact with its Cards, their Reviews, and its Tag links. */
+export async function deleteFactForever(ctx: MutationCtx, id: Id<"facts">): Promise<void> {
+  for (const card of await getCards(ctx, id)) await deleteCard(ctx, card._id);
+  await deleteFactTags(ctx, id);
+  await ctx.db.delete(id);
+}
+
+export type PartialDelete = { done: boolean; deleted: number };
+
+export async function deleteFactWithinLimit(ctx: MutationCtx, id: Id<"facts">, limit: number): Promise<PartialDelete> {
+  let deleted = 0;
+  for (const card of await getCards(ctx, id)) {
+    const reviews = await ctx.db
+      .query("reviews")
+      .withIndex("by_cardId", (q) => q.eq("cardId", card._id))
+      .take(limit - deleted);
+    for (const review of reviews) await ctx.db.delete(review._id);
+    deleted += reviews.length;
+    if (deleted >= limit) return { done: false, deleted };
+    await ctx.db.delete(card._id);
+    deleted += 1;
+  }
+  await deleteFactTags(ctx, id);
+  await ctx.db.delete(id);
+  return { done: true, deleted: deleted + 1 };
+}
+
 export const remove = mutation({
   args: { id: v.id("facts") },
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
     await getOwnFact(ctx, userId, id);
-    for (const card of await getCards(ctx, id)) await deleteCard(ctx, card._id);
-    await deleteFactTags(ctx, id);
-    await ctx.db.delete(id);
+    await deleteFactForever(ctx, id);
+  },
+});
+
+export const setSource = mutation({
+  args: { id: v.id("facts"), source: v.optional(sourceValidator) },
+  handler: async (ctx, { id, source }) => {
+    const userId = await requireUser(ctx);
+    const fact = await getOwnFact(ctx, userId, id);
+    if (fact.archivedAt !== undefined) throw new Error(ErrorMessage.FactArchived);
+    await ctx.db.patch(id, { source: source === undefined ? undefined : parseSource(source) });
   },
 });
 
@@ -210,6 +250,7 @@ export async function toFactView(ctx: QueryCtx, fact: Doc<"facts">) {
     tags: await getFactTagNames(ctx, fact._id),
     documentId: fact.documentId,
     quote: fact.quote,
+    source: fact.source,
   };
 }
 
@@ -217,7 +258,7 @@ async function candidateFacts(ctx: QueryCtx, userId: string, tag: string | undef
   if (tag === undefined) {
     return await ctx.db
       .query("facts")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .withIndex("by_userId_and_archivedAt", (q) => q.eq("userId", userId).eq("archivedAt", undefined))
       .take(MAX_SCANNED_FACTS);
   }
   const tagDoc = await ctx.db
@@ -232,7 +273,7 @@ async function candidateFacts(ctx: QueryCtx, userId: string, tag: string | undef
   const facts: Doc<"facts">[] = [];
   for (const link of links) {
     const fact = await ctx.db.get(link.factId);
-    if (fact?.userId === userId) facts.push(fact);
+    if (fact?.userId === userId && fact.archivedAt === undefined) facts.push(fact);
   }
   return facts;
 }

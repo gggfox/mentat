@@ -571,3 +571,90 @@ ul.review-error {
   display: grid;
   gap: 14px;
 }
+
+.review-source-fields {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.review-source-fields .review-select {
+  max-width: 100%;
+}
+
+.review-source-row,
+.review-source-edit {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.review-source-row {
+  justify-items: start;
+}
+
+.review-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font: 500 13px / 1.4 var(--font-text);
+}
+
+.review-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.review-source-location {
+  opacity: 0.75;
+}
+
+.review-archive-badge {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 2px solid currentColor;
+  font: 700 12px / 1.4 var(--font-text);
+}
+
+.review-archive {
+  display: grid;
+  gap: 12px;
+}
+
+.review-archive-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-archive-row {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--hair);
+}
+
+.review-archive-meta,
+.review-archive-reason,
+.review-archive-note {
+  margin: 0;
+  font: 500 13px / 1.4 var(--font-text);
+}
+
+.review-archive-meta {
+  opacity: 0.75;
+}
+
+.review-archive-panel {
+  --c: 12px;
+  padding: 16px;
+}

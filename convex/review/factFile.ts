@@ -1,5 +1,6 @@
 import { v, type Infer } from "convex/values";
 import { factTypeValidator } from "./fact";
+import { sameSource, sourceValidator } from "./source";
 import { scheduleValidator, type Schedule } from "./validators";
 
 export const MAX_FILE_FACTS = 500;
@@ -21,6 +22,7 @@ export const fileFactValidator = v.object({
   choices: v.optional(v.array(v.string())),
   answerIndex: v.optional(v.number()),
   explanation: v.optional(v.string()),
+  source: v.optional(sourceValidator),
   schedule: v.optional(fileScheduleValidator),
 });
 
@@ -73,6 +75,7 @@ export function sameFileFact(existing: FileFact, incoming: FileFact): boolean {
     existing.explanation === incoming.explanation &&
     sameList(existing.choices, incoming.choices) &&
     sameList(existing.tags, incoming.tags) &&
+    (incoming.source === undefined || sameSource(existing.source, incoming.source)) &&
     sameSchedule(existing.schedule, incoming.schedule)
   );
 }

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FactType } from "../../convex/review/fact";
 import { MAX_FILE_FACTS, type FileFact } from "../../convex/review/factFile";
+import { SourceKind } from "../../convex/review/source";
 import {
   exportFileName,
   FactFileMessage,
@@ -126,6 +127,14 @@ describe("serializeFactFile", () => {
   const facts: FileFact[] = [
     { id: "b1", type: FactType.Basic, tags: ["a", "b"], front: "Line one\nLine two", back: "Back: with colon" },
     { id: "b2", type: FactType.BasicReverse, tags: ["a"], front: "Front", back: "123" },
+    {
+      id: "s1",
+      type: FactType.Basic,
+      tags: ["a"],
+      front: "With a Source",
+      back: "Back",
+      source: { kind: SourceKind.Book, title: "AI Engineering", location: "Ch. 6 Agents > Planning" },
+    },
     {
       id: "m1",
       type: FactType.MultipleChoice,

@@ -23,6 +23,7 @@ const ADMIN_FUNCTIONS = [
   "documents:suggestTags",
   "documentsPdf:generateUploadUrl",
   "documentsPdf:register",
+  "factArchive:deleteForever",
   "factProposals:accept",
   "factProposals:flag",
   "factProposals:forDocument",

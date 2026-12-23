@@ -106,8 +106,13 @@ function queueCards(ctx: QueryCtx, userId: string, state: State, now: number, li
   if (limit <= 0) return Promise.resolve([]);
   return ctx.db
     .query("cards")
-    .withIndex("by_userId_and_paused_and_state_and_dueAt", (q) =>
-      q.eq("userId", userId).eq("paused", false).eq("schedule.state", state).lte("schedule.dueAt", now),
+    .withIndex("by_userId_and_archived_and_paused_and_state_and_dueAt", (q) =>
+      q
+        .eq("userId", userId)
+        .eq("archived", undefined)
+        .eq("paused", false)
+        .eq("schedule.state", state)
+        .lte("schedule.dueAt", now),
     )
     .take(limit);
 }
@@ -176,7 +181,7 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
   const toQueueCards = (cards: Doc<"cards">[]) =>
     cards.flatMap((card) => {
       const fact = facts.get(card.factId);
-      if (!fact) return [];
+      if (!fact || fact.archivedAt !== undefined) return [];
       return [
         {
           cardId: card._id,
@@ -192,6 +197,7 @@ async function loadQueue(ctx: QueryCtx, userId: string, dayStart: number) {
                 }
               : undefined,
           tags: tagNames.get(card.factId) ?? [],
+          source: fact.source,
           state: card.schedule.state,
           dueAt: card.schedule.dueAt,
         },

@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { parseTagNames } from "../library/tag";
 import { clozeIndexes, MAX_CLOZE_CARDS } from "./cloze";
+import { parseSource, sourceValidator, type Source } from "./source";
 
 /** The kind of a Fact. It sets the Cards that the Fact makes. See GLOSSARY.md. */
 export const FactType = {
@@ -78,6 +79,7 @@ export const factFieldsValidator = {
   choices: v.optional(v.array(v.string())),
   answerIndex: v.optional(v.number()),
   explanation: v.optional(v.string()),
+  source: v.optional(sourceValidator),
 };
 
 export interface FactFieldsInput<DocumentId> {
@@ -90,6 +92,7 @@ export interface FactFieldsInput<DocumentId> {
   choices?: string[] | undefined;
   answerIndex?: number | undefined;
   explanation?: string | undefined;
+  source?: Source | undefined;
 }
 
 export interface ParsedFactFields<DocumentId> extends FactFieldsInput<DocumentId> {
@@ -128,7 +131,8 @@ export function parseFactFields<DocumentId>(input: FactFieldsInput<DocumentId>):
   if (quote && !input.documentId) throw new Error(FactError.QuoteWithoutDocument);
 
   const tags = parseTagNames(input.tags);
-  const base = { type: input.type, front, tags, documentId: input.documentId, quote };
+  const source = input.source === undefined ? undefined : parseSource(input.source);
+  const base = { type: input.type, front, tags, documentId: input.documentId, quote, source };
 
   let parsed: ParsedFactFields<DocumentId>;
   if (input.type === FactType.MultipleChoice) {

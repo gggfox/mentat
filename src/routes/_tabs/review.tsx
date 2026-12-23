@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDownUp, Flame, Layers, PartyPopper, Plus, Tag } from "@/components/ui/icons";
+import { Archive, ArrowDownUp, Flame, Layers, PartyPopper, Plus, Tag } from "@/components/ui/icons";
+import { useQuery } from "convex/react";
+import { api } from "../../../convex/_generated/api";
+import { ArchiveView } from "@/components/review/ArchiveView";
+import { archiveBadge } from "@/lib/archive";
 import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
 import { FactExport } from "@/components/review/FactExport";
@@ -18,6 +22,7 @@ export const Route = createFileRoute("/_tabs/review")({
 const ADD_FACT_ID = "add-fact";
 const FACT_FILES_ID = "fact-files";
 const TAGS_ID = "review-tags";
+const ARCHIVE_ID = "fact-archive";
 
 function dayCount(count: number): string {
   return `${count} ${count === 1 ? "day" : "days"}`;
@@ -81,7 +86,7 @@ function TagPicker({ tags, value, open, onPick }: Readonly<TagPickerProps>) {
   );
 }
 
-type Section = "tags" | "add" | "files";
+type Section = "tags" | "add" | "files" | "archive";
 
 function useSections() {
   const [open, setOpen] = useState<ReadonlySet<Section>>(new Set());
@@ -106,6 +111,7 @@ function ReviewScreen() {
   const { cards, done, tag, streak } = session;
   const current = cards[0];
   const sections = useSections();
+  const archived = useQuery(api.factArchive.count);
 
   return (
     <Page title="Review" className="review-page" meta={session.loaded ? `${cards.length} left` : undefined}>
@@ -183,6 +189,21 @@ function ReviewScreen() {
         >
           Import or export
         </ExpandButton>
+        <ExpandButton
+          controls={ARCHIVE_ID}
+          open={sections.isOpen("archive")}
+          onToggle={() => sections.toggle("archive")}
+          icon={Archive}
+          fullWidth
+        >
+          Archive
+          {archived && archived.count > 0 && (
+            <span className="review-archive-badge">
+              {archiveBadge(archived.count, archived.more)}
+              <span className="sr-only"> archived Facts</span>
+            </span>
+          )}
+        </ExpandButton>
       </div>
       <Expander id={ADD_FACT_ID} open={sections.isOpen("add")} label="Add a Fact">
         <Panel className="review-form">
@@ -194,6 +215,9 @@ function ReviewScreen() {
           <FactImport />
           <FactExport tags={session.tags} />
         </Panel>
+      </Expander>
+      <Expander id={ARCHIVE_ID} open={sections.isOpen("archive")} label="Archived Facts">
+        <Panel className="review-archive-panel">{sections.isOpen("archive") && <ArchiveView />}</Panel>
       </Expander>
     </Page>
   );
