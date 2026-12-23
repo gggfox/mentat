@@ -1,8 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { Button } from "@/components/ui";
 import { isStaleChunkError, reloadOnceForStaleChunk } from "@/lib/staleChunk";
 import { captureClientError } from "@/lib/analytics/client";
+import { clientErrorReport, errorReference } from "@/lib/errorReference";
+import { reportClientError } from "@/lib/reportClientError";
+import { hasCachedAdminRole } from "@/lib/roleCache";
 
 const DETAIL_LIMIT = 200;
 
@@ -17,10 +20,19 @@ export function RouteError({
 }: Readonly<ErrorComponentProps & { showDetail?: boolean }>) {
   console.error("Route error", error);
   const stale = isStaleChunkError(error);
-  const detail = showDetail && error instanceof Error ? error.message.slice(0, DETAIL_LIMIT) : "";
+  const [admin, setAdmin] = useState(false);
+  const reference = errorReference(error);
+  const detail = (showDetail || admin) && error instanceof Error ? error.message.slice(0, DETAIL_LIMIT) : "";
 
   useEffect(() => {
-    if (!stale) captureClientError(error);
+    setAdmin(hasCachedAdminRole(window.localStorage));
+  }, []);
+
+  useEffect(() => {
+    if (!stale) {
+      captureClientError(error);
+      void reportClientError({ data: clientErrorReport(error, window.location.pathname) }).catch(() => undefined);
+    }
     reloadOnceForStaleChunk(error, { storage: window.sessionStorage, reload: reloadPage });
   }, [error, stale]);
 
@@ -48,7 +60,8 @@ export function RouteError({
               </>
             )}
           </div>
-          {detail && <p className="detail">Reference: {detail}</p>}
+          {!stale && <p className="detail">Reference: {reference}</p>}
+          {detail && <p className="detail">{detail}</p>}
           <div className="fault-actions">
             {stale ? (
               <Button size="lg" fullWidth onClick={reloadPage}>

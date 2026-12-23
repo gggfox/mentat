@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { Role } from "../../convex/lib";
 import { authClient } from "@/lib/auth-client";
+import { ROLE_STORAGE_PREFIX } from "@/lib/roleCache";
 import { safeSetItem } from "@/lib/safeStorage";
 
 export { Role };
@@ -21,7 +22,7 @@ function isRole(value: unknown): value is Role {
 }
 
 function storageKey(userId: string): string {
-  return `mentat.role.${userId}`;
+  return `${ROLE_STORAGE_PREFIX}${userId}`;
 }
 
 function readRole(userId: string): Role | undefined {
