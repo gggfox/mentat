@@ -19,6 +19,7 @@ export const roleValidator = v.union(v.literal(Role.Admin), v.literal(Role.Membe
 export const ErrorMessage = {
   NotAuthenticated: "Not authenticated",
   NotAuthorized: "Not authorized",
+  InvalidPinnedTabs: "Pin four different sections",
   UserNotFound: "No user has this email",
   ItemNotFound: "Item not found",
   TripNotFound: "Trip not found",

@@ -28,13 +28,20 @@ function indicatorStyle(index: number, count: number): CSSProperties {
   return style;
 }
 
+export function barActiveIndex(pinned: readonly TabItem[], currentPath: string): number {
+  const index = activeTabIndex(pinned, currentPath);
+  return index < 0 ? pinned.length : index;
+}
+
 type TabNavProps = {
-  tabs: readonly TabItem[];
+  pinned: readonly TabItem[];
+  more: TabItem;
   currentPath: string;
 };
 
-export function TabNav({ tabs, currentPath }: Readonly<TabNavProps>) {
-  const active = activeTabIndex(tabs, currentPath);
+export function TabNav({ pinned, more, currentPath }: Readonly<TabNavProps>) {
+  const tabs = [...pinned, more];
+  const active = barActiveIndex(pinned, currentPath);
   return (
     <nav className="tab-bar" aria-label="Main">
       <div className="brand">
@@ -60,16 +67,14 @@ export function TabNav({ tabs, currentPath }: Readonly<TabNavProps>) {
             );
           })}
         </div>
-        {active >= 0 && (
-          <div className="tab-list tab-list-active" aria-hidden="true" style={indicatorStyle(active, tabs.length)}>
-            {tabs.map((tab) => (
-              <span key={tab.to} className="tab">
-                <TabIcon name={tab.icon} />
-                <span>{tab.label}</span>
-              </span>
-            ))}
-          </div>
-        )}
+        <div className="tab-list tab-list-active" aria-hidden="true" style={indicatorStyle(active, tabs.length)}>
+          {tabs.map((tab) => (
+            <span key={tab.to} className="tab">
+              <TabIcon name={tab.icon} />
+              <span>{tab.label}</span>
+            </span>
+          ))}
+        </div>
       </div>
     </nav>
   );
