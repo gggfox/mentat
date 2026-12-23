@@ -49,3 +49,6 @@ package-lock.json
 evals/runs/
 
 public/excalidraw/
+
+test-results/
+playwright-report/

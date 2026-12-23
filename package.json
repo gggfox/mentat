@@ -15,7 +15,8 @@
     "ratchet:update": "node scripts/comment-ratchet.ts --update && node scripts/ts-flag-ratchet.ts --update",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@convex-dev/better-auth": "0.13.1",
@@ -52,6 +53,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@edge-runtime/vm": "^5.0.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

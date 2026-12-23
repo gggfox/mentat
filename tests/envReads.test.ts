@@ -11,6 +11,7 @@ const ALLOWED = new Set([
   "convex/env.ts",
   "src/lib/serverEnv.ts",
   "vite.config.ts",
+  "playwright.config.ts",
   "scripts/pr-evidence-gate.ts",
   "tests/envReads.test.ts",
 ]);
