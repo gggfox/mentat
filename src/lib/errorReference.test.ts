@@ -51,6 +51,13 @@ describe("report limiter", () => {
     expect(allow(1_000_000 + 60_000, "a")).toBe(true);
   });
 
+  it("does not count the reports that a caller sends over its limit in the total", () => {
+    const allow = createReportLimiter();
+    for (let i = 0; i < 100; i += 1) allow(1_000_000, "noisy");
+    const others = Array.from({ length: 15 }, (_, i) => allow(1_000_000, `other-${i}`));
+    expect(others.every(Boolean)).toBe(true);
+  });
+
   it("limits all callers together to 20 reports in a minute", () => {
     const allow = createReportLimiter();
     const results = Array.from({ length: 30 }, (_, i) => allow(1_000_000, `caller-${i}`));

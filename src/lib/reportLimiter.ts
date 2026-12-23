@@ -23,7 +23,8 @@ export function createReportLimiter() {
     const key = callers.has(caller) || callers.size < MAX_CALLERS ? caller : OVERFLOW_CALLER;
     const count = (callers.get(key) ?? 0) + 1;
     callers.set(key, count);
+    if (count > MAX_REPORTS_PER_CALLER || total >= MAX_REPORTS_PER_WINDOW) return false;
     total += 1;
-    return total <= MAX_REPORTS_PER_WINDOW && count <= MAX_REPORTS_PER_CALLER;
+    return true;
   };
 }
