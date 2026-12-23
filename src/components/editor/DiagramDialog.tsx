@@ -5,6 +5,8 @@ import "@excalidraw/excalidraw/index.css";
 import { Button, Input } from "@/components/ui";
 import { useTheme } from "@/context/ThemeContext";
 import type { DiagramLink } from "@/lib/editorMarkdown";
+import ConnectHandles from "./ConnectHandles";
+import type { ConnectKind } from "./diagramConnect";
 
 export type DiagramDialogProps = {
   diagram: DiagramLink | null;
@@ -53,6 +55,7 @@ export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: 
   const { isDark } = useTheme();
   const [excalidraw, setExcalidraw] = useState<ExcalidrawImperativeAPI | null>(null);
   const [alt, setAlt] = useState(diagram?.alt.replace(/\|\d+\.\d{2}$/, "") ?? "");
+  const [connectKind, setConnectKind] = useState<ConnectKind>("arrow");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const initialData = useMemo(() => (diagram ? loadScene(diagram, resolveUrl) : NEW_SCENE), [diagram, resolveUrl]);
@@ -102,9 +105,23 @@ export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: 
           {error}
         </p>
       )}
+      <fieldset className="diagram-connect-switch">
+        <legend>Connect with</legend>
+        {(["arrow", "line"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={connectKind === option}
+            onClick={() => setConnectKind(option)}
+          >
+            {option === "arrow" ? "Arrow" : "Line"}
+          </button>
+        ))}
+      </fieldset>
       <div className="diagram-dialog-canvas">
         <Excalidraw
           excalidrawAPI={setExcalidraw}
+          handleKeyboardGlobally
           initialData={initialData}
           theme={isDark ? "dark" : "light"}
           UIOptions={UI_OPTIONS}
@@ -114,6 +131,7 @@ export default function DiagramDialog({ diagram, resolveUrl, onSave, onClose }: 
             <MainMenu.DefaultItems.Help />
           </MainMenu>
         </Excalidraw>
+        {excalidraw && <ConnectHandles api={excalidraw} kind={connectKind} />}
       </div>
     </div>
   );

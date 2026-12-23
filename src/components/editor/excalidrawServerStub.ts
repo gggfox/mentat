@@ -5,6 +5,8 @@ const clientOnly = () => {
 export const Excalidraw = clientOnly;
 export const exportToSvg = clientOnly;
 export const loadFromBlob = clientOnly;
+export const convertToExcalidrawElements = clientOnly;
+export const CaptureUpdateAction = { IMMEDIATELY: "IMMEDIATELY", NEVER: "NEVER", EVENTUALLY: "EVENTUALLY" };
 export const FONT_FAMILY = { Nunito: 0 };
 export const MainMenu = Object.assign(clientOnly, {
   DefaultItems: { ClearCanvas: clientOnly, Help: clientOnly },
