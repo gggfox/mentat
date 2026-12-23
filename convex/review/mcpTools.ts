@@ -6,6 +6,8 @@ import { defineTool, type McpTool } from "../mcpTool";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "../library/tag";
 import { FactType, MAX_CHOICES, MAX_FIELD_LENGTH, MIN_CHOICES } from "./fact";
 import { nowMs } from "../lib/time";
+import { Grade } from "./validators";
+import { MAX_ANSWER_TRANSCRIPT_LENGTH } from "./voiceGrade";
 
 const SearchError = { NoCriteria: "Give text or a Tag" } as const;
 
@@ -113,6 +115,54 @@ const searchFacts = defineTool({
   },
 });
 
+function dayStartNow(): number {
+  const now = nowMs();
+  return now - (now % DAY_MS);
+}
+
+const gradeField = z.enum(Object.values(Grade) as [Grade, ...Grade[]]);
+
+const nextReviewCard = defineTool({
+  name: "next_review_card",
+  description:
+    "Gets the next Due Card for a voice review, or null when no Card is Due. Read the prompt to the user. Do not read the answer before the user answers. Then grade the answer with grade_card.",
+  inputSchema: {},
+  run: async (_args, { ctx, userId }) => {
+    const [card] = await ctx.runQuery(internal.cards.listDueForUser, { userId, dayStart: dayStartNow(), limit: 1 });
+    if (!card) return null;
+    const { fact, ...rest } = card;
+    return {
+      ...rest,
+      factType: fact?.type ?? null,
+      multipleChoice: fact?.choices
+        ? { choices: fact.choices, answerIndex: fact.answerIndex, explanation: fact.explanation }
+        : null,
+    };
+  },
+});
+
+const gradeCard = defineTool({
+  name: "grade_card",
+  description:
+    "Records the Review of a Card with the same schedule as the app. Give the grade that you suggest from the spoken answer, and the final grade. The final grade can be the same or harder The order from hardest to easiest is again, hard, good, easy. The final grade cannot be easier than the suggested grade. Returns the next Due time.",
+  inputSchema: {
+    cardId: z.string().describe("The Card ID, from next_review_card."),
+    suggestedGrade: gradeField.describe("The grade that you suggest from the answer."),
+    finalGrade: gradeField.describe("The grade to record. The user can choose a harder grade than the suggested one."),
+    answerTranscript: z
+      .string()
+      .max(MAX_ANSWER_TRANSCRIPT_LENGTH)
+      .optional()
+      .describe(`What the user said. ${MAX_ANSWER_TRANSCRIPT_LENGTH} characters at most.`),
+  },
+  run: async ({ answerTranscript, ...args }, { ctx, userId }) =>
+    await ctx.runMutation(internal.cards.gradeForUser, {
+      userId,
+      ...args,
+      ...(answerTranscript === undefined ? {} : { answerTranscript }),
+    }),
+});
+
 const listDue = defineTool({
   name: "list_due",
   description:
@@ -127,13 +177,12 @@ const listDue = defineTool({
       .describe(`The maximum count of Cards. The default is ${DEFAULT_DUE_LIMIT}.`),
   },
   run: async ({ limit }, { ctx, userId }) => {
-    const now = nowMs();
     return await ctx.runQuery(internal.cards.listDueForUser, {
       userId,
-      dayStart: now - (now % DAY_MS),
+      dayStart: dayStartNow(),
       limit: limit ?? DEFAULT_DUE_LIMIT,
     });
   },
 });
 
-export const factTools: McpTool[] = [createFact, updateFact, searchFacts, listDue];
+export const factTools: McpTool[] = [createFact, updateFact, searchFacts, listDue, nextReviewCard, gradeCard];

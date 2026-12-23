@@ -191,6 +191,8 @@ describe("the MCP server access", () => {
       "update_fact",
       "search_facts",
       "list_due",
+      "next_review_card",
+      "grade_card",
       "list_trips",
       "get_trip",
       "create_trip",
@@ -774,6 +776,92 @@ describe("the list_due tool", () => {
     const { t, adminToken } = await setup();
     const result = await callTool(t, adminToken, "list_due", { limit: 101 });
     expect(result.isError).toBe(true);
+  });
+});
+
+describe("the voice review tools", () => {
+  async function dueCardId(t: Test, token: string): Promise<string> {
+    const card = await callToolJson<{ cardId: string } | null>(t, token, "next_review_card", {});
+    if (!card) throw new Error("No Due Card");
+    return card.cardId;
+  }
+
+  it("returns the next Card with its prompt, answer and Fact type, and null when none is Due", async () => {
+    const { t, adminToken } = await setup();
+    expect(await callToolJson(t, adminToken, "next_review_card", {})).toBeNull();
+    await createFact(t, adminToken, { tags: ["pets"] });
+    const card = await callToolJson<Record<string, unknown>>(t, adminToken, "next_review_card", {});
+    expect(card).toMatchObject({ prompt: "What is a cat?", factType: "basic", multipleChoice: null });
+  });
+
+  it("records a voice Review with the same next Due time as the app", async () => {
+    const { t, adminToken } = await setup();
+    await createFact(t, adminToken, { tags: ["pets"] });
+    const cardId = await dueCardId(t, adminToken);
+    const appCardId = await t.run(async (ctx) => {
+      const card = await ctx.db.get(cardId as Id<"cards">);
+      if (!card) throw new Error("No Card");
+      return await ctx.db.insert("cards", { ...(({ _id, _creationTime, ...rest }) => rest)(card) });
+    });
+    const voice = await callToolJson<{ dueAt: number }>(t, adminToken, "grade_card", {
+      cardId,
+      suggestedGrade: "good",
+      finalGrade: "hard",
+      answerTranscript: "A small animal",
+    });
+    const app = await t.withIdentity({ subject: ADMIN }).mutation(api.cards.grade, { id: appCardId, grade: "hard" });
+    expect(voice.dueAt).toBe(app.dueAt);
+    const reviews = await t.run(async (ctx) => await ctx.db.query("reviews").collect());
+    expect(reviews.find((review) => review.cardId === cardId)).toMatchObject({
+      grade: "hard",
+      suggestedGrade: "good",
+      source: "mcp",
+      answerTranscript: "A small animal",
+    });
+  });
+
+  it("refuses a final grade easier than the suggested grade and saves no Review", async () => {
+    const { t, adminToken } = await setup();
+    await createFact(t, adminToken, { tags: ["pets"] });
+    const cardId = await dueCardId(t, adminToken);
+    const result = await callTool(t, adminToken, "grade_card", {
+      cardId,
+      suggestedGrade: "hard",
+      finalGrade: "easy",
+    });
+    expect(result.isError).toBe(true);
+    expect(await t.run(async (ctx) => await ctx.db.query("reviews").collect())).toEqual([]);
+  });
+
+  it("accepts the same grade and a harder grade", async () => {
+    const { t, adminToken } = await setup();
+    await createFact(t, adminToken, { tags: ["pets"] });
+    const cardId = await dueCardId(t, adminToken);
+    const same = await callTool(t, adminToken, "grade_card", { cardId, suggestedGrade: "good", finalGrade: "good" });
+    expect(same.isError).not.toBe(true);
+    const harder = await callTool(t, adminToken, "grade_card", { cardId, suggestedGrade: "good", finalGrade: "again" });
+    expect(harder.isError).not.toBe(true);
+  });
+
+  it("refuses a Card of another user and a transcript above the limit", async () => {
+    const { t, adminToken, otherAdminToken } = await setup();
+    await createFact(t, adminToken, { tags: ["pets"] });
+    const cardId = await dueCardId(t, adminToken);
+    const other = await callTool(t, otherAdminToken, "grade_card", {
+      cardId,
+      suggestedGrade: "good",
+      finalGrade: "good",
+    });
+    expect(other.isError).toBe(true);
+    expect(await callToolJson(t, otherAdminToken, "next_review_card", {})).toBeNull();
+    const long = await callTool(t, adminToken, "grade_card", {
+      cardId,
+      suggestedGrade: "good",
+      finalGrade: "good",
+      answerTranscript: "x".repeat(2001),
+    });
+    expect(long.isError).toBe(true);
+    expect(await t.run(async (ctx) => await ctx.db.query("reviews").collect())).toEqual([]);
   });
 });
 

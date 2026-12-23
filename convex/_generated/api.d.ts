@@ -92,6 +92,7 @@ import type * as review_replayLimits from "../review/replayLimits.js";
 import type * as review_schedule from "../review/schedule.js";
 import type * as review_streak from "../review/streak.js";
 import type * as review_validators from "../review/validators.js";
+import type * as review_voiceGrade from "../review/voiceGrade.js";
 import type * as reviewReplay from "../reviewReplay.js";
 import type * as reviews from "../reviews.js";
 import type * as share from "../share.js";
@@ -198,6 +199,7 @@ declare const fullApi: ApiFromModules<{
   "review/schedule": typeof review_schedule;
   "review/streak": typeof review_streak;
   "review/validators": typeof review_validators;
+  "review/voiceGrade": typeof review_voiceGrade;
   reviewReplay: typeof reviewReplay;
   reviews: typeof reviews;
   share: typeof share;

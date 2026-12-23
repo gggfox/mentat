@@ -1,13 +1,14 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
 import { renderClozeAnswer, renderClozeQuestion } from "./review/cloze";
 import { CardDirection } from "./review/fact";
 import { toFactView } from "./facts";
 import { getFactTagNames } from "./tags";
 import { gradeSchedule, resetSchedule } from "./review/schedule";
-import { gradeValidator, ScheduleState } from "./review/validators";
+import { isEasier, ReviewSource } from "./review/voiceGrade";
+import { type Grade, gradeValidator, ScheduleState } from "./review/validators";
 import { nowMs } from "./lib/time";
 
 export const NEW_CARDS_PER_DAY = 20;
@@ -22,25 +23,51 @@ async function getOwnCard(ctx: QueryCtx | MutationCtx, userId: string, id: Id<"c
   return card;
 }
 
+type VoiceReview = { suggestedGrade: Grade; answerTranscript?: string | undefined };
+
+async function gradeOwnCard(ctx: MutationCtx, userId: string, id: Id<"cards">, grade: Grade, voice?: VoiceReview) {
+  const card = await getOwnCard(ctx, userId, id);
+  if (card.paused) throw new Error(ErrorMessage.CardPaused);
+
+  const now = nowMs();
+  const schedule = await gradeSchedule(card.schedule, id, grade, now);
+  await ctx.db.patch(id, { schedule });
+  await ctx.db.insert("reviews", {
+    userId,
+    cardId: id,
+    grade,
+    reviewedAt: now,
+    stateBefore: card.schedule.state,
+    ...(voice
+      ? {
+          source: ReviewSource.Mcp,
+          suggestedGrade: voice.suggestedGrade,
+          ...(voice.answerTranscript === undefined ? {} : { answerTranscript: voice.answerTranscript }),
+        }
+      : {}),
+  });
+  return { dueAt: schedule.dueAt };
+}
+
 /** Grades a Card, saves the Review, and sets the next time that the Card is Due. */
 export const grade = mutation({
   args: { id: v.id("cards"), grade: gradeValidator },
-  handler: async (ctx, { id, grade }) => {
-    const userId = await requireUser(ctx);
-    const card = await getOwnCard(ctx, userId, id);
-    if (card.paused) throw new Error(ErrorMessage.CardPaused);
+  handler: async (ctx, { id, grade }) => await gradeOwnCard(ctx, await requireUser(ctx), id, grade),
+});
 
-    const now = nowMs();
-    const schedule = await gradeSchedule(card.schedule, id, grade, now);
-    await ctx.db.patch(id, { schedule });
-    await ctx.db.insert("reviews", {
-      userId,
-      cardId: id,
-      grade,
-      reviewedAt: now,
-      stateBefore: card.schedule.state,
-    });
-    return { dueAt: schedule.dueAt };
+export const gradeForUser = internalMutation({
+  args: {
+    userId: v.string(),
+    cardId: v.string(),
+    suggestedGrade: gradeValidator,
+    finalGrade: gradeValidator,
+    answerTranscript: v.optional(v.string()),
+  },
+  handler: async (ctx, { userId, cardId, suggestedGrade, finalGrade, answerTranscript }) => {
+    if (isEasier(finalGrade, suggestedGrade)) throw new ConvexError(ErrorMessage.GradeEasierThanSuggested);
+    const id = ctx.db.normalizeId("cards", cardId);
+    if (!id) throw new Error(ErrorMessage.CardNotFound);
+    return await gradeOwnCard(ctx, userId, id, finalGrade, { suggestedGrade, answerTranscript });
   },
 });
 

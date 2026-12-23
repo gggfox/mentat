@@ -39,6 +39,7 @@ export const ErrorMessage = {
   FactNotFound: "Fact not found",
   CardNotFound: "Card not found",
   CardPaused: "Unpause the Card before you grade it",
+  GradeEasierThanSuggested: "The final grade cannot be easier than the suggested grade",
   InvalidDayStart: "The start of the day must be in the last 25 hours",
   SectionNotFound: "Section not found",
   AccessTokenNotFound: "Access token not found",

@@ -26,6 +26,8 @@ flowchart LR
 | `update_fact(id, type?, front?, back?, choices?, answerIndex?, explanation?, tags?, documentId?, quote?)` | The changed Fact | A field that you do not give stays as it is. `tags` replaces all Tags. A change from `multipleChoice` to another type drops the Choices and keeps the correct Choice as the Back |
 | `search_facts(text?, tag?, limit?)` | Facts with their Tags | Give `text` or `tag`. `limit` is 1 to 50, default 20. The search reads 2000 Facts at most |
 | `list_due(limit?)` | Due Cards with their Facts, Due Cards first, then new Cards | `limit` is 1 to 100, default 20 |
+| `next_review_card()` | The next Due Card for a voice review (`cardId`, `prompt`, `answer`, `factType`, `multipleChoice`), or `null` | One Card. Same daily limits as `list_due` |
+| `grade_card(cardId, suggestedGrade, finalGrade, answerTranscript?)` | The next Due time (`dueAt`) | `answerTranscript` is 2000 characters at most. The tool refuses a `finalGrade` easier than `suggestedGrade`, and saves no Review |
 
 The Fact tools use the same validation as the app. `type` is any Fact type that `convex/review/fact.ts` defines: Basic or Basic and reverse. A Fact from MCP is a normal Fact. It does not go through the Fact proposal flow.
 `text` of `search_facts` matches the Front or the Back and ignores case. `tag` ignores case.
@@ -36,6 +38,42 @@ The filter runs after the vector search. With `tags`, the vector search reads th
 
 Each tool reads and writes only the data of the user of the token.
 A `search` costs money, so it records a Usage event, the same as a search in the app.
+
+## Voice review
+
+The owner can review Cards by voice with Claude. Use only `next_review_card` and `grade_card`.
+
+```mermaid
+sequenceDiagram
+  participant O as Owner (voice)
+  participant C as Claude
+  participant M as Mentat MCP
+  C->>M: next_review_card()
+  M-->>C: cardId, prompt, answer
+  C->>O: Reads the prompt aloud
+  O->>C: Spoken answer
+  C->>C: Compares the answer with the answer of the Card
+  C->>O: Suggested grade and the correct answer
+  O->>C: Accepts, or asks for a harder grade
+  C->>M: grade_card(cardId, suggestedGrade, finalGrade, answerTranscript)
+  M-->>C: dueAt
+```
+
+1. Call `next_review_card`. Stop when it returns `null`.
+2. Read the `prompt` aloud. Do not read the `answer` yet.
+3. Listen to the answer of the owner. Compare it with the `answer` of the Card.
+4. Choose the suggested grade with the rubric below. Say it, and say the correct answer.
+5. The owner may choose a harder grade, for example `again` to practice the Card once more. The owner cannot choose an easier grade.
+6. Call `grade_card` with `suggestedGrade`, `finalGrade` and the `answerTranscript`.
+
+| Grade | Use it when |
+|---|---|
+| `again` | The answer is wrong, or there is no answer |
+| `hard` | The answer is correct but has big gaps, or the owner hesitated for a long time |
+| `good` | The answer is correct |
+| `easy` | The answer is correct, complete and fast |
+
+The grades from hardest to easiest are `again`, `hard`, `good`, `easy`. The Review keeps `grade` (the final grade), `suggestedGrade`, `answerTranscript` and `source: "mcp"`. The next Due time is the same as for a review in the app with the same grade.
 
 ## Trip tools
 
