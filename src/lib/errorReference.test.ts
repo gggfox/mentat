@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clientErrorReport, errorReference, safePath } from "./errorReference";
-import { allowReport } from "./reportClientError";
+import { callerKey, createReportLimiter } from "./reportLimiter";
 import { hasCachedAdminRole } from "./roleCache";
 
 function storageOf(entries: Record<string, string>) {
@@ -42,10 +42,25 @@ describe("hasCachedAdminRole", () => {
   });
 });
 
-describe("allowReport", () => {
-  it("stops after 20 reports in one minute and starts again later", () => {
-    const results = Array.from({ length: 22 }, () => allowReport(1_000_000));
+describe("report limiter", () => {
+  it("limits one caller to 5 reports in a minute and keeps the others", () => {
+    const allow = createReportLimiter();
+    const results = Array.from({ length: 8 }, () => allow(1_000_000, "a"));
+    expect(results.filter(Boolean)).toHaveLength(5);
+    expect(allow(1_000_000, "b")).toBe(true);
+    expect(allow(1_000_000 + 60_000, "a")).toBe(true);
+  });
+
+  it("limits all callers together to 20 reports in a minute", () => {
+    const allow = createReportLimiter();
+    const results = Array.from({ length: 30 }, (_, i) => allow(1_000_000, `caller-${i}`));
     expect(results.filter(Boolean)).toHaveLength(20);
-    expect(allowReport(1_000_000 + 60_000)).toBe(true);
+  });
+});
+
+describe("callerKey", () => {
+  it("uses the last address, which the proxy adds, not the first, which a caller can set", () => {
+    expect(callerKey("6.6.6.6, 203.0.113.9")).toBe("203.0.113.9");
+    expect(callerKey(undefined)).toBe("unknown");
   });
 });
