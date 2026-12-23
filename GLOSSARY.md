@@ -102,6 +102,10 @@ _Avoid_: Excerpt, snippet, citation
 Where a Fact comes from: a book, a website, a YouTube video, or other. It has a title, an optional link and an optional location, such as a chapter path or a timestamp. A Source is separate from the Document and the Quote.
 _Avoid_: Reference, origin, citation
 
+**Link queue**:
+The list of links to videos and web pages that the owner adds on the Review screen. An agent takes each link through MCP, makes Facts from it, and gives the Fact IDs back. A link is queued, in progress, done or failed. A link that stays in progress for 24 hours goes back to queued.
+_Avoid_: Reading list, inbox, backlog
+
 **Archive**:
 The place for Facts that an agent deletes through MCP. An archived Fact keeps its Cards, Reviews and Tags, but its Cards are not Due. The owner can restore it or delete it forever. A daily job deletes it after 183 days.
 _Avoid_: Trash, recycle bin, soft delete

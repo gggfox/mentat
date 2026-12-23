@@ -6,6 +6,7 @@ import { mediaJobStatusValidator } from "./library/media";
 import { sectionPlanValidator } from "./library/pdfPlan";
 import { usageKindValidator } from "./library/usage";
 import { cardDirectionValidator, factTypeValidator } from "./review/fact";
+import { linkKindValidator, linkStatusValidator } from "./review/linkQueue";
 import { archivedByValidator } from "./review/archive";
 import { sourceValidator } from "./review/source";
 import { proposalStatusValidator, runStatusValidator } from "./review/proposalRules";
@@ -140,6 +141,23 @@ export default defineSchema({
     .index("by_documentId", ["documentId"])
     .index("by_status_and_leaseUntil", ["status", "leaseUntil"])
     .index("by_userId_and_status", ["userId", "status"]),
+
+  linkQueue: defineTable({
+    userId: v.string(),
+    url: v.string(),
+    cleanUrl: v.string(),
+    note: v.optional(v.string()),
+    kind: linkKindValidator,
+    status: linkStatusValidator,
+    startedAt: v.optional(v.number()),
+    finishedAt: v.optional(v.number()),
+    factIds: v.optional(v.array(v.id("facts"))),
+    error: v.optional(v.string()),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_and_status", ["userId", "status"])
+    .index("by_userId_and_cleanUrl_and_status", ["userId", "cleanUrl", "status"])
+    .index("by_status_and_startedAt", ["status", "startedAt"]),
 
   /** One row. The unused upload cleanup checked all files up to `checkedUntil`. */
   uploadSweeps: defineTable({

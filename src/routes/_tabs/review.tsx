@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Archive, ArrowDownUp, Flame, Layers, PartyPopper, Plus, Tag } from "@/components/ui/icons";
+import { Archive, ArrowDownUp, Flame, Layers, Link2, PartyPopper, Plus, Tag } from "@/components/ui/icons";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { ArchiveView } from "@/components/review/ArchiveView";
@@ -9,6 +9,7 @@ import { AddFactForm } from "@/components/review/AddFactForm";
 import { CardView } from "@/components/review/CardView";
 import { FactExport } from "@/components/review/FactExport";
 import { FactImport } from "@/components/review/FactImport";
+import { AddLinkForm, LinkQueueList } from "@/components/review/LinkQueue";
 import { OfflineNotice } from "@/components/review/OfflineNotice";
 import { ReviewProgress } from "@/components/review/ReviewProgress";
 import { useReviewSession } from "@/components/review/useReviewSession";
@@ -23,6 +24,7 @@ const ADD_FACT_ID = "add-fact";
 const FACT_FILES_ID = "fact-files";
 const TAGS_ID = "review-tags";
 const ARCHIVE_ID = "fact-archive";
+const LINK_QUEUE_ID = "link-queue";
 
 function dayCount(count: number): string {
   return `${count} ${count === 1 ? "day" : "days"}`;
@@ -86,7 +88,7 @@ function TagPicker({ tags, value, open, onPick }: Readonly<TagPickerProps>) {
   );
 }
 
-type Section = "tags" | "add" | "files" | "archive";
+type Section = "tags" | "add" | "files" | "archive" | "links";
 
 function useSections() {
   const [open, setOpen] = useState<ReadonlySet<Section>>(new Set());
@@ -181,6 +183,15 @@ function ReviewScreen() {
           Add a Fact
         </ExpandButton>
         <ExpandButton
+          controls={LINK_QUEUE_ID}
+          open={sections.isOpen("links")}
+          onToggle={() => sections.toggle("links")}
+          icon={Link2}
+          fullWidth
+        >
+          Add link
+        </ExpandButton>
+        <ExpandButton
           controls={FACT_FILES_ID}
           open={sections.isOpen("files")}
           onToggle={() => sections.toggle("files")}
@@ -208,6 +219,12 @@ function ReviewScreen() {
       <Expander id={ADD_FACT_ID} open={sections.isOpen("add")} label="Add a Fact">
         <Panel className="review-form">
           <AddFactForm />
+        </Panel>
+      </Expander>
+      <Expander id={LINK_QUEUE_ID} open={sections.isOpen("links")} label="Link queue">
+        <Panel className="review-form">
+          <AddLinkForm />
+          <LinkQueueList />
         </Panel>
       </Expander>
       <Expander id={FACT_FILES_ID} open={sections.isOpen("files")} label="Import or export Facts">

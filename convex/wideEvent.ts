@@ -43,6 +43,7 @@ export type Enrichment = {
     batch_limit: number;
     scheduled_next: boolean;
   };
+  link_queue_reset?: { reset_count: number; batch_size: number };
   refresh?: { outcome: "unchanged" | "changed" | "failed" | "skipped"; fetch_ms: number };
   ocr?: {
     outcome: "success" | "refused_limit" | "error";
