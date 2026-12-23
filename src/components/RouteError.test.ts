@@ -53,3 +53,15 @@ describe("detailFlag", () => {
     expect(detailFlag(data)).toBe(expected);
   });
 });
+
+describe("RouteError reference", () => {
+  it("shows a short reference code and hides the message", () => {
+    const html = render();
+    expect(html).toMatch(/Reference: E-[0-9A-F]{6}/);
+    expect(html).not.toContain("secret cause");
+  });
+
+  it("shows the same code for the same error", () => {
+    expect(render()).toBe(render());
+  });
+});
