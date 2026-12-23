@@ -112,6 +112,14 @@ describe("edit keeps the unit", () => {
     expect(resolveSave("80", WeightUnit.Kg, "")).toEqual({ invalid: "date" });
   });
 
+  it("keeps the exact time of an entry when the date field is unchanged", () => {
+    const exact = entry("p", 135.2, WeightUnit.Lb, 1_700_000_012_345);
+    const draft = editDraft(exact);
+    expect(resolveSave("136", draft.unit, draft.date, exact)).toEqual({
+      saved: { weight: 136, unit: "lb", recordedAt: 1_700_000_012_345 },
+    });
+  });
+
   it("keeps the date that the user typed", () => {
     const saved = resolveSave("80", WeightUnit.Kg, "2026-01-02T08:30");
     expect(saved).toEqual({ saved: { weight: 80, unit: "kg", recordedAt: new Date(2026, 0, 2, 8, 30).getTime() } });

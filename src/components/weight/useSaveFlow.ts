@@ -18,7 +18,7 @@ export function useSaveFlow(
   const [pending, setPending] = useState<Pending | null>(null);
 
   const attempt = ({ text, unit, date }: Draft) => {
-    const result = resolveSave(text, unit, date);
+    const result = resolveSave(text, unit, date, editing);
     if ("invalid" in result) {
       setInvalid(result.invalid);
       return;

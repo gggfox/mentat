@@ -82,9 +82,17 @@ export function formatDateTime(timestamp: number): string {
 
 export type SaveResolution = { saved: SavedWeight } | { invalid: "weight" | "date" };
 
-export function resolveSave(text: string, unit: WeightUnit, dateText: string): SaveResolution {
+export function resolveSave(
+  text: string,
+  unit: WeightUnit,
+  dateText: string,
+  editing: WeightEntry | null = null,
+): SaveResolution {
   const weight = parseWeight(text, unit);
   if (weight === null) return { invalid: "weight" };
+  if (editing && dateText === formatLocalInput(editing.recordedAt)) {
+    return { saved: { weight, unit, recordedAt: editing.recordedAt } };
+  }
   const recordedAt = parseLocalInput(dateText);
   if (recordedAt === null || recordedAt > nowMs() + FUTURE_TOLERANCE_MS) return { invalid: "date" };
   return { saved: { weight, unit, recordedAt } };
