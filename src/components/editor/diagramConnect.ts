@@ -12,6 +12,7 @@ export const SIDES: readonly Side[] = ["top", "right", "bottom", "left"];
 export const HANDLE_OFFSET_PX = 52;
 export const HANDLE_TOUCH_PX = 44;
 export const TAP_DISTANCE_PX = 6;
+export const DROP_TOLERANCE_PX = 4;
 export const NEW_SHAPE_GAP = 120;
 export const BINDING_GAP = 6;
 

@@ -3,7 +3,8 @@ import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/t
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   type ConnectKind,
-  centerOf,
+  containsPoint,
+  DROP_TOLERANCE_PX,
   connectElements,
   findDropTarget,
   HANDLE_TOUCH_PX,
@@ -157,7 +158,7 @@ export default function ConnectHandles({ api, kind }: Readonly<{ api: Excalidraw
       elements: api.getSceneElements(),
       point: scene,
       sourceId: shape.id,
-      tolerance: 4 / viewport.zoom,
+      tolerance: DROP_TOLERANCE_PX / viewport.zoom,
     });
     setDrag({ ...drag, pointer, target });
   };
@@ -172,10 +173,10 @@ export default function ConnectHandles({ api, kind }: Readonly<{ api: Excalidraw
           elements: api.getSceneElements(),
           point: scene,
           sourceId: shape.id,
-          tolerance: 4 / viewport.zoom,
+          tolerance: DROP_TOLERANCE_PX / viewport.zoom,
         })
       : null;
-    const droppedOnSource = moved && Math.hypot(scene.x - centerOf(shape).x, scene.y - centerOf(shape).y) < 1;
+    const droppedOnSource = moved && containsPoint(shape, scene, DROP_TOLERANCE_PX / viewport.zoom);
     setDrag(null);
     if (droppedOnSource) return;
     const placement: Placement = moved ? { kind: "drop", point: scene } : { kind: "tap" };
