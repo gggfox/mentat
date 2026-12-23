@@ -6,6 +6,13 @@ import { defineTool, type McpTool } from "../mcpTool";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "../library/tag";
 import { FactType, MAX_CHOICES, MAX_FIELD_LENGTH, MIN_CHOICES } from "./fact";
 import { nowMs } from "../lib/time";
+import {
+  MAX_SOURCE_LOCATION_LENGTH,
+  MAX_SOURCE_TITLE_LENGTH,
+  MAX_SOURCE_URL_LENGTH,
+  SourceKind,
+  toSource,
+} from "./source";
 import { Grade } from "./validators";
 import { MAX_ANSWER_TRANSCRIPT_LENGTH } from "./voiceGrade";
 
@@ -38,10 +45,29 @@ const explanationField = z
   .max(MAX_FIELD_LENGTH)
   .describe("Multiple choice only: Markdown that shows after the answer.");
 
+const SOURCE_REQUIRED =
+  "create_fact needs a source: an object with kind (book, website, youtube or other), title, and optional url and location";
+
+const sourceField = z
+  .object(
+    {
+      kind: z.enum(SourceKind).describe("website and youtube need a url."),
+      title: z.string().max(MAX_SOURCE_TITLE_LENGTH).describe("The title of the book, page or video."),
+      url: z.string().max(MAX_SOURCE_URL_LENGTH).optional().describe("An http or https link."),
+      location: z
+        .string()
+        .max(MAX_SOURCE_LOCATION_LENGTH)
+        .optional()
+        .describe("The place in the Source, for example a chapter or a timestamp."),
+    },
+    { error: (issue) => (issue.input === undefined ? SOURCE_REQUIRED : undefined) },
+  )
+  .describe("Where the Fact comes from.");
+
 const createFact = defineTool({
   name: "create_fact",
   description:
-    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Quote needs a Document ID. A Multiple choice Fact needs choices and answerIndex, and no back. A Cloze Fact has hidden parts in the front, like {{c1::answer}} or {{c1::answer::hint}}, and makes one Card for each number.",
+    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Fact needs a source. A Quote needs a Document ID. A Multiple choice Fact needs choices and answerIndex, and no back. A Cloze Fact has hidden parts in the front, like {{c1::answer}} or {{c1::answer::hint}}, and makes one Card for each number.",
   inputSchema: {
     type: typeField,
     front: z.string().max(MAX_FIELD_LENGTH).describe("The Front (the question for Multiple choice), in Markdown."),
@@ -62,9 +88,10 @@ const createFact = defineTool({
       .max(MAX_FIELD_LENGTH)
       .optional()
       .describe("A short piece of the text of the Document. It needs documentId."),
+    source: sourceField,
   },
-  run: async (args, { ctx, userId }) => ({
-    id: await ctx.runMutation(internal.facts.createForUser, { userId, ...args }),
+  run: async ({ source, ...args }, { ctx, userId }) => ({
+    id: await ctx.runMutation(internal.facts.createForUser, { userId, ...args, source: toSource(source) }),
   }),
 });
 
@@ -83,16 +110,29 @@ const updateFact = defineTool({
     tags: tagsField.optional().describe("Replaces all Tags of the Fact."),
     documentId: z.string().optional(),
     quote: z.string().max(MAX_FIELD_LENGTH).optional(),
+    source: sourceField.optional().describe("Replaces the full Source of the Fact."),
   },
-  run: async (args, { ctx, userId }) => {
-    const id = await ctx.runMutation(internal.facts.updateForUser, { userId, ...args });
+  run: async ({ source, ...args }, { ctx, userId }) => {
+    const id = await ctx.runMutation(internal.facts.updateForUser, {
+      userId,
+      ...args,
+      ...(source === undefined ? {} : { source: toSource(source) }),
+    });
     return await ctx.runQuery(internal.facts.getForUser, { userId, id });
   },
 });
 
+const getFact = defineTool({
+  name: "get_fact",
+  description:
+    "Gets one Fact with its Tags, its Source and its archive state. archive is null when the Fact is not in the Archive.",
+  inputSchema: { id: z.string().describe("The Fact ID.") },
+  run: async ({ id }, { ctx, userId }) => await ctx.runQuery(internal.facts.getForUser, { userId, id }),
+});
+
 const searchFacts = defineTool({
   name: "search_facts",
-  description: `Finds Facts of the user. Give text, tag, or both. text matches the Front or the Back, ignoring case. The search reads at most 2000 Facts.`,
+  description: `Finds Facts of the user, with their Tags and Source. It leaves out archived Facts. Give text, tag, or both. text matches the Front or the Back, ignoring case. The search reads at most 2000 Facts.`,
   inputSchema: {
     text: z.string().min(1).optional().describe("Words in the Front or the Back."),
     tag: z.string().min(1).max(MAX_TAG_LENGTH).optional().describe("A Tag name."),
@@ -185,4 +225,4 @@ const listDue = defineTool({
   },
 });
 
-export const factTools: McpTool[] = [createFact, updateFact, searchFacts, listDue, nextReviewCard, gradeCard];
+export const factTools: McpTool[] = [createFact, updateFact, getFact, searchFacts, listDue, nextReviewCard, gradeCard];

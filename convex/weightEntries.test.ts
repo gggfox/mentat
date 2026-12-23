@@ -62,6 +62,15 @@ describe("create", () => {
     expect(await allEntries(t)).toEqual([]);
   });
 
+  it("rejects a time in the future", async () => {
+    const { t, user } = setup();
+    const future = Date.now() + 24 * 60 * 60 * 1000;
+    await expect(user.mutation(api.weightEntries.create, { weight: 61, recordedAt: future })).rejects.toThrow(
+      ErrorMessage.WeightDateInFuture,
+    );
+    expect(await allEntries(t)).toEqual([]);
+  });
+
   it("accepts a number in lb that is above the kg limit", async () => {
     const { user } = setup();
     await user.mutation(api.weightEntries.create, { weight: 400, unit: "lb", recordedAt: 1 });
@@ -92,6 +101,30 @@ describe("update", () => {
     const id = await insertEntry(t, USER, 61);
     await user.mutation(api.weightEntries.update, { id, weight: 134, unit: "lb" });
     expect(await allEntries(t)).toMatchObject([{ weight: 134, unit: "lb" }]);
+  });
+
+  it("sets the time that the client sends", async () => {
+    const { t, user } = setup();
+    const id = await insertEntry(t, USER, 61, "kg");
+    await user.mutation(api.weightEntries.update, { id, weight: 61, recordedAt: 5000 });
+    expect(await allEntries(t)).toMatchObject([{ weight: 61, recordedAt: 5000 }]);
+  });
+
+  it("keeps the time when the client sends none", async () => {
+    const { t, user } = setup();
+    const id = await insertEntry(t, USER, 61, "kg");
+    await user.mutation(api.weightEntries.update, { id, weight: 62 });
+    expect(await allEntries(t)).toMatchObject([{ weight: 62, recordedAt: 1 }]);
+  });
+
+  it("rejects a time in the future", async () => {
+    const { t, user } = setup();
+    const id = await insertEntry(t, USER, 61, "kg");
+    const future = Date.now() + 24 * 60 * 60 * 1000;
+    await expect(user.mutation(api.weightEntries.update, { id, weight: 61, recordedAt: future })).rejects.toThrow(
+      ErrorMessage.WeightDateInFuture,
+    );
+    expect(await allEntries(t)).toMatchObject([{ recordedAt: 1 }]);
   });
 
   it("refuses the entry of another user", async () => {

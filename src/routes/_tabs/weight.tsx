@@ -61,7 +61,7 @@ function WeightScreen() {
           unit={unit}
           onUnitChange={changeUnit}
           onSave={(saved) => {
-            addEntry(saved.weight, saved.unit);
+            addEntry(saved.weight, saved.unit, saved.recordedAt);
             changeUnit(saved.unit);
             setLogging(false);
           }}
@@ -107,7 +107,7 @@ function WeightScreen() {
                   open={openId === entry.localId}
                   onToggle={(localId) => setOpenId(openId === localId ? null : localId)}
                   onSave={(localId, saved) => {
-                    updateEntry(localId, saved.weight, saved.unit);
+                    updateEntry(localId, saved.weight, saved.unit, saved.recordedAt);
                     setOpenId(null);
                   }}
                   onRemove={(localId) => {

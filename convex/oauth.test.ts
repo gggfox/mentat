@@ -433,6 +433,37 @@ describe("the token flow", () => {
 });
 
 describe("access tokens at /mcp", () => {
+  it("shows the client name in the Archive for a Fact that the client archived", async () => {
+    const t = await setup();
+    const { tokens } = await signedIn(t);
+    const admin = t.withIdentity({ subject: ADMIN });
+    const id = await admin.mutation(api.facts.create, { type: "basic", front: "Q", back: "A", tags: ["general"] });
+
+    const response = await t.fetch("/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        Authorization: `Bearer ${tokens.access_token}`,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "archive_fact", arguments: { id, reason: "Old" } },
+      }),
+    });
+    expect(response.status).toBe(200);
+
+    const { page } = await admin.query(api.factArchive.list, { paginationOpts: { numItems: 50, cursor: null } });
+    expect(page).toEqual([expect.objectContaining({ id, reason: "Old", archivedBy: "Claude" })]);
+    const { fact, grant } = await t.run(async (ctx) => ({
+      fact: await ctx.db.get(id),
+      grant: await ctx.db.query("oauthGrants").first(),
+    }));
+    expect(fact?.archivedBy).toEqual({ kind: "oauthGrant", id: grant?._id, clientName: "Claude" });
+  });
+
   it("refuses an expired access token", async () => {
     const t = await setup();
     const { tokens } = await signedIn(t);

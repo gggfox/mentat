@@ -2,9 +2,14 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { ConvexError } from "convex/values";
 import { z } from "zod";
+import type { Id } from "./_generated/dataModel";
 import type { ActionCtx } from "./_generated/server";
 
-export type McpToolContext = { ctx: ActionCtx; userId: string };
+export type McpCaller =
+  | { kind: "accessToken"; id: Id<"accessTokens">; name: string }
+  | { kind: "oauthGrant"; id: Id<"oauthGrants">; clientName: string };
+
+export type McpToolContext = { ctx: ActionCtx; userId: string; caller: McpCaller };
 
 export type McpTool = {
   name: string;

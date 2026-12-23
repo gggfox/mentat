@@ -5,6 +5,7 @@ import { ErrorMessage, requireUser } from "./lib";
 import { nowMs } from "./lib/time";
 import {
   canRemove,
+  isOpen,
   LINK_QUEUE_LIMITS,
   LINK_STALE_MS,
   LinkQueueError,
@@ -146,18 +147,20 @@ function toView(item: Doc<"linkQueue">) {
 }
 
 export const listForUser = internalQuery({
-  args: { userId: v.string(), status: v.optional(linkStatusValidator) },
-  handler: async (ctx, { userId, status }) => {
+  args: { userId: v.string(), status: v.optional(linkStatusValidator), limit: v.number() },
+  handler: async (ctx, { userId, status, limit }) => {
+    const count = Math.min(limit, LINK_QUEUE_LIMITS.listItems);
     const rows = status
       ? await ctx.db
           .query("linkQueue")
           .withIndex("by_userId_and_status", (q) => q.eq("userId", userId).eq("status", status))
-          .take(LINK_QUEUE_LIMITS.listItems)
+          .order(isOpen(status) ? "asc" : "desc")
+          .take(count)
       : await ctx.db
           .query("linkQueue")
           .withIndex("by_userId", (q) => q.eq("userId", userId))
           .order("desc")
-          .take(LINK_QUEUE_LIMITS.listItems);
+          .take(count);
     return rows.map(toView);
   },
 });

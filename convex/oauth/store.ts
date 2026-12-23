@@ -3,12 +3,16 @@ import type { Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "../_generated/server";
 import { requireAdminRole } from "../lib";
 import { nowMs } from "../lib/time";
-import { OAUTH_CONFIG, sameResource } from "./protocol";
+import type { McpCaller } from "../mcpTool";
+import { OAUTH_CONFIG, sameResource, UNKNOWN_CLIENT_NAME } from "./protocol";
 
 export type TokenGrantResult = { ok: true; scope: string } | { ok: false; error: "invalid_grant" | "invalid_target" };
 
 export type OAuthTokenCheck =
-  { status: "valid"; userId: string } | { status: "unknown" } | { status: "wrongAudience" } | { status: "notAdmin" };
+  | { status: "valid"; userId: string; caller: McpCaller }
+  | { status: "unknown" }
+  | { status: "wrongAudience" }
+  | { status: "notAdmin" };
 
 export const getClient = internalQuery({
   args: { clientId: v.string() },
@@ -205,7 +209,15 @@ export const authenticate = internalMutation({
     if (grant.lastUsedAt === undefined || now - grant.lastUsedAt >= OAUTH_CONFIG.lastUsedWriteIntervalMs) {
       await ctx.db.patch(grant._id, { lastUsedAt: now });
     }
-    return { status: "valid", userId: grant.userId };
+    const client = await ctx.db
+      .query("oauthClients")
+      .withIndex("by_clientId", (q) => q.eq("clientId", grant.clientId))
+      .unique();
+    return {
+      status: "valid",
+      userId: grant.userId,
+      caller: { kind: "oauthGrant", id: grant._id, clientName: client?.name ?? UNKNOWN_CLIENT_NAME },
+    };
   },
 });
 

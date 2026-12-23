@@ -18,6 +18,8 @@ export const OAUTH_CONFIG = {
   lastUsedWriteIntervalMs: 60_000,
 } as const;
 
+export const UNKNOWN_CLIENT_NAME = "Unknown client";
+
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const PKCE_VALUE = /^[A-Za-z0-9\-._~]{43,128}$/;
 const S256_CHALLENGE = /^[A-Za-z0-9_-]{43}$/;

@@ -205,7 +205,7 @@ describe("one user cannot see or change the queue of another user", () => {
     const { t, user, other } = setup();
     const { id } = await user.mutation(api.linkQueue.add, { url: PAGE });
     expect(await other.query(api.linkQueue.list, {})).toEqual([]);
-    expect(await t.query(internal.linkQueue.listForUser, { userId: OTHER })).toEqual([]);
+    expect(await t.query(internal.linkQueue.listForUser, { userId: OTHER, limit: 10 })).toEqual([]);
     await expect(other.mutation(api.linkQueue.remove, { id })).rejects.toThrow(LinkQueueError.NotFound);
     await expect(t.mutation(internal.linkQueue.startForUser, { userId: OTHER, id })).rejects.toThrow(
       LinkQueueError.NotFound,
@@ -225,6 +225,6 @@ describe("one user cannot see or change the queue of another user", () => {
     await other.mutation(api.linkQueue.add, { url: PAGE });
     const mine = await user.mutation(api.linkQueue.add, { url: PAGE });
     expect(mine.duplicate).toBe(false);
-    expect(await t.query(internal.linkQueue.listForUser, { userId: USER })).toHaveLength(1);
+    expect(await t.query(internal.linkQueue.listForUser, { userId: USER, limit: 10 })).toHaveLength(1);
   });
 });

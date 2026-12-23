@@ -1,7 +1,9 @@
 import { internalMutation, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { ErrorMessage, requireUser } from "./lib";
+import { nowMs } from "./lib/time";
 import {
+  FUTURE_TOLERANCE_MS,
   isWeightInLimits,
   UNIT_BACKFILL_BATCH,
   UNIT_WHEN_MISSING,
@@ -12,6 +14,10 @@ import {
 
 function requireWeightInLimits(weight: number, unit: WeightUnit = UNIT_WHEN_MISSING) {
   if (!isWeightInLimits(weight, unit)) throw new Error(weightLimitMessage(unit));
+}
+
+function requireNotFuture(recordedAt: number) {
+  if (recordedAt > nowMs() + FUTURE_TOLERANCE_MS) throw new Error(ErrorMessage.WeightDateInFuture);
 }
 
 export const getAll = query({
@@ -35,6 +41,7 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
     requireWeightInLimits(args.weight, args.unit);
+    requireNotFuture(args.recordedAt);
     return await ctx.db.insert("weightEntries", {
       ...args,
       userId,
@@ -47,13 +54,19 @@ export const update = mutation({
     id: v.id("weightEntries"),
     weight: v.number(),
     unit: v.optional(weightUnitValidator),
+    recordedAt: v.optional(v.number()),
   },
-  handler: async (ctx, { id, weight, unit }) => {
+  handler: async (ctx, { id, weight, unit, recordedAt }) => {
     const userId = await requireUser(ctx);
     const entry = await ctx.db.get(id);
     if (entry?.userId !== userId) throw new Error(ErrorMessage.WeightEntryNotFound);
     requireWeightInLimits(weight, unit ?? entry.unit);
-    await ctx.db.patch(id, unit === undefined ? { weight } : { weight, unit });
+    if (recordedAt !== undefined) requireNotFuture(recordedAt);
+    await ctx.db.patch(id, {
+      weight,
+      ...(unit === undefined ? {} : { unit }),
+      ...(recordedAt === undefined ? {} : { recordedAt }),
+    });
   },
 });
 
