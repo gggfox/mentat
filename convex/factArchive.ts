@@ -1,18 +1,17 @@
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
-import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import type { Doc, Id } from "./_generated/dataModel";
+import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { deleteFactForever, deleteFactWithinLimit, getCards, getOwnFact } from "./facts";
 import { ErrorMessage, requireAdmin, requireUser } from "./lib";
 import { nowMs } from "./lib/time";
 import {
   ARCHIVE_LIMITS,
-  archivedByName,
   archivedByValidator,
   DAY_MS,
   parseArchiveReason,
-  removalTime,
+  toArchiveState,
   type ArchivedBy,
 } from "./review/archive";
 import { enrich, withWideEvent } from "./wideEvent";
@@ -26,17 +25,18 @@ async function setCardsArchived(ctx: MutationCtx, factId: Id<"facts">, archived:
 export async function archiveFact(
   ctx: MutationCtx,
   userId: string,
-  id: Id<"facts">,
+  id: string,
   archive: { reason: string; by: ArchivedBy },
-): Promise<void> {
+): Promise<Id<"facts">> {
   const { reason, by } = archive;
   const fact = await getOwnFact(ctx, userId, id);
   if (fact.archivedAt !== undefined) throw new Error(ErrorMessage.FactArchived);
-  await ctx.db.patch(id, { archivedAt: nowMs(), archiveReason: parseArchiveReason(reason), archivedBy: by });
-  await setCardsArchived(ctx, id, true);
+  await ctx.db.patch(fact._id, { archivedAt: nowMs(), archiveReason: parseArchiveReason(reason), archivedBy: by });
+  await setCardsArchived(ctx, fact._id, true);
+  return fact._id;
 }
 
-async function getArchivedFact(ctx: MutationCtx, userId: string, id: Id<"facts">) {
+async function getArchivedFact(ctx: MutationCtx, userId: string, id: string) {
   const fact = await getOwnFact(ctx, userId, id);
   if (fact.archivedAt === undefined) throw new Error(ErrorMessage.FactNotArchived);
   return fact;
@@ -44,13 +44,13 @@ async function getArchivedFact(ctx: MutationCtx, userId: string, id: Id<"facts">
 
 export const archiveForUser = internalMutation({
   args: { userId: v.string(), id: v.string(), reason: v.string(), by: archivedByValidator },
-  handler: async (ctx, { userId, id, reason, by }) => {
-    const factId = ctx.db.normalizeId("facts", id);
-    if (!factId) throw new Error(ErrorMessage.FactNotFound);
-    await archiveFact(ctx, userId, factId, { reason, by });
-    return factId;
-  },
+  handler: async (ctx, { userId, id, reason, by }) => await archiveFact(ctx, userId, id, { reason, by }),
 });
+
+function toArchiveRow(fact: Doc<"facts">) {
+  const archive = toArchiveState(fact);
+  return archive ? [{ id: fact._id, front: fact.front, ...archive }] : [];
+}
 
 export const list = query({
   args: { paginationOpts: paginationOptsValidator },
@@ -63,20 +63,20 @@ export const list = query({
       .paginate({ ...paginationOpts, numItems: Math.min(paginationOpts.numItems, ARCHIVE_LIMITS.pageSize) });
     return {
       ...page,
-      page: page.page.flatMap((fact) => {
-        if (fact.archivedAt === undefined) return [];
-        return [
-          {
-            id: fact._id,
-            front: fact.front,
-            reason: fact.archiveReason ?? "",
-            archivedBy: fact.archivedBy ? archivedByName(fact.archivedBy) : "",
-            archivedAt: fact.archivedAt,
-            removeAt: removalTime(fact.archivedAt),
-          },
-        ];
-      }),
+      page: page.page.flatMap(toArchiveRow),
     };
+  },
+});
+
+export const listForUser = internalQuery({
+  args: { userId: v.string(), limit: v.number() },
+  handler: async (ctx, { userId, limit }) => {
+    const facts = await ctx.db
+      .query("facts")
+      .withIndex("by_userId_and_archivedAt", (q) => q.eq("userId", userId).gt("archivedAt", 0))
+      .order("desc")
+      .take(Math.min(limit, ARCHIVE_LIMITS.pageSize));
+    return facts.flatMap(toArchiveRow);
   },
 });
 
@@ -92,14 +92,24 @@ export const count = query({
   },
 });
 
+async function restoreFact(ctx: MutationCtx, userId: string, id: string): Promise<Id<"facts">> {
+  const fact = await getArchivedFact(ctx, userId, id);
+  await ctx.db.patch(fact._id, { archivedAt: undefined, archiveReason: undefined, archivedBy: undefined });
+  await setCardsArchived(ctx, fact._id, false);
+  return fact._id;
+}
+
 export const restore = mutation({
   args: { id: v.id("facts") },
   handler: async (ctx, { id }) => {
     const userId = await requireUser(ctx);
-    await getArchivedFact(ctx, userId, id);
-    await ctx.db.patch(id, { archivedAt: undefined, archiveReason: undefined, archivedBy: undefined });
-    await setCardsArchived(ctx, id, false);
+    await restoreFact(ctx, userId, id);
   },
+});
+
+export const restoreForUser = internalMutation({
+  args: { userId: v.string(), id: v.string() },
+  handler: async (ctx, { userId, id }) => await restoreFact(ctx, userId, id),
 });
 
 export const deleteForever = mutation({

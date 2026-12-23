@@ -30,10 +30,11 @@ export type LinkStatusValue = Infer<typeof linkStatusValidator>;
 export const LINK_QUEUE_LIMITS = {
   urlLength: 2000,
   noteLength: 2000,
-  errorLength: 2000,
+  errorLength: 1000,
   openItems: 200,
   factIds: 200,
   listItems: 50,
+  toolListItems: 10,
   factsShown: 5,
   staleHours: 24,
   resetBatchSize: 100,

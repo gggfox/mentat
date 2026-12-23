@@ -5,7 +5,7 @@ import { action, mutation, query } from "../_generated/server";
 import { hashAccessToken } from "../accessTokens";
 import { ErrorMessage, requireAdmin } from "../lib";
 import { nowMs } from "../lib/time";
-import { isLoopbackRedirect, OAUTH_CONFIG, randomToken, withQuery } from "./protocol";
+import { isLoopbackRedirect, OAUTH_CONFIG, randomToken, UNKNOWN_CLIENT_NAME, withQuery } from "./protocol";
 import { deleteGrant } from "./store";
 
 export const getRequest = query({
@@ -86,7 +86,7 @@ export const listGrants = query({
         return {
           _id: grant._id,
           _creationTime: grant._creationTime,
-          clientName: client?.name ?? "Unknown client",
+          clientName: client?.name ?? UNKNOWN_CLIENT_NAME,
           redirectHosts: [...new Set(redirectUris.map((uri) => new URL(uri).host))],
           loopback: redirectUris.length > 0 && redirectUris.every(isLoopbackRedirect),
           lastUsedAt: grant.lastUsedAt,
