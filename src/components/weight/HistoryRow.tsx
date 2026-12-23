@@ -4,7 +4,10 @@ import { Button, HoldToRemove, Input } from "@/components/ui";
 import type { WeightEntry } from "@/context/WeightContext";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { formatWeight, weightLimitMessage, type WeightUnit } from "@/lib/weightUnits";
-import { editDraft, formatDateTime, inUnit, resolveSave, type SavedWeight } from "./weightView";
+import { useWeight } from "@/context/WeightContext";
+import { editDraft, formatDateTime, inUnit, nowInput, type SavedWeight } from "./weightView";
+import { SavePrompt } from "./SavePrompt";
+import { useSaveFlow } from "./useSaveFlow";
 import { UnitSwitch } from "./UnitSwitch";
 import "./weight.css";
 
@@ -55,7 +58,9 @@ type EntryEditorProps = {
 
 function EntryEditor({ id, entry, onSave, onClose, onRemove }: Readonly<EntryEditorProps>) {
   const [draft, setDraft] = useState(() => editDraft(entry));
-  const [invalid, setInvalid] = useState(false);
+  const { entries } = useWeight();
+  const flow = useSaveFlow(entries, entry, onSave);
+  const invalid = flow.invalid === "weight";
   const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -64,9 +69,7 @@ function EntryEditor({ id, entry, onSave, onClose, onRemove }: Readonly<EntryEdi
   }, []);
 
   const save = () => {
-    const saved = resolveSave(draft.text, draft.unit);
-    setInvalid(saved === null);
-    if (saved) onSave(saved);
+    flow.attempt(draft);
   };
 
   return (
@@ -80,7 +83,8 @@ function EntryEditor({ id, entry, onSave, onClose, onRemove }: Readonly<EntryEdi
           aria-label={`Weight in ${draft.unit}`}
           onChange={(event) => {
             setDraft({ ...draft, text: event.target.value });
-            setInvalid(false);
+            flow.setInvalid(null);
+            flow.dismiss();
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !isImeComposing(event)) save();
@@ -90,10 +94,25 @@ function EntryEditor({ id, entry, onSave, onClose, onRemove }: Readonly<EntryEdi
         />
         <UnitSwitch value={draft.unit} onChange={(unit) => setDraft({ ...draft, unit })} label="Unit of this entry" />
       </div>
-      {invalid && (
+      <Input
+        type="datetime-local"
+        value={draft.date}
+        max={nowInput()}
+        invalid={flow.invalid === "date"}
+        aria-label="Date and time of this entry"
+        onChange={(event) => {
+          setDraft({ ...draft, date: event.target.value });
+          flow.setInvalid(null);
+          flow.dismiss();
+        }}
+      />
+      {flow.invalid && (
         <p className="note error" role="alert">
-          {weightLimitMessage(draft.unit)}.
+          {invalid ? `${weightLimitMessage(draft.unit)}.` : "Choose a date and time that is not in the future."}
         </p>
+      )}
+      {flow.pending && (
+        <SavePrompt pending={flow.pending} onSave={flow.confirm} onFix={flow.fix} onEdit={flow.dismiss} />
       )}
       <div className="actions">
         <Button onClick={save} disabled={!draft.text.trim()}>

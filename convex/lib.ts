@@ -27,6 +27,7 @@ export const ErrorMessage = {
   HabitNotFound: "Habit not found",
   HabitEntryNotFound: "Entry not found",
   WeightEntryNotFound: "Weight entry not found",
+  WeightDateInFuture: "The date of a weight entry cannot be in the future",
   DocumentNotFound: "Document not found",
   InvalidLink: "Enter a web link that starts with http or https",
   NoteRequired: "Add a note. This platform blocks the app, so the note is the text",

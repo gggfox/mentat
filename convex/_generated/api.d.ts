@@ -110,6 +110,7 @@ import type * as tripItems from "../tripItems.js";
 import type * as trips from "../trips.js";
 import type * as usage from "../usage.js";
 import type * as userRoles from "../userRoles.js";
+import type * as weightCheck from "../weightCheck.js";
 import type * as weightEntries from "../weightEntries.js";
 import type * as weightRules from "../weightRules.js";
 import type * as wideEvent from "../wideEvent.js";
@@ -224,6 +225,7 @@ declare const fullApi: ApiFromModules<{
   trips: typeof trips;
   usage: typeof usage;
   userRoles: typeof userRoles;
+  weightCheck: typeof weightCheck;
   weightEntries: typeof weightEntries;
   weightRules: typeof weightRules;
   wideEvent: typeof wideEvent;

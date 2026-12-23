@@ -120,6 +120,10 @@ _Avoid_: Measurement, log, record
 The unit that the user typed a Weight entry in: `kg` or `lb`. A Weight entry without a unit is in `kg`. The app converts a weight only to show it.
 _Avoid_: Scale, measure, lbs
 
+**Unlikely weight**:
+A weight that differs from the neighbouring Weight entries by more than a person normally changes in that time. The app asks the user to confirm it once. It never blocks the save.
+_Avoid_: Outlier, anomaly, invalid weight
+
 ### Groceries
 
 **Trip**:

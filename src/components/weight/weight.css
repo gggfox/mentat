@@ -255,3 +255,14 @@
 .weight-undo {
   margin: 6px 0;
 }
+
+.save-prompt {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.save-prompt .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

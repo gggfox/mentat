@@ -1,8 +1,6 @@
-import { isWeightInLimits, UNIT_WHEN_MISSING, WeightUnit } from "../../convex/weightRules";
+import { isWeightInLimits, KG_PER_LB, UNIT_WHEN_MISSING, WeightUnit } from "../../convex/weightRules";
 
 export { WeightUnit, weightLimitMessage } from "../../convex/weightRules";
-
-const KG_PER_LB = 0.45359237;
 
 export function readUnit(stored: unknown): WeightUnit {
   return stored === WeightUnit.Kg || stored === WeightUnit.Lb ? stored : UNIT_WHEN_MISSING;

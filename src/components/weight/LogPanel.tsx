@@ -3,7 +3,10 @@ import { Plus } from "@/components/ui/icons";
 import { Button, Input, Panel, SectionHeading } from "@/components/ui";
 import { isImeComposing } from "@/utils/isImeComposing";
 import { weightLimitMessage, type WeightUnit } from "@/lib/weightUnits";
-import { resolveSave, type SavedWeight } from "./weightView";
+import { useWeight } from "@/context/WeightContext";
+import { nowInput, type SavedWeight } from "./weightView";
+import { SavePrompt } from "./SavePrompt";
+import { useSaveFlow } from "./useSaveFlow";
 import { UnitSwitch } from "./UnitSwitch";
 import "./weight.css";
 
@@ -18,19 +21,24 @@ type LogPanelProps = {
 
 export function LogPanel({ active, unit, onUnitChange, onSave }: Readonly<LogPanelProps>) {
   const [text, setText] = useState("");
-  const [invalid, setInvalid] = useState(false);
+  const [date, setDate] = useState(nowInput);
+  const { entries } = useWeight();
+  const flow = useSaveFlow(entries, null, (saved) => {
+    onSave(saved);
+    setText("");
+    setDate(nowInput());
+  });
+  const invalid = flow.invalid === "weight";
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (active) input.current?.focus({ preventScroll: true });
+    if (!active) return;
+    setDate(nowInput());
+    input.current?.focus({ preventScroll: true });
   }, [active]);
 
   const save = () => {
-    const saved = resolveSave(text, unit);
-    setInvalid(saved === null);
-    if (!saved) return;
-    onSave(saved);
-    setText("");
+    flow.attempt({ text, unit, date });
   };
 
   return (
@@ -47,7 +55,8 @@ export function LogPanel({ active, unit, onUnitChange, onSave }: Readonly<LogPan
           aria-describedby="weight-log-note"
           onChange={(event) => {
             setText(event.target.value);
-            setInvalid(false);
+            flow.setInvalid(null);
+            flow.dismiss();
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !isImeComposing(event)) save();
@@ -56,11 +65,32 @@ export function LogPanel({ active, unit, onUnitChange, onSave }: Readonly<LogPan
         />
         <UnitSwitch value={unit} onChange={onUnitChange} label="Unit" />
       </div>
+      <Input
+        type="datetime-local"
+        value={date}
+        max={nowInput()}
+        invalid={flow.invalid === "date"}
+        aria-label="Date and time"
+        onChange={(event) => {
+          setDate(event.target.value);
+          flow.setInvalid(null);
+          flow.dismiss();
+        }}
+      />
+      {flow.pending && (
+        <SavePrompt pending={flow.pending} onSave={flow.confirm} onFix={flow.fix} onEdit={flow.dismiss} />
+      )}
       <Button icon={Plus} fullWidth onClick={save} disabled={!text.trim()}>
         Save weight
       </Button>
-      <p className={`note${invalid ? " error" : ""}`} id="weight-log-note" role={invalid ? "alert" : undefined}>
-        {invalid ? `${weightLimitMessage(unit)}.` : `Weight in ${unit}. Recorded with the current time.`}
+      <p
+        className={`note${flow.invalid ? " error" : ""}`}
+        id="weight-log-note"
+        role={flow.invalid ? "alert" : undefined}
+      >
+        {flow.invalid === "date" && "Choose a date and time that is not in the future."}
+        {invalid && `${weightLimitMessage(unit)}.`}
+        {!flow.invalid && `Weight in ${unit}.`}
       </p>
     </Panel>
   );
