@@ -10,6 +10,7 @@ import { EPUB_UPLOAD, EpubError, EpubUploadError } from "./library/epub/limits";
 import { type Book, readBook } from "./library/epub/readBook";
 import { parseTextPack } from "./library/epub/textPack";
 import type { ParseXml } from "./library/epub/xml";
+import { retryWrite } from "./lib/retryWrite";
 import { PDF_LIMITS } from "./library/pdfPlan";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
 
@@ -26,7 +27,8 @@ async function loadBook(ctx: ActionCtx, fileId: Id<"_storage">, storedPaths: rea
 
 async function clearOldIndex(ctx: ActionCtx, documentId: Id<"documents">): Promise<void> {
   for (let batch = 0; batch < EPUB_UPLOAD.maxClearBatches; batch++) {
-    if (!(await ctx.runMutation(internal.documentParts.clearIndex, { documentId }))) return;
+    const hasMore = await retryWrite(() => ctx.runMutation(internal.documentParts.clearIndex, { documentId }));
+    if (!hasMore) return;
   }
   throw new Error(EpubUploadError.OldIndex);
 }

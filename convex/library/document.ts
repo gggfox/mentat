@@ -60,7 +60,6 @@ export const ProgressStage = {
 
 export type ProgressStage = (typeof ProgressStage)[keyof typeof ProgressStage];
 
-/** The progress of the background work. `done` and `total` count pictures, pages or Chunks, by stage. */
 export const progressValidator = v.object({
   stage: v.union(
     v.literal(ProgressStage.Uploading),

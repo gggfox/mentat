@@ -38,6 +38,7 @@ import type * as habits from "../habits.js";
 import type * as http from "../http.js";
 import type * as items from "../items.js";
 import type * as lib from "../lib.js";
+import type * as lib_retryWrite from "../lib/retryWrite.js";
 import type * as lib_tabSections from "../lib/tabSections.js";
 import type * as lib_time from "../lib/time.js";
 import type * as library_chunker from "../library/chunker.js";
@@ -167,6 +168,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   items: typeof items;
   lib: typeof lib;
+  "lib/retryWrite": typeof lib_retryWrite;
   "lib/tabSections": typeof lib_tabSections;
   "lib/time": typeof lib_time;
   "library/chunker": typeof library_chunker;

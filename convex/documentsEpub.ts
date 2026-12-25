@@ -129,7 +129,7 @@ export const register = mutation({
         userId,
         url: `file:${name}`,
         cleanUrl: `file:${file.sha256}`,
-        title: titleFromFileName(name),
+        title: titleFromFileName(name.replace(/\.epub$/i, "")),
         kind: DocumentKind.Epub,
         status: DocumentStatus.Pending,
         fileId: storageId,

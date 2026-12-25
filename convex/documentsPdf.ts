@@ -103,12 +103,6 @@ export const register = mutation({
     }),
 });
 
-/**
- * Deletes uploaded files that nothing uses, when they are older than 24 hours.
- * A PDF file or the text of a book is in use when a Document has it in `fileId`.
- * An image file is in use when an `editorFiles` row, a Figure, or a picture Document has it.
- * It checks at most 100 files in each run, in creation order, and keeps its place in `uploadSweeps`.
- */
 export const deleteUnusedUploads = internalMutation({
   args: {},
   handler: async (ctx) => {

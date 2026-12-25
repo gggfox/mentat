@@ -3,7 +3,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, type MutationCtx } from "./_generated/server";
 
-export const DELETE_BATCH = { chunks: 200, sections: 500, figures: 100 } as const;
+export const DELETE_BATCH = { chunks: 200, sections: 500, figures: 100, delayMs: 1000 } as const;
 
 async function deleteChunkBatch(ctx: MutationCtx, documentId: Id<"documents">): Promise<boolean> {
   const chunks = await ctx.db
@@ -41,7 +41,7 @@ async function deleteIndexBatch(ctx: MutationCtx, documentId: Id<"documents">): 
 
 export async function deleteDocumentParts(ctx: MutationCtx, documentId: Id<"documents">): Promise<void> {
   const hasMore = (await deleteIndexBatch(ctx, documentId)) || (await deleteFigureBatch(ctx, documentId));
-  if (hasMore) await ctx.scheduler.runAfter(0, internal.documentParts.deleteRest, { documentId });
+  if (hasMore) await ctx.scheduler.runAfter(DELETE_BATCH.delayMs, internal.documentParts.deleteRest, { documentId });
 }
 
 export const deleteRest = internalMutation({
