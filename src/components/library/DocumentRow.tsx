@@ -19,6 +19,7 @@ export type LibraryDocument = FunctionReturnType<typeof api.documents.list>[numb
 
 function documentSite(document: LibraryDocument): string {
   if (document.kind === DocumentKind.Pdf) return "PDF";
+  if (document.kind === DocumentKind.Epub) return "Book";
   if (document.kind === DocumentKind.Written) return "Note";
   return siteName(document.url);
 }
@@ -41,7 +42,12 @@ export function DocumentRow({ document, selected, highlighted, onSelect, childre
       <button type="button" className="library-row-hit" aria-pressed={selected} onClick={onSelect}>
         <span className="library-row-title">{title}</span>
         <span className="library-row-meta">
-          <StatusBadge status={document.status} progress={document.progress} mediaJob={document.mediaJob} />
+          <StatusBadge
+            status={document.status}
+            progress={document.progress}
+            kind={document.kind}
+            mediaJob={document.mediaJob}
+          />
           {document.tags[0] && <b>{document.tags[0].name}</b>}
           <span>{document.platform ? BLOCKED_PLATFORM_LABEL[document.platform] : site}</span>
           <span>{formatDate(document._creationTime)}</span>
@@ -71,7 +77,7 @@ export function DocumentDetail({
 }: Readonly<DocumentDetailProps>) {
   const title = document.title ?? document.url;
   const isWritten = document.kind === DocumentKind.Written;
-  const hasLink = document.kind !== DocumentKind.Pdf && !isWritten;
+  const hasLink = document.kind !== DocumentKind.Pdf && document.kind !== DocumentKind.Epub && !isWritten;
   const suggestTags = useMutation(api.documents.suggestTags);
   const refresh = useMutation(api.documents.refresh);
   const dialog = useDialog();
@@ -173,18 +179,22 @@ export function DocumentDetail({
       {document.status === DocumentStatus.Failed && (
         <div className="library-row-error">
           <span className="library-row-error-text">{document.error ?? "The extraction failed."}</span>
-          <Button variant="link" size="sm" icon={RotateCw} onClick={onRetry}>
-            Retry
-          </Button>
+          {document.progress?.stage !== ProgressStage.Uploading && (
+            <Button variant="link" size="sm" icon={RotateCw} onClick={onRetry}>
+              Retry
+            </Button>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-function progressLabel(progress: LibraryDocument["progress"]): string {
+function progressLabel(progress: LibraryDocument["progress"], kind: DocumentKind): string {
   if (!progress) return "Extracting";
-  if (progress.stage === ProgressStage.Reading) return "Reading the PDF";
+  if (progress.stage === ProgressStage.Reading)
+    return kind === DocumentKind.Epub ? "Reading the book" : "Reading the PDF";
+  if (progress.stage === ProgressStage.Uploading) return `Uploading ${progress.done} of ${progress.total} pictures`;
   if (progress.stage === ProgressStage.Ocr) return `Reading scanned pages ${progress.done} of ${progress.total}`;
   const unit = progress.stage === ProgressStage.Extracting ? "pages" : "text parts";
   const verb = progress.stage === ProgressStage.Extracting ? "Extracting" : "Embedding";
@@ -200,14 +210,15 @@ function mediaJobLabel(mediaJob: LibraryDocument["mediaJob"]): string | null {
 function StatusBadge({
   status,
   progress,
+  kind,
   mediaJob,
-}: Readonly<{ status: DocumentStatus; progress: LibraryDocument["progress"]; mediaJob: LibraryDocument["mediaJob"] }>) {
+}: Readonly<Pick<LibraryDocument, "status" | "progress" | "kind" | "mediaJob">>) {
   // A ready Document is the normal case, so it shows no badge.
   if (status === DocumentStatus.Ready) return null;
   if (status === DocumentStatus.Pending) {
     return (
       <span className="library-status pending">
-        <Loader2 size={11} className="spin" aria-hidden /> {mediaJobLabel(mediaJob) ?? progressLabel(progress)}
+        <Loader2 size={11} className="spin" aria-hidden /> {mediaJobLabel(mediaJob) ?? progressLabel(progress, kind)}
       </span>
     );
   }

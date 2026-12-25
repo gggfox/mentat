@@ -14,7 +14,9 @@ import { DocumentKind, DocumentStatus } from "./library/document";
 import { parseYoutubeLink } from "./library/linkKind";
 import { youtubeLinkAtTime } from "./library/youtube";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { sectionLocation } from "./library/sectionPath";
 import { pictureUrl } from "./pictures";
+import { sectionPath } from "./sections";
 import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
 import { enrich, withWideEvent } from "./wideEvent";
@@ -30,7 +32,9 @@ export type SearchResult = {
   documentId: Id<"documents">;
   documentTitle: string;
   url: string;
+  sectionId: Id<"sections">;
   sectionHeading: string;
+  location: string;
   text: string;
   startSeconds?: number;
   /** The cosine similarity, from -1 to 1. A higher score is a nearer Chunk. */
@@ -140,7 +144,9 @@ export const getSearchResults = internalQuery({
         documentId: document._id,
         documentTitle: document.title ?? document.url,
         url: document.imageFileId ? await pictureUrl(ctx, document) : resultLink(document, chunk.startSeconds),
+        sectionId: section._id,
         sectionHeading: section.heading,
+        location: sectionLocation(await sectionPath(ctx, section)),
         text: chunk.text,
         startSeconds: chunk.startSeconds,
         score: match.score,

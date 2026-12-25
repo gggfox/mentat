@@ -6,6 +6,7 @@ import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, internalAction } from "./_generated/server";
 import { chunkDocument, embeddingInput } from "./library/chunker";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { chunkBook, type TextSpan } from "./library/epub/bookText";
 import { extractPages, openPdf, readOutline, readTitle } from "./library/pdf";
 import {
   OCR_CONFIG,
@@ -221,13 +222,16 @@ export const ocrBatch = internalAction({
 async function readChunks(
   ctx: ActionCtx,
   textFileId: Id<"_storage">,
+  bookSections: (TextSpan & { heading: string })[] | null = null,
 ): Promise<{
-  sections: ReturnType<typeof chunkDocument>;
+  sections: readonly { heading: string }[];
   chunks: { sectionIndex: number; text: string; order: number }[];
 }> {
   const blob = await ctx.storage.get(textFileId);
   if (!blob) throw new Error("The text file of the Document is missing.");
-  const sections = chunkDocument(await blob.text());
+  const text = await blob.text();
+  if (bookSections) return chunkBook(text, bookSections);
+  const sections = chunkDocument(text);
   const chunks = sections.flatMap((section, sectionIndex) =>
     section.chunks.map((text, order) => ({ sectionIndex, text, order })),
   );
@@ -283,7 +287,7 @@ export const embedBatch = internalAction({
       if (!document) return enrich({ skipped: "not_ready" });
       await failDocumentOnError(ctx, documentId, async () => {
         const started = nowMs();
-        const { sections, chunks } = await readChunks(ctx, document.textFileId);
+        const { sections, chunks } = await readChunks(ctx, document.textFileId, document.bookSections);
         if (chunks.length !== document.total) {
           throw new Error("The text of the Document changed during the embedding.");
         }

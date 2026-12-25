@@ -2,8 +2,9 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, mutation, query, type QueryCtx } from "./_generated/server";
-import { deleteSectionsAndChunks } from "./chunks";
+import { deleteDocumentParts } from "./documentParts";
 import { deleteDocumentProposalsKeepFlagged } from "./factProposals";
+import { restartBook } from "./documentsEpub";
 import { deletePdfFiles, restartPdf } from "./documentsPdf";
 import { ErrorMessage, requireAdmin } from "./lib";
 import { cleanUrl } from "./library/cleanUrl";
@@ -20,6 +21,7 @@ import { MEDIA_CONFIG, mediaQueueFullError, type MediaJobStatus } from "./librar
 import { nowMs } from "./lib/time";
 import { deleteMediaJobs, enqueueMediaJob } from "./media";
 import { pictureUrl } from "./pictures";
+import { listSections } from "./sections";
 import { isPictureLink } from "./library/picture";
 import { deleteDocumentTags, getDocumentTags, setDocumentTagNames } from "./tags";
 import { enrich, withWideEvent } from "./wideEvent";
@@ -196,11 +198,19 @@ export const getForUser = internalQuery({
     const documentId = ctx.db.normalizeId("documents", id);
     const document = documentId ? await ctx.db.get(documentId) : null;
     if (document?.userId !== userId) return null;
-    const sections = await ctx.db
-      .query("sections")
-      .withIndex("by_documentId", (q) => q.eq("documentId", document._id))
-      .take(MAX_LISTED_SECTIONS);
+    const book = document.epub && {
+      authors: document.epub.authors,
+      pictureCount: document.epub.pictureCount,
+      ...(await listSections(ctx, document._id)),
+    };
+    const sections = book
+      ? []
+      : await ctx.db
+          .query("sections")
+          .withIndex("by_documentId", (q) => q.eq("documentId", document._id))
+          .take(MAX_LISTED_SECTIONS);
     return {
+      book,
       id: document._id,
       title: document.title ?? document.url,
       url: await pictureUrl(ctx, document),
@@ -219,25 +229,6 @@ export const getForUser = internalQuery({
   },
 });
 
-export const getSectionForUser = internalQuery({
-  args: { userId: v.string(), id: v.string() },
-  handler: async (ctx, { userId, id }) => {
-    const sectionId = ctx.db.normalizeId("sections", id);
-    const section = sectionId ? await ctx.db.get(sectionId) : null;
-    if (section?.userId !== userId) return null;
-    const document = await ctx.db.get(section.documentId);
-    if (!document?.textFileId) return null;
-    return {
-      id: section._id,
-      heading: section.heading,
-      order: section.order,
-      documentId: document._id,
-      documentTitle: document.title ?? document.url,
-      textFileId: document.textFileId,
-    };
-  },
-});
-
 /** Starts the text extraction again for a failed Document. */
 export const retry = mutation({
   args: { id: v.id("documents") },
@@ -250,6 +241,10 @@ export const retry = mutation({
       }
       if (document.kind === DocumentKind.Pdf) {
         await restartPdf(ctx, document);
+        return;
+      }
+      if (document.kind === DocumentKind.Epub) {
+        await restartBook(ctx, document);
         return;
       }
       await ctx.db.patch(id, { status: DocumentStatus.Pending, error: undefined });
@@ -355,7 +350,7 @@ export const remove = mutation({
       if (document.imageFileId) await ctx.storage.delete(document.imageFileId);
       if (document.diagramFileId) await ctx.storage.delete(document.diagramFileId);
       await deletePdfFiles(ctx, document, true);
-      await deleteSectionsAndChunks(ctx, id);
+      await deleteDocumentParts(ctx, id);
       await deleteDocumentTags(ctx, id);
       await deleteMediaJobs(ctx, id);
       await deleteDocumentProposalsKeepFlagged(ctx, id);

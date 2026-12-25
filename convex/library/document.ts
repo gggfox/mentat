@@ -9,6 +9,7 @@ export const DocumentKind = {
   YouTube: "youtube",
   Audio: "audio",
   Written: "written",
+  Epub: "epub",
 } as const;
 
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind];
@@ -21,6 +22,7 @@ export const documentKindValidator = v.union(
   v.literal(DocumentKind.YouTube),
   v.literal(DocumentKind.Audio),
   v.literal(DocumentKind.Written),
+  v.literal(DocumentKind.Epub),
 );
 
 /**
@@ -49,6 +51,7 @@ export const MAX_NOTE_LENGTH = 2000;
 export const MAX_LISTED_SECTIONS = 500;
 
 export const ProgressStage = {
+  Uploading: "uploading",
   Reading: "reading",
   Extracting: "extracting",
   Embedding: "embedding",
@@ -57,9 +60,10 @@ export const ProgressStage = {
 
 export type ProgressStage = (typeof ProgressStage)[keyof typeof ProgressStage];
 
-/** The progress of the background work. `done` and `total` count pages or Chunks, by stage. */
+/** The progress of the background work. `done` and `total` count pictures, pages or Chunks, by stage. */
 export const progressValidator = v.object({
   stage: v.union(
+    v.literal(ProgressStage.Uploading),
     v.literal(ProgressStage.Reading),
     v.literal(ProgressStage.Extracting),
     v.literal(ProgressStage.Embedding),

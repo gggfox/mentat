@@ -714,7 +714,8 @@
   font-size: 14px;
 }
 
-.library-search-result a {
+.library-search-result a,
+.library-search-result strong {
   display: block;
   font-weight: 600;
   overflow-wrap: anywhere;

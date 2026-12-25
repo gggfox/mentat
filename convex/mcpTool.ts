@@ -16,6 +16,14 @@ export type McpTool = {
   register: (server: McpServer, context: McpToolContext) => void;
 };
 
+export class McpContent {
+  constructor(readonly blocks: CallToolResult["content"]) {}
+}
+
+function contentOf(result: unknown): CallToolResult["content"] {
+  return result instanceof McpContent ? result.blocks : [{ type: "text", text: JSON.stringify(result) }];
+}
+
 async function withClearError<T>(work: Promise<T>): Promise<T> {
   try {
     return await work;
@@ -42,12 +50,7 @@ export function defineTool<Shape extends z.ZodRawShape>(tool: {
         { description: tool.description, inputSchema },
         // The SDK cannot keep the generic shape type, so the tool parses the args again.
         async (args): Promise<CallToolResult> => ({
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(await withClearError(tool.run(schema.parse(args), context))),
-            },
-          ],
+          content: contentOf(await withClearError(tool.run(schema.parse(args), context))),
         }),
       );
     },
