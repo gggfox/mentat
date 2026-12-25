@@ -177,6 +177,12 @@ describe("safety", () => {
     expect(unpacked.files).toEqual((await open(simple)).files);
   });
 
+  it("finds the book inside one parent folder, and ignores other files", async () => {
+    const inFolder = Object.fromEntries(Object.entries(simple).map(([path, text]) => [`My Book.epub/${path}`, text]));
+    const files = { ...inFolder, "__MACOSX/My Book.epub/._mimetype": "x" };
+    expect((await open(files)).files).toEqual((await open(simple)).files);
+  });
+
   it.each(["../evil.txt", "/etc/passwd", "a/../../b", "a\\b", "C:/x"])("refuses the path %s", async (path) => {
     await expect(open({ ...simple, [path]: "x" })).rejects.toThrow(EpubError.UnsafePath);
     expect(() => folderSource([{ path, file: new Blob() }])).toThrow(EpubError.UnsafePath);

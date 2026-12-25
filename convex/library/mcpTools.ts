@@ -117,9 +117,14 @@ const listSections = defineTool({
     parentId: z.string().optional().describe("A Section ID. Returns only the Sections directly inside it."),
     afterOrder: z.number().int().min(0).optional().describe("The order of the last row, to get the rows after it."),
   },
-  run: async (args, { ctx, userId }) => {
-    const sections = await ctx.runQuery(internal.sections.listForUser, { userId, ...args });
-    if (!sections) throw new Error(args.parentId ? ErrorMessage.SectionNotFound : ErrorMessage.DocumentNotFound);
+  run: async ({ documentId, parentId, afterOrder }, { ctx, userId }) => {
+    const sections = await ctx.runQuery(internal.sections.listForUser, {
+      userId,
+      documentId,
+      ...(parentId === undefined ? {} : { parentId }),
+      ...(afterOrder === undefined ? {} : { afterOrder }),
+    });
+    if (!sections) throw new Error(parentId ? ErrorMessage.SectionNotFound : ErrorMessage.DocumentNotFound);
     return sections;
   },
 });
