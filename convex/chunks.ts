@@ -73,6 +73,7 @@ export async function searchLibrary(
     vectors: [vector],
     usage,
   } = await embedTexts([question]);
+  if (!vector) throw new Error("The embedding call returned no vector.");
   const tagKeys = [...new Set(tagNames.slice(0, MAX_TAGS).map(tagKey))];
   enrich({ search: { limit, tag_filter_count: tagKeys.length } });
   const candidates = tagKeys.length > 0 ? HYBRID_SEARCH.candidatesWithTags : HYBRID_SEARCH.candidates;
@@ -91,8 +92,10 @@ export async function searchLibrary(
     tagKeys,
     limit,
   });
-  const topScore = results.length > 0 ? Math.max(...results.map((result) => result.score)) : undefined;
-  enrich({ search: { word_match_count: byWords.length, result_count: results.length, top_score: topScore } });
+  enrich({ search: { word_match_count: byWords.length, result_count: results.length } });
+  const scores = results.map((result) => result.score);
+  const topScore = Math.max(...scores);
+  if (scores.length > 0) enrich({ search: { top_score: topScore } });
   await ctx.runMutation(internal.usage.record, {
     userId,
     kind: UsageKind.Search,
@@ -105,7 +108,7 @@ export async function searchLibrary(
     embedMs: usage.durationMs,
     totalMs: nowMs() - started,
     chunkCount: results.length,
-    topScore,
+    ...(scores.length > 0 ? { topScore } : {}),
   });
   return results;
 }
@@ -151,7 +154,7 @@ export const getSearchResults = internalQuery({
     const results: SearchResult[] = [];
     for (const match of matches) {
       if (results.length >= limit) break;
-      // A Chunk can go away between the vector search and this query.
+      // A Chunk can go away between the searches and this query.
       const chunk = await ctx.db.get(match.id);
       if (chunk?.userId !== userId) continue;
       const [document, section] = await Promise.all([ctx.db.get(chunk.documentId), ctx.db.get(chunk.sectionId)]);

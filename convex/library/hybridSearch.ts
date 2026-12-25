@@ -19,7 +19,7 @@ export type MergedMatch<Id extends string> = Match<Id> & { matchedBy: MatchedBy 
 
 const COMMON_WORDS = new Set(
   (
-    "a an and are as at be by can did do does for from how i in is it me my of on or tell that the their this to was " +
+    "a about all an and are as at be by can did do does for from has have how i if in into is it me my of on or tell that the their this to was " +
     "what when where which who why will with you your " +
     "al como con cual cuando de del donde el en es esta este la las lo los me mi para por que se sin son su un una y"
   ).split(" "),
