@@ -14,6 +14,7 @@ import { DocumentKind, DocumentStatus } from "./library/document";
 import { parseYoutubeLink } from "./library/linkKind";
 import { youtubeLinkAtTime } from "./library/youtube";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { cosineSimilarity, HYBRID_SEARCH, MatchedBy, mergeMatches, searchTerms } from "./library/hybridSearch";
 import { pictureUrl } from "./pictures";
 import { MAX_TAGS, tagKey } from "./library/tag";
 import { MAX_STORED_QUESTION_LENGTH, UsageKind } from "./library/usage";
@@ -23,7 +24,8 @@ import { nowMs } from "./lib/time";
 export const DEFAULT_SEARCH_LIMIT = 8;
 export const MAX_SEARCH_LIMIT = 50;
 const MAX_QUESTION_LENGTH = 2000;
-const MAX_VECTOR_RESULTS = 256;
+
+const matchedByValidator = v.union(v.literal(MatchedBy.Words), v.literal(MatchedBy.Meaning), v.literal(MatchedBy.Both));
 
 export type SearchResult = {
   chunkId: Id<"chunks">;
@@ -35,11 +37,12 @@ export type SearchResult = {
   startSeconds?: number;
   /** The cosine similarity, from -1 to 1. A higher score is a nearer Chunk. */
   score: number;
+  matchedBy: MatchedBy;
 };
 
 /**
- * Finds the Chunks of the current admin that are nearest to the question.
- * The results come in order, the nearest first.
+ * Finds the Chunks of the current admin that match the question by meaning or by exact words.
+ * The results come in the order of the merged ranks, the best first.
  */
 export const search = action({
   args: {
@@ -72,19 +75,24 @@ export async function searchLibrary(
   } = await embedTexts([question]);
   const tagKeys = [...new Set(tagNames.slice(0, MAX_TAGS).map(tagKey))];
   enrich({ search: { limit, tag_filter_count: tagKeys.length } });
-  const matches = await ctx.vectorSearch("chunks", "by_embedding", {
-    vector,
-    limit: tagKeys.length > 0 ? MAX_VECTOR_RESULTS : limit,
-    filter: (q) => q.eq("userId", userId),
+  const candidates = tagKeys.length > 0 ? HYBRID_SEARCH.candidatesWithTags : HYBRID_SEARCH.candidates;
+  const [nearest, byWords] = await Promise.all([
+    ctx.vectorSearch("chunks", "by_embedding", {
+      vector,
+      limit: candidates,
+      filter: (q) => q.eq("userId", userId),
+    }),
+    ctx.runQuery(internal.chunks.searchWords, { userId, terms: searchTerms(question), vector, limit: candidates }),
+  ]);
+  const byMeaning = nearest.map((match) => ({ id: match._id, score: match._score }));
+  const results = await ctx.runQuery(internal.chunks.getSearchResults, {
+    userId,
+    matches: mergeMatches(byMeaning, byWords),
+    tagKeys,
+    limit,
   });
-  const results = (
-    await ctx.runQuery(internal.chunks.getSearchResults, {
-      userId,
-      matches: matches.map((match) => ({ id: match._id, score: match._score })),
-      tagKeys,
-    })
-  ).slice(0, limit);
-  enrich({ search: { result_count: results.length, top_score: results[0]?.score } });
+  const topScore = results.length > 0 ? Math.max(...results.map((result) => result.score)) : undefined;
+  enrich({ search: { word_match_count: byWords.length, result_count: results.length, top_score: topScore } });
   await ctx.runMutation(internal.usage.record, {
     userId,
     kind: UsageKind.Search,
@@ -97,7 +105,7 @@ export async function searchLibrary(
     embedMs: usage.durationMs,
     totalMs: nowMs() - started,
     chunkCount: results.length,
-    topScore: results[0]?.score,
+    topScore,
   });
   return results;
 }
@@ -118,17 +126,31 @@ export const requireAdminUserId = internalQuery({
   handler: async (ctx) => await requireAdmin(ctx),
 });
 
+export const searchWords = internalQuery({
+  args: { userId: v.string(), terms: v.string(), vector: v.array(v.float64()), limit: v.number() },
+  handler: async (ctx, { userId, terms, vector, limit }) => {
+    if (!terms) return [];
+    const chunks = await ctx.db
+      .query("chunks")
+      .withSearchIndex("search_text", (q) => q.search("text", terms).eq("userId", userId))
+      .take(Math.min(limit, HYBRID_SEARCH.candidatesWithTags));
+    return chunks.map((chunk) => ({ id: chunk._id, score: cosineSimilarity(vector, chunk.embedding) }));
+  },
+});
+
 export const getSearchResults = internalQuery({
   args: {
     userId: v.string(),
-    matches: v.array(v.object({ id: v.id("chunks"), score: v.number() })),
-    tagKeys: v.optional(v.array(v.string())),
+    matches: v.array(v.object({ id: v.id("chunks"), score: v.number(), matchedBy: matchedByValidator })),
+    tagKeys: v.array(v.string()),
+    limit: v.number(),
   },
-  handler: async (ctx, { userId, matches, tagKeys }) => {
-    const filterTagIds = await findTagIds(ctx, userId, tagKeys ?? []);
+  handler: async (ctx, { userId, matches, tagKeys, limit }) => {
+    const filterTagIds = await findTagIds(ctx, userId, tagKeys);
     if (!filterTagIds) return [];
     const results: SearchResult[] = [];
     for (const match of matches) {
+      if (results.length >= limit) break;
       // A Chunk can go away between the vector search and this query.
       const chunk = await ctx.db.get(match.id);
       if (chunk?.userId !== userId) continue;
@@ -144,6 +166,7 @@ export const getSearchResults = internalQuery({
         text: chunk.text,
         startSeconds: chunk.startSeconds,
         score: match.score,
+        matchedBy: match.matchedBy,
       });
     }
     return results;

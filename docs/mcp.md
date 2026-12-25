@@ -16,7 +16,7 @@ flowchart LR
 
 | Tool | Result | Limit |
 |---|---|---|
-| `search(query, tags?, limit?)` | Chunks with Document title, Section heading, link, and score | `limit` is 1 to 50, default 8. `tags` has 5 names at most |
+| `search(query, tags?, limit?)` | Chunks with Document title, Section heading, link, `score` and `matchedBy` | `limit` is 1 to 50, default 8. `tags` has 5 names at most |
 | `list_tags()` | The Tags of the user, in alphabetical order | 500 Tags at most |
 | `get_interest_profile(limit?)` | The Tags with the most Documents, each with `count` and `lastSavedAt`. It counts Document Tags only. `lastSavedAt` is the time of the newest Tag link | `limit` is 1 to 50, default 20. The query reads 500 Tags and 1000 links for each Tag at most |
 | `save(link, note?)` | The new Document ID, or the old one with `duplicate: true` | `note` is 2000 characters at most |
@@ -42,7 +42,22 @@ The Fact tools use the same validation as the app. `type` is any Fact type that 
 `list_due` uses the same daily limits as the review queue in the app. Its day starts at 00:00 UTC.
 
 The `tags` argument of `search` keeps only Chunks of Documents that have all the given Tags. The match ignores case. A name that is not a Tag of the user gives no result.
-The filter runs after the vector search. With `tags`, the vector search reads the 256 nearest Chunks, then the filter keeps the Chunks that match, then `limit` applies.
+The filter runs after the search. With `tags`, each of the two searches reads 256 Chunks at most, then the filter keeps the Chunks that match, then `limit` applies.
+
+`search` looks for exact words and for meaning, and merges the two lists:
+
+```mermaid
+flowchart LR
+  Q[query] --> V[Vector search: 64 nearest Chunks]
+  Q --> W[Word search: 64 Chunks]
+  V --> M[Merge by rank]
+  W --> M
+  M --> T[Tag filter] --> R[Chunks, the best match first]
+```
+
+- A Chunk that both searches find goes up in the list. `matchedBy` is `words`, `meaning` or `both`.
+- `score` is the cosine similarity of the Chunk and the query. The order comes from the ranks, so a result with a lower `score` can come first.
+- The word search ignores case and very common words, and uses 16 words at most. The last word also matches the start of a longer word.
 
 Each tool reads and writes only the data of the user of the token.
 A `search` costs money, so it records a Usage event, the same as a search in the app.

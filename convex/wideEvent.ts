@@ -61,7 +61,13 @@ export type Enrichment = {
     month_spent_usd: number;
     expired_count: number;
   };
-  search?: { limit: number; tag_filter_count: number; result_count: number; top_score: number };
+  search?: {
+    limit: number;
+    tag_filter_count: number;
+    word_match_count: number;
+    result_count: number;
+    top_score: number;
+  };
   editor_file?: { size: number; user_bytes: number; rejected: string };
   interest_profile?: { tag_count: number; returned_count: number; limit: number };
   tag_merge?: { document_count: number; fact_count: number };
