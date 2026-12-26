@@ -3,7 +3,13 @@ import { internal } from "../_generated/api";
 import type { ActionCtx } from "../_generated/server";
 import { DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT, searchLibrary } from "../chunks";
 import { ErrorMessage } from "../lib";
-import { defineTool, type McpTool } from "../mcpTool";
+import type { Id } from "../_generated/dataModel";
+import { defineTool, McpContent, type McpTool } from "../mcpTool";
+import { enrich } from "../wideEvent";
+import { readSpan, type TextSpan } from "./epub/bookText";
+import { EPUB_LIMITS } from "./epub/limits";
+import { toBase64 } from "./picture";
+import { textPage } from "./sectionPath";
 import { MAX_TAG_LENGTH, MAX_TAGS } from "./tag";
 import { DEFAULT_INTEREST_LIMIT, MAX_INTEREST_LIMIT } from "./interest";
 import { splitSections } from "./chunker";
@@ -17,7 +23,7 @@ export const LIBRARY_MCP_CONFIG = {
 const search = defineTool({
   name: "search",
   description:
-    "Searches the Library of the user by exact words and by meaning. Returns Chunks, the best match first, each with its Document title, Section heading, link, score, and matchedBy (words, meaning or both). To find a term, send only the term.",
+    "Searches the Library of the user by exact words and by meaning. Returns Chunks, the best match first, each with its Document title, Section ID, heading and location, link, score, and matchedBy (words, meaning or both). To find a term, send only the term.",
   inputSchema: {
     query: z.string().min(1).describe("The question or the words to find."),
     tags: z
@@ -82,7 +88,7 @@ const save = defineTool({
 const getDocument = defineTool({
   name: "get_document",
   description:
-    "Gets a Document of the Library. A short Document returns its full text. A long Document returns its list of Sections: use get_section to read one.",
+    "Gets a Document of the Library. A short Document returns its full text. A long Document returns its list of Sections, and a book returns its chapters: use list_sections to see more and get_section to read one.",
   inputSchema: { id: z.string().describe("The Document ID.") },
   run: async ({ id }, { ctx, userId }) => {
     const document = await ctx.runQuery(internal.documents.getForUser, {
@@ -90,8 +96,9 @@ const getDocument = defineTool({
       id,
     });
     if (!document) throw new Error(ErrorMessage.DocumentNotFound);
-    const { textFileId, sections, ...info } = document;
+    const { textFileId, sections, book, ...info } = document;
     if (info.status !== DocumentStatus.Ready || !textFileId) return info;
+    if (book) return { ...info, ...book };
 
     const blob = await ctx.storage.get(textFileId);
     if (blob && blob.size <= LIBRARY_MCP_CONFIG.maxFullTextBytes) {
@@ -101,35 +108,80 @@ const getDocument = defineTool({
   },
 });
 
+const listSections = defineTool({
+  name: "list_sections",
+  description:
+    "Lists the Sections of a Document: the chapters of a book, or with parentId the Sections inside one Section. Use it first, then get_section.",
+  inputSchema: {
+    documentId: z.string().describe("The Document ID."),
+    parentId: z.string().optional().describe("A Section ID. Returns only the Sections directly inside it."),
+    afterOrder: z.number().int().min(0).optional().describe("The order of the last row, to get the rows after it."),
+  },
+  run: async ({ documentId, parentId, afterOrder }, { ctx, userId }) => {
+    const sections = await ctx.runQuery(internal.sections.listForUser, {
+      userId,
+      documentId,
+      ...(parentId === undefined ? {} : { parentId }),
+      ...(afterOrder === undefined ? {} : { afterOrder }),
+    });
+    if (!sections) throw new Error(parentId ? ErrorMessage.SectionNotFound : ErrorMessage.DocumentNotFound);
+    return sections;
+  },
+});
+
 const getSection = defineTool({
   name: "get_section",
-  description: "Gets the text of one Section of a Document.",
-  inputSchema: { id: z.string().describe("The Section ID.") },
-  run: async ({ id }, { ctx, userId }) => {
-    const section = await ctx.runQuery(internal.documents.getSectionForUser, {
-      userId,
-      id,
-    });
-    if (!section) throw new Error(ErrorMessage.SectionNotFound);
-    const { textFileId, ...info } = section;
-    const text = await readSectionText(ctx, textFileId, section.order);
-    if (text === null) throw new Error(ErrorMessage.SectionNotFound);
-    return {
-      ...info,
-      text: text.slice(0, LIBRARY_MCP_CONFIG.maxSectionChars),
-      truncated: text.length > LIBRARY_MCP_CONFIG.maxSectionChars,
-    };
+  description:
+    "Gets the text of one Section of a Document, its path, the Section before and after it, and its Figures with captions. A mark such as [[Figure 3: caption]] shows the place of a Figure. The text of the Sections inside it is not included: use nextId or list_sections. Use get_figure only when the text and the caption are not sufficient.",
+  inputSchema: {
+    id: z.string().describe("The Section ID."),
+    offset: z.number().int().min(0).optional().describe("The nextOffset of the last call, to read a long Section."),
+  },
+  run: async ({ id, offset }, { ctx, userId }) => {
+    const section = await ctx.runQuery(internal.sections.getForUser, { userId, id });
+    const text = section && (await readSectionText(ctx, section));
+    if (!section || text === null) throw new Error(ErrorMessage.SectionNotFound);
+    const page = textPage(text, offset ?? 0, LIBRARY_MCP_CONFIG.maxSectionChars);
+    return { ...section.info, charCount: text.length, ...page, truncated: page.nextOffset !== null };
   },
 });
 
 async function readSectionText(
   ctx: ActionCtx,
-  textFileId: Parameters<ActionCtx["storage"]["get"]>[0],
-  order: number,
+  section: { info: { order: number }; textFileId: Id<"_storage">; span: TextSpan | null },
 ): Promise<string | null> {
-  const blob = await ctx.storage.get(textFileId);
+  const blob = await ctx.storage.get(section.textFileId);
   if (!blob) return null;
-  return splitSections(await blob.text())[order]?.body ?? null;
+  const text = await blob.text();
+  if (section.span) return readSpan(text, section.span);
+  return splitSections(text)[section.info.order]?.body ?? null;
 }
 
-export const libraryTools: McpTool[] = [search, listTags, getInterestProfile, save, getDocument, getSection];
+const getFigure = defineTool({
+  name: "get_figure",
+  description:
+    "Gets the picture of one Figure of a book. Read the caption in get_section first, and open the picture only when it is necessary.",
+  inputSchema: { id: z.string().describe("The Figure ID from get_section.") },
+  run: async ({ id }, { ctx, userId }) => {
+    const figure = await ctx.runQuery(internal.sections.getFigureForUser, { userId, id });
+    const blob = figure && (await ctx.storage.get(figure.fileId));
+    if (!figure || !blob) throw new Error(ErrorMessage.FigureNotFound);
+    if (blob.size > EPUB_LIMITS.maxPictureBytes) throw new Error(ErrorMessage.PictureTooLarge);
+    enrich({ figure: { id, size: blob.size } });
+    return new McpContent([
+      { type: "text", text: JSON.stringify(figure.info) },
+      { type: "image", data: toBase64(new Uint8Array(await blob.arrayBuffer())), mimeType: figure.mimeType },
+    ]);
+  },
+});
+
+export const libraryTools: McpTool[] = [
+  search,
+  listTags,
+  getInterestProfile,
+  save,
+  getDocument,
+  listSections,
+  getSection,
+  getFigure,
+];

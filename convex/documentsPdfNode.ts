@@ -6,6 +6,7 @@ import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, internalAction } from "./_generated/server";
 import { chunkDocument, embeddingInput } from "./library/chunker";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
+import { chunkBook, type TextSpan } from "./library/epub/bookText";
 import { extractPages, openPdf, readOutline, readTitle } from "./library/pdf";
 import {
   OCR_CONFIG,
@@ -21,6 +22,7 @@ import { createOcrClient } from "./library/ocrEngine";
 import { PDF_LIMITS, buildDocumentText, isScanned, planSections } from "./library/pdfPlan";
 import { UsageKind } from "./library/usage";
 import { enrich, recordError, withWideEvent } from "./wideEvent";
+import { retryWrite } from "./lib/retryWrite";
 import { nowMs, utcDayStart } from "./lib/time";
 
 const PAGE_SEPARATOR = "\f";
@@ -35,10 +37,8 @@ async function failDocumentOnError(
     await step();
   } catch (error) {
     recordError(error);
-    await ctx.runMutation(internal.documentsPdf.fail, {
-      documentId,
-      error: error instanceof Error ? error.message : String(error),
-    });
+    const message = error instanceof Error ? error.message : String(error);
+    await retryWrite(() => ctx.runMutation(internal.documentsPdf.fail, { documentId, error: message }));
   }
 }
 
@@ -221,13 +221,16 @@ export const ocrBatch = internalAction({
 async function readChunks(
   ctx: ActionCtx,
   textFileId: Id<"_storage">,
+  bookSections: (TextSpan & { heading: string })[] | null = null,
 ): Promise<{
-  sections: ReturnType<typeof chunkDocument>;
+  sections: readonly { heading: string }[];
   chunks: { sectionIndex: number; text: string; order: number }[];
 }> {
   const blob = await ctx.storage.get(textFileId);
   if (!blob) throw new Error("The text file of the Document is missing.");
-  const sections = chunkDocument(await blob.text());
+  const text = await blob.text();
+  if (bookSections) return chunkBook(text, bookSections);
+  const sections = chunkDocument(text);
   const chunks = sections.flatMap((section, sectionIndex) =>
     section.chunks.map((text, order) => ({ sectionIndex, text, order })),
   );
@@ -283,7 +286,7 @@ export const embedBatch = internalAction({
       if (!document) return enrich({ skipped: "not_ready" });
       await failDocumentOnError(ctx, documentId, async () => {
         const started = nowMs();
-        const { sections, chunks } = await readChunks(ctx, document.textFileId);
+        const { sections, chunks } = await readChunks(ctx, document.textFileId, document.bookSections);
         if (chunks.length !== document.total) {
           throw new Error("The text of the Document changed during the embedding.");
         }
@@ -296,18 +299,21 @@ export const embedBatch = internalAction({
           batch.map((chunk) => embeddingInput(document.title, sections[chunk.sectionIndex].heading, chunk.text)),
         );
         for (let start = 0; start < batch.length; start += PDF_LIMITS.chunksPerInsert) {
-          await ctx.runMutation(internal.documentsPdf.insertBatch, {
-            documentId,
-            offset: offset + start,
-            chunks: batch.slice(start, start + PDF_LIMITS.chunksPerInsert).map((chunk, i) => ({
-              sectionId: document.sectionIds[chunk.sectionIndex],
-              text: chunk.text,
-              order: chunk.order,
-              embedding: vectors[start + i],
-            })),
-          });
+          const chunkRows = batch.slice(start, start + PDF_LIMITS.chunksPerInsert).map((chunk, i) => ({
+            sectionId: document.sectionIds[chunk.sectionIndex],
+            text: chunk.text,
+            order: chunk.order,
+            embedding: vectors[start + i],
+          }));
+          await retryWrite(() =>
+            ctx.runMutation(internal.documentsPdf.insertBatch, {
+              documentId,
+              offset: offset + start,
+              chunks: chunkRows,
+            }),
+          );
         }
-        await ctx.runMutation(internal.usage.record, {
+        const usageRow = {
           userId: document.userId,
           kind: UsageKind.Indexing,
           documentId,
@@ -319,12 +325,13 @@ export const embedBatch = internalAction({
           embedMs: usage.durationMs,
           totalMs: nowMs() - started,
           chunkCount: batch.length,
-        });
+        };
+        await retryWrite(() => ctx.runMutation(internal.usage.record, usageRow));
         const next = offset + batch.length;
         if (next >= document.total) {
-          await ctx.runMutation(internal.documentsPdf.finish, { documentId });
+          await retryWrite(() => ctx.runMutation(internal.documentsPdf.finish, { documentId }));
         } else {
-          await ctx.scheduler.runAfter(0, internal.documentsPdfNode.embedBatch, {
+          await ctx.scheduler.runAfter(PDF_LIMITS.embedBatchDelayMs, internal.documentsPdfNode.embedBatch, {
             documentId,
             offset: next,
           });

@@ -4,7 +4,11 @@ import { errorMessage } from "@/components/library/format";
 export const SEARCH_RESULT_LIMIT = 10;
 export const MAX_SEARCH_QUESTION_LENGTH = 500;
 
-export type SearchHit = Omit<SearchResult, "chunkId" | "documentId"> & { chunkId: string; documentId: string };
+export type SearchHit = Omit<SearchResult, "chunkId" | "documentId" | "sectionId"> & {
+  chunkId: string;
+  documentId: string;
+  sectionId: string;
+};
 
 export type SearchState =
   | { status: "idle" }

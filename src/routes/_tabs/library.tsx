@@ -7,6 +7,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { Composer } from "@/components/library/Composer";
 import { DocumentDetail, DocumentRow } from "@/components/library/DocumentRow";
+import { EpubUpload } from "@/components/library/EpubUpload";
 import { PdfUpload } from "@/components/library/PdfUpload";
 import { SearchPanel } from "@/components/library/SearchPanel";
 import { TagMergePanel } from "@/components/library/TagMergePanel";
@@ -135,6 +136,7 @@ function Library() {
         <div className="library-main">
           <Composer duplicateId={duplicateId} onDuplicate={setDuplicateId} onShowDuplicate={showDuplicate} />
           <PdfUpload onShowDuplicate={showDuplicate} />
+          <EpubUpload onShowDuplicate={showDuplicate} />
           {writing ? (
             <WrittenEditor documentId={writing.id} onClose={() => setWriting(null)} />
           ) : (

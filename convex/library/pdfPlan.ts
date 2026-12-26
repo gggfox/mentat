@@ -13,6 +13,7 @@ export const PDF_LIMITS = {
   /** The most Chunks in one Document. It limits the embedding cost. */
   maxChunks: 6000,
   chunksPerEmbedBatch: 192,
+  embedBatchDelayMs: 1000,
   chunksPerInsert: 64,
   /** A page with fewer characters than this has no text. */
   minCharsPerTextPage: 50,
