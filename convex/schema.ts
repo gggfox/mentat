@@ -111,6 +111,15 @@ export default defineSchema({
         ocrNextPage: v.optional(v.number()),
       }),
     ),
+    epub: v.optional(
+      v.object({
+        authors: v.array(v.string()),
+        pictureCount: v.number(),
+        uploadedCount: v.number(),
+        uploadedBytes: v.number(),
+        uploadActiveAt: v.number(),
+      }),
+    ),
   })
     .index("by_userId", ["userId"])
     .index("by_userId_and_cleanUrl", ["userId", "cleanUrl"])
@@ -200,7 +209,30 @@ export default defineSchema({
     /** The heading text. Text before the first heading has an empty heading. */
     heading: v.string(),
     order: v.number(),
-  }).index("by_documentId", ["documentId"]),
+    level: v.optional(v.number()),
+    parentId: v.optional(v.id("sections")),
+    textStart: v.optional(v.number()),
+    charCount: v.optional(v.number()),
+  })
+    .index("by_documentId", ["documentId"])
+    .index("by_documentId_and_order", ["documentId", "order"])
+    .index("by_documentId_and_parentId_and_order", ["documentId", "parentId", "order"]),
+
+  figures: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    sectionId: v.optional(v.id("sections")),
+    path: v.string(),
+    fileId: v.id("_storage"),
+    size: v.number(),
+    width: v.number(),
+    height: v.number(),
+    caption: v.string(),
+    order: v.number(),
+  })
+    .index("by_documentId_and_path", ["documentId", "path"])
+    .index("by_sectionId_and_order", ["sectionId", "order"])
+    .index("by_fileId", ["fileId"]),
 
   /** One part of the text of a Section, with its vector. A search returns Chunks. */
   chunks: defineTable({

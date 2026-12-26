@@ -33,12 +33,16 @@ The collection of all Documents that one user saved.
 _Avoid_: Knowledge base, RAG database, store
 
 **Document**:
-One thing in the Library. A Document is a link or a file (a picture is one) with the text taken from it, or a text that the user writes in Mentat.
+One thing in the Library. A Document is a link or a file (a picture or a book is one) with the text taken from it, or a text that the user writes in Mentat.
 _Avoid_: Source, item, entry, post
 
 **Section**:
-A named part of a Document, for example a chapter of a book, a heading of an article, or a time range of a video. A long Document has many Sections.
+A named part of a Document, for example a chapter of a book, a heading of an article, or a time range of a video. A long Document has many Sections. In a book, a Section can be inside another Section, to a depth of three.
 _Avoid_: Chapter, part, page range
+
+**Figure**:
+A picture in a book, with its caption and its Section. Mentat keeps no decorative picture.
+_Avoid_: Image, illustration, asset
 
 **Chunk**:
 One part of the text of a Section. A search of the Library returns Chunks.

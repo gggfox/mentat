@@ -5,8 +5,10 @@ import { internalMutation, internalQuery, type MutationCtx, mutation, type Query
 import { requireAdmin } from "./lib";
 import { DocumentKind, DocumentStatus, ProgressStage } from "./library/document";
 import { EMBEDDING_CONFIG } from "./library/embed";
+import { EPUB_UPLOAD } from "./library/epub/limits";
 import { enrich, withWideEvent } from "./wideEvent";
 import { PDF_LIMITS, sectionPlanValidator, titleFromFileName } from "./library/pdfPlan";
+import { sectionLocation } from "./library/sectionPath";
 import { nowMs } from "./lib/time";
 import { UsageKind } from "./library/usage";
 
@@ -101,12 +103,6 @@ export const register = mutation({
     }),
 });
 
-/**
- * Deletes uploaded files that nothing uses, when they are older than 24 hours.
- * A PDF file is in use when a Document has it in `fileId`.
- * An image file is in use when an `editorFiles` row has it, or a picture Document has it in `imageFileId`.
- * It checks at most 100 files in each run, in creation order, and keeps its place in `uploadSweeps`.
- */
 export const deleteUnusedUploads = internalMutation({
   args: {},
   handler: async (ctx) => {
@@ -137,7 +133,7 @@ async function isUsedUpload(
   ctx: { db: QueryCtx["db"] },
   file: { _id: Id<"_storage">; contentType?: string },
 ): Promise<boolean> {
-  if (isPdfUpload(file.contentType)) {
+  if (isPdfUpload(file.contentType) || file.contentType === EPUB_UPLOAD.packType) {
     const document = await ctx.db
       .query("documents")
       .withIndex("by_fileId", (q) => q.eq("fileId", file._id))
@@ -150,6 +146,11 @@ async function isUsedUpload(
       .withIndex("by_storageId", (q) => q.eq("storageId", file._id))
       .first();
     if (editorFile) return true;
+    const figure = await ctx.db
+      .query("figures")
+      .withIndex("by_fileId", (q) => q.eq("fileId", file._id))
+      .first();
+    if (figure) return true;
     const picture = await ctx.db
       .query("documents")
       .withIndex("by_imageFileId", (q) => q.eq("imageFileId", file._id))
@@ -180,20 +181,20 @@ export async function restartPdf(ctx: MutationCtx, document: Doc<"documents">): 
   });
 }
 
-async function getPendingPdf(
+async function getPendingFile(
   ctx: { db: QueryCtx["db"] },
   documentId: Id<"documents">,
 ): Promise<Doc<"documents"> | null> {
   const document = await ctx.db.get(documentId);
   if (document?.status !== DocumentStatus.Pending) return null;
-  if (document.kind !== DocumentKind.Pdf) return null;
+  if (document.kind !== DocumentKind.Pdf && document.kind !== DocumentKind.Epub) return null;
   return document;
 }
 
 export const getForPrepare = internalQuery({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     if (!document?.fileId) return null;
     return { fileId: document.fileId, fileName: document.fileName ?? "" };
   },
@@ -207,7 +208,7 @@ export const savePlan = internalMutation({
     sections: v.array(sectionPlanValidator),
   },
   handler: async (ctx, { documentId, title, pageCount, sections }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     if (!document) return;
     await ctx.db.patch(documentId, {
       title: title?.slice(0, 500) ?? document.title,
@@ -225,7 +226,7 @@ export const savePlan = internalMutation({
 export const getForExtract = internalQuery({
   args: { documentId: v.id("documents"), fromPage: v.number() },
   handler: async (ctx, { documentId, fromPage }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     if (!document?.fileId || document.pdf?.nextPage !== fromPage) return null;
     return { fileId: document.fileId, pageCount: document.pdf.pageCount };
   },
@@ -240,7 +241,7 @@ export const addPart = internalMutation({
     textPages: v.number(),
   },
   handler: async (ctx, { documentId, fromPage, toPage, fileId, textPages }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     const pdf = document?.pdf;
     if (!pdf || pdf.nextPage !== fromPage) {
       await ctx.storage.delete(fileId);
@@ -275,7 +276,7 @@ export const addPart = internalMutation({
 export const getForAssemble = internalQuery({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {
-    const pdf = (await getPendingPdf(ctx, documentId))?.pdf;
+    const pdf = (await getPendingFile(ctx, documentId))?.pdf;
     if (!pdf || pdf.nextPage < pdf.pageCount) return null;
     return pdf;
   },
@@ -286,7 +287,7 @@ const USAGE_EVENTS_READ_LIMIT = 2000;
 export const getForOcr = internalQuery({
   args: { documentId: v.id("documents"), fromPage: v.number(), dayStartMs: v.number() },
   handler: async (ctx, { documentId, fromPage, dayStartMs }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     if (!document?.fileId || document.pdf?.ocrNextPage !== fromPage) return null;
     const events = await ctx.db
       .query("usageEvents")
@@ -307,7 +308,7 @@ export const getForOcr = internalQuery({
 export const beginOcr = internalMutation({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     const pdf = document?.pdf;
     if (!document || !pdf || pdf.ocrNextPage !== undefined) return false;
     await deletePdfFiles(ctx, document, false);
@@ -328,7 +329,7 @@ export const addOcrPart = internalMutation({
     fileId: v.id("_storage"),
   },
   handler: async (ctx, { documentId, fromPage, toPage, fileId }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     const pdf = document?.pdf;
     if (!pdf || pdf.ocrNextPage !== fromPage) {
       await ctx.storage.delete(fileId);
@@ -349,7 +350,7 @@ export const addOcrPart = internalMutation({
 export const finishText = internalMutation({
   args: { documentId: v.id("documents"), textFileId: v.id("_storage") },
   handler: async (ctx, { documentId, textFileId }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     if (!document?.pdf) {
       await ctx.storage.delete(textFileId);
       return;
@@ -373,7 +374,7 @@ export const finishText = internalMutation({
 export const fail = internalMutation({
   args: { documentId: v.id("documents"), error: v.string() },
   handler: async (ctx, { documentId, error }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     if (!document) return;
     await deletePdfFiles(ctx, document, false);
     await ctx.db.patch(documentId, {
@@ -387,7 +388,7 @@ export const fail = internalMutation({
 export const beginEmbedding = internalMutation({
   args: { documentId: v.id("documents"), total: v.number() },
   handler: async (ctx, { documentId, total }) => {
-    if (!(await getPendingPdf(ctx, documentId))) return false;
+    if (!(await getPendingFile(ctx, documentId))) return false;
     await ctx.db.patch(documentId, {
       progress: { stage: ProgressStage.Embedding, done: 0, total },
     });
@@ -395,11 +396,20 @@ export const beginEmbedding = internalMutation({
   },
 });
 
+function bookSections(sections: readonly Doc<"sections">[]) {
+  const paths = new Map<Id<"sections">, string[]>();
+  return sections.map(({ _id, parentId, heading, textStart = 0, charCount = 0 }) => {
+    const path = [...((parentId && paths.get(parentId)) ?? []), heading];
+    paths.set(_id, path);
+    return { heading: sectionLocation(path), textStart, charCount };
+  });
+}
+
 /** Gets the Section IDs in order, when the batch at `offset` is the next one. */
 export const getForEmbedding = internalQuery({
   args: { documentId: v.id("documents"), offset: v.number() },
   handler: async (ctx, { documentId, offset }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     const progress = document?.progress;
     if (!document?.textFileId || progress?.stage !== ProgressStage.Embedding || progress.done !== offset) {
       return null;
@@ -408,12 +418,14 @@ export const getForEmbedding = internalQuery({
       .query("sections")
       .withIndex("by_documentId", (q) => q.eq("documentId", documentId))
       .take(PDF_LIMITS.maxChunks);
+    sections.sort((a, b) => a.order - b.order);
     return {
       userId: document.userId,
       title: document.title ?? document.url,
       textFileId: document.textFileId,
       total: progress.total,
-      sectionIds: sections.sort((a, b) => a.order - b.order).map((s) => s._id),
+      sectionIds: sections.map((s) => s._id),
+      bookSections: document.kind === DocumentKind.Epub ? bookSections(sections) : null,
     };
   },
 });
@@ -436,7 +448,7 @@ export const insertBatch = internalMutation({
     ),
   },
   handler: async (ctx, { documentId, offset, chunks }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     const progress = document?.progress;
     if (!document || progress?.stage !== ProgressStage.Embedding) return;
     if (progress.done !== offset) return;
@@ -458,7 +470,7 @@ export const insertBatch = internalMutation({
 export const finish = internalMutation({
   args: { documentId: v.id("documents") },
   handler: async (ctx, { documentId }) => {
-    const document = await getPendingPdf(ctx, documentId);
+    const document = await getPendingFile(ctx, documentId);
     const progress = document?.progress;
     if (progress?.stage !== ProgressStage.Embedding) return;
     if (progress.done < progress.total) return;

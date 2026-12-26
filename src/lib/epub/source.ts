@@ -1,4 +1,5 @@
 import { EPUB_LIMITS, EpubError } from "../../../convex/library/epub/limits";
+import { CONTAINER_PATH } from "../../../convex/library/epub/package";
 import { assertSafePath } from "../../../convex/library/epub/paths";
 
 export type Bytes = Uint8Array<ArrayBuffer>;
@@ -23,20 +24,32 @@ const DEFLATED = 8;
 export async function zipSource(file: Blob): Promise<EpubSource> {
   if (file.size > EPUB_LIMITS.maxArchiveBytes) throw new Error(EpubError.ArchiveTooLarge);
   const entries = readDirectory(await directoryView(file));
-  return {
+  return atBookRoot({
     paths: [...entries.keys()],
     read: async (path, maxBytes) => {
       const entry = entries.get(path);
       if (!entry) throw new Error(EpubError.Invalid);
       return await readEntry(file, entry, maxBytes);
     },
+  });
+}
+
+function atBookRoot(source: EpubSource): EpubSource {
+  const [container] = source.paths
+    .filter((path) => path === CONTAINER_PATH || path.endsWith(`/${CONTAINER_PATH}`))
+    .sort((a, b) => a.length - b.length);
+  const root = container?.slice(0, -CONTAINER_PATH.length);
+  if (!root) return source;
+  return {
+    paths: source.paths.filter((path) => path.startsWith(root)).map((path) => path.slice(root.length)),
+    read: async (path, maxBytes) => await source.read(root + path, maxBytes),
   };
 }
 
 export function folderSource(files: readonly { path: string; file: Blob }[]): EpubSource {
   if (files.length > EPUB_LIMITS.maxEntries) throw new Error(EpubError.TooManyFiles);
   const byPath = new Map(files.map(({ path, file }) => [assertSafePath(path), file]));
-  return {
+  return atBookRoot({
     paths: [...byPath.keys()],
     read: async (path, maxBytes) => {
       const file = byPath.get(path);
@@ -44,7 +57,7 @@ export function folderSource(files: readonly { path: string; file: Blob }[]): Ep
       if (file.size > maxBytes) throw new Error(EpubError.TooLarge);
       return new Uint8Array(await file.arrayBuffer());
     },
-  };
+  });
 }
 
 async function viewOf(blob: Blob): Promise<DataView<ArrayBuffer>> {

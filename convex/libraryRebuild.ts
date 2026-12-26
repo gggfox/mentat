@@ -4,7 +4,7 @@ import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { getRole, Role } from "./lib";
 import { nowMs } from "./lib/time";
-import { type DocumentKind, DocumentStatus } from "./library/document";
+import { DocumentKind, DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG, embedTexts } from "./library/embed";
 import { chunkBatches, embeddingInputs, type PreparedText, prepareChunks } from "./library/prepareChunks";
 import { REBUILD_MAX_DOCUMENTS } from "./library/retrievalEval";
@@ -126,7 +126,7 @@ async function writeRebuilt(ctx: ActionCtx, document: ReadyDocument, prepared: P
 }
 
 async function rebuildDocument(ctx: ActionCtx, userId: string, document: ReadyDocument): Promise<RebuildOutcome> {
-  if (!document.textFileId) return "skipped";
+  if (!document.textFileId || document.kind === DocumentKind.Epub) return "skipped";
   const started = nowMs();
   try {
     const blob = await ctx.storage.get(document.textFileId);

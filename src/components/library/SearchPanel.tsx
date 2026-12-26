@@ -77,11 +77,15 @@ function SearchOutput({ state }: Readonly<{ state: SearchState }>) {
         <ol className="library-search-results" aria-label={`Matches for "${state.question}"`}>
           {state.results.map((result) => (
             <li key={result.chunkId} className="library-search-result">
-              <a href={result.url} target="_blank" rel="noopener noreferrer">
-                {result.documentTitle}
-              </a>
+              {result.url.startsWith("file:") ? (
+                <strong>{result.documentTitle}</strong>
+              ) : (
+                <a href={result.url} target="_blank" rel="noopener noreferrer">
+                  {result.documentTitle}
+                </a>
+              )}
               <span className="library-search-meta">
-                {result.sectionHeading}
+                {result.location}
                 {result.startSeconds === undefined ? "" : ` at ${formatTimestamp(result.startSeconds)}`}
               </span>
               <p>{result.text}</p>
