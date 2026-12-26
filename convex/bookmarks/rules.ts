@@ -144,16 +144,16 @@ export function afterSubfolders(folder: readonly string[]): string[] {
   return folder.map((name, level) => (level === folder.length - 1 ? `${name}\u0000` : name));
 }
 
+function words(text: string): string[] {
+  return text.split(/[^\p{L}\p{N}]+/u).filter((word) => word);
+}
+
 export function searchTextOf(title: string, url: string): string {
-  return `${title} ${url}`;
+  return words(`${title} ${url}`).join(" ");
 }
 
 export function searchTerms(text: string): string {
-  return text
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((term) => term)
-    .slice(0, BOOKMARK_LIMITS.searchTerms)
-    .join(" ");
+  return words(text).slice(0, BOOKMARK_LIMITS.searchTerms).join(" ");
 }
 
 export function bookmarkRemovalTime(archivedAt: number): number {

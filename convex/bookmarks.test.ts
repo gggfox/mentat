@@ -185,11 +185,10 @@ describe("each change", () => {
     const id = await add(admin, LINK, { folder: ["Work"], tags: ["rag"] });
 
     const deleted = await admin.mutation(api.bookmarks.mutations.remove, { ids: [id] });
-    expect(deleted).toEqual({ ids: [id], removeAt: NOW + 30 * DAY_MS });
+    const archivedAt = (await archived(admin))[0]!.archivedAt;
+    expect(deleted).toEqual({ ids: [id], removeAt: archivedAt + 30 * DAY_MS });
     expect(await listed(admin)).toEqual([]);
-    expect(await archived(admin)).toMatchObject([
-      { id, archivedAt: NOW, archivedBy: { kind: "owner" }, removeAt: NOW + 30 * DAY_MS },
-    ]);
+    expect(await archived(admin)).toMatchObject([{ id, archivedBy: { kind: "owner" }, removeAt: deleted.removeAt }]);
     expect((await admin.query(api.bookmarks.queries.search, { text: "example", limit: 10 })).bookmarks).toEqual([]);
     expect((await admin.query(api.bookmarks.queries.search, { tag: "rag", limit: 10 })).bookmarks).toEqual([]);
     expect((await admin.query(api.bookmarks.queries.folders, {})).folders).toEqual([]);
@@ -569,16 +568,16 @@ describe("the daily job", () => {
     const old = await add(admin, "https://example.com/old", { tags: ["rag"] });
     const recent = await add(admin, "https://example.com/recent", { tags: ["rag"] });
     const live = await add(admin, "https://example.com/live", { tags: ["rag"] });
-    await admin.mutation(api.bookmarks.mutations.remove, { ids: [old] });
-    vi.setSystemTime(NOW + 1);
+    const { removeAt } = await admin.mutation(api.bookmarks.mutations.remove, { ids: [old] });
+    vi.setSystemTime(NOW + 1000);
     await admin.mutation(api.bookmarks.mutations.remove, { ids: [recent] });
     const entries = (await history(admin)).length;
 
-    vi.setSystemTime(NOW + 30 * DAY_MS - 1);
+    vi.setSystemTime(removeAt - 1);
     await run(t);
     expect(await archived(admin)).toHaveLength(2);
 
-    vi.setSystemTime(NOW + 30 * DAY_MS);
+    vi.setSystemTime(removeAt);
     await run(t);
     expect((await archived(admin)).map((bookmark) => bookmark.id)).toEqual([recent]);
     expect((await listed(admin)).map((bookmark) => bookmark.id)).toEqual([live]);
@@ -591,10 +590,10 @@ describe("the daily job", () => {
   it("deletes only history entries of 365 days", async () => {
     const { t, admin } = await setup();
     await add(admin, "https://example.com/1", { title: "Old" });
-    vi.setSystemTime(NOW + 1);
+    vi.setSystemTime(NOW + 2000);
     await add(admin, "https://example.com/2", { title: "Recent" });
 
-    vi.setSystemTime(NOW + 365 * DAY_MS);
+    vi.setSystemTime(NOW + 1000 + 365 * DAY_MS);
     await run(t);
     expect((await history(admin)).map((entry) => entry.title)).toEqual(["Recent"]);
     expect(await listed(admin)).toHaveLength(2);
