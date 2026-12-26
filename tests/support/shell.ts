@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Writable } from "node:stream";
 
 export const SAFE_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin";
 
@@ -25,14 +26,21 @@ export function fakeTool(bin: string, name: string, body: string) {
 export type ShellRun = { args?: string[]; env?: Record<string, string>; cwd?: string; input?: string };
 export type ShellResult = { code: number; out: string };
 
+export function feedStdin(stdin: Writable, input: string, fail: (error: Error) => void) {
+  stdin.on("error", (error: NodeJS.ErrnoException) => {
+    if (error.code !== "EPIPE") fail(error);
+  });
+  stdin.end(input);
+}
+
 export function runBash(script: string, { args = [], env = {}, cwd, input = "" }: ShellRun): Promise<ShellResult> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const child = execFile(
       "bash",
       [script, ...args],
       { cwd, env: { PATH: SAFE_PATH, ...env } },
       (error, stdout, stderr) => resolve({ code: error ? Number(error.code ?? 1) : 0, out: stdout + stderr }),
     );
-    child.stdin?.end(input);
+    if (child.stdin) feedStdin(child.stdin, input, reject);
   });
 }
