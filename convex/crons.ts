@@ -14,4 +14,8 @@ crons.interval("delete expired OAuth requests and tokens", { hours: 1 }, interna
 crons.interval("delete old archived Facts", { hours: 24 }, internal.factArchive.deleteExpired, { batch: 1 });
 crons.interval("reset stuck Link queue items", { hours: 1 }, internal.linkQueue.resetStale, {});
 
+crons.interval("delete old Bookmarks and Bookmark history", { hours: 24 }, internal.bookmarks.cleanup.deleteExpired, {
+  batch: 1,
+});
+
 export default crons;

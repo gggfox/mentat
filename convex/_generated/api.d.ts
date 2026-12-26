@@ -10,6 +10,14 @@
 
 import type * as accessTokens from "../accessTokens.js";
 import type * as auth from "../auth.js";
+import type * as bookmarks_cleanup from "../bookmarks/cleanup.js";
+import type * as bookmarks_history from "../bookmarks/history.js";
+import type * as bookmarks_imports from "../bookmarks/imports.js";
+import type * as bookmarks_mutations from "../bookmarks/mutations.js";
+import type * as bookmarks_queries from "../bookmarks/queries.js";
+import type * as bookmarks_rules from "../bookmarks/rules.js";
+import type * as bookmarks_totals from "../bookmarks/totals.js";
+import type * as bookmarks_view from "../bookmarks/view.js";
 import type * as cards from "../cards.js";
 import type * as chunks from "../chunks.js";
 import type * as crons from "../crons.js";
@@ -134,6 +142,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   accessTokens: typeof accessTokens;
   auth: typeof auth;
+  "bookmarks/cleanup": typeof bookmarks_cleanup;
+  "bookmarks/history": typeof bookmarks_history;
+  "bookmarks/imports": typeof bookmarks_imports;
+  "bookmarks/mutations": typeof bookmarks_mutations;
+  "bookmarks/queries": typeof bookmarks_queries;
+  "bookmarks/rules": typeof bookmarks_rules;
+  "bookmarks/totals": typeof bookmarks_totals;
+  "bookmarks/view": typeof bookmarks_view;
   cards: typeof cards;
   chunks: typeof chunks;
   crons: typeof crons;

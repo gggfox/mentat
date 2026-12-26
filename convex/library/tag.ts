@@ -12,7 +12,7 @@ export const TagError = {
   TooManyUserTags: `You can have at most ${MAX_TAGS_PER_USER} Tags. Merge some Tags first.`,
   TagNotFound: "Tag not found",
   MergeIntoSelf: "Select two different Tags",
-  MergeTooLarge: `A Tag merge can change at most ${MAX_MERGE_DOCUMENTS} Documents and ${MAX_MERGE_DOCUMENTS} Facts`,
+  MergeTooLarge: `A Tag merge can change at most ${MAX_MERGE_DOCUMENTS} Documents, ${MAX_MERGE_DOCUMENTS} Facts and ${MAX_MERGE_DOCUMENTS} Bookmarks`,
 } as const;
 
 const CONTROL_CHARACTERS = /\p{Cc}/gu;

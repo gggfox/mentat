@@ -49,11 +49,11 @@ A record of one indexing run, one search, one LLM Tag selection, one picture des
 _Avoid_: Log, metric, trace
 
 **Tag**:
-A topic label on a Document or a Fact, for example "distributed systems". A Document has one to five Tags, in order of relevance.
+A topic label on a Document, a Fact or a Bookmark, for example "distributed systems". A Document has one to five Tags, in order of relevance. A Bookmark has zero to five Tags.
 _Avoid_: Category, label, topic
 
 **Tag merge**:
-The act of joining two Tags into one, to remove a duplicate. Each Document and Fact with the old Tag gets the new Tag, and the old Tag is deleted.
+The act of joining two Tags into one, to remove a duplicate. Each Document, Fact and Bookmark with the old Tag gets the new Tag, and the old Tag is deleted.
 _Avoid_: Tag rename, tag dedupe
 
 ### Review
@@ -107,8 +107,22 @@ The list of links to videos and web pages that the owner adds on the Review scre
 _Avoid_: Reading list, inbox, backlog
 
 **Archive**:
-The place for Facts that an agent deletes through MCP. An archived Fact keeps its Cards, Reviews and Tags, but its Cards are not Due. The owner can restore it or delete it forever. A daily job deletes it after 183 days.
+The place for Facts that an agent deletes through MCP, and for deleted Bookmarks. An archived Fact keeps its Cards, Reviews and Tags, but its Cards are not Due. The owner can restore a Fact or a Bookmark, and can delete a Fact forever. A daily job deletes a Fact after 183 days and a Bookmark after 30 days.
 _Avoid_: Trash, recycle bin, soft delete
+
+### Bookmarks
+
+**Bookmark**:
+A link with a title, a folder and optional Tags. It is not a Document: it has no text, no indexing and no cost. A user has at most one Bookmark for each link.
+_Avoid_: Favorite, saved link, Document
+
+**Folder**:
+The place of a Bookmark, as a list of names from the root. A folder exists while a Bookmark outside the Archive is in it.
+_Avoid_: Collection, directory, category
+
+**Bookmark history**:
+The record of who changed which Bookmark, and when. The actor is the owner, an Access token or a Connected client. An entry stays for 365 days.
+_Avoid_: Audit log, activity, changelog
 
 ### Weight
 
