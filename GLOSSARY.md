@@ -60,6 +60,20 @@ _Avoid_: Category, label, topic
 The act of joining two Tags into one, to remove a duplicate. Each Document and Fact with the old Tag gets the new Tag, and the old Tag is deleted.
 _Avoid_: Tag rename, tag dedupe
 
+### Study
+
+**Study session**:
+One period of study of one to three Sections of a book, with Claude. It is open, finished, or stopped. A new Study session stops the open one.
+_Avoid_: Lesson, class, reading session
+
+**Attempt**:
+One question or one explain-back in a Study session, with the answer of the user, a score from 0 to 4, and the gaps. An Attempt is not a Review.
+_Avoid_: Test, response, result
+
+**Learning record**:
+What a Study session showed about the user: a thing understood, prior knowledge, a misconception, or a change of goal. It guides the next Study session. It makes no Card and no Review.
+_Avoid_: Note, insight, memory
+
 ### Review
 
 **Fact**:
@@ -113,20 +127,6 @@ _Avoid_: Reading list, inbox, backlog
 **Archive**:
 The place for Facts that an agent deletes through MCP. An archived Fact keeps its Cards, Reviews and Tags, but its Cards are not Due. The owner can restore it or delete it forever. A daily job deletes it after 183 days.
 _Avoid_: Trash, recycle bin, soft delete
-
-### Study
-
-**Study session**:
-One period of study of one to three Sections of a book, with Claude. It is open, finished, or stopped. A new Study session stops the open one.
-_Avoid_: Lesson, class, reading session
-
-**Attempt**:
-One question or one explain-back in a Study session, with the answer of the user, a score from 0 to 4, and the gaps. An Attempt is not a Review.
-_Avoid_: Test, response, result
-
-**Learning record**:
-What a Study session showed about the user: a thing understood, prior knowledge, a misconception, or a change of goal. It guides the next Study session. It makes no Card and no Review.
-_Avoid_: Note, insight, memory
 
 ### Weight
 
