@@ -12,6 +12,7 @@ import { sourceValidator } from "./review/source";
 import { proposalStatusValidator, runStatusValidator } from "./review/proposalRules";
 import { reviewSourceValidator } from "./review/voiceGrade";
 import { gradeValidator, scheduleStateValidator, scheduleValidator } from "./review/validators";
+import { attemptKindValidator, recordKindValidator, studySectionValidator } from "./study/rules";
 import { weightUnitValidator } from "./weightRules";
 
 export default defineSchema({
@@ -384,6 +385,50 @@ export default defineSchema({
   })
     .index("by_cardId", ["cardId"])
     .index("by_userId_and_reviewedAt", ["userId", "reviewedAt"]),
+
+  studySessions: defineTable({
+    userId: v.string(),
+    documentId: v.id("documents"),
+    documentTitle: v.string(),
+    sections: v.array(studySectionValidator),
+    goal: v.optional(v.string()),
+    startedAt: v.number(),
+    startedBy: archivedByValidator,
+    finishedAt: v.optional(v.number()),
+    summary: v.optional(v.string()),
+    nextStep: v.optional(v.string()),
+    currentSectionId: v.optional(v.id("sections")),
+    currentFigureId: v.optional(v.id("figures")),
+    attemptCount: v.number(),
+  })
+    .index("by_userId_and_startedAt", ["userId", "startedAt"])
+    .index("by_userId_and_finishedAt", ["userId", "finishedAt"])
+    .index("by_userId_and_documentId_and_startedAt", ["userId", "documentId", "startedAt"]),
+
+  studyAttempts: defineTable({
+    userId: v.string(),
+    sessionId: v.id("studySessions"),
+    sectionId: v.id("sections"),
+    kind: attemptKindValidator,
+    prompt: v.string(),
+    answer: v.string(),
+    score: v.number(),
+    gaps: v.array(v.string()),
+  }).index("by_sessionId", ["sessionId"]),
+
+  learningRecords: defineTable({
+    userId: v.string(),
+    documentId: v.optional(v.id("documents")),
+    sectionId: v.optional(v.id("sections")),
+    sessionId: v.id("studySessions"),
+    location: v.optional(v.string()),
+    kind: recordKindValidator,
+    text: v.string(),
+    evidence: v.optional(v.string()),
+    supersededBy: v.optional(v.id("learningRecords")),
+  })
+    .index("by_userId_and_supersededBy", ["userId", "supersededBy"])
+    .index("by_userId_and_documentId_and_supersededBy", ["userId", "documentId", "supersededBy"]),
 
   items: defineTable({
     name: v.string(),
