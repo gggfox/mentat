@@ -1,0 +1,4 @@
+# owner: the age key of the owner
+age10wwsmzm9zad32j78t0z2z9ecvhffn2ye0yttjgrdc7c75xgwfvuscwl84d
+# offline: the spare age key
+age1xt73pmswk02h5tnuj2muwpt85y4n2g4pk0g8mu0jqkcx7ycdyqqshy9vst
