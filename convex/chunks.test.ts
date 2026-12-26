@@ -7,6 +7,7 @@ import type { Id } from "./_generated/dataModel";
 import { ErrorMessage, Role } from "./lib";
 import { DocumentStatus } from "./library/document";
 import { EMBEDDING_CONFIG, estimateCostUsd } from "./library/embed";
+import { HYBRID_SEARCH } from "./library/hybridSearch";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -243,6 +244,34 @@ describe("chunks.search", () => {
     await t.action(internal.documentsIndex.index, { documentId: other });
 
     const results = await admin.action(api.chunks.search, { question: "cats" });
+
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((result) => result.documentId === own)).toBe(true);
+  });
+
+  it("finds an exact term that the vector search does not rank first", async () => {
+    const { t, admin } = await setup();
+    const filler = Array.from({ length: HYBRID_SEARCH.candidates + 5 }, (_, i) => `# F${i}\n\nFiller part ${i}.`);
+    const text = [...filler, "# Rare\n\nThe cats use a Bloomfilter."].join("\n\n");
+    const documentId = await extractedDocument(t, ADMIN, text);
+    await t.action(internal.documentsIndex.index, { documentId });
+
+    const results = await admin.action(api.chunks.search, { question: "bloomfilter", limit: 3 });
+
+    expect(results.map((result) => result.sectionHeading)).toContain("Rare");
+    const rare = results.find((result) => result.sectionHeading === "Rare");
+    expect(rare).toMatchObject({ matchedBy: "words", text: "The cats use a Bloomfilter." });
+    expect(rare?.score).toBeCloseTo(0);
+  });
+
+  it("does not find the words of another user", async () => {
+    const { t, admin } = await setup();
+    const own = await extractedDocument(t, ADMIN, PETS_TEXT);
+    const other = await extractedDocument(t, OTHER_ADMIN, "# Secret\n\nThe word is xylophone.");
+    await t.action(internal.documentsIndex.index, { documentId: own });
+    await t.action(internal.documentsIndex.index, { documentId: other });
+
+    const results = await admin.action(api.chunks.search, { question: "xylophone" });
 
     expect(results.length).toBeGreaterThan(0);
     expect(results.every((result) => result.documentId === own)).toBe(true);

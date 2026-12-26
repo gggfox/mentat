@@ -217,6 +217,7 @@ export default defineSchema({
     model: v.string(),
   })
     .index("by_documentId", ["documentId"])
+    .searchIndex("search_text", { searchField: "text", filterFields: ["userId"] })
     .vectorIndex("by_embedding", {
       vectorField: "embedding",
       dimensions: 1536,

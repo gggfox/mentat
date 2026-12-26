@@ -17,7 +17,7 @@ export const LIBRARY_MCP_CONFIG = {
 const search = defineTool({
   name: "search",
   description:
-    "Searches the Library of the user. Returns the nearest Chunks, the nearest first, each with its Document title, Section heading, link, and score.",
+    "Searches the Library of the user by exact words and by meaning. Returns Chunks, the best match first, each with its Document title, Section heading, link, score, and matchedBy (words, meaning or both). To find a term, send only the term.",
   inputSchema: {
     query: z.string().min(1).describe("The question or the words to find."),
     tags: z
@@ -25,7 +25,7 @@ const search = defineTool({
       .max(MAX_TAGS)
       .optional()
       .describe(
-        "Tag names. Returns only Chunks of Documents that have all these Tags. The filter runs after the vector search. Use list_tags to see the Tags.",
+        "Tag names. Returns only Chunks of Documents that have all these Tags. The filter runs after the search. Use list_tags to see the Tags.",
       ),
     limit: z
       .number()

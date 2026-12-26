@@ -57,6 +57,7 @@ import type * as library_epub_textPack from "../library/epub/textPack.js";
 import type * as library_epub_xml from "../library/epub/xml.js";
 import type * as library_extractArticle from "../library/extractArticle.js";
 import type * as library_fetchPage from "../library/fetchPage.js";
+import type * as library_hybridSearch from "../library/hybridSearch.js";
 import type * as library_inflate from "../library/inflate.js";
 import type * as library_interest from "../library/interest.js";
 import type * as library_linkKind from "../library/linkKind.js";
@@ -180,6 +181,7 @@ declare const fullApi: ApiFromModules<{
   "library/epub/xml": typeof library_epub_xml;
   "library/extractArticle": typeof library_extractArticle;
   "library/fetchPage": typeof library_fetchPage;
+  "library/hybridSearch": typeof library_hybridSearch;
   "library/inflate": typeof library_inflate;
   "library/interest": typeof library_interest;
   "library/linkKind": typeof library_linkKind;
