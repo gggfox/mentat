@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { bookmarkActionValidator, bookmarkActorValidator, importCountsValidator } from "./bookmarks/rules";
 import { roleValidator } from "./lib";
 import { documentKindValidator, documentStatusValidator, progressValidator } from "./library/document";
 import { mediaJobStatusValidator } from "./library/media";
@@ -431,5 +432,55 @@ export default defineSchema({
   tabPreferences: defineTable({
     userId: v.string(),
     pinned: v.array(v.string()),
+  }).index("by_userId", ["userId"]),
+
+  bookmarks: defineTable({
+    userId: v.string(),
+    url: v.string(),
+    urlKey: v.string(),
+    title: v.string(),
+    folder: v.array(v.string()),
+    searchText: v.string(),
+    archivedAt: v.optional(v.number()),
+    archivedBy: v.optional(bookmarkActorValidator),
+  })
+    .index("by_userId_and_urlKey", ["userId", "urlKey"])
+    .index("by_userId_and_archivedAt", ["userId", "archivedAt"])
+    .index("by_userId_and_archivedAt_and_folder", ["userId", "archivedAt", "folder"])
+    .index("by_archivedAt", ["archivedAt"])
+    .searchIndex("search_searchText", {
+      searchField: "searchText",
+      filterFields: ["userId", "archivedAt", "folder"],
+    }),
+
+  bookmarkTags: defineTable({
+    userId: v.string(),
+    bookmarkId: v.id("bookmarks"),
+    tagId: v.id("tags"),
+    position: v.number(),
+  })
+    .index("by_bookmarkId_and_position", ["bookmarkId", "position"])
+    .index("by_tagId", ["tagId"]),
+
+  bookmarkHistory: defineTable({
+    userId: v.string(),
+    at: v.number(),
+    action: bookmarkActionValidator,
+    actor: bookmarkActorValidator,
+    bookmarkId: v.optional(v.id("bookmarks")),
+    title: v.optional(v.string()),
+    url: v.optional(v.string()),
+    folderBefore: v.optional(v.array(v.string())),
+    folderAfter: v.optional(v.array(v.string())),
+    count: v.number(),
+    importCounts: v.optional(importCountsValidator),
+  })
+    .index("by_userId_and_at", ["userId", "at"])
+    .index("by_at", ["at"]),
+
+  bookmarkTotals: defineTable({
+    userId: v.string(),
+    bookmarks: v.number(),
+    history: v.number(),
   }).index("by_userId", ["userId"]),
 });
