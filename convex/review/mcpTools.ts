@@ -46,7 +46,7 @@ const explanationField = z
   .describe("Multiple choice only: Markdown that shows after the answer.");
 
 const SOURCE_REQUIRED =
-  "create_fact needs a source: an object with kind (book, website, youtube or other), title, and optional url and location";
+  "create_fact needs a source: an object with kind (book, website, youtube or other), title, and optional url and location. For a Section of a book, give sectionId instead";
 
 const sourceField = z
   .object(
@@ -67,7 +67,7 @@ const sourceField = z
 const createFact = defineTool({
   name: "create_fact",
   description:
-    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Fact needs a source. A Quote needs a Document ID. A Multiple choice Fact needs choices and answerIndex, and no back. A Cloze Fact has hidden parts in the front, like {{c1::answer}} or {{c1::answer::hint}}, and makes one Card for each number.",
+    "Makes a Fact in the review queue of the user. The Fact makes its Cards at once. Returns the Fact ID. A Fact needs a source, or the sectionId of a Section of a book. A Quote needs a Document ID or a Section ID. A Multiple choice Fact needs choices and answerIndex, and no back. A Cloze Fact has hidden parts in the front, like {{c1::answer}} or {{c1::answer::hint}}, and makes one Card for each number.",
   inputSchema: {
     type: typeField,
     front: z.string().max(MAX_FIELD_LENGTH).describe("The Front (the question for Multiple choice), in Markdown."),
@@ -87,12 +87,23 @@ const createFact = defineTool({
       .string()
       .max(MAX_FIELD_LENGTH)
       .optional()
-      .describe("A short piece of the text of the Document. It needs documentId."),
-    source: sourceField,
+      .describe("A short piece of the text of the Document. It needs documentId or sectionId."),
+    source: sourceField.optional(),
+    sectionId: z
+      .string()
+      .optional()
+      .describe(
+        "A Section of a book in the Library. It sets documentId and the source (the book and the location of the Section), so give no source.",
+      ),
   },
-  run: async ({ source, ...args }, { ctx, userId }) => ({
-    id: await ctx.runMutation(internal.facts.createForUser, { userId, ...args, source: toSource(source) }),
-  }),
+  run: async ({ source, sectionId, ...args }, { ctx, userId }) => {
+    if (source === undefined && sectionId === undefined) throw new Error(SOURCE_REQUIRED);
+    const origin = {
+      ...(source === undefined ? {} : { source: toSource(source) }),
+      ...(sectionId === undefined ? {} : { sectionId }),
+    };
+    return { id: await ctx.runMutation(internal.facts.createForUser, { userId, ...args, ...origin }) };
+  },
 });
 
 const updateFact = defineTool({

@@ -120,6 +120,7 @@ import type * as reviews from "../reviews.js";
 import type * as sections from "../sections.js";
 import type * as share from "../share.js";
 import type * as study_history from "../study/history.js";
+import type * as study_mcpTools from "../study/mcpTools.js";
 import type * as study_records from "../study/records.js";
 import type * as study_rules from "../study/rules.js";
 import type * as study_scores from "../study/scores.js";
@@ -257,6 +258,7 @@ declare const fullApi: ApiFromModules<{
   sections: typeof sections;
   share: typeof share;
   "study/history": typeof study_history;
+  "study/mcpTools": typeof study_mcpTools;
   "study/records": typeof study_records;
   "study/rules": typeof study_rules;
   "study/scores": typeof study_scores;
