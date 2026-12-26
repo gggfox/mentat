@@ -373,6 +373,20 @@ describe("the book tools", () => {
     expect(first.text + second.text).toContain("[[Figure 1: The loop]]");
   });
 
+  it("finds a word of a book Section and gives its place", async () => {
+    const s = await setup();
+    const documentId = await savedBook(s, s.owner, bookPack("The zephyrium rule."));
+    const planning = (await load(s.t, documentId)).sections[1];
+    const results = await toolJson<{ matchedBy: string }[]>(s, "search", { query: "zephyrium" });
+    expect(results[0]).toMatchObject({
+      documentId,
+      sectionId: planning?._id,
+      location: "Agents > Planning",
+      matchedBy: "both",
+    });
+    expect(results.slice(1).every((result) => result.matchedBy === "meaning")).toBe(true);
+  });
+
   it("gives the location and the Section ID in a search", async () => {
     const s = await setup();
     const documentId = await savedBook(s);

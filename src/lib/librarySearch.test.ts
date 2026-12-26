@@ -12,6 +12,7 @@ function result(n: number): SearchHit {
     sectionHeading: "Intro",
     text: "text",
     score: 0.5,
+    matchedBy: "meaning",
   };
 }
 
