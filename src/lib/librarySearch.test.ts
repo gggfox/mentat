@@ -7,6 +7,8 @@ function result(n: number): SearchHit {
     documentId: `d${n}`,
     documentTitle: `Title ${n}`,
     url: `https://example.com/${n}`,
+    sectionId: "section1",
+    location: "Intro",
     sectionHeading: "Intro",
     text: "text",
     score: 0.5,

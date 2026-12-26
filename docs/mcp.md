@@ -16,12 +16,14 @@ flowchart LR
 
 | Tool | Result | Limit |
 |---|---|---|
-| `search(query, tags?, limit?)` | Chunks with Document title, Section heading, link, `score` and `matchedBy` | `limit` is 1 to 50, default 8. `tags` has 5 names at most |
+| `search(query, tags?, limit?)` | Chunks with Document title, Section heading, `sectionId`, `location` (for example `3. Soil > Drainage`), link, `score` and `matchedBy` | `limit` is 1 to 50, default 8. `tags` has 5 names at most |
 | `list_tags()` | The Tags of the user, in alphabetical order | 500 Tags at most |
 | `get_interest_profile(limit?)` | The Tags with the most Documents, each with `count` and `lastSavedAt`. It counts Document Tags only. `lastSavedAt` is the time of the newest Tag link | `limit` is 1 to 50, default 20. The query reads 500 Tags and 1000 links for each Tag at most |
 | `save(link, note?)` | The new Document ID, or the old one with `duplicate: true` | `note` is 2000 characters at most |
-| `get_document(id)` | The full text of a short Document, or its list of Sections | Full text up to 40 kB, 500 Sections at most |
-| `get_section(id)` | The text of one Section | 40,000 characters at most, with a `truncated` flag |
+| `get_document(id)` | The full text of a short Document, or its list of Sections. A book gives its authors and its chapters, never the full text | Full text up to 40 kB, 500 Sections at most, 200 chapters at most |
+| `list_sections(documentId, parentId?, afterOrder?)` | The top Sections of a Document, or with `parentId` the Sections directly inside one Section | 200 rows at most. Give the `order` of the last row as `afterOrder` to get more |
+| `get_section(id, offset?)` | The text of one Section, its `path`, `previousId`, `nextId`, and its Figures with captions | 40,000 characters at most, with a `truncated` flag. Give `nextOffset` as `offset` to read more |
+| `get_figure(id)` | The picture of one Figure, with its caption | One picture, 3.5 MB at most |
 | `create_fact(type, front, back?, choices?, answerIndex?, explanation?, tags, source, documentId?, quote?)` | The new Fact ID. The Fact makes its Cards at once | Same limits as the app: 10,000 characters for each field, 1 to 5 Tags. `source` is required. A `quote` needs a `documentId`. A `multipleChoice` Fact needs 2 to 6 `choices` and an `answerIndex`, and no `back`. Other types need `back` and refuse `choices` |
 | `update_fact(id, type?, front?, back?, choices?, answerIndex?, explanation?, tags?, source?, documentId?, quote?)` | The changed Fact | A field that you do not give stays as it is. `tags` replaces all Tags. `source` replaces the full Source. The tool refuses an archived Fact. A change from `multipleChoice` to another type drops the Choices and keeps the correct Choice as the Back |
 | `get_fact(id)` | One Fact with its Tags, Source and `archive` state. `archive` is `null` when the Fact is not in the Archive | |
@@ -61,6 +63,16 @@ flowchart LR
 
 Each tool reads and writes only the data of the user of the token.
 A `search` costs money, so it records a Usage event, the same as a search in the app.
+
+## Read a book
+
+1. Call `get_document` to see the chapters.
+2. Call `list_sections` with a chapter as `parentId` to see the Sections inside it.
+3. Call `get_section` to read one Section. A mark such as `[[Figure 3: caption]]` shows the place of a Figure.
+4. Call `get_figure` only when the text and the caption are not sufficient. A picture uses many more tokens than a caption.
+5. Use `nextId` to continue.
+
+The text of a chapter does not include the text of the Sections inside it.
 
 ## Sources and the Archive
 
