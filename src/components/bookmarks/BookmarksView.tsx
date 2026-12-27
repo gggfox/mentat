@@ -112,7 +112,7 @@ function Tools({ folders, folder }: Readonly<{ folders: Folders; folder: string[
           icon={ExternalLink}
           fullWidth
         >
-          Button
+          Bar button
         </ExpandButton>
       </div>
       <Expander id={ADD_ID} open={open === "add"} label="Add a Bookmark">

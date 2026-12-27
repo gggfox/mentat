@@ -138,6 +138,10 @@ _Avoid_: Favorite, saved link, Document
 The place of a Bookmark, as a list of names from the root. A folder exists while a Bookmark outside the Archive is in it.
 _Avoid_: Collection, directory, category
 
+**Save to Mentat button**:
+A button in the bookmark bar of a browser. It opens the add page in a small window, with the link and the title of the page. The owner clicks Save there.
+_Avoid_: Extension, bookmarklet (in the app text)
+
 **Bookmark history**:
 The record of who changed which Bookmark, and when. The actor is the owner, an Access token or a Connected client. An entry stays for 365 days.
 _Avoid_: Audit log, activity, changelog

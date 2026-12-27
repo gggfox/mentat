@@ -109,6 +109,8 @@ Modals (`BottomSheetModal`) and dialogs are square or cut-corner with a 2px `--e
 - From 900px the folders are a list at the left. Below 900px they are a select next to the Tag select.
 - A row has a checkbox, the link, and two buttons: Save to Library and Edit. Edit opens a form below the row, with hold to delete.
 - A selection shows a panel with a `--lead` line, with Move and hold to delete. A delete shows `UndoRow` first.
+- "Bar button" opens a panel with the Save to Mentat button to drag, and a Copy control. Up to 480px it has its own row below Add and Import.
+- The add page (`/bookmarks/add`) is a window of 480 by 720 with no tab bar. It has the same form as Add. After Save, the result replaces the form.
 - An actor label has an `--edge` line for "You" and a `--lead` fill for an agent.
 
 ## Layout
