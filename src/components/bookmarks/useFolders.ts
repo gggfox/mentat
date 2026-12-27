@@ -3,7 +3,7 @@ import { useQueries } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { nextFolderCursors, type FolderCount, type FolderPage } from "@/lib/bookmarks";
 
-export type Folders = { rows: FolderCount[]; loaded: boolean };
+export type Folders = { rows: FolderCount[] };
 
 export function useFolders(): Folders {
   const [cursors, setCursors] = useState<readonly string[]>([]);
@@ -31,8 +31,5 @@ export function useFolders(): Folders {
     setCursors((current) => (JSON.stringify(current) === nextKey ? current : wanted));
   }, [nextKey]);
 
-  return {
-    rows: pages.flatMap((page) => page?.folders ?? []),
-    loaded: pages.every((page) => page !== undefined) && pages[pages.length - 1]?.isDone === true,
-  };
+  return { rows: pages.flatMap((page) => page?.folders ?? []) };
 }

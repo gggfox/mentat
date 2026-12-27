@@ -20,7 +20,9 @@ export type ImportItem = { url: string; title: string; folder: string[] };
 
 export type ParsedBookmarkFile = { ok: true; items: ImportItem[] } | { ok: false; error: string };
 
-export function isAllowedLink(url: string): boolean {
+const REFUSED_BY_SERVER: ImportItem = { url: "", title: "", folder: [] };
+
+function isAllowedLink(url: string): boolean {
   try {
     parseBookmarkLink(url);
     return true;
@@ -30,7 +32,7 @@ export function isAllowedLink(url: string): boolean {
 }
 
 function toItem(url: string, title: string, folders: readonly string[]): ImportItem {
-  if (!isAllowedLink(url)) return { url: "", title: "", folder: [] };
+  if (!isAllowedLink(url)) return REFUSED_BY_SERVER;
   return { url, title: cutTitle(title), folder: cutFolder(folders) };
 }
 

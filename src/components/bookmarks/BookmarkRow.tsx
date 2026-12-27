@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
-import { sameFolder } from "../../../convex/bookmarks/rules";
+import { parseFolder, sameFolder } from "../../../convex/bookmarks/rules";
 import { siteName } from "@/components/library/format";
 import { Checkbox, HoldToRemove, IconButton } from "@/components/ui";
 import { Pencil } from "@/components/ui/icons";
@@ -28,6 +28,7 @@ function BookmarkEditor({ bookmark, folders, onRemove, onClose }: Readonly<EditP
   const move = useMutation(api.bookmarks.mutations.move);
 
   const submit = async ({ folder, ...fields }: BookmarkValues) => {
+    parseFolder(folder);
     await edit({ id: bookmark.id, ...fields });
     if (!sameFolder(folder, bookmark.folder)) await move({ ids: [bookmark.id], folder });
     onClose();
