@@ -72,7 +72,7 @@ const getInterestProfile = defineTool({
 const save = defineTool({
   name: "save",
   description:
-    "Saves a web link to the Library. Returns the new Document ID. If the link is already in the Library, returns the old Document ID and duplicate: true.",
+    "Saves a web link to the Library: the app reads the page and indexes its text. To keep only a light link, use add_bookmark. Returns the new Document ID. If the link is already in the Library, returns the old Document ID and duplicate: true.",
   inputSchema: {
     link: z.string().describe("A web link that starts with http or https."),
     note: z.string().max(MAX_NOTE_LENGTH).optional().describe("A short note about the link."),

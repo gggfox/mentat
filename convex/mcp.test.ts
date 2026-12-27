@@ -217,6 +217,11 @@ describe("the MCP server access", () => {
       "get_diagram",
       "create_diagram",
       "update_diagram",
+      "search_bookmarks",
+      "list_bookmark_folders",
+      "add_bookmark",
+      "move_bookmarks",
+      "delete_bookmarks",
     ]);
   });
 });
