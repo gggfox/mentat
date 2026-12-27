@@ -45,8 +45,14 @@ const searchBookmarks = defineTool({
       .default(BOOKMARK_MCP_LIMITS.defaultSearchResults)
       .describe(`The maximum count of Bookmarks. The default is ${BOOKMARK_MCP_LIMITS.defaultSearchResults}.`),
   },
-  run: async (args, { ctx, userId }) =>
-    await ctx.runQuery(internal.bookmarks.queries.searchForUser, { userId, ...args }),
+  run: async ({ text, folder, tag, ...rest }, { ctx, userId }) =>
+    await ctx.runQuery(internal.bookmarks.queries.searchForUser, {
+      userId,
+      ...rest,
+      ...(text === undefined ? {} : { text }),
+      ...(folder === undefined ? {} : { folder }),
+      ...(tag === undefined ? {} : { tag }),
+    }),
 });
 
 type FolderCount = { folder: string[]; count: number };
@@ -98,11 +104,13 @@ const addBookmark = defineTool({
       .describe('The folder path from the root, for example ["Work", "AI"]. The default is the root.'),
     tags: z.array(tagName).max(MAX_TAGS).optional().describe(`Tag names. ${MAX_TAGS} Tags at most.`),
   },
-  run: async ({ tags, ...input }, { ctx, userId, caller }) => {
+  run: async ({ url, title, folder, tags }, { ctx, userId, caller }) => {
     const { status, bookmark } = await ctx.runMutation(internal.bookmarks.mutations.addForUser, {
       userId,
       caller,
-      ...input,
+      url,
+      title: title ?? "",
+      folder: folder ?? [],
       tags: tags?.length ? parseTagNames(tags) : [],
     });
     return { status, duplicate: status !== "added", ...bookmark };
