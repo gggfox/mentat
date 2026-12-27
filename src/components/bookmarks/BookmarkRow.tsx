@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
-import { parseFolder, sameFolder } from "../../../convex/bookmarks/rules";
 import { siteName } from "@/components/library/format";
 import { Checkbox, HoldToRemove, IconButton } from "@/components/ui";
 import { Pencil } from "@/components/ui/icons";
@@ -23,14 +22,11 @@ type RowProps = {
 
 type EditProps = Pick<RowProps, "bookmark" | "folders" | "onRemove"> & { onClose: () => void };
 
-function BookmarkEditor({ bookmark, folders, onRemove, onClose }: Readonly<EditProps>) {
+export function BookmarkEditor({ bookmark, folders, onRemove, onClose }: Readonly<EditProps>) {
   const edit = useMutation(api.bookmarks.mutations.edit);
-  const move = useMutation(api.bookmarks.mutations.move);
 
-  const submit = async ({ folder, ...fields }: BookmarkValues) => {
-    parseFolder(folder);
-    await edit({ id: bookmark.id, ...fields });
-    if (!sameFolder(folder, bookmark.folder)) await move({ ids: [bookmark.id], folder });
+  const submit = async (values: BookmarkValues) => {
+    await edit({ id: bookmark.id, ...values });
     onClose();
   };
 

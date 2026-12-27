@@ -223,6 +223,23 @@
   margin-right: auto;
 }
 
+.bm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bm-bar a {
+  text-decoration: none;
+  cursor: grab;
+}
+
+.bm-result {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .bm-select-all {
   align-self: flex-start;
 }

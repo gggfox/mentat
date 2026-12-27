@@ -146,7 +146,13 @@ async function requireFreeLink(ctx: MutationCtx, bookmark: Doc<"bookmarks">, url
   throw new ConvexError(other.archivedAt === undefined ? BookmarkError.LinkInUse : BookmarkError.LinkInArchive);
 }
 
-type EditInput = { id: string; url?: string | undefined; title?: string | undefined; tags?: string[] | undefined };
+type EditInput = {
+  id: string;
+  url?: string | undefined;
+  title?: string | undefined;
+  folder?: string[] | undefined;
+  tags?: string[] | undefined;
+};
 
 export async function editBookmark(ctx: MutationCtx, caller: Caller, input: EditInput): Promise<BookmarkView> {
   const [bookmark] = await getOwnBookmarks(ctx, caller.userId, [input.id], "live");
@@ -172,6 +178,7 @@ export async function editBookmark(ctx: MutationCtx, caller: Caller, input: Edit
       },
     ]);
   }
+  if (input.folder) await moveBookmarks(ctx, caller, { ids: [bookmark._id], folder: input.folder });
   return await viewOf(ctx, bookmark._id);
 }
 
@@ -231,6 +238,7 @@ export const edit = mutation({
     id: v.id("bookmarks"),
     url: v.optional(v.string()),
     title: v.optional(v.string()),
+    folder: v.optional(v.array(v.string())),
     tags: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args): Promise<BookmarkView> => editBookmark(ctx, await ownerCaller(ctx), args),

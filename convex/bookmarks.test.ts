@@ -166,6 +166,35 @@ describe("each change", () => {
     expect(found.bookmarks.map((bookmark) => bookmark.id)).toEqual([id]);
   });
 
+  it("saves the fields and the folder of one edit together, with one entry for each kind of change", async () => {
+    const { admin } = await setup();
+    const id = await add(admin, LINK, { title: "Old", folder: ["Work"] });
+    const view = await admin.mutation(api.bookmarks.mutations.edit, { id, title: "New", folder: ["Home"] });
+    expect(view).toMatchObject({ title: "New", folder: ["Home"] });
+    expect(await history(admin)).toMatchObject([
+      { action: "move", actor: { kind: "owner" }, title: "New", folderBefore: ["Work"], folderAfter: ["Home"] },
+      { action: "edit", actor: { kind: "owner" }, title: "New", folderBefore: ["Work"], folderAfter: ["Work"] },
+      { action: "add" },
+    ]);
+
+    await admin.mutation(api.bookmarks.mutations.edit, { id, title: "New", folder: ["Home"] });
+    expect(await history(admin)).toHaveLength(3);
+    await admin.mutation(api.bookmarks.mutations.edit, { id, title: "New", folder: [] });
+    expect((await history(admin))[0]).toMatchObject({ action: "move", folderBefore: ["Home"], folderAfter: [] });
+    expect(await history(admin)).toHaveLength(4);
+  });
+
+  it("saves nothing of an edit when its folder is refused", async () => {
+    const { admin } = await setup();
+    const id = await add(admin, LINK, { title: "Old", folder: ["Work"], tags: ["rag"] });
+    const tooDeep = Array.from({ length: BOOKMARK_LIMITS.folderDepth + 1 }, (_, level) => `Level ${level}`);
+    await expect(
+      admin.mutation(api.bookmarks.mutations.edit, { id, title: "New", tags: ["ai"], folder: tooDeep }),
+    ).rejects.toThrow(BookmarkError.FolderTooDeep);
+    expect(await listed(admin)).toMatchObject([{ title: "Old", folder: ["Work"], tags: ["rag"] }]);
+    expect(await history(admin)).toHaveLength(1);
+  });
+
   it("moves many Bookmarks with one entry for each Bookmark that moves", async () => {
     const { admin } = await setup();
     const first = await add(admin, "https://example.com/1", { folder: ["Old"] });

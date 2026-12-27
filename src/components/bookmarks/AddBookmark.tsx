@@ -1,17 +1,11 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import { folderLabel } from "@/lib/bookmarks";
+import { addSummary } from "@/lib/bookmarks";
 import { BookmarkForm, type BookmarkValues } from "./BookmarkForm";
 import type { Folders } from "./useFolders";
 
 type AddBookmarkProps = { folders: Folders; folder: string[] };
-
-const RESULT = {
-  added: "Added to",
-  duplicate: "This link is already a Bookmark in",
-  restored: "Restored from the Archive into",
-} as const;
 
 export function AddBookmark({ folders, folder }: Readonly<AddBookmarkProps>) {
   const add = useMutation(api.bookmarks.mutations.add);
@@ -20,8 +14,7 @@ export function AddBookmark({ folders, folder }: Readonly<AddBookmarkProps>) {
 
   const submit = async (values: BookmarkValues) => {
     setMessage(null);
-    const { status, bookmark } = await add(values);
-    setMessage(`${RESULT[status]} ${folderLabel(bookmark.folder)}: ${bookmark.title}`);
+    setMessage(addSummary(await add(values)));
     setAdded((count) => count + 1);
   };
 

@@ -1,6 +1,6 @@
 export const SCRUB_LIMITS = { stringLength: 500, depth: 8, arrayLength: 100 } as const;
 
-const URL_PATTERN = /\bhttps?:\/\/[^\s"'<>()]+/g;
+const URL_PATTERN = /\bhttps?:\/\/[^\s"'<>()?#]+(?:[?#]\S*)?/g;
 const SECRET_PATTERNS: readonly [RegExp, string][] = [
   [/\beyJ[\w-]+\.[\w-]+\.[\w-]*/g, "[token]"],
   [/\bBearer\s+\S+/gi, "Bearer [token]"],

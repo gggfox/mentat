@@ -24,6 +24,12 @@ describe("scrubText", () => {
     );
   });
 
+  it("removes a fragment that has quotes, brackets or a second link", () => {
+    const link = 'https://mentat.gggfox.com/bookmarks/add#url=https://bank.example/a(1)&title=It\'s+(my)+<b>"secret"';
+    expect(scrubText(link)).toBe("https://mentat.gggfox.com/bookmarks/add");
+    expect(scrubText(`at ${link} end`)).toBe("at https://mentat.gggfox.com/bookmarks/add end");
+  });
+
   it("cuts long text, such as Document text in an error message", () => {
     expect(scrubText(DOCUMENT_TEXT)).toHaveLength(SCRUB_LIMITS.stringLength);
   });

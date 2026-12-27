@@ -3,9 +3,10 @@ import { usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { BOOKMARK_LIMITS } from "../../../convex/bookmarks/rules";
 import { Button, EmptyState, ExpandButton, Expander, Input } from "@/components/ui";
-import { BookOpen, FileUp, Plus, Search } from "@/components/ui/icons";
+import { BookOpen, ExternalLink, FileUp, Plus, Search } from "@/components/ui/icons";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { AddBookmark } from "./AddBookmark";
+import { BarButton } from "./BarButton";
 import { BookmarkList, useBookmarkRemoval, type BookmarkRemoval } from "./BookmarkList";
 import { FolderNav, type FolderChoice } from "./FolderNav";
 import { ImportPanel } from "./ImportPanel";
@@ -16,6 +17,7 @@ const PAGE_SIZE = 50;
 const SEARCH_DELAY_MS = 250;
 const ADD_ID = "bookmark-add";
 const IMPORT_ID = "bookmark-import";
+const BAR_ID = "bookmark-bar-button";
 
 type Filter = { folder: FolderChoice; tag: string | null };
 
@@ -80,7 +82,7 @@ function useDelayed(value: string): string {
 }
 
 function Tools({ folders, folder }: Readonly<{ folders: Folders; folder: string[] }>) {
-  const [open, setOpen] = useState<"add" | "import" | null>(null);
+  const [open, setOpen] = useState<"add" | "import" | "bar" | null>(null);
   return (
     <div className="bm-tool-area">
       <div className="bm-tools">
@@ -103,12 +105,24 @@ function Tools({ folders, folder }: Readonly<{ folders: Folders; folder: string[
         >
           Import
         </ExpandButton>
+        <ExpandButton
+          controls={BAR_ID}
+          open={open === "bar"}
+          onToggle={() => setOpen(open === "bar" ? null : "bar")}
+          icon={ExternalLink}
+          fullWidth
+        >
+          Button
+        </ExpandButton>
       </div>
       <Expander id={ADD_ID} open={open === "add"} label="Add a Bookmark">
         <AddBookmark folders={folders} folder={folder} />
       </Expander>
       <Expander id={IMPORT_ID} open={open === "import"} label="Import bookmarks">
         <ImportPanel />
+      </Expander>
+      <Expander id={BAR_ID} open={open === "bar"} label="Save to Mentat button">
+        <BarButton />
       </Expander>
     </div>
   );
