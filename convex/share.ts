@@ -3,15 +3,14 @@ import { z } from "zod";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, httpAction, internalMutation } from "./_generated/server";
-import { hashAccessToken } from "./accessTokens";
 import { saveDocument } from "./documents";
 import { ErrorMessage } from "./lib";
 import { nowMs } from "./lib/time";
 import { MAX_NOTE_LENGTH } from "./library/document";
-import { enrich, outcomeOfStatus, withWideEvent } from "./wideEvent";
+import { json, MAX_SHARE_BODY_BYTES, readShareRequest, withRouteEvent } from "./shareRequest";
 
 export const SHARE_CONFIG = {
-  maxBodyBytes: 8192,
+  maxBodyBytes: MAX_SHARE_BODY_BYTES,
   maxUrlLength: 2048,
   maxNoteLength: MAX_NOTE_LENGTH,
   maxSavesPerWindow: 30,
@@ -59,67 +58,18 @@ export const saveShared = internalMutation({
   },
 });
 
-function bearerToken(request: Request): string | null {
-  const match = /^Bearer\s+(\S+)$/i.exec(request.headers.get("Authorization") ?? "");
-  return match?.[1] ?? null;
-}
-
-function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
-}
-
-type BodyResult = { ok: true; body: z.infer<typeof bodySchema> } | { ok: false; response: Response };
-
-async function readBody(request: Request): Promise<BodyResult> {
-  const declared = Number(request.headers.get("Content-Length") ?? "0");
-  if (declared > SHARE_CONFIG.maxBodyBytes) return { ok: false, response: json(413, { error: "body too large" }) };
-  const text = await request.text();
-  if (new TextEncoder().encode(text).length > SHARE_CONFIG.maxBodyBytes) {
-    return { ok: false, response: json(413, { error: "body too large" }) };
-  }
-  let raw: unknown = null;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    return { ok: false, response: json(400, { error: "body must be JSON" }) };
-  }
-  const parsed = bodySchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, response: json(400, { error: "invalid body" }) };
-  return { ok: true, body: parsed.data };
-}
-
 const STATUS_BY_RESULT = {
   invalidLink: { status: 400, error: "invalid link" },
   noteRequired: { status: 422, error: "note required for this platform" },
 } as const;
 
-export const share = httpAction((ctx, request) =>
-  withWideEvent(
-    { kind: "http", function: "share" },
-    async () => {
-      enrich({ http: { method: request.method, route: "/share" } });
-      const response = await handleShare(ctx, request);
-      enrich({ http: { status_code: response.status } });
-      return response;
-    },
-    (response) => outcomeOfStatus(response.status),
-  ),
-);
+export const share = httpAction((ctx, request) => withRouteEvent("share", request, () => handleShare(ctx, request)));
 
 async function handleShare(ctx: ActionCtx, request: Request): Promise<Response> {
-  const token = bearerToken(request);
-  if (!token) return json(401, { error: "unauthorized" }, { "WWW-Authenticate": "Bearer" });
-  const check = await ctx.runMutation(internal.accessTokens.authenticateAndRecordUse, {
-    tokenHash: await hashAccessToken(token),
-  });
-  if (check.status === "unknown") return json(401, { error: "unauthorized" }, { "WWW-Authenticate": "Bearer" });
-  if (check.status === "notAdmin") return json(403, { error: "forbidden" });
-  enrich({ user: { id: check.userId } });
-
-  const read = await readBody(request);
+  const read = await readShareRequest(ctx, request, bodySchema);
   if (!read.ok) return read.response;
   const result = await ctx.runMutation(internal.share.saveShared, {
-    userId: check.userId,
+    userId: read.userId,
     url: read.body.url,
     note: read.body.note,
   });

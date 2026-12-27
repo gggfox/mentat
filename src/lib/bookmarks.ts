@@ -1,4 +1,5 @@
 import { ConvexError } from "convex/values";
+import type { AddResult } from "../../convex/bookmarks/mutations";
 import { type BookmarkAction, sameFolder, type BookmarkActor, type ImportCounts } from "../../convex/bookmarks/rules";
 import { toDate } from "../../convex/lib/time";
 import { parseTagNames } from "../../convex/library/tag";
@@ -18,6 +19,18 @@ export function folderKey(folder: readonly string[]): string {
 
 export function folderLabel(folder: readonly string[]): string {
   return folder.length === 0 ? NO_FOLDER : folder.join(" / ");
+}
+
+type AddOutcome = Pick<AddResult, "status"> & { bookmark: Pick<AddResult["bookmark"], "folder" | "title"> };
+
+const ADD_RESULTS = {
+  added: "Added to",
+  duplicate: "This link is already a Bookmark in",
+  restored: "Restored from the Archive into",
+} as const;
+
+export function addSummary({ status, bookmark }: AddOutcome): string {
+  return `${ADD_RESULTS[status]} ${folderLabel(bookmark.folder)}: ${bookmark.title}`;
 }
 
 export function nextFolderCursors(pages: readonly (FolderPage | undefined)[]): string[] {

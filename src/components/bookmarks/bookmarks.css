@@ -12,6 +12,17 @@
   border: 0;
 }
 
+@media (max-width: 480px) {
+  .bm-tools {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bm-tools > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 .bm-tool-area {
   --expander-gap: 12px;
   display: flex;
@@ -221,6 +232,23 @@
 
 .bm-selection-head > span {
   margin-right: auto;
+}
+
+.bm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bm-bar a {
+  text-decoration: none;
+  cursor: grab;
+}
+
+.bm-result {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .bm-select-all {
