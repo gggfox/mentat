@@ -1,0 +1,15 @@
+<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<H1>Bookmarks</H1>
+<script>globalThis.bookmarkPwned = "script"; document.write("<a href=\"https://evil.example/from-script\">x</a>")</script>
+<img src="https://evil.example/pixel.png" onerror="globalThis.bookmarkPwned = 1">
+<DL><p>
+  <DT><H3>&lt;img src=x onerror=alert(1)&gt;</H3>
+  <DL><p>
+    <DT><A HREF="javascript:globalThis.bookmarkPwned=2">Bookmarklet</A>
+    <DT><A HREF="JaVaScRiPt&#58;alert(1)">Encoded</A>
+    <DT><A HREF="  data:text/html,<script>alert(1)</script>">Data</A>
+    <DT><A HREF="file:///etc/passwd">File</A>
+    <DT><A HREF="https://example.com/safe" onclick="globalThis.bookmarkPwned=3"><b>Bold</b> title<script>bad()</script></A>
+  </DL><p>
+</DL><p>
+<iframe src="https://evil.example/frame"></iframe>

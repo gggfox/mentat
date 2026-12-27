@@ -30,7 +30,7 @@ describe("tab bar", () => {
   });
 
   it("draws an icon for every tab, hidden from screen readers", () => {
-    const names: TabIconName[] = ["trips", "habits", "review", "weight", "library", "profile", "more"];
+    const names: TabIconName[] = ["trips", "habits", "review", "weight", "library", "bookmarks", "profile", "more"];
     for (const name of names) {
       const html = renderToStaticMarkup(createElement(TabIcon, { name }));
       expect(html).toContain("<path");

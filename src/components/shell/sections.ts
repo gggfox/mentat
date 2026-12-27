@@ -10,6 +10,7 @@ const SECTION_BY_ID: Record<TabSectionId, Omit<Section, "id">> = {
   review: { to: "/review", label: "Review", icon: "review" },
   weight: { to: "/weight", label: "Weight", icon: "weight" },
   library: { to: "/library", label: "Library", icon: "library" },
+  bookmarks: { to: "/bookmarks", label: "Bookmarks", icon: "bookmarks" },
   profile: { to: "/profile", label: "Profile", icon: "profile" },
 };
 

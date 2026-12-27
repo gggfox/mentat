@@ -1,6 +1,6 @@
 import type React from "react";
 
-export type TabIconName = "trips" | "habits" | "review" | "weight" | "library" | "profile" | "more";
+export type TabIconName = "trips" | "habits" | "review" | "weight" | "library" | "bookmarks" | "profile" | "more";
 
 const STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinejoin: "miter" } as const;
 
@@ -33,6 +33,7 @@ const PATHS: Record<TabIconName, React.ReactNode> = {
     </>
   ),
   library: <path d="M4 3h6v22H4z M11 3h6v22h-6z M18 3h6v22h-6z M4 8h6 M11 8h6 M18 8h6" />,
+  bookmarks: <path d="M6 3h16v22l-8-6-8 6z" />,
   more: <path d="M3 3h8v8H3z M17 3h8v8h-8z M3 17h8v8H3z M17 17h8v8h-8z" />,
   profile: (
     <>
