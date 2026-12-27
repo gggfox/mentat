@@ -13,6 +13,7 @@ import type * as auth from "../auth.js";
 import type * as bookmarks_cleanup from "../bookmarks/cleanup.js";
 import type * as bookmarks_history from "../bookmarks/history.js";
 import type * as bookmarks_imports from "../bookmarks/imports.js";
+import type * as bookmarks_mcpTools from "../bookmarks/mcpTools.js";
 import type * as bookmarks_mutations from "../bookmarks/mutations.js";
 import type * as bookmarks_queries from "../bookmarks/queries.js";
 import type * as bookmarks_rules from "../bookmarks/rules.js";
@@ -159,6 +160,7 @@ declare const fullApi: ApiFromModules<{
   "bookmarks/cleanup": typeof bookmarks_cleanup;
   "bookmarks/history": typeof bookmarks_history;
   "bookmarks/imports": typeof bookmarks_imports;
+  "bookmarks/mcpTools": typeof bookmarks_mcpTools;
   "bookmarks/mutations": typeof bookmarks_mutations;
   "bookmarks/queries": typeof bookmarks_queries;
   "bookmarks/rules": typeof bookmarks_rules;
