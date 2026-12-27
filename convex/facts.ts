@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, mutation, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { ErrorMessage, requireUser } from "./lib";
@@ -16,7 +16,17 @@ import { newSchedule } from "./review/schedule";
 import { deleteFactTags, getFactTagNames, setFactTagNames } from "./tags";
 import { nowMs } from "./lib/time";
 import { toArchiveState } from "./review/archive";
-import { parseSource, sourceValidator } from "./review/source";
+import {
+  MAX_SOURCE_TITLE_LENGTH,
+  parseSource,
+  type Source,
+  SourceError,
+  SourceKind,
+  sourceValidator,
+} from "./review/source";
+import { sectionLocation } from "./library/sectionPath";
+import { sectionPath } from "./sections";
+import { isBook } from "./study/rules";
 
 async function parseFields(ctx: MutationCtx, userId: string, input: FactFieldsInput<Id<"documents">>) {
   const fields = parseFactFields(input);
@@ -136,6 +146,29 @@ function toDocumentId(ctx: MutationCtx, id: string | undefined): Id<"documents">
   return documentId;
 }
 
+async function sectionOrigin(ctx: MutationCtx, userId: string, id: string) {
+  const sectionId = ctx.db.normalizeId("sections", id);
+  const section = sectionId ? await ctx.db.get(sectionId) : null;
+  const document = section ? await ctx.db.get(section.documentId) : null;
+  if (!section || document?.userId !== userId) throw new ConvexError(ErrorMessage.SectionNotFound);
+  if (!isBook(document.kind)) throw new ConvexError(SourceError.SectionNotInBook);
+  const title = (document.title ?? document.fileName ?? "").slice(0, MAX_SOURCE_TITLE_LENGTH);
+  const location = sectionLocation(await sectionPath(ctx, section));
+  return { documentId: document._id, source: { kind: SourceKind.Book, title, ...(location ? { location } : {}) } };
+}
+
+type OriginInput = { documentId?: string; source?: Source; sectionId?: string };
+
+async function factOrigin(ctx: MutationCtx, userId: string, { documentId, source, sectionId }: OriginInput) {
+  if (sectionId === undefined) return { documentId: toDocumentId(ctx, documentId), source };
+  if (source !== undefined) throw new ConvexError(SourceError.SourceAndSection);
+  const origin = await sectionOrigin(ctx, userId, sectionId);
+  if (documentId !== undefined && documentId !== origin.documentId) {
+    throw new ConvexError(ErrorMessage.SectionNotFound);
+  }
+  return origin;
+}
+
 /** Saves a Fact for one user, for the MCP server. */
 export const createForUser = internalMutation({
   args: {
@@ -148,10 +181,18 @@ export const createForUser = internalMutation({
     explanation: v.optional(v.string()),
     tags: v.array(v.string()),
     quote: v.optional(v.string()),
-    source: sourceValidator,
+    source: v.optional(sourceValidator),
+    sectionId: v.optional(v.string()),
   },
-  handler: async (ctx, { userId, documentId, ...args }) =>
-    await createFact(ctx, userId, { ...args, documentId: toDocumentId(ctx, documentId) }),
+  handler: async (ctx, { userId, documentId, source, sectionId, ...args }) => {
+    if (source === undefined && sectionId === undefined) throw new ConvexError(SourceError.Required);
+    const origin = await factOrigin(ctx, userId, {
+      ...(documentId === undefined ? {} : { documentId }),
+      ...(source === undefined ? {} : { source }),
+      ...(sectionId === undefined ? {} : { sectionId }),
+    });
+    return await createFact(ctx, userId, { ...args, ...origin });
+  },
 });
 
 /** Changes some fields of a Fact of one user, for the MCP server. A field that is not given stays as it is. */
