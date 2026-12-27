@@ -30,6 +30,7 @@
     "@tanstack/react-start": "~1.170.1",
     "better-auth": "1.7.31",
     "convex": "^1.52.0",
+    "htmlparser2": "^12.0.0",
     "katex": "0.19.1",
     "linkedom": "^0.18.15",
     "nitro": "3.0.1-alpha.2",

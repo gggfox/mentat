@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
@@ -20,6 +20,8 @@ import { Role, useRole } from "@/hooks/useRole";
 import "@/components/library/library.css";
 
 export const Route = createFileRoute("/_tabs/library")({
+  validateSearch: (search: Record<string, unknown>): { document?: string } =>
+    typeof search["document"] === "string" ? { document: search["document"] } : {},
   component: LibraryScreen,
 });
 
@@ -46,6 +48,18 @@ function LibraryScreen() {
     );
   }
   return <Library />;
+}
+
+function useShowFromSearch(documents: readonly { _id: DocumentId }[] | undefined, show: (id: DocumentId) => void) {
+  const { document: wanted } = Route.useSearch();
+  const shown = useRef<string | null>(null);
+  const found = documents?.find((document) => document._id === wanted)?._id;
+
+  useEffect(() => {
+    if (!found || shown.current === found) return;
+    shown.current = found;
+    show(found);
+  }, [found, show]);
 }
 
 function useDocumentActions(onDeleted: (id: DocumentId) => void) {
@@ -100,10 +114,12 @@ function Library() {
     return () => clearTimeout(timer);
   }, [highlightId]);
 
-  const showDuplicate = (id: DocumentId) => {
+  const showDocument = useCallback((id: DocumentId) => {
     setHighlightId(id);
     setSelectedId(id);
-  };
+  }, []);
+
+  useShowFromSearch(documents, showDocument);
 
   const selected = documents?.find((document) => document._id === selectedId) ?? (wide ? documents?.[0] : undefined);
 
@@ -134,9 +150,9 @@ function Library() {
     <Page title="Library" width="wide">
       <div className="library-layout">
         <div className="library-main">
-          <Composer duplicateId={duplicateId} onDuplicate={setDuplicateId} onShowDuplicate={showDuplicate} />
-          <PdfUpload onShowDuplicate={showDuplicate} />
-          <EpubUpload onShowDuplicate={showDuplicate} />
+          <Composer duplicateId={duplicateId} onDuplicate={setDuplicateId} onShowDuplicate={showDocument} />
+          <PdfUpload onShowDuplicate={showDocument} />
+          <EpubUpload onShowDuplicate={showDocument} />
           {writing ? (
             <WrittenEditor documentId={writing.id} onClose={() => setWriting(null)} />
           ) : (

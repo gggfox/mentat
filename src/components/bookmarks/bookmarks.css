@@ -1,0 +1,269 @@
+.bm-views,
+.bm-tools {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.bm-views {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bm-tool-area {
+  --expander-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--expander-gap);
+}
+
+.bm-layout {
+  display: block;
+}
+
+.bm-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .bm-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+}
+
+.bm-folders ul,
+.bm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bm-folders button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 4px 10px 4px calc(10px + var(--depth, 0) * 14px);
+  border: 0;
+  border-bottom: 1px dashed var(--hair);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bm-folders button span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bm-folders button:hover {
+  background: var(--raise);
+}
+
+.bm-folders button[aria-current] {
+  background: var(--lead);
+  color: var(--on-lead);
+}
+
+.bm-filters {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.bm-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 8px;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 16px / 1.2 var(--font-text);
+}
+
+.bm-list {
+  border-top: 2px solid var(--edge);
+}
+
+.bm-list:empty {
+  display: none;
+}
+
+.bm-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--hair);
+}
+
+.bm-row > .bm-form,
+.bm-row-main,
+.bm-editor {
+  align-self: stretch;
+}
+
+.bm-row-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bm-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bm-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bm-meta,
+.bm-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bm-meta {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.bm-meta b {
+  padding: 0 6px;
+  border: 2px solid var(--edge);
+  color: var(--fg);
+}
+
+.bm-event {
+  font-size: 14px;
+}
+
+.bm-time {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.bm-actor {
+  padding: 2px 8px;
+  border: 2px solid var(--edge);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.bm-actor.agent {
+  border-color: var(--lead);
+  background: var(--lead);
+  color: var(--on-lead);
+}
+
+.bm-form,
+.bm-editor,
+.bm-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bm-editor {
+  padding: 8px 0;
+}
+
+.bm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.bm-actions,
+.bm-selection-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.bm-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--lead);
+}
+
+.bm-selection-head > span {
+  margin-right: auto;
+}
+
+.bm-select-all {
+  align-self: flex-start;
+}
+
+.bm-note,
+.bm-error {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.bm-note {
+  color: var(--mute);
+}
+
+.bm-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--lead);
+  font-weight: 700;
+}
+
+.bm-error {
+  color: var(--alert);
+}
+
+.bm-file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px;
+  border: 2px dashed var(--edge);
+  color: var(--fg);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.bm-file:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

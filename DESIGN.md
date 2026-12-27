@@ -103,6 +103,14 @@ Modals (`BottomSheetModal`) and dialogs are square or cut-corner with a 2px `--e
 - The router preloads a route on hover or touch (`defaultPreload: "intent"`). The tab routes also preload when the browser is idle (`usePreloadTabs`).
 - With `prefers-reduced-motion: reduce` no animation runs, except `.spin`.
 
+## Bookmarks screen
+
+- Three views: List, Archive and History. Buttons with `aria-pressed` change the view.
+- From 900px the folders are a list at the left. Below 900px they are a select next to the Tag select.
+- A row has a checkbox, the link, and two buttons: Save to Library and Edit. Edit opens a form below the row, with hold to delete.
+- A selection shows a panel with a `--lead` line, with Move and hold to delete. A delete shows `UndoRow` first.
+- An actor label has an `--edge` line for "You" and a `--lead` fill for an agent.
+
 ## Layout
 
 | Breakpoint | Change |
