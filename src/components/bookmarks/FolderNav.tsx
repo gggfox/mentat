@@ -100,8 +100,8 @@ export function FolderPicker({ folders, value, onChange }: Readonly<FolderPicker
   }
   return (
     <>
-      <label className="bm-field" htmlFor={id}>
-        <span>Folder</span>
+      <div className="bm-field">
+        <label htmlFor={id}>Folder</label>
         <select
           id={id}
           className="bm-select"
@@ -117,7 +117,7 @@ export function FolderPicker({ folders, value, onChange }: Readonly<FolderPicker
             </option>
           ))}
         </select>
-      </label>
+      </div>
       <Input
         value={value.name}
         onChange={(event) => onChange({ ...value, name: event.target.value })}

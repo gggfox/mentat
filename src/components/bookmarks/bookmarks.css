@@ -12,6 +12,13 @@
   border: 0;
 }
 
+.bm-tool-area {
+  --expander-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--expander-gap);
+}
+
 .bm-layout {
   display: block;
 }

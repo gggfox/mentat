@@ -82,7 +82,7 @@ function useDelayed(value: string): string {
 function Tools({ folders, folder }: Readonly<{ folders: Folders; folder: string[] }>) {
   const [open, setOpen] = useState<"add" | "import" | null>(null);
   return (
-    <div>
+    <div className="bm-tool-area">
       <div className="bm-tools">
         <ExpandButton
           controls={ADD_ID}
