@@ -4,6 +4,7 @@ import { internal } from "./_generated/api";
 import { z } from "zod";
 import { type ActionCtx, httpAction } from "./_generated/server";
 import { type AccessTokenCheck, hashAccessToken } from "./accessTokens";
+import { bookmarkTools } from "./bookmarks/mcpTools";
 import { convexEnv } from "./env";
 import { tripTools } from "./groceries/mcpTools";
 import { diagramTools } from "./library/diagramMcpTools";
@@ -11,6 +12,7 @@ import { libraryTools } from "./library/mcpTools";
 import { archiveTools } from "./review/archiveMcpTools";
 import { linkQueueTools } from "./review/linkQueueMcpTools";
 import { factTools } from "./review/mcpTools";
+import { studyTools } from "./study/mcpTools";
 import type { McpTool, McpToolContext } from "./mcpTool";
 import { bearerChallenge, mcpResource } from "./oauth/protocol";
 import { enrich, outcomeOfStatus, withWideEvent } from "./wideEvent";
@@ -27,6 +29,8 @@ const TOOLS: McpTool[] = [
   ...linkQueueTools,
   ...tripTools,
   ...diagramTools,
+  ...bookmarkTools,
+  ...studyTools,
 ];
 
 /** Makes a new server for each request. Convex keeps no state between requests. */

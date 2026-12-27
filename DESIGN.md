@@ -54,7 +54,7 @@ The old `--color-*` tokens stay as aliases: `--color-background` is `--bg`, `--c
 
 ## Components
 
-All shared parts are in `src/components/ui/`. Import them from `@/components/ui`. `src/components/ui/ui.css` holds their styles. A screen folder (`trip/`, `habit-tracker/`, `library/`, `review/`, `weight/`) holds only the parts of that screen. Do not make a second version of a shared part in a screen folder. Change the shared part.
+All shared parts are in `src/components/ui/`. Import them from `@/components/ui`. `src/components/ui/ui.css` holds their styles. A screen folder (`trip/`, `habit-tracker/`, `library/`, `study/`, `review/`, `weight/`) holds only the parts of that screen. Do not make a second version of a shared part in a screen folder. Change the shared part.
 
 | Part | Use |
 | --- | --- |
@@ -79,8 +79,18 @@ Modals (`BottomSheetModal`) and dialogs are square or cut-corner with a 2px `--e
 - Every screen uses `Page`. `tests/sharedParts.test.ts` fails on a screen that builds its own `.screen` or uses `page-width`.
 - The frame is left aligned in the content column. The title has the same x-position on every tab: 16px from the left edge on a phone, 24px from the rail from 900px.
 - Padding: 16px on a phone, 24px from 900px. The top padding is the same as the side padding. The bottom padding is 48px.
-- Width: `narrow` is 760px of content (Review, Weight, Trip). `wide` is 1200px (Trips, Habits, Library, Profile).
+- Width: `narrow` is 760px of content (Review, Weight, Trip). `wide` is 1200px (Trips, Habits, Library, Study, Profile).
 - The page is a flex column with a 16px gap. The title row, toolbars, panels and sections use this gap, not their own margins.
+
+## Study
+
+- The Study tab is for an admin only, the same as the Library. It shows data that Claude saves through MCP. It starts no session.
+- The open session is first, in a `Panel`: the book, the goal, the scores and the current Figure. It changes live.
+- Each book is a row with its last session, the count of weak Sections and the next step. Below 1100px, a tap opens the book below its row.
+- A score is a number from 0 to 4. A dash means no score. The marks "Now" and "Weak" are text in a 1px line, so color is not the only sign.
+- The score table changes to one block for each Section when its container is narrower than 460px (`ScoreTable`). It does not scroll sideways.
+- A Figure has a white background in the two themes, because book pictures are made for white paper.
+- A learning record has an Edit and a Delete button. Edit opens a form in place of the row. Delete asks first with `useDialog`.
 
 ## Shell
 
@@ -111,6 +121,7 @@ Modals (`BottomSheetModal`) and dialogs are square or cut-corner with a 2px `--e
 | 1200px and up | Trips use 3 columns. |
 | Up to 600px | Week cards use 1 column. |
 | 900px and up | Profile uses 2 stacks (5fr and 6fr). |
+| 1100px and up | Study shows the books on the left and one book on the right. The Figure of the open session is beside its scores. |
 | 1100px and up | Library uses 2 equal columns. The right column is sticky and shows the detail, the empty state, Tags and Usage. |
 
 ## Motion
