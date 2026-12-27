@@ -12,6 +12,7 @@ import { libraryTools } from "./library/mcpTools";
 import { archiveTools } from "./review/archiveMcpTools";
 import { linkQueueTools } from "./review/linkQueueMcpTools";
 import { factTools } from "./review/mcpTools";
+import { studyTools } from "./study/mcpTools";
 import type { McpTool, McpToolContext } from "./mcpTool";
 import { bearerChallenge, mcpResource } from "./oauth/protocol";
 import { enrich, outcomeOfStatus, withWideEvent } from "./wideEvent";
@@ -29,6 +30,7 @@ const TOOLS: McpTool[] = [
   ...tripTools,
   ...diagramTools,
   ...bookmarkTools,
+  ...studyTools,
 ];
 
 /** Makes a new server for each request. Convex keeps no state between requests. */

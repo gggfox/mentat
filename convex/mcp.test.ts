@@ -222,6 +222,13 @@ describe("the MCP server access", () => {
       "add_bookmark",
       "move_bookmarks",
       "delete_bookmarks",
+      "get_study_history",
+      "start_study_session",
+      "record_attempt",
+      "show_figure",
+      "finish_study_session",
+      "update_learning_record",
+      "delete_learning_record",
     ]);
   });
 });

@@ -32,6 +32,9 @@ export const MAX_SOURCE_URL_LENGTH = 2000;
 const KINDS_WITH_URL: readonly SourceKind[] = [SourceKind.Website, SourceKind.YouTube];
 
 export const SourceError = {
+  Required: "A Fact needs a source or a sectionId",
+  SourceAndSection: "Give a source or a sectionId, not both",
+  SectionNotInBook: "sectionId works only for a book: an EPUB or a PDF. Give a source instead",
   EmptyTitle: "A Source needs a title",
   TitleTooLong: `A Source title has at most ${MAX_SOURCE_TITLE_LENGTH} characters`,
   LocationTooLong: `A Source location has at most ${MAX_SOURCE_LOCATION_LENGTH} characters`,
