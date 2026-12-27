@@ -103,6 +103,59 @@ export async function setFactTagNames(
   await writeFactTags(ctx, userId, factId, tagIds);
 }
 
+export async function getBookmarkTags(ctx: QueryCtx, bookmarkId: Id<"bookmarks">): Promise<TagSummary[]> {
+  const links = await ctx.db
+    .query("bookmarkTags")
+    .withIndex("by_bookmarkId_and_position", (q) => q.eq("bookmarkId", bookmarkId))
+    .take(MAX_TAGS);
+  const tags: TagSummary[] = [];
+  for (const link of links) {
+    const tag = await ctx.db.get(link.tagId);
+    if (tag) tags.push({ _id: tag._id, name: tag.name });
+  }
+  return tags;
+}
+
+async function writeBookmarkTags(
+  ctx: MutationCtx,
+  userId: string,
+  bookmarkId: Id<"bookmarks">,
+  tagIds: readonly Id<"tags">[],
+): Promise<void> {
+  await deleteBookmarkTags(ctx, bookmarkId);
+  for (const [position, tagId] of tagIds.entries()) {
+    await ctx.db.insert("bookmarkTags", { userId, bookmarkId, tagId, position });
+  }
+}
+
+export async function deleteBookmarkTags(ctx: MutationCtx, bookmarkId: Id<"bookmarks">): Promise<void> {
+  const links = await ctx.db
+    .query("bookmarkTags")
+    .withIndex("by_bookmarkId_and_position", (q) => q.eq("bookmarkId", bookmarkId))
+    .take(MAX_TAGS * 2);
+  for (const link of links) await ctx.db.delete(link._id);
+}
+
+export async function setBookmarkTagNames(
+  ctx: MutationCtx,
+  userId: string,
+  bookmarkId: Id<"bookmarks">,
+  names: readonly string[],
+): Promise<{ before: string[]; after: string[] }> {
+  const tagIds = names.length === 0 ? [] : await getOrCreateTagIds(ctx, userId, parseTagNames(names));
+  const before = (await getBookmarkTags(ctx, bookmarkId)).map((tag) => tag.name);
+  await writeBookmarkTags(ctx, userId, bookmarkId, tagIds);
+  const after = (await getBookmarkTags(ctx, bookmarkId)).map((tag) => tag.name);
+  return { before, after };
+}
+
+export async function findTagByName(ctx: QueryCtx, userId: string, name: string) {
+  return await ctx.db
+    .query("tags")
+    .withIndex("by_userId_and_key", (q) => q.eq("userId", userId).eq("key", tagKey(name)))
+    .unique();
+}
+
 async function getOrCreateTagIds(ctx: MutationCtx, userId: string, names: readonly string[]): Promise<Id<"tags">[]> {
   const tagIds: Id<"tags">[] = [];
   for (const name of names) {
@@ -195,8 +248,8 @@ export const interestProfile = internalQuery({
 });
 
 /**
- * Merges the Tag `from` into the Tag `into`. Each Document and Fact with `from` gets `into`, and `from` is deleted.
- * A Document or a Fact with the two Tags keeps `into` at the better position.
+ * Merges the Tag `from` into the Tag `into`. Each Document, Fact and Bookmark with `from` gets `into`, and `from` is deleted.
+ * A Document, a Fact or a Bookmark with the two Tags keeps `into` at the better position.
  */
 export const merge = mutation({
   args: { from: v.id("tags"), into: v.id("tags") },
@@ -217,6 +270,11 @@ export const merge = mutation({
         .withIndex("by_tagId", (q) => q.eq("tagId", from))
         .take(MAX_MERGE_DOCUMENTS + 1);
       if (factLinks.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
+      const bookmarkLinks = await ctx.db
+        .query("bookmarkTags")
+        .withIndex("by_tagId", (q) => q.eq("tagId", from))
+        .take(MAX_MERGE_DOCUMENTS + 1);
+      if (bookmarkLinks.length > MAX_MERGE_DOCUMENTS) throw new Error(TagError.MergeTooLarge);
       enrich({ tag_merge: { document_count: links.length, fact_count: factLinks.length } });
 
       for (const link of links) {
@@ -226,6 +284,10 @@ export const merge = mutation({
       for (const link of factLinks) {
         const tagIds = await getFactTagIds(ctx, link.factId);
         await writeFactTags(ctx, userId, link.factId, mergeTagList(tagIds, from, into));
+      }
+      for (const link of bookmarkLinks) {
+        const tagIds = (await getBookmarkTags(ctx, link.bookmarkId)).map((tag) => tag._id);
+        await writeBookmarkTags(ctx, userId, link.bookmarkId, mergeTagList(tagIds, from, into));
       }
       await ctx.db.delete(from);
     }),

@@ -12,6 +12,8 @@ erDiagram
   DOCUMENTS ||--|{ DOCUMENT_TAGS : "by_documentId_and_position"
   TAGS ||--o{ FACT_TAGS : "by_tagId"
   FACTS ||--|{ FACT_TAGS : "by_factId_and_position"
+  TAGS ||--o{ BOOKMARK_TAGS : "by_tagId"
+  BOOKMARKS ||--o{ BOOKMARK_TAGS : "by_bookmarkId_and_position"
 ```
 
 ## Considered options
@@ -23,5 +25,6 @@ erDiagram
 ## Consequences
 
 - Facts use a `factTags` table of the same shape. The migration `migrations:moveFactTags` moved the old `tags` strings of the `facts` table to `factTags` rows. Issue #70 removed the migration and the old field. A Tag merge also changes the `factTags` rows.
+- Bookmarks use a `bookmarkTags` table of the same shape. A Bookmark can have no Tag. A Tag merge also changes the `bookmarkTags` rows.
 - Each list of Documents reads up to five link rows and five Tags for each Document.
 - Two Tags of one user cannot have the same lowercase name.
