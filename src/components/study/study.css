@@ -1,0 +1,254 @@
+.study-current,
+.study-current-text,
+.study-detail,
+.study-records,
+.study-record-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.study-detail {
+  gap: 20px;
+}
+
+.study-title {
+  font: 800 20px / 1.2 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.study-meta {
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.study-detail p,
+.study-record p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.study-books,
+.study-records ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--edge);
+}
+
+.study-books > *,
+.study-records li {
+  border-bottom: 1px dashed var(--hair);
+}
+
+.study-book {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 14px;
+  color: var(--ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.study-book[aria-expanded="true"] {
+  background: var(--raise);
+}
+
+.study-book-title {
+  font-weight: 600;
+}
+
+.study-book-next {
+  font-size: 14px;
+}
+
+.study-books .study-detail {
+  padding: 16px 14px 20px;
+}
+
+.study-books .study-detail > .study-title {
+  display: none;
+}
+
+.study-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.study-figure img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 60dvh;
+  object-fit: contain;
+  align-self: center;
+  border: 2px solid var(--hair);
+  background: #fff;
+}
+
+.study-figure figcaption {
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.study-scores {
+  container-type: inline-size;
+}
+
+.study-scores table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.study-scores caption {
+  padding-bottom: 8px;
+  color: var(--mute);
+  font-size: 13px;
+  text-align: left;
+}
+
+.study-scores th,
+.study-scores td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--hair);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-scores thead th {
+  color: var(--mute);
+  font-weight: 600;
+}
+
+.study-scores th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.study-scores tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.study-mark,
+.study-kind {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  color: var(--fg);
+  font: 700 11px / 1.2 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.study-kind.understood {
+  color: var(--ok);
+}
+
+.study-record {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 0;
+}
+
+.study-record-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.study-record-form {
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.study-record-form label {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.study-record-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.study-error {
+  color: var(--alert);
+}
+
+@container (width < 460px) {
+  .study-scores table,
+  .study-scores tbody {
+    display: block;
+  }
+
+  .study-scores caption {
+    display: block;
+  }
+
+  .study-scores thead {
+    display: none;
+  }
+
+  .study-scores tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 8px;
+    padding: 10px 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .study-scores tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .study-scores th,
+  .study-scores td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .study-scores td::before {
+    content: attr(data-label) " ";
+    color: var(--mute);
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .study-current {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .study-current > * {
+    flex: 1 1 0;
+  }
+
+  .study-layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 0.8fr) minmax(0, 1.2fr);
+    gap: 24px;
+    align-items: start;
+  }
+}

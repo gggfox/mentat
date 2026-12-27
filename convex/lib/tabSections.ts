@@ -1,8 +1,8 @@
-export const TAB_SECTIONS = ["trips", "habits", "review", "weight", "library", "profile"] as const;
+export const TAB_SECTIONS = ["trips", "habits", "review", "weight", "library", "study", "profile"] as const;
 
 export type TabSectionId = (typeof TAB_SECTIONS)[number];
 
-export const ADMIN_ONLY_SECTIONS: readonly TabSectionId[] = ["library"];
+export const ADMIN_ONLY_SECTIONS: readonly TabSectionId[] = ["library", "study"];
 
 export const PINNED_COUNT = 4;
 
