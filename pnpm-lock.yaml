@@ -18,16 +18,16 @@ importers:
     dependencies:
       '@convex-dev/better-auth':
         specifier: 0.13.1
-        version: 0.13.1(@standard-schema/spec@1.1.0)(better-auth@1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@7.1.2)))(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)(typescript@7.1.2)
+        version: 0.13.1(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(better-auth@1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(@typescript/typescript6@6.0.2)))(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)
       '@excalidraw/excalidraw':
         specifier: 0.18.1
         version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@milkdown/crepe':
         specifier: 7.25.0
-        version: 7.25.0(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)(typescript@7.1.2)
+        version: 7.25.0(@types/mdast@4.0.4)(@typescript/typescript6@6.0.2)(micromark-util-types@2.0.3)(micromark@4.0.3)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)
       '@milkdown/kit':
         specifier: 7.25.0
-        version: 7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(typescript@7.1.2)
+        version: 7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(@typescript/typescript6@6.0.2)(micromark-util-types@2.0.3)(micromark@4.0.3)
       '@modelcontextprotocol/sdk':
         specifier: 1.32.3
         version: 1.32.3(zod@4.6.7)
@@ -45,7 +45,7 @@ importers:
         version: 1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
       better-auth:
         specifier: 1.7.31
-        version: 1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@7.1.2))
+        version: 1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(@typescript/typescript6@6.0.2))
       convex:
         specifier: ^1.52.0
         version: 1.52.0(react@19.3.1)
@@ -128,6 +128,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.4)
+      '@typescript/native':
+        specifier: npm:typescript@~7.1.2
+        version: typescript@7.1.2
       '@vitejs/plugin-react':
         specifier: ^6.4.0
         version: 6.4.0(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
@@ -144,8 +147,8 @@ importers:
         specifier: ^8.5.35
         version: 8.5.35
       typescript:
-        specifier: ~7.1.2
-        version: 7.1.2
+        specifier: npm:@typescript/typescript6@~6.0.2
+        version: '@typescript/typescript6@6.0.2'
       vite:
         specifier: ^8.4.4
         version: 8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)
@@ -154,7 +157,7 @@ importers:
         version: 2.0.0(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))(workbox-build@7.4.0(@types/babel__core@7.20.5))(workbox-window@7.4.0)
       vite-tsconfig-paths:
         specifier: ^6.1.1
-        version: 6.1.1(typescript@7.1.2)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
+        version: 6.1.1(@typescript/typescript6@6.0.2)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
@@ -2905,6 +2908,10 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@typescript/typescript6@6.0.2':
+    resolution: {integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==}
+    hasBin: true
+
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -5572,6 +5579,11 @@ packages:
     resolution: {integrity: sha512-phPGCwqr2+Qo0fwniCE8e4pKnGu/yFb5nD5Y8bf0EEeiI5GklnACYA9GFy/DrAeRrKHXvHn+1SUsOWgJp6RO+g==}
     engines: {node: '>= 0.4'}
 
+  typescript@6.0.3:
+    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   typescript@7.1.2:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
     engines: {node: '>=16.20.0'}
@@ -7138,13 +7150,13 @@ snapshots:
       style-mod: 4.1.5
       w3c-keyname: 2.2.8
 
-  '@convex-dev/better-auth@0.13.1(@standard-schema/spec@1.1.0)(better-auth@1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@7.1.2)))(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)(typescript@7.1.2)':
+  '@convex-dev/better-auth@0.13.1(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(better-auth@1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(@typescript/typescript6@6.0.2)))(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)':
     dependencies:
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@7.1.2))
+      better-auth: 1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(@typescript/typescript6@6.0.2))
       common-tags: 1.8.2
       convex: 1.52.0(react@19.3.1)
-      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7)
+      convex-helpers: 0.1.138(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)(zod@4.6.7)
       jose: 6.3.0
       react: 19.3.1
       semver: 7.8.6
@@ -7623,7 +7635,7 @@ snapshots:
     dependencies:
       '@chevrotain/types': 11.1.2
 
-  '@milkdown/components@7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(typescript@7.1.2)':
+  '@milkdown/components@7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(@typescript/typescript6@6.0.2)(micromark-util-types@2.0.3)(micromark@4.0.3)':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
@@ -7645,7 +7657,7 @@ snapshots:
       lodash-es: 4.18.1
       nanoid: 6.0.2
       unist-util-visit: 5.2.0
-      vue: 3.5.47(typescript@7.1.2)
+      vue: 3.5.47(@typescript/typescript6@6.0.2)
     transitivePeerDependencies:
       - '@types/mdast'
       - micromark
@@ -7665,7 +7677,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@milkdown/crepe@7.25.0(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)(typescript@7.1.2)':
+  '@milkdown/crepe@7.25.0(@types/mdast@4.0.4)(@typescript/typescript6@6.0.2)(micromark-util-types@2.0.3)(micromark@4.0.3)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)':
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/language': 6.13.1
@@ -7673,7 +7685,7 @@ snapshots:
       '@codemirror/state': 6.7.6
       '@codemirror/theme-one-dark': 6.1.3
       '@codemirror/view': 6.44.3
-      '@milkdown/kit': 7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(typescript@7.1.2)
+      '@milkdown/kit': 7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(@typescript/typescript6@6.0.2)(micromark-util-types@2.0.3)(micromark@4.0.3)
       clsx: 2.1.1
       codemirror: 6.0.2
       dompurify: 3.5.1
@@ -7681,7 +7693,7 @@ snapshots:
       prosemirror-virtual-cursor: 0.4.2(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)
       remark-math: 6.0.0
       unist-util-visit: 5.2.0
-      vue: 3.5.47(typescript@7.1.2)
+      vue: 3.5.47(@typescript/typescript6@6.0.2)
     transitivePeerDependencies:
       - '@types/mdast'
       - micromark
@@ -7698,9 +7710,9 @@ snapshots:
 
   '@milkdown/exception@7.25.0': {}
 
-  '@milkdown/kit@7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(typescript@7.1.2)':
+  '@milkdown/kit@7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(@typescript/typescript6@6.0.2)(micromark-util-types@2.0.3)(micromark@4.0.3)':
     dependencies:
-      '@milkdown/components': 7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3)(typescript@7.1.2)
+      '@milkdown/components': 7.25.0(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)(@types/mdast@4.0.4)(@typescript/typescript6@6.0.2)(micromark-util-types@2.0.3)(micromark@4.0.3)
       '@milkdown/core': 7.25.0
       '@milkdown/ctx': 7.25.0
       '@milkdown/exception': 7.25.0
@@ -9060,6 +9072,10 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
+  '@typescript/typescript6@6.0.2':
+    dependencies:
+      '@typescript/old': typescript@6.0.3
+
   '@ungap/structured-clone@1.4.0': {}
 
   '@upsetjs/venn.js@2.0.0':
@@ -9262,7 +9278,7 @@ snapshots:
 
   baseline-browser-mapping@2.11.46: {}
 
-  better-auth@1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(typescript@7.1.2)):
+  better-auth@1.7.31(@tanstack/react-start@1.170.1(@types/react@19.3.4)(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(rollup@2.80.0)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.47(@typescript/typescript6@6.0.2)):
     dependencies:
       '@better-auth/core': 1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.31(@better-auth/core@1.7.31(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
@@ -9286,7 +9302,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vitest: 5.1.2(@edge-runtime/vm@5.0.0)(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
-      vue: 3.5.47(typescript@7.1.2)
+      vue: 3.5.47(@typescript/typescript6@6.0.2)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -9452,7 +9468,7 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)(typescript@7.1.2)(zod@4.6.7):
+  convex-helpers@0.1.138(@standard-schema/spec@1.1.0)(@typescript/typescript6@6.0.2)(convex@1.52.0(react@19.3.1))(hono@4.13.27)(prettier@3.10.3)(react@19.3.1)(zod@4.6.7):
     dependencies:
       convex: 1.52.0(react@19.3.1)
     optionalDependencies:
@@ -9460,7 +9476,7 @@ snapshots:
       hono: 4.13.27
       prettier: 3.10.3
       react: 19.3.1
-      typescript: 7.1.2
+      typescript: '@typescript/typescript6@6.0.2'
       zod: 4.6.7
 
   convex-test@0.0.76(convex@1.52.0(react@19.3.1)):
@@ -12140,9 +12156,9 @@ snapshots:
     dependencies:
       '@open-spaced-repetition/srs-kit': 1.0.1
 
-  tsconfck@3.1.6(typescript@7.1.2):
+  tsconfck@3.1.6(@typescript/typescript6@6.0.2):
     optionalDependencies:
-      typescript: 7.1.2
+      typescript: '@typescript/typescript6@6.0.2'
 
   tslib@1.14.1: {}
 
@@ -12207,6 +12223,8 @@ snapshots:
       is-typed-array: 1.1.15
       possible-typed-array-names: 1.1.0
       reflect.getprototypeof: 1.0.10
+
+  typescript@6.0.3: {}
 
   typescript@7.1.2:
     optionalDependencies:
@@ -12404,11 +12422,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vite-tsconfig-paths@6.1.1(typescript@7.1.2)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)):
+  vite-tsconfig-paths@6.1.1(@typescript/typescript6@6.0.2)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)):
     dependencies:
       debug: 4.4.3
       globrex: 0.1.2
-      tsconfck: 3.1.6(typescript@7.1.2)
+      tsconfck: 3.1.6(@typescript/typescript6@6.0.2)
       vite: 8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
@@ -12475,7 +12493,7 @@ snapshots:
 
   vscode-uri@3.0.8: {}
 
-  vue@3.5.47(typescript@7.1.2):
+  vue@3.5.47(@typescript/typescript6@6.0.2):
     dependencies:
       '@vue/compiler-dom': 3.5.47
       '@vue/compiler-sfc': 3.5.47
@@ -12483,7 +12501,7 @@ snapshots:
       '@vue/server-renderer': 3.5.47
       '@vue/shared': 3.5.47
     optionalDependencies:
-      typescript: 7.1.2
+      typescript: '@typescript/typescript6@6.0.2'
 
   w3c-keyname@2.2.8: {}
 
