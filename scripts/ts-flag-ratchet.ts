@@ -11,10 +11,14 @@ export type Counts = Record<(typeof FLAGS)[number], number>;
 export function countErrors(flag: string): number {
   let total = 0;
   for (const project of PROJECTS) {
-    const run = spawnSync("pnpm", ["exec", "tsc", "-p", project, "--noEmit", `--${flag}`, "--pretty", "false"], {
-      encoding: "utf8",
-      maxBuffer: 1 << 26,
-    });
+    const run = spawnSync(
+      "pnpm",
+      ["exec", "tsc", "-p", project, "--noEmit", `--${flag}`, "--singleThreaded", "--pretty", "false"],
+      {
+        encoding: "utf8",
+        maxBuffer: 1 << 26,
+      },
+    );
     if (run.error || (run.status !== 0 && run.status !== 2)) {
       throw new Error(`tsc did not run for ${project}: ${run.error?.message ?? `exit ${run.status}`}`);
     }
